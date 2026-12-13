@@ -132,5 +132,25 @@
   {
     "name": "prompts",
     "hash": "/app/prompts/home"
+  },
+  {
+    "name": "store",
+    "hash": "/app/store/home"
+  },
+  {
+    "name": "store-item",
+    "hash": "/app/store/item?id=music"
+  },
+  {
+    "name": "space",
+    "hash": "/app/space/home"
+  },
+  {
+    "name": "space-post",
+    "hash": "/app/space/post?id=p1"
+  },
+  {
+    "name": "his-phone",
+    "hash": "/app/his-phone/home"
   }
 ]

@@ -1,0 +1,19 @@
+import { defineFeature } from '@/core/feature'
+
+export default defineFeature({
+  id: 'space',
+  name: 'space.name',
+  icon: 'star',
+  locales: {
+    'zh-CN': () => import('./locales/zh-CN.json'),
+    'zh-TW': () => import('./locales/zh-TW.json'),
+  },
+  screens: { home: () => import('./screens/FeedScreen.vue'), post: () => import('./screens/PostScreen.vue') },
+  homeIcon: { screen: 'home' },
+  data: { mock: () => import('./data/mock') },
+  tables: [
+    { name: 'space_posts', version: 1, backup: 'small', sync: true },
+    { name: 'space_comments', version: 1, backup: 'small', sync: true },
+  ],
+  ai: { slots: ['space-post', 'space-comment'] },
+})

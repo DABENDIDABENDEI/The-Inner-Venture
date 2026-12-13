@@ -1,0 +1,46 @@
+{
+  "name": "應用商城",
+  "title": "應用商城",
+  "today": "今日推薦",
+  "tabsLabel": "商城分類",
+  "tabs": {
+    "apps": "應用",
+    "packs": "美化包",
+    "soon": "即將推出"
+  },
+  "open": "開啟",
+  "get": "啟用",
+  "enabled": "已啟用，回桌面就能看到",
+  "missing": "找不到這個應用",
+  "wishLabel": "想要「{name}」",
+  "whisper": "everything here is free, like love should be",
+  "offNote": "關掉之後桌面上的圖示和組件會先藏起來，資料不會刪掉，再開就回來了。",
+  "packState": {
+    "using": "使用中",
+    "free": "免費",
+    "soon": "即將推出"
+  },
+  "info": {
+    "on": "啟用",
+    "screens": "頁面",
+    "widgets": "桌面組件",
+    "needs": "還需要先開"
+  },
+  "blurbs": {
+    "default": "baby機裡的小工具",
+    "calendar": "紀念日、他的生日、一起記住的日子",
+    "sms": "像普通手機一樣收發短信",
+    "pomodoro": "他陪你專心二十五分鐘",
+    "music": "聽歌、看歌詞，和他一起聽",
+    "photo-wall": "把喜歡的照片貼在桌面上",
+    "notes": "隨手寫下今天的心情",
+    "games": "和他玩猜詞之類的小遊戲",
+    "chat": "和他聊天的地方",
+    "character": "寫他的角色卡",
+    "persona": "你在故事裡是誰",
+    "worldbook": "你們世界裡的設定和規則",
+    "prompts": "調整他說話的方式",
+    "space": "他和你的動態",
+    "his-phone": "偷偷看一眼他的手機"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "空間",
+  "title": "空間",
+  "ours": "{a} 和 {b}",
+  "posts": "動態",
+  "visitors": "訪客",
+  "compose": "發動態",
+  "placeholder": "此刻在想什麼…",
+  "pickPhotos": "配圖（最多 {n} 張）",
+  "photoN": "圖片 {n}",
+  "publish": "發布",
+  "published": "發好了，他等下會看到",
+  "empty": "還沒有動態",
+  "like": "喜歡",
+  "comments": "留言",
+  "colon": "：",
+  "postTitle": "動態",
+  "commentsN": "{n} 則留言",
+  "commentPh": "留個言…",
+  "send": "傳送",
+  "replying": "{name} 正在回覆…",
+  "missing": "這則動態不見了"
+}

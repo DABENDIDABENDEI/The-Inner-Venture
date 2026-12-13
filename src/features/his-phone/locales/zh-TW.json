@@ -1,0 +1,27 @@
+{
+  "name": "他的手機",
+  "title": "他的手機",
+  "lead": "趁他不注意，偷看一眼",
+  "unlock": "解鎖",
+  "enterCode": "輸入密碼",
+  "wrong": "密碼不對，再想想",
+  "typed": "已輸入 {n} 位",
+  "del": "刪除",
+  "whisper": "his little world",
+  "lockBack": "鎖回去，假裝沒看過",
+  "pinned": "置頂",
+  "close": "關閉",
+  "nextShot": "下一張",
+  "apps": {
+    "memo": "備忘錄",
+    "album": "相簿",
+    "chats": "聊天記錄",
+    "browser": "瀏覽記錄"
+  },
+  "leads": {
+    "memo": "他記下來的小事",
+    "album": "他手機裡的照片",
+    "chats": "他和別人說了什麼",
+    "browser": "他最近在查什麼"
+  }
+}

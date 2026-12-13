@@ -1,0 +1,23 @@
+{
+  "name": "空间",
+  "title": "空间",
+  "ours": "{a} 和 {b}",
+  "posts": "动态",
+  "visitors": "访客",
+  "compose": "发动态",
+  "placeholder": "此刻在想什么…",
+  "pickPhotos": "配图（最多 {n} 张）",
+  "photoN": "图片 {n}",
+  "publish": "发布",
+  "published": "发好了，他等下会看到",
+  "empty": "还没有动态",
+  "like": "喜欢",
+  "comments": "留言",
+  "colon": "：",
+  "postTitle": "动态",
+  "commentsN": "{n} 条留言",
+  "commentPh": "留个言…",
+  "send": "发送",
+  "replying": "{name} 正在回复…",
+  "missing": "这条动态不见了"
+}

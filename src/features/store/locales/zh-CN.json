@@ -1,0 +1,33 @@
+{
+  "name": "应用商城",
+  "title": "应用商城",
+  "today": "今日推荐",
+  "tabsLabel": "商城分类",
+  "tabs": { "apps": "应用", "packs": "美化包", "soon": "即将推出" },
+  "open": "打开",
+  "get": "启用",
+  "enabled": "已启用，回桌面就能看到",
+  "missing": "找不到这个应用",
+  "wishLabel": "想要「{name}」",
+  "whisper": "everything here is free, like love should be",
+  "offNote": "关掉之后桌面上的图标和组件会先藏起来，资料不会删掉，再开就回来了。",
+  "packState": { "using": "使用中", "free": "免费", "soon": "即将推出" },
+  "info": { "on": "启用", "screens": "页面", "widgets": "桌面组件", "needs": "还需要先开" },
+  "blurbs": {
+    "default": "baby机里的小工具",
+    "calendar": "纪念日、他的生日、一起记住的日子",
+    "sms": "像普通手机一样收发短信",
+    "pomodoro": "他陪你专心二十五分钟",
+    "music": "听歌、看歌词，和他一起听",
+    "photo-wall": "把喜欢的照片贴在桌面上",
+    "notes": "随手写下今天的心情",
+    "games": "和他玩猜词之类的小游戏",
+    "chat": "和他聊天的地方",
+    "character": "写他的角色卡",
+    "persona": "你在故事里是谁",
+    "worldbook": "你们世界里的设定和规则",
+    "prompts": "调整他说话的方式",
+    "space": "他和你的动态",
+    "his-phone": "偷偷看一眼他的手机"
+  }
+}

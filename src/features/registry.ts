@@ -12,6 +12,9 @@ import character from './character'
 import persona from './persona'
 import worldbook from './worldbook'
 import prompts from './prompts'
+import store from './store'
+import space from './space'
+import hisPhone from './his-phone'
 
 export const FEATURES: FeatureManifest[] = [
   calendar,
@@ -26,4 +29,7 @@ export const FEATURES: FeatureManifest[] = [
   persona,
   worldbook,
   prompts,
+  store,
+  space,
+  hisPhone,
 ]

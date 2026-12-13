@@ -1,0 +1,22 @@
+{
+  "name": "他的手机",
+  "title": "他的手机",
+  "lead": "趁他不注意，偷看一眼",
+  "unlock": "解锁",
+  "enterCode": "输入密码",
+  "wrong": "密码不对，再想想",
+  "typed": "已输入 {n} 位",
+  "del": "删除",
+  "whisper": "his little world",
+  "lockBack": "锁回去，假装没看过",
+  "pinned": "置顶",
+  "close": "关闭",
+  "nextShot": "下一张",
+  "apps": { "memo": "备忘录", "album": "相册", "chats": "聊天记录", "browser": "浏览记录" },
+  "leads": {
+    "memo": "他记下来的小事",
+    "album": "他手机里的照片",
+    "chats": "他和别人说了什么",
+    "browser": "他最近在查什么"
+  }
+}
