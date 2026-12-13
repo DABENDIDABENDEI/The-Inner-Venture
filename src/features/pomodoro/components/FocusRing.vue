@@ -34,11 +34,11 @@ const offset = computed(() => ringOffset(props.left, props.total, C))
 
 <style scoped>
 @layer features {
-  .wrap { position: relative; margin-top: 14px; height: 300px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .wrap { position: relative; overflow: clip; overflow-clip-margin: 16px; margin-top: 14px; height: 300px; flex: none; display: flex; align-items: center; justify-content: center; }
   .wing { position: absolute; top: 110px; width: 180px; height: 90px; border-radius: 50%; background: var(--wallpaper-glow-2); filter: blur(18px); opacity: 0.55; }
   .wing.l { left: -30px; transform: rotate(-18deg); }
   .wing.r { right: -30px; transform: rotate(18deg); }
-  .ring { position: absolute; left: 50%; top: 0; width: 300px; height: 300px; margin-left: -150px; overflow: visible; fill: none; }
+  .ring { position: absolute; left: 50%; top: 0; width: min(100%, 300px); height: 300px; transform: translateX(-50%); overflow: visible; fill: none; }
   .track { stroke: var(--track); stroke-width: 14; }
   .track.thin { stroke-width: 1; }
   .tick { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.2; stroke-linecap: round; }

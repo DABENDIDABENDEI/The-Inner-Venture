@@ -11,7 +11,7 @@ const { t } = useI18n()
 
 <template>
   <div class="bar" data-part="search-bar">
-    <RouterLink class="round" to="/" :aria-label="t('music.backHome')"><Icon name="back" :size="20" /></RouterLink>
+    <RouterLink data-back class="round" to="/" :aria-label="t('music.backHome')"><Icon name="back" :size="20" /></RouterLink>
     <label class="field">
       <Icon name="search" :size="18" />
       <input v-model="query" type="search" enterkeyhint="search" :aria-label="t('music.search')" :placeholder="t('music.searchPlaceholder')">

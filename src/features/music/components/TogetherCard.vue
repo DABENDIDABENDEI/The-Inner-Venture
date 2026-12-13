@@ -2,7 +2,7 @@
 // 「一起聽」浮出卡：兩個人的頭像連在一起、這次聽了多久、邊聽邊聊。
 import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
-import { Icon, useEscape } from '@/ui'
+import { Icon, OverlayLayer, useEscape } from '@/ui'
 import IconBtn from './IconBtn.vue'
 import type { Together } from '../types'
 import { coverOf } from '../logic/covers'
@@ -15,34 +15,40 @@ useEscape(open)
 </script>
 
 <template>
-  <div v-if="open" class="scrim" aria-hidden="true" @click="open = false" />
-  <section v-if="open" class="card" role="dialog" :aria-label="t('music.together.label', { title })" data-part="together">
-    <div class="top">
-      <IconBtn icon="users" :label="t('music.together.invite')" @click="emit('invite')" />
-      <span class="ttl">{{ t('music.together.label', { title }) }}</span>
-      <IconBtn icon="close" :label="t('common.close')" @click="open = false" />
-    </div>
-    <div class="pair">
-      <span class="ava" :style="{ background: coverOf(info.myCover) }" />
-      <span class="link" aria-hidden="true"><i /><Icon name="link" :size="18" /><i /></span>
-      <span class="ava" :style="{ background: coverOf(info.partnerCover) }" />
-    </div>
-    <div class="names"><span>{{ info.me }}</span><span>{{ info.partner }}</span></div>
-    <div class="clock" :aria-label="t('music.together.session')">{{ mmss(seconds) }}</div>
-    <span class="sum">{{ t('music.together.minutes', { n: info.minutes }) }}</span>
-    <RouterLink class="chat" :to="featureRoute('chat')"><Icon name="chat" :size="16" />{{ t('music.together.chat') }}</RouterLink>
-  </section>
+  <OverlayLayer v-if="open">
+    <div class="scrim" aria-hidden="true" @click="open = false" />
+    <section class="card" role="dialog" aria-modal="true" :aria-label="t('music.together.label', { title })" data-part="together">
+      <div class="top">
+        <IconBtn icon="users" :label="t('music.together.invite')" @click="emit('invite')" />
+        <span class="ttl">{{ t('music.together.label', { title }) }}</span>
+        <IconBtn icon="close" :label="t('common.close')" @click="open = false" />
+      </div>
+      <div class="details">
+        <div class="pair">
+          <span class="ava" :style="{ background: coverOf(info.myCover) }" />
+          <span class="link" aria-hidden="true"><i /><Icon name="link" :size="18" /><i /></span>
+          <span class="ava" :style="{ background: coverOf(info.partnerCover) }" />
+        </div>
+        <div class="names"><span>{{ info.me }}</span><span>{{ info.partner }}</span></div>
+        <div class="clock" :aria-label="t('music.together.session')">{{ mmss(seconds) }}</div>
+        <span class="sum">{{ t('music.together.minutes', { n: info.minutes }) }}</span>
+      </div>
+      <RouterLink class="chat" :to="featureRoute('chat')"><Icon name="chat" :size="16" />{{ t('music.together.chat') }}</RouterLink>
+    </section>
+  </OverlayLayer>
 </template>
 
 <style scoped>
 @layer features {
   .scrim { position: absolute; inset: 0; z-index: 4; background: var(--scrim); }
   .card {
-    position: absolute; z-index: 5; left: 20px; right: 20px; top: 250px; padding: 16px 18px 18px; border-radius: 28px;
+    position: absolute; z-index: 5; left: 20px; right: 20px; top: max(var(--safe-top), min(250px, 100% - var(--safe-bottom) - 370px)); max-height: calc(100% - var(--safe-top) - var(--safe-bottom)); padding: 16px 18px 18px; border-radius: 28px;
     border: 1px solid var(--glass-border); background: var(--glass-solid); box-shadow: var(--glass-shadow);
     backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%);
     display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
+  .details { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; overflow-y: auto; width: 100%; }
+  .details > *, .chat, .top { flex: none; }
   .top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
   .ttl { font-size: 14px; font-weight: var(--weight-regular); letter-spacing: 1px; }
   .pair { display: flex; align-items: center; gap: 14px; }

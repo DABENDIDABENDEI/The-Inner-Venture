@@ -3,7 +3,7 @@
 import { ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
-import { Icon } from '@/ui'
+import { Icon, useEscape } from '@/ui'
 import IconBtn from './IconBtn.vue'
 import ProgressBar from './ProgressBar.vue'
 import PlayerControls from './PlayerControls.vue'
@@ -14,11 +14,12 @@ import { mss } from '../logic/text'
 const { t } = useI18n()
 const pb = usePlayback()
 const open = ref(false)
+useEscape(open)
 const tr = pb.track
 </script>
 
 <template>
-  <section v-if="tr" class="mini" :class="{ open }" :aria-label="t('music.mini.label')" data-part="mini-player">
+  <section v-if="tr" class="mini" :data-back-panel="open || undefined" :class="{ open }" :aria-label="t('music.mini.label')" data-part="mini-player">
     <div class="bar" :inert="open">
       <button type="button" class="info" :aria-label="t('music.mini.expand', { title: tr.title })" :aria-expanded="false" @click="open = true">
         <span class="dot" :style="{ background: coverOf(tr.cover) }" />
@@ -55,6 +56,7 @@ const tr = pb.track
     backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
   }
   .mini.open { height: 212px; border-radius: 28px; }
+  @container phone (max-height: 350px) { .mini.open { max-height: calc(100cqh - var(--safe-top) - var(--safe-bottom) - 72px); overflow-y: auto; } }
   .bar { position: absolute; inset: auto 0 0; height: 64px; padding: 0 8px 0 10px; display: flex; align-items: center; gap: 6px; transition: opacity 0.2s ease; }
   .open .bar { opacity: 0; pointer-events: none; }
   .info { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; }
@@ -75,7 +77,7 @@ const tr = pb.track
   .big { font-size: 17px; font-weight: var(--weight-regular); letter-spacing: 1px; }
   .sub2 { font-size: 11px; opacity: 0.65; }
   .fold { width: 36px; height: 36px; margin: -4px -4px 0 0; flex: none; display: flex; align-items: center; justify-content: center; color: inherit; }
-  .pg { margin-top: 14px; }
+  .pg { margin-top: 2px; }
   .ctl { margin-top: auto; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation: none; } .mini, .full { transition: none; } }

@@ -42,7 +42,7 @@ function save(): void {
           <Icon :name="tab.icon" :size="15" /><span>{{ t(`shell.studio.tabs.${tab.v}`) }}</span>
         </button>
       </div>
-      <div ref="track" class="track" :style="{ borderRadius: radius }" @scroll.passive="onScroll">
+      <div ref="track" class="track" data-swipeable :style="{ borderRadius: radius }" @scroll.passive="onScroll">
         <section v-for="(P, i) in PANELS" :key="TABS[i].v" class="panel" role="tabpanel" :aria-label="t(`shell.studio.tabs.${TABS[i].v}`)">
           <component :is="P" />
         </section>
@@ -67,7 +67,10 @@ function save(): void {
     border: 1px solid var(--glass-border); background: var(--panel-bg); box-shadow: 0 0 10px var(--hairline);
   }
   .track::-webkit-scrollbar { display: none; }
-  .panel { flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none; padding: 16px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
+  @container phone (max-height: 520px) { .col :deep(.hero), .dots { display: none; } .tabs { margin-top: 0; } }
+  @container phone (max-width: 359px) { .tab :deep(svg) { display: none; } }
+  .panel > :deep(*) { flex-shrink: 0; }
+  .panel { min-width: 0; flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none; padding: 16px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
   .dots { margin-top: 10px; display: flex; justify-content: center; gap: 6px; }
   .dots span { width: 6px; height: 6px; border-radius: 3px; background: rgba(220, 230, 255, 0.3); }
   .dots .on { background: var(--text); box-shadow: 0 0 6px #BFD0FF; }

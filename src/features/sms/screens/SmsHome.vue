@@ -61,6 +61,7 @@ const note = computed(() => (tab.value === 'unread' ? t('sms.noteUnread') : bloc
   }
   .night { position: absolute; inset: 0; background: linear-gradient(180deg, #111116 0%, #1C1C24 50%, #2A2932 100%); }
   .sms :deep(.body) { display: flex; flex-direction: column; margin-top: 0; }
+  @container phone (max-height: 450px) { .sms :deep(.banner) { height: 62px; margin-top: 0; } }
   .tabs { margin-top: 14px; }
   .float {
     position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); height: 40px; padding: 0 16px 0 12px;

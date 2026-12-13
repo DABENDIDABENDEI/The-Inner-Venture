@@ -1,13 +1,26 @@
-import { watch, onBeforeUnmount, type Ref } from 'vue'
+import { watch, type Ref } from 'vue'
 
-/** open 為 true 時，按 Esc 就把它設成 false（電腦版關閉彈窗）。 */
-export function useEscape(open: Ref<boolean>): void {
-  const onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') open.value = false
+// All close paths use the same stack, including dialogs opened inside a sheet.
+const layers: Ref<boolean>[] = []
+export function topLayer() {
+  return layers.at(-1)
+}
+function escape(e: KeyboardEvent) {
+  const layer = topLayer()
+  if (layer && e.key === 'Escape' && !e.defaultPrevented) {
+    e.preventDefault()
+    layer.value = false
   }
-  watch(open, (v) => {
-    if (v) document.addEventListener('keydown', onKey)
-    else document.removeEventListener('keydown', onKey)
-  }, { immediate: true })
-  onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
+}
+
+export function useEscape(open: Ref<boolean>): void {
+  watch(open, (visible, _, cleanup) => {
+    if (!visible) return
+    layers.push(open)
+    document.addEventListener('keydown', escape)
+    cleanup(() => {
+      layers.splice(layers.indexOf(open), 1)
+      if (!layers.length) document.removeEventListener('keydown', escape)
+    })
+  }, { immediate: true, flush: 'sync' })
 }

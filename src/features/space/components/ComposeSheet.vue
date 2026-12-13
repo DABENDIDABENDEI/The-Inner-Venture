@@ -36,8 +36,10 @@ function submit(): void {
           <span v-if="photos.includes(tone - 1)" class="num">{{ photos.indexOf(tone - 1) + 1 }}</span>
         </button>
       </div>
-      <GlassButton block :disabled="!text.trim()" @click="submit">{{ t('space.publish') }}</GlassButton>
     </div>
+    <template #actions>
+      <GlassButton block :disabled="!text.trim()" @click="submit">{{ t('space.publish') }}</GlassButton>
+    </template>
   </BottomSheet>
 </template>
 

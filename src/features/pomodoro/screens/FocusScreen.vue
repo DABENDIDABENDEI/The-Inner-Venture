@@ -51,6 +51,6 @@ const seeds = computed(() => {
 <style scoped>
 @layer features {
   .ends { display: flex; gap: 8px; }
-  .col { height: 100%; display: flex; flex-direction: column; }
+  .col { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; }
 }
 </style>

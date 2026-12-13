@@ -60,8 +60,10 @@ async function saveBlock(): Promise<void> {
         <TextField v-model="form.title" :label="t('prompts.fields.title')" />
         <TextField v-model="form.text" multiline :rows="6" :label="t('prompts.fields.text')" />
         <p class="hint">{{ t('prompts.varsHint') }}</p>
-        <GlassButton block @click="saveBlock">{{ t('common.save') }}</GlassButton>
       </div>
+      <template #actions>
+        <GlassButton block @click="saveBlock">{{ t('common.save') }}</GlassButton>
+      </template>
     </BottomSheet>
   </AppScreen>
 </template>

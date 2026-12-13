@@ -28,11 +28,13 @@ function save(): void {
       <TextField v-model="form.keys" :label="t('worldbook.fields.keys')" :placeholder="t('worldbook.keysPh')" />
       <TextField v-model="form.content" multiline :rows="5" :label="t('worldbook.fields.content')" />
       <div class="row"><span><b>{{ t('worldbook.fields.always') }}</b><small>{{ t('worldbook.alwaysHint') }}</small></span><ToggleSwitch v-model="form.always" :label="t('worldbook.fields.always')" /></div>
+    </div>
+    <template #actions>
       <div class="btns">
         <GlassButton v-if="entry" variant="ghost" @click="emit('remove', entry.id)">{{ t('worldbook.removeEntry') }}</GlassButton>
         <GlassButton block @click="save">{{ t('common.save') }}</GlassButton>
       </div>
-    </div>
+    </template>
   </BottomSheet>
 </template>
 

@@ -1,0 +1,212 @@
+// Run against Vite with the same environment-provided Playwright as screenshots.mjs.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+
+const { chromium } = createRequire(import.meta.url)('playwright')
+const base = process.argv[2] ?? 'http://127.0.0.1:3000/'
+const routes = new Set(JSON.parse(readFileSync('scripts/screens.json', 'utf8')).map(s => s.hash))
+const sizes = [
+  [320, 568], [360, 800], [375, 667], [390, 844], [393, 852], [414, 896],
+  [430, 932], [768, 1024], [1024, 768], [1280, 720], [1920, 1080], [667, 320],
+]
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+page.setDefaultTimeout(5000)
+const failures = []
+page.on('pageerror', e => failures.push(e.message))
+const pause = ms => page.waitForTimeout(ms)
+const modal = page.locator('[aria-modal=true]')
+async function go(route) {
+  await page.goto(base + '#' + route)
+  await page.waitForFunction(r => decodeURI(location.hash.slice(1)) === r, route)
+  await pause(300)
+  await page.waitForSelector('[data-screen]')
+}
+
+async function resize(width, height) {
+  await page.setViewportSize({ width, height })
+  await page.waitForFunction(() => Math.abs(document.querySelector('#app').clientHeight - innerHeight) < 2)
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+}
+
+function inspect() {
+  const phone = document.querySelector('[data-part=phone]').getBoundingClientRect()
+  const screen = document.querySelector('[data-screen]')
+  const errors = []
+  if (!screen.innerText.trim() || screen.dataset.screen === 'unavailable') errors.push('missing screen')
+  if (document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1) errors.push('document overflow')
+  const fixed = '[aria-modal=true],form[data-part=input],[aria-modal=true] footer,[aria-modal=true] .actions,[data-screen=home] > .foot,[data-part=top-bar],[data-part=dock]'
+  for (const el of document.querySelectorAll(fixed + ',[data-screen],main,.page,.panel,.col,.body,.scroll,.log,.bar,.form,.tabs,.bottom,.grid,.list,.composer')) {
+    const rect = el.getBoundingClientRect()
+    if (!rect.width || rect.right <= phone.left || rect.left >= phone.right) continue
+    const s = getComputedStyle(el)
+    if (el.scrollWidth > el.clientWidth + 2 && !/scroll|auto/.test(s.overflowX)) errors.push(el.className + ' width')
+    if (el.matches('[data-screen],main,.col,[aria-modal=true]') && el.scrollHeight > el.clientHeight + 3 && !/scroll|auto/.test(s.overflowY)) errors.push(el.className + ' height')
+    if (el.matches(fixed) && (rect.bottom > phone.bottom + 1.5 || rect.top < phone.top - 1.5)) errors.push(el.className + ' bounds')
+  }
+  return errors
+}
+
+async function sweep(route) {
+  for (const [width, height] of sizes) {
+    await resize(width, height)
+    const errors = await page.evaluate(inspect)
+    if (errors.length) failures.push({ route, width, errors })
+  }
+  console.log(route, failures.length)
+}
+
+async function checkDialog(name) {
+  await modal.waitFor()
+  await pause(260)
+  assert.equal(await page.locator('.view[inert]').count(), 1)
+  for (const [width, height] of [[320, 568], [667, 320]]) {
+    await resize(width, height)
+    const errors = await page.evaluate(inspect)
+    if (errors.length) failures.push({ name, width, errors })
+  }
+  await page.keyboard.press('Escape')
+  await modal.waitFor({ state: 'detached' })
+  assert.equal(await page.locator('.view[inert]').count(), 0)
+  console.log(name, 'closed')
+}
+
+async function dialogs() {
+  for (const [route, selector] of [
+    ['persona/home', '.end button'], ['photo-wall/home', 'button.card'],
+    ['notes/edit?id=n1', '.end button'], ['character/edit?id=c1', '.end button'],
+    ['prompts/home', 'button.main'], ['space/home', 'button.compose'],
+    ['worldbook/book?id=b1', '.fab'], ['pomodoro/home', '.dock button:last-child'],
+    ['music/player?together=1', null],
+  ]) {
+    await go('/app/' + route)
+    if (selector) await page.locator(selector).first().click()
+    await checkDialog(route)
+  }
+  await go('/settings/theme')
+  for (const [index, selector] of [[1, '.wide'], [1, '.half'], [4, 'button.pill']]) {
+    await page.getByRole('tab').nth(index).click()
+    await pause(450)
+    await page.getByRole('tabpanel').nth(index).locator(selector).first().click()
+    await checkDialog('theme ' + selector)
+  }
+}
+
+async function gestures() {
+  const client = await page.context().newCDPSession(page)
+  function touch(type, ...points) {
+    return client.send('Input.dispatchTouchEvent', {
+      type: 'touch' + type, touchPoints: points.map(([x, y]) => ({ x, y })),
+    })
+  }
+  async function swipe(x, y, dx, dy) {
+    await touch('Start', [x, y])
+    for (let i = 1; i <= 6; i++) {
+      await touch('Move', [Math.round(x + dx * i / 6), Math.round(y + dy * i / 6)])
+    }
+    await touch('End')
+    await pause(310)
+  }
+  await go('/app/games/guess')
+  await swipe(8, 210, 40, 1)
+  assert.match(page.url(), /guess/)
+  await swipe(8, 210, 15, 100)
+  assert.match(page.url(), /guess/)
+  await swipe(8, 210, 125, 2)
+  assert.match(page.url(), /games\/home/)
+
+  await go('/dev/gallery')
+  await page.getByText('打开弹窗', { exact: true }).click()
+  await swipe(8, 210, 120, 1)
+  assert.equal(await modal.count(), 0)
+  assert.match(page.url(), /gallery/)
+  await page.getByText('打开抽屉', { exact: true }).click()
+  await pause(260)
+  const header = await page.locator('.head[data-sheet-handle]').boundingBox()
+  await swipe(100, header.y + 3, 0, 92)
+  assert.equal(await modal.count(), 0)
+
+  await go('/app/chat/room?id=him')
+  const input = page.locator('textarea')
+  await input.focus()
+  await resize(390, 401)
+  assert.ok(await page.locator('html[data-keyboard]').count())
+  const box = await input.boundingBox()
+  assert.ok(box.y + box.height <= 401)
+  await resize(390, 844)
+  assert.equal(await page.locator('html[data-keyboard]').count(), 0)
+  assert.equal(await page.locator('#app').evaluate(el => el.clientHeight), 844)
+  await page.evaluate(() => {
+    const style = document.documentElement.style
+    for (const side of ['left', 'right', 'top', 'bottom']) style.setProperty('--safe-area-inset-' + side, '24px')
+  })
+  await resize(844, 390)
+  const phone = await page.locator('[data-part=phone]').boundingBox()
+  assert.equal(phone.x, 24)
+  assert.equal(phone.width, 844 - 48)
+  const composer = await page.locator('form[data-part=input]').boundingBox()
+  assert.equal(composer.y + composer.height, 390 - 24 - 6)
+  await resize(390, 844)
+  await page.reload()
+
+  await go('/app/music/player')
+  const slider = page.getByRole('slider')
+  const rect = await slider.boundingBox()
+  await swipe(rect.x + 2, rect.y + 8, rect.width * 0.8, 1)
+  assert.match(page.url(), /player/)
+  assert.ok(+await slider.getAttribute('aria-valuenow') > 0.7 * +await slider.getAttribute('aria-valuemax'))
+
+  await go('/settings/theme')
+  await page.getByRole('tab').nth(1).click()
+  await pause(500)
+  const track = await page.locator('[data-swipeable]').boundingBox()
+  await swipe(track.x + 8, track.y + 40, 210, 2)
+  assert.match(page.url(), /settings\/theme/)
+
+  await go('/')
+  await swipe(8, 290, 200, 2)
+  assert.match(page.url(), /#\/$/)
+  await page.reload()
+  await pause(650)
+  const icon = await page.locator('[data-page=main] [data-part=app-icon]').first().boundingBox()
+  const point = [icon.x + 20, icon.y + 20]
+  await touch('Start', point)
+  await pause(900)
+  await touch('End')
+  await pause(300)
+  assert.equal(await page.locator('[data-part=edit-bar]').count(), 1)
+  assert.equal(await modal.count(), 0)
+  await page.touchscreen.tap(...point)
+  await checkDialog('customize')
+  await page.locator('[data-part=edit-bar] button.chip').click()
+  await checkDialog('add item')
+  console.log('Gesture, safe area and keyboard simulation passed')
+}
+
+try {
+  if (process.argv.includes('--gestures')) await gestures()
+  else if (process.argv.includes('--dialogs')) await dialogs()
+  else {
+    for (const route of routes) {
+      await go(route)
+      await sweep(route)
+    }
+    await page.locator('.unlock').click()
+    for (const digit of '0520') await page.locator('.keys').getByText(digit, { exact: true }).click()
+    for (const id of ['memo', 'album', 'chats', 'browser']) {
+      await page.locator('[data-app=' + id + ']').click()
+      await page.waitForSelector('[data-screen=his-phone-' + id + ']')
+      await sweep(id)
+      if (id === 'album') {
+        await page.locator('.shot').first().click()
+        await checkDialog('album')
+      }
+      await page.locator('[data-back]').click()
+    }
+    console.log((routes.size + 4) * sizes.length, 'layout checks')
+  }
+  assert.deepEqual(failures, [])
+} finally {
+  await browser.close()
+}

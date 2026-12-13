@@ -2,7 +2,7 @@
 // 自訂外觀面板：預覽、樣式／圖示／CSS 三個分頁、跟隨全局、套用到全部。改了立刻生效。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { Icon, useEscape, type IconName } from '@/ui'
+import { Icon, OverlayLayer, useEscape, type IconName } from '@/ui'
 import SegPick from './SegPick.vue'
 import StyleFields from './StyleFields.vue'
 import IconFields from './IconFields.vue'
@@ -25,44 +25,46 @@ const set = (patch: Partial<ItemStyle>): void => setItemStyle(props.itemKey, pat
 </script>
 
 <template>
-  <div v-if="open" class="scrim" :aria-label="t('shell.edit.closePanel')" @click="open = false" />
-  <section v-if="open" class="sheet" role="dialog" :aria-label="t('shell.edit.title', { name })" data-part="customize-sheet">
-    <div class="head">
-      <h2>{{ t('shell.edit.title', { name }) }}</h2>
-      <button type="button" class="done" @click="open = false">{{ t('shell.edit.done') }}</button>
-    </div>
-    <SegPick v-model="customTab" :options="tabs" :label="t('shell.edit.tabsLabel')" block />
-    <div class="pv">
-      <span class="tile" :style="look.vars" aria-hidden="true">
-        <img v-if="look.img" :src="look.img" alt="" :class="look.fit" :style="{ opacity: look.imgOp }">
-        <Icon v-else :name="icon as IconName" :size="26" />
-      </span>
-      <p>{{ t('shell.edit.previewNote', { kind: kindName }) }}</p>
-    </div>
-    <div class="body">
-      <StyleFields v-if="customTab === 'style'" :value="value" @set="set" />
-      <IconFields v-else-if="customTab === 'icon'" :value="value" :widget="kind === 'widget'" @set="set" />
-      <CssFields v-else :css="value.css" :kind="kindName" @set="(css) => set({ css })" />
-    </div>
-    <div class="foot">
-      <button type="button" class="ghost" @click="resetItem(itemKey)">{{ t('shell.edit.followGlobal') }}</button>
-      <button type="button" class="pill" @click="applyToAll(itemKey)">{{ t('shell.edit.applyAll') }}</button>
-    </div>
-  </section>
+  <OverlayLayer v-if="open">
+    <div class="scrim" :aria-label="t('shell.edit.closePanel')" @click="open = false" />
+    <section class="sheet" role="dialog" aria-modal="true" :aria-label="t('shell.edit.title', { name })" data-part="customize-sheet">
+      <div class="head" data-sheet-handle>
+        <h2>{{ t('shell.edit.title', { name }) }}</h2>
+        <button type="button" class="done" @click="open = false">{{ t('shell.edit.done') }}</button>
+      </div>
+      <SegPick v-model="customTab" :options="tabs" :label="t('shell.edit.tabsLabel')" block />
+      <div class="pv">
+        <span class="tile" :style="look.vars" aria-hidden="true">
+          <img v-if="look.img" :src="look.img" alt="" :class="look.fit" :style="{ opacity: look.imgOp }">
+          <Icon v-else :name="icon as IconName" :size="26" />
+        </span>
+        <p>{{ t('shell.edit.previewNote', { kind: kindName }) }}</p>
+      </div>
+      <div class="body">
+        <StyleFields v-if="customTab === 'style'" :value="value" @set="set" />
+        <IconFields v-else-if="customTab === 'icon'" :value="value" :widget="kind === 'widget'" @set="set" />
+        <CssFields v-else :css="value.css" :kind="kindName" @set="(css) => set({ css })" />
+      </div>
+      <div class="foot">
+        <button type="button" class="ghost" @click="resetItem(itemKey)">{{ t('shell.edit.followGlobal') }}</button>
+        <button type="button" class="pill" @click="applyToAll(itemKey)">{{ t('shell.edit.applyAll') }}</button>
+      </div>
+    </section>
+  </OverlayLayer>
 </template>
 
 <style scoped>
 @layer components {
   .scrim { position: fixed; inset: 0; z-index: 50; background: var(--scrim); }
   .sheet {
-    position: fixed; z-index: 51; left: 8px; right: 8px; bottom: calc(8px + var(--safe-bottom)); height: min(560px, 86%);
+    position: fixed; z-index: 51; left: 8px; right: 8px; bottom: calc(8px + var(--safe-bottom)); height: min(560px, 86%, calc(100% - var(--safe-top) - var(--safe-bottom) - 8px));
     padding: 16px 20px 18px; border-radius: 34px; border: 1px solid var(--glass-border); background: var(--glass-solid); box-shadow: var(--glass-shadow);
     backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%);
     display: flex; flex-direction: column; gap: 12px; text-shadow: none;
   }
-  .head { height: 36px; display: flex; align-items: center; justify-content: space-between; }
+  .head { flex: none; height: 44px; display: flex; align-items: center; justify-content: space-between; }
   h2 { font-size: 16px; font-weight: var(--weight-light); letter-spacing: 2px; }
-  .done { height: 36px; padding: 0 18px; border-radius: 18px; background: var(--pill-bg); color: var(--pill-text); font-size: 13px; font-weight: var(--weight-regular); }
+  .done { flex: none; height: 44px; padding: 0 18px; border-radius: 18px; background: var(--pill-bg); color: var(--pill-text); font-size: 13px; font-weight: var(--weight-regular); }
   .pv { display: flex; align-items: center; gap: 16px; }
   .pv p { flex: 1; font-size: 11.5px; line-height: 1.6; opacity: 0.85; }
   .tile {
@@ -73,7 +75,9 @@ const set = (patch: Partial<ItemStyle>): void => setItemStyle(props.itemKey, pat
   .tile .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .tile .center { width: 60%; height: 60%; object-fit: contain; }
   .body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 12px; }
-  .foot { display: flex; gap: 10px; }
+  .body > :deep(*) { flex-shrink: 0; }
+  @container phone (max-height: 460px) { .pv { display: none; } .sheet { gap: 6px; padding: 6px 12px; } }
+  .foot { flex: none; display: flex; gap: 10px; }
   .ghost, .pill { flex: 1; height: 44px; border-radius: 22px; font-size: 13px; font-weight: var(--weight-regular); }
   .ghost { border: 1px solid var(--glass-border); background: var(--ghost-bg); color: inherit; }
   .pill { background: var(--pill-bg); color: var(--pill-text); box-shadow: var(--pill-glow); }

@@ -1,36 +1,53 @@
-// 長按偵測：按住不動 ms 毫秒就觸發；手指移動、放開、捲動都會取消。觸發後吃掉接下來那一次點擊。
-import { onBeforeUnmount } from 'vue'
+import { onBeforeUnmount, onMounted } from 'vue'
 import { platform } from '@/core/platform'
 
-export function useLongPress(ms: number, onLong: (e: PointerEvent) => void) {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  let start = { x: 0, y: 0 }
+export function useLongPress(onLong: (e: PointerEvent) => void, ms = 500) {
+  const controller = new AbortController()
+  let timer: number | undefined
+  let start: PointerEvent | undefined
   let fired = false
-
-  const cancel = (): void => { clearTimeout(timer); timer = undefined }
-  function onPointerdown(e: PointerEvent): void {
-    if (e.button !== 0) return
-    fired = false
-    start = { x: e.clientX, y: e.clientY }
+  const cancel = () => {
+    clearTimeout(timer)
+    start = undefined
+  }
+  function onPointerdown(e: PointerEvent) {
     cancel()
-    timer = setTimeout(() => {
+    fired = false
+    if (!e.isPrimary || e.button !== 0) return
+    start = e
+    timer = window.setTimeout(() => {
       fired = true
-      platform.vibrate(12)
+      platform.vibrate(35)
       onLong(e)
     }, ms)
   }
-  function onPointermove(e: PointerEvent): void {
-    if (timer && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel()
+  function onPointermove(e: PointerEvent) {
+    if (start && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 12) cancel()
   }
-  function onClickCapture(e: MouseEvent): void {
-    if (!fired) return
+  function onClickCapture(e: MouseEvent) {
+    if (!fired || !e.detail) return
     fired = false
     e.preventDefault()
     e.stopPropagation()
   }
-  function onContextmenu(e: Event): void {
-    if (timer || fired) e.preventDefault()
+  function onContextmenu(e: Event) {
+    if (start || fired) e.preventDefault()
   }
-  onBeforeUnmount(cancel)
-  return { onPointerdown, onPointermove, onPointerup: cancel, onPointercancel: cancel, onScroll: cancel, onClickCapture, onContextmenu }
+  onMounted(() => {
+    const options = { capture: true, signal: controller.signal }
+    window.addEventListener('pointerdown', () => {
+      fired = false
+      cancel()
+    }, options)
+    window.addEventListener('pointermove', onPointermove, options)
+    window.addEventListener('blur', cancel, { signal: controller.signal })
+    for (const event of ['pointerup', 'pointercancel', 'scroll', 'visibilitychange']) {
+      window.addEventListener(event, cancel, options)
+    }
+  })
+  onBeforeUnmount(() => {
+    controller.abort()
+    cancel()
+  })
+  return { onPointerdown, onClickCapture, onContextmenu }
 }

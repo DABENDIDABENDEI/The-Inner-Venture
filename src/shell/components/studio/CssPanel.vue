@@ -36,7 +36,9 @@ function restore(): void {
   <div class="safe"><Icon name="shield" :size="18" /><span>{{ t('shell.studio.safeNote') }}</span></div>
   <BottomSheet v-model:open="editing" :title="t('shell.studio.tabs.css')">
     <textarea v-model="draft" class="editor" spellcheck="false" :aria-label="t('shell.studio.tabs.css')" />
-    <button type="button" class="pill save" @click="save">{{ t('common.save') }}</button>
+    <template #actions>
+      <button type="button" class="pill save" @click="save">{{ t('common.save') }}</button>
+    </template>
   </BottomSheet>
 </template>
 

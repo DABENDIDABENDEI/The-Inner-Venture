@@ -14,11 +14,11 @@ defineProps<{ fill?: boolean }>()
 
 <style scoped>
 @layer components {
-  .stage { height: 100dvh; width: 100%; }
-  .phone { position: relative; height: 100%; width: 100%; overflow: hidden; transform: translateZ(0); }
-  @media (min-width: 600px) {
+  .stage { height: 100%; width: 100%; padding-inline: var(--safe-left) var(--safe-right); }
+  .phone { position: relative; height: 100%; width: 100%; overflow: hidden; transform: translateZ(0); container: phone / size; }
+  @media (min-width: 600px) and (min-height: 500px) {
     .stage:not(.fill) {
-      display: flex; align-items: center; justify-content: center; padding: 24px;
+      display: flex; align-items: center; justify-content: center; padding: 24px max(24px, var(--safe-right)) 24px max(24px, var(--safe-left));
       background: var(--desktop-backdrop, radial-gradient(circle at 30% 20%, #2B3A78 0, #0E1433 60%, #070B22 100%));
     }
     .stage:not(.fill) .phone {

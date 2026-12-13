@@ -29,13 +29,13 @@ const TABS: { id: SmsTab; icon: IconName }[] = [
 @layer features {
   .tabs { position: relative; z-index: 2; height: 46px; flex: none; display: flex; align-items: flex-end; gap: 8px; }
   .tab {
-    position: relative; flex: none; width: 96px; height: 36px; margin-bottom: 6px; border-radius: 18px;
+    position: relative; flex: 0 1 96px; min-width: 0; height: 36px; margin-bottom: 6px; border-radius: 18px;
     display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px;
     border: 1px solid var(--ghost-border); background: var(--round-btn-bg); opacity: 0.88;
   }
   .tab[data-tab='blocked'][data-state='off'] { border-color: rgba(232, 180, 180, 0.45); color: #E8B4B4; }
   .tab[data-state='on'] {
-    width: 104px; height: 46px; margin-bottom: -1px; border-radius: 20px 20px 0 0; border-bottom: 0; opacity: 1;
+    flex-basis: 104px; height: 46px; margin-bottom: -1px; border-radius: 20px 20px 0 0; border-bottom: 0; opacity: 1;
     border-color: var(--sms-line); background: var(--sms-panel); box-shadow: 0 -6px 14px var(--sms-glow-soft);
     font-size: 13.5px; font-weight: var(--weight-regular); color: var(--sms-ink);
   }

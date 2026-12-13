@@ -27,5 +27,6 @@ defineProps<{ motto: string; sub: string; avatarSeed: number; muted?: boolean }>
     background: rgba(200, 215, 255, 0.1); box-shadow: 0 0 0 1px var(--sms-line), 0 0 26px var(--sms-glow);
   }
   .inner { width: 94px; height: 94px; border-radius: 50%; background: rgba(10, 12, 30, 0.55); display: flex; align-items: center; justify-content: center; }
+  @container phone (max-height: 450px) { .ring { width: 64px; height: 64px; } .inner { transform: scale(.58); flex: none; } }
 }
 </style>

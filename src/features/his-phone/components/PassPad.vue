@@ -35,6 +35,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del']
   .dots[data-state='wrong'] { animation: shake 0.35s; }
   .msg { font-size: 11.5px; opacity: 0.8; letter-spacing: 1px; }
   .keys { display: grid; grid-template-columns: repeat(3, 64px); gap: 14px 22px; }
+  @container phone (max-width: 359px) { .keys { column-gap: 12px; } }
   .key {
     width: 64px; height: 64px; border-radius: 50%; font-size: 24px; font-weight: var(--weight-thin); color: inherit;
     border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);

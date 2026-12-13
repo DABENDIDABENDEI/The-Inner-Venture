@@ -76,6 +76,7 @@ const soon = (): void => showToast(t('music.soon'))
   .screen { height: 100%; display: flex; flex-direction: column; padding: calc(max(var(--safe-top), 40px) + 12px) 20px 0; text-shadow: var(--text-shadow); }
   .body { flex: 1; min-height: 0; margin: 4px -20px 0; padding: 0 20px calc(32px + var(--safe-bottom)); overflow-y: auto; scrollbar-width: none; }
   .body::-webkit-scrollbar { display: none; }
+  @container phone (max-height: 520px) { .screen { padding-top: calc(4px + var(--safe-top)); } }
   .head { margin-top: 16px; display: flex; align-items: center; gap: 10px; }
   h2 { font-size: 20px; font-weight: var(--weight-regular); letter-spacing: 2px; }
   .all { height: 30px; padding: 0 12px 0 10px; border: 1px solid var(--ghost-border); border-radius: 15px; background: var(--round-btn-bg); display: flex; align-items: center; gap: 4px; font-size: 12px; color: inherit; }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { AvatarBlob, ChatBubble, Icon, useEscape } from '@/ui'
+import { AvatarBlob, ChatBubble, Icon, OverlayLayer, useEscape } from '@/ui'
 import type { PomoChatLine } from '../types'
 
 const open = defineModel<boolean>('open', { required: true })
@@ -18,16 +18,16 @@ function submit(): void {
 </script>
 
 <template>
-  <Transition name="pop">
-    <div v-if="open" class="layer">
+  <OverlayLayer v-if="open">
+    <div class="layer">
       <button type="button" class="dim" :aria-label="t('common.close')" @click="open = false" />
-      <section class="panel" :aria-label="t('pomodoro.chat.with', { name })">
-        <header class="head">
+      <section role="dialog" aria-modal="true" class="panel" :aria-label="t('pomodoro.chat.with', { name })">
+        <header class="head" data-sheet-handle>
           <AvatarBlob :seed="seed" :size="32" shape="round" />
           <div class="who"><div class="name">{{ name }}</div><div class="status">{{ t('pomodoro.chat.status') }}</div></div>
           <button type="button" class="close" :aria-label="t('pomodoro.chat.close')" @click="open = false"><Icon name="down" /></button>
         </header>
-        <div class="msgs">
+        <div class="msgs" role="log">
           <ChatBubble v-for="m in lines" :key="m.id" :role="m.from === 'me' ? 'user' : 'char'" :meta="m.time">{{ m.text }}</ChatBubble>
         </div>
         <form class="form" @submit.prevent="submit">
@@ -36,7 +36,7 @@ function submit(): void {
         </form>
       </section>
     </div>
-  </Transition>
+  </OverlayLayer>
 </template>
 
 <style scoped>
@@ -47,6 +47,7 @@ function submit(): void {
     position: absolute; left: 14px; right: 14px; bottom: calc(104px + var(--safe-bottom)); height: min(470px, 62%); padding: 14px 14px 12px; border-radius: 30px; display: flex; flex-direction: column; gap: 10px;
     border: 1px solid var(--glass-border); background: var(--glass-solid); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
   }
+  @container phone (max-height: 560px) { .panel { bottom: calc(8px + var(--safe-bottom)); height: calc(100% - var(--safe-top) - var(--safe-bottom) - 16px); } }
   .head { display: flex; align-items: center; gap: 10px; }
   .who { flex: 1; min-width: 0; }
   .name { font-size: 14px; font-weight: var(--weight-regular); }
@@ -57,7 +58,5 @@ function submit(): void {
   .input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--glass-border); background: var(--ghost-bg); outline: none; font-size: 14px; }
   .input::placeholder { color: var(--text-faint); }
   .send { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--pill-bg); color: var(--pill-text); display: flex; align-items: center; justify-content: center; }
-  .pop-enter-active, .pop-leave-active { transition: opacity 0.2s ease; }
-  .pop-enter-from, .pop-leave-to { opacity: 0; }
 }
 </style>

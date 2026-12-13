@@ -5,7 +5,11 @@ import { ToastHost, showToast } from '@/ui'
 import { useI18n } from '@/core/i18n'
 import { fillWindow } from './composables/useAppearance'
 import { useSafeModeGesture } from './composables/useSafeModeGesture'
+import { useViewport } from './composables/useViewport'
+import { useSwipeBack } from './composables/useSwipeBack'
 
+useViewport()
+useSwipeBack()
 const { t } = useI18n()
 useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studio.safeOff')))
 </script>

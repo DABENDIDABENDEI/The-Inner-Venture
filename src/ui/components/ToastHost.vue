@@ -3,7 +3,7 @@ import { toasts } from '../toast'
 </script>
 
 <template>
-  <div class="host" aria-live="polite">
+  <div class="host" data-part="toast-host" aria-live="polite">
     <TransitionGroup name="toast">
       <div v-for="item in toasts" :key="item.id" data-part="toast" :data-state="item.tone" class="toast">{{ item.text }}</div>
     </TransitionGroup>

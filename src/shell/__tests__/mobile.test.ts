@@ -1,0 +1,114 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mount, enableAutoUnmount } from '@vue/test-utils'
+import { h, ref } from 'vue'
+import { useEscape } from '@/ui/composables/useEscape'
+import { useLongPress } from '../composables/useLongPress'
+import { protectedTarget } from '../composables/useSwipeBack'
+import { useViewport } from '../composables/useViewport'
+
+enableAutoUnmount(afterEach)
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+describe('行動版互動', () => {
+  it('鍵盤只縮一次，瀏覽器縮放時保留布局尺寸', () => {
+    vi.useFakeTimers()
+    const vv = Object.assign(new EventTarget(), { height: 844, scale: 1, offsetTop: 0 })
+    vi.stubGlobal('visualViewport', vv)
+    vi.stubGlobal('innerHeight', 844)
+    const wrapper = mount({
+      setup() {
+        useViewport()
+        return () => h('textarea')
+      },
+    }, { attachTo: document.body })
+    const root = document.documentElement
+    const value = (key: string) => root.style.getPropertyValue('--' + key)
+    function resize(height: number, scale = 1) {
+      Object.assign(vv, { height, scale })
+      vv.dispatchEvent(new Event('resize'))
+      vi.advanceTimersByTime(40)
+    }
+    resize(790)
+    expect(value('keyboard-height')).toBe('0px')
+    wrapper.get('textarea').element.focus()
+    resize(420)
+    expect(value('keyboard-height')).toBe('424px')
+    expect(value('app-height')).toBe('420px')
+    resize(210, 2)
+    expect(value('app-height')).toBe('420px')
+    resize(844)
+    expect(value('keyboard-height')).toBe('0px')
+    expect(value('app-height')).toBe('844px')
+    wrapper.unmount()
+    expect(value('app-height')).toBe('')
+  })
+
+  it('Esc 每次只關最上層', () => {
+    const sheet = ref(true)
+    const dialog = ref(false)
+    mount({
+      setup() {
+        useEscape(sheet)
+        useEscape(dialog)
+        return () => null
+      },
+    })
+    dialog.value = true
+    const escape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    escape()
+    expect(dialog.value).toBe(false)
+    expect(sheet.value).toBe(true)
+    escape()
+    expect(sheet.value).toBe(false)
+  })
+
+  it('保護巢狀手勢、編輯欄和橫向捲動', () => {
+    const parent = document.createElement('div')
+    const child = parent.appendChild(document.createElement('span'))
+    expect(protectedTarget(child)).toBe(false)
+    for (const attr of ['data-no-swipe-back', 'data-swipeable', 'data-draggable', 'data-scrollable', 'data-gesture-lock', 'contenteditable']) {
+      parent.setAttribute(attr, '')
+      expect(protectedTarget(child)).toBe(true)
+      parent.removeAttribute(attr)
+    }
+    document.body.appendChild(parent)
+    parent.style.overflowX = 'auto'
+    Object.defineProperty(parent, 'scrollWidth', { value: 500 })
+    expect(protectedTarget(child)).toBe(true)
+    expect(protectedTarget(document.createElement('textarea'))).toBe(true)
+    parent.remove()
+  })
+
+  it('長按在移動、多指、中斷及卸載後取消', () => {
+    vi.useFakeTimers()
+    const fire = vi.fn()
+    const wrapper = mount({
+      setup() {
+        const press = useLongPress(fire)
+        return () => h('button', { onPointerdown: press.onPointerdown })
+      },
+    }, { attachTo: document.body })
+    function down() {
+      wrapper.element.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, button: 0 }))
+    }
+    for (const event of [
+      new PointerEvent('pointermove', { clientX: 13 }), new PointerEvent('pointerdown', { isPrimary: false }),
+      new Event('pointercancel'), new Event('pointerup'), new Event('blur'), new Event('scroll'),
+    ]) {
+      down()
+      window.dispatchEvent(event)
+      vi.advanceTimersByTime(600)
+      expect(fire).not.toHaveBeenCalled()
+    }
+    down()
+    vi.advanceTimersByTime(500)
+    expect(fire).toHaveBeenCalledTimes(1)
+    down()
+    wrapper.unmount()
+    vi.advanceTimersByTime(600)
+    expect(fire).toHaveBeenCalledTimes(1)
+  })
+})

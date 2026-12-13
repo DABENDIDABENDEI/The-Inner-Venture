@@ -69,5 +69,10 @@ const soon = (): void => showToast(t('music.soon'))
     display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: inherit; opacity: 0.85;
   }
   .mini { position: absolute; left: 20px; right: 20px; bottom: calc(16px + var(--safe-bottom)); z-index: 3; }
+  @container phone (max-height: 560px) {
+    .col { overflow-y: auto; overscroll-behavior: contain; }
+    .panel { overflow: visible; flex: none; }
+    .mini { position: relative; inset: auto; margin-top: 4px; }
+  }
 }
 </style>

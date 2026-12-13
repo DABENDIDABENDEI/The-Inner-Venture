@@ -13,7 +13,7 @@ export function usePager(el: Ref<HTMLElement | null>, startIndex: number) {
   function goTo(index: number, smooth = true): void {
     const node = el.value
     if (!node) return
-    node.scrollTo({ left: index * node.clientWidth, behavior: smooth ? 'smooth' : 'instant' })
+    node.scrollTo({ left: index * node.clientWidth, behavior: smooth && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 'smooth' : 'instant' })
   }
 
   onMounted(() => goTo(startIndex, false))

@@ -61,8 +61,10 @@ async function use(id: string): Promise<void> {
         <TextField v-model="form.name" :label="t('persona.fields.name')" />
         <TextField v-model="form.nickname" :label="t('persona.fields.nickname')" :placeholder="t('persona.nickPh')" />
         <TextField v-model="form.bio" multiline :rows="4" :label="t('persona.fields.bio')" />
-        <GlassButton block @click="save">{{ t('common.save') }}</GlassButton>
       </div>
+      <template #actions>
+        <GlassButton block @click="save">{{ t('common.save') }}</GlassButton>
+      </template>
     </BottomSheet>
   </AppScreen>
 </template>

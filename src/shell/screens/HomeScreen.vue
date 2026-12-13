@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 主畫面：三頁左右滑、Dock。長按桌面、App 或組件 1 秒進入編輯模式。
+// 主畫面：三頁左右滑、Dock。長按桌面、App 或組件 800 毫秒進入編輯模式。
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import ClockHeader from '../components/ClockHeader.vue'
@@ -13,6 +13,7 @@ import { MAIN_PAGE_INDEX } from '../layout/homeLayout'
 import { layout, removeItem } from '../layout/layoutStore'
 import { resolveItems } from '../composables/useHomeItems'
 import { usePager } from '../composables/usePager'
+import { inSafeCorner } from '../composables/useSafeModeGesture'
 import { useLongPress } from '../composables/useLongPress'
 import { closeCustom, editState, enterEdit, exitEdit, openCustom, selectedKey } from '../customize/editMode'
 import { desk } from '../customize/store'
@@ -23,7 +24,12 @@ const { active, onScroll } = usePager(pagerEl, MAIN_PAGE_INDEX)
 const pages = computed(() => layout.pages.map((page) => ({ page, items: resolveItems(page.items) })))
 const dock = computed(() => resolveItems(layout.dock))
 const editing = computed(() => editState.value !== 'home')
-const press = useLongPress(1000, () => { if (!editing.value) enterEdit() })
+const press = useLongPress(() => enterEdit(), 800)
+function startPress(e: PointerEvent) {
+  if (editing.value || inSafeCorner(e)) return
+  if (e.target instanceof Element && e.target.closest('input,textarea,[role=slider],[data-gesture-lock]')) return
+  press.onPointerdown(e)
+}
 const adding = ref(false)
 const sheetOpen = computed({ get: () => editState.value === 'custom', set: (v: boolean) => { if (!v) closeCustom() } })
 const current = computed(() => {
@@ -33,20 +39,16 @@ const current = computed(() => {
   return found.kind === 'app' ? { name: t(found.label), icon: found.icon } : { name: t(found.feature.name), icon: found.feature.icon }
 })
 const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap': `${desk.gap}px`, '--icon-size': `${desk.iconSize}px` }))
-function onScrollAll(): void {
-  press.onScroll()
-  onScroll()
-}
 </script>
 
 <template>
   <div
     data-screen="home" class="home" :class="{ nolabels: !desk.labels }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
-    @pointerdown="press.onPointerdown" @pointermove="press.onPointermove" @pointerup="press.onPointerup"
-    @pointercancel="press.onPointercancel" @click.capture="press.onClickCapture" @contextmenu="press.onContextmenu"
+    @pointerdown="startPress"
+    @click.capture="press.onClickCapture" @contextmenu="press.onContextmenu"
   >
     <EditBar v-if="editing" @add="adding = true" @done="exitEdit" />
-    <div ref="pagerEl" class="pager" @scroll.passive="onScrollAll">
+    <div ref="pagerEl" class="pager" data-swipeable @scroll.passive="onScroll">
       <section v-for="{ page, items } in pages" :key="page.id" class="page" :data-page="page.id">
         <ClockHeader :size="page.header === 'big-clock' ? 'big' : 'small'" />
         <HomeGrid
@@ -72,8 +74,12 @@ function onScrollAll(): void {
   .pager { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pager::-webkit-scrollbar { display: none; }
   .page {
-    flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none;
+    min-width: 0; flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none;
     padding: calc(max(var(--safe-top), 44px) + 12px) 20px 12px;
+  }
+  @container phone (max-height: 460px) {
+    .page { padding-top: calc(12px + var(--safe-top)); }
+    .foot { gap: 4px; padding-bottom: calc(6px + var(--safe-bottom)); }
   }
   .grid { margin-top: 18px; }
   .grid.tight { margin-top: 14px; }

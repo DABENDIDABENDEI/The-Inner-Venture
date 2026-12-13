@@ -35,7 +35,7 @@ const tilt = computed(() => ((props.index ?? 0) % 2 ? 'odd' : 'even'))
 @layer components {
   .app { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-decoration: none; font-size: 11px; font-weight: var(--weight-regular); line-height: 1.5; }
   .tile {
-    position: relative; width: var(--icon-size, 56px); height: var(--icon-size, 56px); border-radius: var(--it-radius, var(--radius-icon));
+    position: relative; width: min(100%, var(--icon-size, 56px)); aspect-ratio: 1; border-radius: var(--it-radius, var(--radius-icon));
     display: flex; align-items: center; justify-content: center; color: var(--it-color, inherit);
     border: var(--it-bw, 1px) solid var(--it-bc, var(--glass-border)); background: var(--it-bg, var(--icon-bg)); box-shadow: var(--it-shadow, var(--icon-shadow));
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform 0.15s ease;
@@ -44,7 +44,7 @@ const tilt = computed(() => ((props.index ?? 0) % 2 ? 'odd' : 'even'))
   .img { border-radius: inherit; }
   .img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .img.center { width: 60%; height: 60%; object-fit: contain; }
-  .label { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .label { max-width: min(100%, 76px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .even { animation: wiggle-a 0.5s ease-in-out infinite alternate; }
   .odd { animation: wiggle-b 0.5s ease-in-out infinite alternate; }
   [data-state='selected'] .tile { outline: 1.5px dashed rgba(232, 241, 242, 0.85); outline-offset: 5px; }

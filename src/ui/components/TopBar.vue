@@ -10,7 +10,7 @@ const { t } = useI18n()
 
 <template>
   <header data-part="top-bar" class="bar">
-    <GlassButton variant="round" :aria-label="backLabel ?? t('common.back')" @click="emit('back')">
+    <GlassButton data-back variant="round" :aria-label="backLabel ?? t('common.back')" @click="emit('back')">
       <Icon name="back" />
     </GlassButton>
     <h1 class="title">{{ title }}</h1>

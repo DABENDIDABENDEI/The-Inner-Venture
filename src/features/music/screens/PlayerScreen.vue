@@ -49,15 +49,15 @@ const soon = (): void => showToast(t('music.soon'))
 
 <style scoped>
 @layer features {
-  .col { height: 100%; display: flex; flex-direction: column; }
+  .col { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; }
   .stage { position: relative; height: 216px; flex: none; display: flex; align-items: center; justify-content: center; }
-  .ghost-time { position: absolute; left: -10px; top: 18px; font-size: 120px; font-weight: var(--weight-thin); line-height: 1; color: rgba(200, 215, 255, 0.18); filter: blur(4px); text-shadow: none; pointer-events: none; }
+  .ghost-time { position: absolute; left: -10px; top: 18px; font-size: min(120px, 28cqw); font-weight: var(--weight-thin); line-height: 1; color: rgba(200, 215, 255, 0.18); filter: blur(4px); text-shadow: none; pointer-events: none; }
   .spin :deep(.art) { animation: spin 20s linear infinite; }
   .meta { margin-top: 12px; display: flex; align-items: center; gap: 4px; flex: none; }
   .txt { flex: 1; min-width: 0; }
   .title { font-size: 21px; font-weight: var(--weight-regular); letter-spacing: 2px; line-height: 1.3; }
   .sub { font-size: 12px; opacity: 0.78; }
-  .ly { margin-top: 12px; }
+  .ly { min-height: 110px; margin-top: 12px; }
   .pg { margin-top: 14px; flex: none; }
   .ctl { margin-top: 6px; flex: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
