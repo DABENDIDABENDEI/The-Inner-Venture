@@ -1,0 +1,114 @@
+# 新增一個功能
+
+以「空間」（`src/features/space/`）為例。
+
+## 1. 資料夾
+
+```
+src/features/space/
+  index.ts            manifest（必要）
+  types.ts            這個功能的型別
+  data/repo.ts        資料介面
+  data/mock.ts        假資料（export default 一個 repo）
+  locales/zh-CN.json  簡體文字（手寫）
+  locales/zh-TW.json  繁體文字（npm run i18n:tw 產生）
+  screens/            畫面，一個畫面一個檔案
+  components/         只有這個功能用的元件
+  composables/        這個功能的組合式函式
+  logic/              純函式（好測試）
+  __tests__/          單元測試
+```
+
+功能 id 只能用小寫英數和連字號（`his-phone`），資料夾名稱和 id 一樣。
+
+## 2. manifest
+
+```ts
+import { defineFeature } from '@/core/feature'
+
+export default defineFeature({
+  id: 'space',
+  name: 'space.name',             // 語言檔 key
+  icon: 'star',                   // src/ui/icons/paths.ts 裡的名稱
+  locales: {
+    'zh-CN': () => import('./locales/zh-CN.json'),
+    'zh-TW': () => import('./locales/zh-TW.json'),
+  },
+  screens: {
+    home: () => import('./screens/FeedScreen.vue'),
+    post: () => import('./screens/PostScreen.vue'),
+  },
+  homeIcon: { screen: 'home' },   // 主畫面圖示點下去開哪個畫面
+  data: { mock: () => import('./data/mock') },
+  tables: [{ name: 'space_posts', version: 1, backup: 'small', sync: true }],
+})
+```
+
+其他可選欄位：
+
+- `widgets`：桌面組件。`{ id, size: '2x2' | '4x1' | '4x2' | '4x4', component }`
+- `requires`：依賴的功能 id。
+- `settings`：功能自己的設定頁。
+- `links`：和其他功能的連動（使用者可以在設定裡開關）。
+- `tools`：給 AI 用的工具。
+- `chat`：對話的「＋」選單、卡片、提示詞片段、回覆標籤。
+- `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
+
+每個資料表都**必須**寫 `backup` 和 `sync`，`tests/registry.test.ts` 會檢查。
+
+## 3. 註冊
+
+`src/features/registry.ts` 加兩行：
+
+```ts
+import space from './space'
+// …
+export const FEATURES = [ /* … */, space ]
+```
+
+拿掉一個功能 = 刪掉這兩行和資料夾。主畫面排版指到不存在的功能時會自動略過。
+
+## 4. 畫面
+
+```vue
+<script setup lang="ts">
+import { useI18n } from '@/core/i18n'
+import { useRepoQuery } from '@/core/feature'
+import { AppScreen, AsyncBlock } from '@/ui'
+import type { SpaceRepo } from '../data/repo'
+
+const { t } = useI18n()
+const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) => r.feed())
+</script>
+
+<template>
+  <AppScreen screen="space" feature="space" :title="t('space.title')" back-to="/">
+    <AsyncBlock :loading="loading" :error="error" @retry="reload">
+      <!-- … -->
+    </AsyncBlock>
+  </AppScreen>
+</template>
+
+<style scoped>
+@layer features {
+  /* 只用主題變數（var(--glass-bg)、var(--accent)……），不要寫死顏色 */
+}
+</style>
+```
+
+- 畫面網址是 `/app/<功能 id>/<畫面>`，參數放 query：`featureRoute('space', 'post', { id })`。
+- `AppScreen` 會加上 `data-screen`、`data-feature`，使用者的美化 CSS 靠這些選到你的畫面。
+- 樣式一定包在 `@layer features { }` 裡，不能用 `!important`。
+- 共用元件從 `@/ui` 拿；需要新的共用元件時加在 `src/ui/components/` 並從 `src/ui/index.ts` 匯出。
+
+## 5. 主畫面
+
+預設排版在 `src/shell/layout/homeLayout.ts`。使用者在編輯模式改過的排版會覆蓋預設值；新功能也可以從編輯模式的「＋」加進桌面。
+
+## 6. 截圖和檢查
+
+1. 在 `scripts/screens.json` 加上畫面網址。
+2. 跑截圖，亮色和暗色都要看。
+3. `npm run i18n:tw`，檢查繁體用詞。
+4. `npm run lint`、`npm test` 都要過才能 commit。
+5. 在 [features.md](features.md) 補上這個功能。
