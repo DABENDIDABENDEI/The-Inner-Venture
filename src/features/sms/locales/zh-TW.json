@@ -1,0 +1,50 @@
+{
+  "name": "短信",
+  "title": "短信",
+  "more": "更多選項",
+  "compose": "寫新短信",
+  "tabsLabel": "短信分類",
+  "tabs": {
+    "all": "全部",
+    "unread": "未讀",
+    "blocked": "已拉黑"
+  },
+  "blockedMotto": "out of sight, out of mind",
+  "subUnread": "{n} 則未讀 · {people} 位角色在等你回覆",
+  "subRead": "短信都看完了",
+  "subBlocked": "已拉黑 {n} 位角色",
+  "noteUnread": "按時間排序，最新的在最上面。點開對話就會自動標為已讀。",
+  "noteBlocked": "被拉黑的角色不會再出現在全部和未讀裡，發來的短信會靜靜攔在這裡，不會通知你。目前 {n} 位。",
+  "floatUnread": "則未讀，看看誰在找你",
+  "markAll": "全部標為已讀",
+  "unblock": "解除封鎖",
+  "blockedAt": "{date} 拉黑",
+  "unreadAria": "{n} 則未讀",
+  "allRead": "都看完了",
+  "allReadWhisper": "nothing left unread",
+  "day": {
+    "today": "今天",
+    "yesterday": "昨天",
+    "weekday": "週{w}",
+    "date": ""
+  },
+  "weekdays": {
+    "0": "日",
+    "1": "一",
+    "2": "二",
+    "3": "三",
+    "4": "四",
+    "5": "五",
+    "6": "六"
+  },
+  "widget": {
+    "title": "未讀短信",
+    "count": "{n} unread",
+    "empty": "沒有新短信"
+  },
+  "thread": {
+    "placeholder": "發短信…",
+    "send": "傳送",
+    "read": "已讀"
+  }
+}

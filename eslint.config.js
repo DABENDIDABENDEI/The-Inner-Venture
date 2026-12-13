@@ -54,6 +54,8 @@ export default tseslint.config(
       'vue/max-attributes-per-line': 'off',
       'vue/singleline-html-element-content-newline': 'off',
       'vue/html-self-closing': 'off',
+      // 聊天氣泡用 pre-wrap，標籤內換行會變成多出來的空白。
+      'vue/multiline-html-element-content-newline': 'off',
       'import-x/no-cycle': 'error',
       'import-x/no-restricted-paths': ['error', { zones: [...layerZones, ...featureZones] }],
       'no-restricted-imports': ['error', {

@@ -35,5 +35,21 @@
   {
     "name": "calendar-day",
     "hash": "/app/calendar/day"
+  },
+  {
+    "name": "sms",
+    "hash": "/app/sms/home"
+  },
+  {
+    "name": "sms-unread",
+    "hash": "/app/sms/home?tab=unread"
+  },
+  {
+    "name": "sms-blocked",
+    "hash": "/app/sms/home?tab=blocked"
+  },
+  {
+    "name": "sms-thread",
+    "hash": "/app/sms/thread?id=dog"
   }
 ]
