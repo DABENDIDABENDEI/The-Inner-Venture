@@ -1,0 +1,60 @@
+<script setup lang="ts">
+// 「一起聽」浮出卡：兩個人的頭像連在一起、這次聽了多久、邊聽邊聊。
+import { useI18n } from '@/core/i18n'
+import { featureRoute } from '@/core/feature'
+import { Icon, useEscape } from '@/ui'
+import IconBtn from './IconBtn.vue'
+import type { Together } from '../types'
+import { coverOf } from '../logic/covers'
+import { mmss } from '../logic/text'
+const open = defineModel<boolean>('open', { required: true })
+defineProps<{ info: Together; title: string; seconds: number }>()
+const emit = defineEmits<{ invite: [] }>()
+const { t } = useI18n()
+useEscape(open)
+</script>
+
+<template>
+  <div v-if="open" class="scrim" aria-hidden="true" @click="open = false" />
+  <section v-if="open" class="card" role="dialog" :aria-label="t('music.together.label', { title })" data-part="together">
+    <div class="top">
+      <IconBtn icon="users" :label="t('music.together.invite')" @click="emit('invite')" />
+      <span class="ttl">{{ t('music.together.label', { title }) }}</span>
+      <IconBtn icon="close" :label="t('common.close')" @click="open = false" />
+    </div>
+    <div class="pair">
+      <span class="ava" :style="{ background: coverOf(info.myCover) }" />
+      <span class="link" aria-hidden="true"><i /><Icon name="link" :size="18" /><i /></span>
+      <span class="ava" :style="{ background: coverOf(info.partnerCover) }" />
+    </div>
+    <div class="names"><span>{{ info.me }}</span><span>{{ info.partner }}</span></div>
+    <div class="clock" :aria-label="t('music.together.session')">{{ mmss(seconds) }}</div>
+    <span class="sum">{{ t('music.together.minutes', { n: info.minutes }) }}</span>
+    <RouterLink class="chat" :to="featureRoute('chat')"><Icon name="chat" :size="16" />{{ t('music.together.chat') }}</RouterLink>
+  </section>
+</template>
+
+<style scoped>
+@layer features {
+  .scrim { position: absolute; inset: 0; z-index: 4; background: var(--scrim); }
+  .card {
+    position: absolute; z-index: 5; left: 20px; right: 20px; top: 250px; padding: 16px 18px 18px; border-radius: 28px;
+    border: 1px solid var(--glass-border); background: var(--glass-solid); box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .ttl { font-size: 14px; font-weight: var(--weight-regular); letter-spacing: 1px; }
+  .pair { display: flex; align-items: center; gap: 14px; }
+  .ava { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(232, 241, 242, 0.7); box-shadow: 0 0 14px rgba(160, 185, 255, 0.7); }
+  .link { display: flex; align-items: center; gap: 4px; color: var(--accent); }
+  .link i { width: 18px; height: 1px; background: rgba(255, 198, 221, 0.6); }
+  .names { width: 220px; display: flex; justify-content: space-between; font-size: 11.5px; opacity: 0.85; }
+  .clock { height: 30px; padding: 0 22px; border-radius: 15px; background: rgba(6, 10, 32, 0.6); border: 1px solid rgba(200, 215, 255, 0.35); font-size: 15px; line-height: 30px; letter-spacing: 2px; color: #E8F1F2; }
+  .sum { font-size: 11.5px; opacity: 0.8; }
+  .chat {
+    height: 40px; padding: 0 18px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-size: 13px; text-decoration: none;
+    background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); font-weight: var(--weight-regular);
+  }
+}
+</style>

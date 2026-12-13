@@ -1,0 +1,45 @@
+<script setup lang="ts">
+// 搜尋頁頂端：回桌面、搜尋框、我的音樂（頭像）。
+import { useI18n } from '@/core/i18n'
+import { featureRoute } from '@/core/feature'
+import { Icon } from '@/ui'
+import { coverOf } from '../logic/covers'
+const query = defineModel<string>({ required: true })
+defineProps<{ avatar: number }>()
+const { t } = useI18n()
+</script>
+
+<template>
+  <div class="bar" data-part="search-bar">
+    <RouterLink class="round" to="/" :aria-label="t('music.backHome')"><Icon name="back" :size="20" /></RouterLink>
+    <label class="field">
+      <Icon name="search" :size="18" />
+      <input v-model="query" type="search" enterkeyhint="search" :aria-label="t('music.search')" :placeholder="t('music.searchPlaceholder')">
+      <button v-if="query" type="button" class="clear" :aria-label="t('music.clear')" @click="query = ''"><Icon name="close" :size="16" /></button>
+    </label>
+    <RouterLink class="round me" :to="featureRoute('music', 'library')" :aria-label="t('music.library.title')">
+      <span class="ava" :style="{ background: coverOf(avatar) }" />
+    </RouterLink>
+  </div>
+</template>
+
+<style scoped>
+@layer features {
+  .bar { display: flex; align-items: center; gap: 10px; height: 44px; flex: none; }
+  .round {
+    width: 44px; height: 44px; flex: none; border-radius: 22px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: 0 0 10px var(--hairline); color: inherit;
+  }
+  .me { padding: 2px; }
+  .ava { width: 100%; height: 100%; border-radius: 50%; }
+  .field {
+    flex: 1; min-width: 0; height: 44px; padding: 0 8px 0 14px; border-radius: 22px; display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  }
+  input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; outline: none; text-shadow: inherit; }
+  input::placeholder { color: var(--text-faint); }
+  input::-webkit-search-cancel-button { display: none; }
+  .clear { width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center; opacity: 0.8; }
+}
+</style>

@@ -3,9 +3,11 @@ import type { FeatureManifest } from '@/core/feature'
 import calendar from './calendar'
 import sms from './sms'
 import pomodoro from './pomodoro'
+import music from './music'
 
 export const FEATURES: FeatureManifest[] = [
   calendar,
   sms,
   pomodoro,
+  music,
 ]

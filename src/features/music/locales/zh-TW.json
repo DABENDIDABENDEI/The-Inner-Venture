@@ -1,0 +1,99 @@
+{
+  "name": "音樂",
+  "backHome": "返回桌面",
+  "search": "搜尋音樂",
+  "searchPlaceholder": "歌名、歌手、歌詞",
+  "clear": "清除",
+  "cats": {
+    "label": "搜尋分類",
+    "all": "綜合",
+    "songs": "歌曲",
+    "playlists": "歌單",
+    "albums": "專輯",
+    "artists": "歌手",
+    "together": "一起聽"
+  },
+  "artist": {
+    "kicker": "歌手",
+    "meta": "歌曲 {songs} · 專輯 {albums} · 收藏過 {faved} 首",
+    "play": "播放{name}的熱門歌曲"
+  },
+  "song": {
+    "withAlbum": "{artist} · 專輯《{album}》",
+    "play": "播放 {title}"
+  },
+  "tag": {
+    "original": "原唱",
+    "live": "現場",
+    "backing": "伴奏"
+  },
+  "singles": "單曲",
+  "all": "全部",
+  "playAll": "播放全部",
+  "expandAll": "全部展開",
+  "related": "相關搜尋",
+  "artistChip": "歌手：{name}",
+  "recent": "最近搜尋",
+  "noResult": "沒有找到相關的歌",
+  "noResultWhisper": "the sea is quiet tonight",
+  "soon": "這個功能還在做",
+  "fav": "收藏",
+  "unfav": "取消收藏",
+  "addTo": "加入收藏夾",
+  "more": "更多",
+  "moreOf": "{name} 更多選項",
+  "share": "分享",
+  "repeat": "循環播放",
+  "shuffle": "隨機播放",
+  "prev": "上一首",
+  "next": "下一首",
+  "play": "播放",
+  "pause": "暫停",
+  "queue": "播放清單",
+  "progress": "播放進度",
+  "nowPlaying": "正在播放",
+  "lyrics": "歌詞",
+  "inCollection": "收在「{name}」",
+  "library": {
+    "title": "我的音樂",
+    "profile": "個人資料",
+    "stats": "收藏 {fav} 首 · 一起聽 {minutes} 分鐘",
+    "tabs": {
+      "favs": "收藏",
+      "playlists": "歌單",
+      "recent": "最近"
+    },
+    "count": "{n} 首",
+    "new": "新建收藏夾"
+  },
+  "collection": {
+    "title": "收藏夾",
+    "kicker": "收藏夾",
+    "settings": "收藏夾設定",
+    "meta": "{n} 首 · {minutes} 分鐘 · 建立於 {created}",
+    "songs": "收藏的歌 · {n}",
+    "order": "依加入時間"
+  },
+  "player": {
+    "title": "正在播放",
+    "comments": "評論",
+    "together": "一起聽"
+  },
+  "together": {
+    "label": "正在一起聽 · {title}",
+    "invite": "邀請朋友",
+    "session": "這次一起聽的時間",
+    "minutes": "已經一起聽了 {n} 分鐘",
+    "chat": "邊聽邊聊"
+  },
+  "mini": {
+    "label": "迷你播放器",
+    "expand": "展開播放器：{title}",
+    "collapse": "收起播放器",
+    "openPlayer": "開啟完整播放頁"
+  },
+  "widget": {
+    "label": "音樂",
+    "position": "{name} · 第 {i} 首 / 共 {n} 首"
+  }
+}

@@ -55,5 +55,25 @@
   {
     "name": "pomodoro",
     "hash": "/app/pomodoro/home"
+  },
+  {
+    "name": "music",
+    "hash": "/app/music/home?q=水底"
+  },
+  {
+    "name": "music-library",
+    "hash": "/app/music/library"
+  },
+  {
+    "name": "music-collection",
+    "hash": "/app/music/collection?id=c1"
+  },
+  {
+    "name": "music-player",
+    "hash": "/app/music/player"
+  },
+  {
+    "name": "music-together",
+    "hash": "/app/music/player?together=1"
   }
 ]
