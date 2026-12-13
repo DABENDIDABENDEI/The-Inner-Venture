@@ -1,0 +1,15 @@
+{
+  "name": "使用者",
+  "title": "使用者",
+  "whisper": "who are you in this story",
+  "new": "新身份",
+  "edit": "编辑",
+  "use": "使用这个身份",
+  "active": "目前使用",
+  "switched": "已切换身份",
+  "needName": "先填名字",
+  "calledAs": "他叫你「{name}」",
+  "changeColor": "点头像换颜色",
+  "nickPh": "他平常怎么叫你",
+  "fields": { "name": "名字", "nickname": "称呼", "bio": "关于你" }
+}

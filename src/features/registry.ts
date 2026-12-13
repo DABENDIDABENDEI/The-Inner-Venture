@@ -8,6 +8,10 @@ import photoWall from './photo-wall'
 import notes from './notes'
 import games from './games'
 import chat from './chat'
+import character from './character'
+import persona from './persona'
+import worldbook from './worldbook'
+import prompts from './prompts'
 
 export const FEATURES: FeatureManifest[] = [
   calendar,
@@ -18,4 +22,8 @@ export const FEATURES: FeatureManifest[] = [
   notes,
   games,
   chat,
+  character,
+  persona,
+  worldbook,
+  prompts,
 ]

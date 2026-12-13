@@ -108,5 +108,29 @@
   {
     "name": "chat-room",
     "hash": "/app/chat/room?id=him"
+  },
+  {
+    "name": "character",
+    "hash": "/app/character/home"
+  },
+  {
+    "name": "character-edit",
+    "hash": "/app/character/edit?id=c1"
+  },
+  {
+    "name": "persona",
+    "hash": "/app/persona/home"
+  },
+  {
+    "name": "worldbook",
+    "hash": "/app/worldbook/home"
+  },
+  {
+    "name": "worldbook-book",
+    "hash": "/app/worldbook/book?id=b1"
+  },
+  {
+    "name": "prompts",
+    "hash": "/app/prompts/home"
   }
 ]

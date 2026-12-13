@@ -1,0 +1,20 @@
+{
+  "name": "寫卡",
+  "title": "寫卡",
+  "whisper": "who will you meet tonight",
+  "empty": "還沒有角色卡，寫一張吧",
+  "new": "新角色卡",
+  "remove": "刪除這張卡",
+  "removeConfirm": "確定要刪除「{name}」嗎？",
+  "changeColor": "點頭像換顏色",
+  "needName": "先給他取個名字",
+  "tagsPh": "用逗號分開，例如：溫柔、夜貓子",
+  "fields": {
+    "name": "名字",
+    "tagline": "一句話介紹",
+    "tags": "標籤",
+    "personality": "性格",
+    "scenario": "場景",
+    "greeting": "開場白"
+  }
+}

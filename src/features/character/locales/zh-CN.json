@@ -1,0 +1,13 @@
+{
+  "name": "写卡",
+  "title": "写卡",
+  "whisper": "who will you meet tonight",
+  "empty": "还没有角色卡，写一张吧",
+  "new": "新角色卡",
+  "remove": "删除这张卡",
+  "removeConfirm": "确定要删除「{name}」吗？",
+  "changeColor": "点头像换颜色",
+  "needName": "先给他取个名字",
+  "tagsPh": "用逗号分开，例如：温柔、夜猫子",
+  "fields": { "name": "名字", "tagline": "一句话介绍", "tags": "标签", "personality": "性格", "scenario": "场景", "greeting": "开场白" }
+}

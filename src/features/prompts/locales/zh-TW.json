@@ -1,0 +1,21 @@
+{
+  "name": "提示詞",
+  "title": "提示詞",
+  "presets": "提示片語",
+  "up": "把「{name}」往上移",
+  "down": "把「{name}」往下移",
+  "blockOn": "使用「{name}」",
+  "roles": {
+    "system": "系統",
+    "user": "使用者",
+    "assistant": "回覆"
+  },
+  "preview": "組好的樣子",
+  "tokens": "約 {n} tokens",
+  "saved": "已儲存",
+  "varsHint": "可以用 {'{{'}char{'}}'}、{'{{'}user{'}}'}、{'{{'}worldbook{'}}'} 這些變數，聊天時會換成真的內容。",
+  "fields": {
+    "title": "名稱",
+    "text": "內容"
+  }
+}

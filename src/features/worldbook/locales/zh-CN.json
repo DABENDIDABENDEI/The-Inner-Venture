@@ -1,0 +1,17 @@
+{
+  "name": "世界书",
+  "title": "世界书",
+  "whisper": "the world you two live in",
+  "count": "{n} 个条目",
+  "bookOn": "使用「{name}」",
+  "entryOn": "使用条目「{name}」",
+  "noEntries": "这本书还是空的",
+  "newEntry": "新条目",
+  "editEntry": "编辑条目",
+  "removeEntry": "删除",
+  "untitled": "没有标题",
+  "alwaysTag": "常驻",
+  "alwaysHint": "不用提到关键字，也会一直带进聊天",
+  "keysPh": "聊天提到这些字时会带入，用逗号分开",
+  "fields": { "title": "标题", "keys": "关键字", "content": "内容", "always": "常驻" }
+}

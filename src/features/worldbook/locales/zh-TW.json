@@ -1,0 +1,22 @@
+{
+  "name": "世界書",
+  "title": "世界書",
+  "whisper": "the world you two live in",
+  "count": "{n} 個條目",
+  "bookOn": "使用「{name}」",
+  "entryOn": "使用條目「{name}」",
+  "noEntries": "這本書還是空的",
+  "newEntry": "新條目",
+  "editEntry": "編輯條目",
+  "removeEntry": "刪除",
+  "untitled": "沒有標題",
+  "alwaysTag": "常駐",
+  "alwaysHint": "不用提到關鍵字，也會一直帶進聊天",
+  "keysPh": "聊天提到這些字時會帶入，用逗號分開",
+  "fields": {
+    "title": "標題",
+    "keys": "關鍵字",
+    "content": "內容",
+    "always": "常駐"
+  }
+}
