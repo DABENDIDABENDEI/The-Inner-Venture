@@ -1,0 +1,53 @@
+<script setup lang="ts">
+import { useI18n } from '@/core/i18n'
+import { useRepoQuery, featureRoute } from '@/core/feature'
+import { GlassCard } from '@/ui'
+import type { PomodoroRepo } from '../data/repo'
+import type { PomoToday } from '../types'
+
+const { t } = useI18n()
+const { data } = useRepoQuery<PomodoroRepo, PomoToday>('pomodoro', (r) => r.getToday())
+const C = 2 * Math.PI * 45
+</script>
+
+<template>
+  <GlassCard class="w" :aria-label="t('pomodoro.widget.label')" pad="18px">
+    <div class="ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="45" class="track" />
+        <circle cx="50" cy="50" r="45" class="glow" transform="rotate(-90 50 50)" :stroke-dasharray="`${C * 0.75} ${C}`" />
+        <circle cx="50" cy="50" r="45" class="arc" transform="rotate(-90 50 50)" :stroke-dasharray="`${C * 0.75} ${C}`" />
+      </svg>
+      <span class="time">25:00</span>
+      <span class="serif unit">{{ t('pomodoro.widget.minutes') }}</span>
+    </div>
+    <div class="side">
+      <div class="title">{{ t('pomodoro.widget.label') }}</div>
+      <div v-if="data" class="sub">{{ t('pomodoro.widget.today', { done: data.done, minutes: data.minutes }) }}</div>
+      <div class="btns">
+        <RouterLink class="pill" :to="featureRoute('pomodoro', 'home')">{{ t('pomodoro.widget.start') }}</RouterLink>
+        <RouterLink class="ghost" :to="featureRoute('pomodoro', 'home')">{{ t('pomodoro.widget.rest', { n: 5 }) }}</RouterLink>
+      </div>
+    </div>
+  </GlassCard>
+</template>
+
+<style scoped>
+@layer features {
+  .w { display: flex; align-items: center; gap: 18px; }
+  .ring { position: relative; width: 124px; height: 124px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+  .track { stroke: var(--track); stroke-width: 1.2; }
+  .glow { stroke: #FFFFFF; stroke-width: 3; opacity: 0.5; filter: blur(2px); }
+  .arc { stroke: #FFFFFF; stroke-width: 1.2; }
+  .time { position: relative; font-size: 28px; font-weight: var(--weight-thin); line-height: 1.1; text-shadow: 0 0 14px rgba(255, 255, 255, 0.6); }
+  .unit { position: relative; font-size: 13px; opacity: 0.85; }
+  .side { flex: 1; min-width: 0; }
+  .title { font-size: 16px; letter-spacing: 2px; }
+  .sub { font-size: 11.5px; opacity: 0.85; }
+  .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .pill, .ghost { height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: var(--weight-regular); color: inherit; text-decoration: none; }
+  .pill { background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); }
+  .ghost { border: 1px solid var(--ghost-border); background: var(--ghost-bg); }
+}
+</style>

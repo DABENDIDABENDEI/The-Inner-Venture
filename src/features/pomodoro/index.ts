@@ -1,0 +1,18 @@
+import { defineFeature } from '@/core/feature'
+
+export default defineFeature({
+  id: 'pomodoro',
+  name: 'pomodoro.name',
+  icon: 'timer',
+  locales: {
+    'zh-CN': () => import('./locales/zh-CN.json'),
+    'zh-TW': () => import('./locales/zh-TW.json'),
+  },
+  screens: { home: () => import('./screens/FocusScreen.vue') },
+  homeIcon: { screen: 'home' },
+  widgets: [{ id: 'timer', size: '4x2', component: () => import('./widgets/TimerWidget.vue') }],
+  data: { mock: () => import('./data/mock') },
+  tables: [{ name: 'pomodoro_sessions', version: 1, backup: 'small', sync: true }],
+  ai: { slots: ['pomodoro-chat'] },
+  emits: ['pomodoro:finished'],
+})

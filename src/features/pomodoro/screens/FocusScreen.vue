@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from '@/core/i18n'
+import { AppScreen, AsyncBlock, GlassButton, Icon, ThemeFlipButton } from '@/ui'
+import CompanionBar from '../components/CompanionBar.vue'
+import FocusRing from '../components/FocusRing.vue'
+import PeekLines from '../components/PeekLines.vue'
+import ControlDock from '../components/ControlDock.vue'
+import ChatPanel from '../components/ChatPanel.vue'
+import { usePomodoro } from '../composables/usePomodoro'
+import { formatTogether } from '../logic/clock'
+
+const { t } = useI18n()
+const { session, chat, loading, error, reload, noiseOn, chatOpen, openChat, swapped, timer, send, theirLines, unread } = usePomodoro()
+const seeds = computed(() => {
+  const a = session.value?.self.avatarSeed ?? 0
+  const b = session.value?.companion.avatarSeed ?? 0
+  return swapped.value ? [b, a] : [a, b]
+})
+</script>
+
+<template>
+  <AppScreen screen="pomodoro" feature="pomodoro" :title="t('pomodoro.title')" :scroll="false">
+    <template #end>
+      <div class="ends">
+        <ThemeFlipButton />
+        <GlassButton variant="round" :aria-label="t('pomodoro.history')"><Icon name="checklist" /></GlassButton>
+      </div>
+    </template>
+    <AsyncBlock :loading="loading" :error="error" @retry="reload">
+      <div v-if="session" class="col">
+        <CompanionBar
+          :name="session.companion.name" :together="formatTogether(session.togetherMinutes)"
+          :left-seed="seeds[0]" :right-seed="seeds[1]" @swap="swapped = !swapped"
+        />
+        <FocusRing
+          :left="timer.left.value" :total="timer.total.value" :running="timer.running.value"
+          :round="session.round" :task="session.task" :noise="noiseOn ? t(`pomodoro.noise.${session.noise}`) : undefined"
+        />
+        <PeekLines :lines="theirLines" :seed="session.companion.avatarSeed" :unread="unread" @open="openChat" />
+        <ControlDock
+          :running="timer.running.value" :noise-on="noiseOn" :unread="unread"
+          @noise="noiseOn = !noiseOn" @reset="timer.reset()" @toggle="timer.toggle()" @chat="openChat"
+        />
+      </div>
+    </AsyncBlock>
+    <ChatPanel v-if="session" v-model:open="chatOpen" :lines="chat" :name="session.companion.name" :seed="session.companion.avatarSeed" @send="send" />
+  </AppScreen>
+</template>
+
+<style scoped>
+@layer features {
+  .ends { display: flex; gap: 8px; }
+  .col { height: 100%; display: flex; flex-direction: column; }
+}
+</style>

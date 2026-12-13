@@ -1,0 +1,34 @@
+{
+  "name": "番茄钟",
+  "title": "番茄钟",
+  "history": "专注记录",
+  "together": "和{name}一起专注了",
+  "swap": "交换位置",
+  "remaining": "剩余 {time}",
+  "modeRunning": "专注中 · 第 {n} 轮",
+  "modePaused": "已暂停 · 第 {n} 轮",
+  "noise": { "rain": "雨声", "waves": "海浪", "fire": "炉火" },
+  "controls": "计时控制",
+  "whiteNoise": "白噪音",
+  "reset": "重新计时",
+  "pause": "暂停",
+  "resume": "继续",
+  "finish": "结束并记到今日计划",
+  "chatOpen": "聊天，{n} 条新消息",
+  "peekOpen": "打开聊天，{n} 条新消息",
+  "chat": {
+    "with": "和{name}聊天",
+    "status": "陪你专注中 · 看得到你的倒数",
+    "close": "收起聊天",
+    "placeholder": "专注中也可以回他一句…",
+    "reply": "回复{name}",
+    "send": "发送"
+  },
+  "widget": {
+    "label": "番茄钟",
+    "minutes": "minutes",
+    "today": "今日已完成 {done} 个 · {minutes} 分钟",
+    "start": "开始专注",
+    "rest": "休息 {n} 分钟"
+  }
+}

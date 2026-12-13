@@ -1,0 +1,56 @@
+<script setup lang="ts">
+// 發光進度環：外圈刻度、內圈倒數弧、中間玻璃圓盤顯示剩餘時間、模式、任務、白噪音。
+import { computed } from 'vue'
+import { useI18n } from '@/core/i18n'
+import { Icon } from '@/ui'
+import { buildTicks, mmss, ringOffset } from '../logic/clock'
+
+const props = defineProps<{ left: number; total: number; running: boolean; round: number; task: string; noise?: string }>()
+const { t } = useI18n()
+const C = 2 * Math.PI * 118
+const ticks = buildTicks()
+const time = computed(() => mmss(props.left))
+const offset = computed(() => ringOffset(props.left, props.total, C))
+</script>
+
+<template>
+  <div class="wrap">
+    <span class="wing l" aria-hidden="true" /><span class="wing r" aria-hidden="true" />
+    <svg class="ring" viewBox="0 0 300 300" role="img" :aria-label="t('pomodoro.remaining', { time })">
+      <defs><linearGradient id="pomo-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3EE" /><stop offset="1" stop-color="#A8C0FF" /></linearGradient></defs>
+      <circle cx="150" cy="150" r="140" class="track thin" />
+      <line v-for="k in ticks" :key="k.angle" x1="150" y1="16" x2="150" :y2="k.long ? 26 : 21" :transform="`rotate(${k.angle} 150 150)`" class="tick" :class="{ long: k.long }" />
+      <circle cx="150" cy="150" r="118" class="track" />
+      <circle cx="150" cy="150" r="118" class="arc" transform="rotate(-90 150 150)" :stroke-dasharray="C" :stroke-dashoffset="offset" />
+    </svg>
+    <div class="disc">
+      <span class="time">{{ time }}</span>
+      <span class="mode"><Icon :name="running ? 'timer' : 'pause'" :size="13" />{{ t(running ? 'pomodoro.modeRunning' : 'pomodoro.modePaused', { n: round }) }}</span>
+      <span class="task">{{ task }}</span>
+      <span v-if="noise" class="noise"><Icon name="music" :size="11" />{{ noise }}</span>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+@layer features {
+  .wrap { position: relative; margin-top: 14px; height: 300px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .wing { position: absolute; top: 110px; width: 180px; height: 90px; border-radius: 50%; background: var(--wallpaper-glow-2); filter: blur(18px); opacity: 0.55; }
+  .wing.l { left: -30px; transform: rotate(-18deg); }
+  .wing.r { right: -30px; transform: rotate(18deg); }
+  .ring { position: absolute; left: 50%; top: 0; width: 300px; height: 300px; margin-left: -150px; overflow: visible; fill: none; }
+  .track { stroke: var(--track); stroke-width: 14; }
+  .track.thin { stroke-width: 1; }
+  .tick { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.2; stroke-linecap: round; }
+  .tick.long { stroke: rgba(255, 255, 255, 0.8); }
+  .arc { stroke: url(#pomo-arc); stroke-width: 14; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(255, 227, 238, 0.8)); transition: stroke-dashoffset 1s linear; }
+  .disc {
+    position: relative; width: 196px; height: 196px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  }
+  .time { font-size: 58px; font-weight: var(--weight-thin); line-height: 1.05; letter-spacing: 1px; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(255, 255, 255, 0.6); }
+  .mode { display: flex; align-items: center; gap: 5px; font-size: 11.5px; opacity: 0.85; }
+  .task { margin-top: 2px; font-size: 15px; font-weight: var(--weight-regular); letter-spacing: 2px; }
+  .noise { display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: var(--accent); }
+}
+</style>
