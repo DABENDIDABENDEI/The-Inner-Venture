@@ -1,0 +1,69 @@
+<script setup lang="ts">
+// 月檢視下方：選中那天的心情、日記一句話、待辦。
+import { computed } from 'vue'
+import { useI18n } from '@/core/i18n'
+import { featureRoute } from '@/core/feature'
+import { Icon } from '@/ui'
+import MoodCell from './MoodCell.vue'
+import type { DayRecord, Owner } from '../types'
+
+const props = defineProps<{ record: DayRecord; year: number; month: number; owner?: Owner; isToday: boolean; isFuture: boolean }>()
+const { t } = useI18n()
+const self = computed(() => props.owner?.kind !== 'char')
+const name = computed(() => props.owner?.name ?? '')
+const weekday = computed(() => t(`calendar.weekdays.${new Date(props.year, props.month - 1, props.record.day).getDay()}`))
+const title = computed(() => (props.isToday ? `${t('calendar.month.today')} · ` : '') + t('calendar.month.dayTitle', { month: props.month, day: props.record.day, weekday: weekday.value }))
+const meta = computed(() => {
+  const r = props.record
+  const mood = r.mood ? t(self.value ? 'calendar.month.moodSelf' : 'calendar.month.moodChar', { mood: t(`calendar.moods.${r.mood}`), name: name.value })
+    : t(props.isFuture ? 'calendar.month.notYet' : 'calendar.month.noMood')
+  return self.value && r.phase !== 'none' ? `${mood} · ${t(`calendar.phases.${r.phase}`)}` : mood
+})
+const note = computed(() => props.record.note
+  ?? (props.isFuture ? t('calendar.month.noteFuture') : self.value ? t('calendar.month.noteSelfEmpty') : t('calendar.month.noteCharEmpty', { name: name.value })))
+const planDate = computed(() => `${props.year}-${props.month}-${props.record.day}`)
+</script>
+
+<template>
+  <div class="head">
+    <MoodCell as="span" class="cell" :day="record.day" :mood="record.mood" :phase="self ? record.phase : 'none'" :is-today="isToday" label="" />
+    <div class="text"><span class="title">{{ title }}</span><span class="meta">{{ meta }}</span></div>
+    <RouterLink class="plan" :to="featureRoute('calendar', 'day', { date: planDate, owner: owner?.id ?? 'me' })">
+      {{ t('calendar.month.todayPlan') }}<Icon name="forward" :size="14" />
+    </RouterLink>
+  </div>
+  <p class="note">{{ note }}</p>
+  <ul class="tasks">
+    <li v-for="k in record.tasks" :key="k.id" class="task" :data-state="k.done ? 'done' : isFuture || isToday ? 'todo' : 'late'">
+      <i class="dot" aria-hidden="true" /><span class="name">{{ k.name }}</span><span class="dur">{{ k.duration }}</span>
+    </li>
+    <li v-if="!record.tasks.length" class="task empty">{{ t(isFuture ? 'calendar.month.noTasksFuture' : 'calendar.month.noTasks') }}</li>
+  </ul>
+</template>
+
+<style scoped>
+@layer features {
+  .head { display: flex; align-items: center; gap: 12px; }
+  .cell { width: 41px; flex: none; }
+  .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .title { font-size: 16px; font-weight: var(--weight-regular); line-height: 1.4; }
+  .meta { font-size: 11.5px; line-height: 1.5; opacity: 0.8; }
+  .plan {
+    height: 34px; padding: 0 12px 0 14px; border-radius: 17px; flex: none; display: flex; align-items: center; gap: 4px;
+    background: var(--pill-bg); color: var(--pill-text); text-shadow: none; font-size: 12.5px; font-weight: var(--weight-regular); text-decoration: none;
+  }
+  .note {
+    margin-top: 10px; padding: 10px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18);
+    font-family: var(--font-serif); font-style: italic; font-size: 14px; line-height: 1.55;
+  }
+  .tasks { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+  .task { min-height: 30px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .name { flex: 1; }
+  .dur { opacity: 0.75; }
+  .dot { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.8); }
+  .task[data-state='done'] .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 6px rgba(255, 198, 221, 0.8); }
+  .task[data-state='done'] .name { opacity: 0.75; text-decoration: line-through; }
+  .task[data-state='late'] .dot { border-color: #F2E6A0; box-shadow: 0 0 6px rgba(242, 230, 160, 0.6); }
+  .empty { opacity: 0.7; }
+}
+</style>

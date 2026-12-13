@@ -1,0 +1,10 @@
+import type { DayPlan, MonthData, Mood, Owner } from '../types'
+
+/** 日曆的資料介面。畫面只透過它拿資料。 */
+export interface CalendarRepo {
+  listOwners(): Promise<Owner[]>
+  getMonth(ownerId: string, year: number, month: number): Promise<MonthData>
+  getDayPlan(ownerId: string, date: string): Promise<DayPlan>
+  setMood(ownerId: string, date: string, mood: Mood): Promise<void>
+  toggleTask(ownerId: string, date: string, taskId: string): Promise<void>
+}

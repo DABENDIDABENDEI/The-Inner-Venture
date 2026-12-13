@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from '@/core/i18n'
+import MoodCell from './MoodCell.vue'
+import type { MonthCell } from '../logic/monthCells'
+import type { Owner } from '../types'
+
+const props = defineProps<{ cells: MonthCell[]; month: number; owner?: Owner }>()
+const selected = defineModel<number>('selected', { required: true })
+const { t } = useI18n()
+const self = computed(() => props.owner?.kind !== 'char')
+const PHASES = ['period', 'luteal', 'fertile', 'ovu', 'predict'] as const
+
+function label(c: Extract<MonthCell, { kind: 'day' }>): string {
+  const r = c.record
+  const parts = [t('calendar.month.cellAria', { month: props.month, day: r.day })]
+  parts.push(r.mood ? t(`calendar.moods.${r.mood}`) : t('calendar.month.unrecorded'))
+  if (self.value && r.phase !== 'none') parts.push(t(`calendar.phases.${r.phase}`))
+  const left = r.tasks.filter((k) => !k.done).length
+  if (left) parts.push(t('calendar.month.todoCount', { n: left }))
+  if (c.isToday) parts.push(t('calendar.month.today'))
+  return parts.join('，')
+}
+</script>
+
+<template>
+  <div class="head" aria-hidden="true">
+    <span v-for="i in 7" :key="i">{{ t(`calendar.weekdays.${i - 1}`) }}</span>
+  </div>
+  <div class="grid">
+    <template v-for="c in cells" :key="c.key">
+      <span v-if="c.kind === 'blank'" />
+      <MoodCell
+        v-else :day="c.record.day" :mood="c.record.mood" :phase="self ? c.record.phase : 'none'"
+        :is-today="c.isToday" :is-future="c.isFuture" :selected="selected === c.record.day"
+        :dots="c.record.tasks.filter((k) => !k.done).length" :late="!c.isFuture && !c.isToday"
+        :label="label(c)" @click="selected = c.record.day"
+      />
+    </template>
+  </div>
+  <div class="legend">
+    <template v-if="self">
+      <span v-for="p in PHASES" :key="p" class="item"><i class="sw" :data-phase="p" />{{ t(`calendar.phases.${p}`) }}</span>
+    </template>
+    <span v-else class="item"><i class="sw" />{{ t('calendar.month.legendChar', { name: owner?.name }) }}</span>
+    <span class="item"><i class="dot" />{{ t('calendar.month.legendTodo') }}</span>
+    <span class="item"><i class="dot late" />{{ t('calendar.month.legendLate') }}</span>
+  </div>
+</template>
+
+<style scoped>
+@layer features {
+  .head, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .head { font-size: 11px; line-height: 1.6; text-align: center; opacity: 0.7; }
+  .grid { margin-top: 6px; }
+  .legend { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 11px; line-height: 1.5; }
+  .item { display: flex; align-items: center; gap: 5px; }
+  .sw { width: 10px; height: 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.4); }
+  .sw[data-phase='period'] { background: rgba(255, 143, 184, 0.34); border-color: rgba(255, 198, 221, 0.75); }
+  .sw[data-phase='predict'] { background: rgba(255, 143, 184, 0.1); border: 1px dashed rgba(255, 198, 221, 0.75); }
+  .sw[data-phase='fertile'] { background: rgba(168, 224, 236, 0.26); border-color: rgba(168, 224, 236, 0.6); }
+  .sw[data-phase='ovu'] { background: rgba(242, 230, 160, 0.42); border-color: rgba(255, 245, 200, 0.9); }
+  .sw[data-phase='luteal'] { background: rgba(198, 166, 232, 0.24); border-color: rgba(214, 190, 240, 0.5); }
+  .dot { width: 6px; height: 6px; margin: 2px; border-radius: 50%; background: #FF8FB8; box-shadow: 0 0 5px rgba(255, 143, 184, 0.9); }
+  .dot.late { background: #F2E6A0; box-shadow: 0 0 5px rgba(242, 230, 160, 0.9); }
+}
+</style>

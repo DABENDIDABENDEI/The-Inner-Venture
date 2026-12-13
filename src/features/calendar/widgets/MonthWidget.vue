@@ -1,0 +1,61 @@
+<script setup lang="ts">
+import { useI18n } from '@/core/i18n'
+import { featureRoute } from '@/core/feature'
+import { GlassCard, AsyncBlock } from '@/ui'
+import { useMonthWidget } from '../composables/useMonthWidget'
+
+const { t } = useI18n()
+const { data, loading, error, reload, cells, year, month, monthEn, monthLocal } = useMonthWidget()
+const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+</script>
+
+<template>
+  <GlassCard :aria-label="t('calendar.widget.label')">
+    <RouterLink :to="featureRoute('calendar', 'home')" class="head">
+      <span class="serif month">{{ monthEn }}</span>
+      <span class="ym">{{ t('calendar.widget.yearMonth', { year, month: monthLocal }) }}</span>
+    </RouterLink>
+    <AsyncBlock :loading="loading" :error="error" @retry="reload">
+      <div class="week" aria-hidden="true"><span v-for="(w, i) in WEEK" :key="i">{{ w }}</span></div>
+      <div class="days">
+        <template v-for="c in cells" :key="c.key">
+          <span v-if="c.kind === 'blank'" />
+          <span v-else class="d" :data-strip="c.strip ?? undefined" :data-state="c.isToday ? 'today' : undefined">
+            <span class="n">{{ c.record.day }}</span>
+          </span>
+        </template>
+      </div>
+      <div class="foot">
+        <span class="fc"><i class="pink" aria-hidden="true" />{{ data?.forecast ? t('calendar.widget.forecast', { month, start: data.forecast.start, end: data.forecast.end }) : t('calendar.widget.noForecast') }}</span>
+        <RouterLink class="rec" :to="featureRoute('calendar', 'home')">{{ t('calendar.widget.record') }}</RouterLink>
+      </div>
+    </AsyncBlock>
+  </GlassCard>
+</template>
+
+<style scoped>
+@layer features {
+  .head { display: flex; align-items: baseline; justify-content: space-between; color: inherit; text-decoration: none; }
+  .month { font-size: 26px; line-height: 1.2; }
+  .ym { font-size: 11px; letter-spacing: 2px; opacity: 0.85; }
+  .week, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+  .week { margin-top: 8px; font-size: 10px; letter-spacing: 1px; opacity: 0.8; }
+  .days { margin-top: 4px; font-size: 14px; }
+  .d { height: 34px; display: flex; align-items: center; justify-content: center; }
+  .d[data-strip] { height: 28px; margin: 3px 0; background: var(--accent-soft); }
+  .d[data-strip='start'] { border-radius: 14px 0 0 14px; }
+  .d[data-strip='end'] { border-radius: 0 14px 14px 0; }
+  .d[data-strip='single'] { border-radius: 14px; }
+  .d[data-state='today'] .n {
+    width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: 0 0 16px rgba(255, 255, 255, 0.7); font-weight: var(--weight-regular);
+  }
+  .foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .fc { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .pink { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: var(--accent-glow); }
+  .rec {
+    height: 34px; padding: 0 16px; border-radius: 17px; display: flex; align-items: center; flex: none;
+    background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); font-size: 12px; font-weight: var(--weight-regular); text-decoration: none;
+  }
+}
+</style>

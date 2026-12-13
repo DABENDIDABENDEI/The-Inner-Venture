@@ -1,0 +1,78 @@
+{
+  "name": "日历",
+  "moods": {
+    "happy": "开心",
+    "excited": "雀跃",
+    "calm": "平静",
+    "love": "心动",
+    "tired": "想睡",
+    "sad": "难过",
+    "angry": "生气"
+  },
+  "phases": {
+    "period": "月经",
+    "predict": "预测经期",
+    "fertile": "排卵期",
+    "ovu": "排卵日",
+    "luteal": "黄体期"
+  },
+  "weekdays": {
+    "0": "日",
+    "1": "一",
+    "2": "二",
+    "3": "三",
+    "4": "四",
+    "5": "五",
+    "6": "六"
+  },
+  "month": {
+    "title": "日历",
+    "ownerSelf": "我的",
+    "ownerChar": "{name}的",
+    "switchOwner": "切换日历",
+    "prev": "上个月",
+    "next": "下个月",
+    "monthOf": "{name}的 {month} 月",
+    "todayPlan": "今日计划",
+    "today": "今天",
+    "dayTitle": "{month}/{day} 周{weekday}",
+    "moodSelf": "心情：{mood}",
+    "moodChar": "{name}的心情：{mood}",
+    "notYet": "还没到",
+    "noMood": "没有记录心情",
+    "noteFuture": "「这一天还在路上。」",
+    "noteSelfEmpty": "「没有写日记，点今日计划补一句吧。」",
+    "noteCharEmpty": "「{name}那天没有写日记。」",
+    "noTasksFuture": "这天还没有待办",
+    "noTasks": "这天没有记录计划",
+    "legendTodo": "待办",
+    "legendLate": "过期未完成",
+    "legendChar": "点日子看{name}的日记",
+    "cellAria": "{month} 月 {day} 日",
+    "unrecorded": "未记录心情",
+    "todoCount": "{n} 件待办"
+  },
+  "widget": {
+    "label": "日历",
+    "yearMonth": "{year} · {month}",
+    "forecast": "经期预测 {month}/{start}–{end}",
+    "record": "记录经期",
+    "noForecast": "这个月还没有记录"
+  },
+  "day": {
+    "title": "今日计划",
+    "summary": "今日已完成 {done}，未完成 {todo}",
+    "mood": "今天的心情",
+    "pickMood": "选择今天的心情",
+    "weather": "天气与心情",
+    "progress": "完成进度 {done}／{total}",
+    "tabs": "计划",
+    "todo": "未完成",
+    "done": "已完成",
+    "empty": "这里空空的",
+    "add": "新增计划",
+    "comments": "{n} 条评论",
+    "markDone": "标为完成：{name}",
+    "markTodo": "标为未完成：{name}"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "日曆",
+  "moods": {
+    "happy": "開心",
+    "excited": "雀躍",
+    "calm": "平靜",
+    "love": "心動",
+    "tired": "想睡",
+    "sad": "難過",
+    "angry": "生氣"
+  },
+  "phases": {
+    "period": "月經",
+    "predict": "預測經期",
+    "fertile": "排卵期",
+    "ovu": "排卵日",
+    "luteal": "黃體期"
+  },
+  "weekdays": {
+    "0": "日",
+    "1": "一",
+    "2": "二",
+    "3": "三",
+    "4": "四",
+    "5": "五",
+    "6": "六"
+  },
+  "month": {
+    "title": "日曆",
+    "ownerSelf": "我的",
+    "ownerChar": "{name}的",
+    "switchOwner": "切換日曆",
+    "prev": "上個月",
+    "next": "下個月",
+    "monthOf": "{name}的 {month} 月",
+    "todayPlan": "今日計畫",
+    "today": "今天",
+    "dayTitle": "{month}/{day} 週{weekday}",
+    "moodSelf": "心情：{mood}",
+    "moodChar": "{name}的心情：{mood}",
+    "notYet": "還沒到",
+    "noMood": "沒有記錄心情",
+    "noteFuture": "「這一天還在路上。」",
+    "noteSelfEmpty": "「沒有寫日記，點今日計畫補一句吧。」",
+    "noteCharEmpty": "「{name}那天沒有寫日記。」",
+    "noTasksFuture": "這天還沒有待辦",
+    "noTasks": "這天沒有記錄計畫",
+    "legendTodo": "待辦",
+    "legendLate": "過期未完成",
+    "legendChar": "點日子看{name}的日記",
+    "cellAria": "{month} 月 {day} 日",
+    "unrecorded": "未記錄心情",
+    "todoCount": "{n} 件待辦"
+  },
+  "widget": {
+    "label": "日曆",
+    "yearMonth": "{year} · {month}",
+    "forecast": "經期預測 {month}/{start}–{end}",
+    "record": "記錄經期",
+    "noForecast": "這個月還沒有記錄"
+  },
+  "day": {
+    "title": "今日計畫",
+    "summary": "今日已完成 {done}，未完成 {todo}",
+    "mood": "今天的心情",
+    "pickMood": "選擇今天的心情",
+    "weather": "天氣與心情",
+    "progress": "完成進度 {done}／{total}",
+    "tabs": "計畫",
+    "todo": "未完成",
+    "done": "已完成",
+    "empty": "這裡空空的",
+    "add": "新增計畫",
+    "comments": "{n} 則留言",
+    "markDone": "標為完成：{name}",
+    "markTodo": "標為未完成：{name}"
+  }
+}

@@ -11,7 +11,7 @@ const ONLY = process.argv[3] || ''
 const OUT = 'screenshots/out'
 const SHOTS = JSON.parse(fs.readFileSync('scripts/screens.json', 'utf8'))
 
-async function shoot(browser, { name, hash, width = 390, height = 844, theme, locale, scale = 2, action }) {
+async function shoot(browser, { name, hash, width = 390, height = 844, theme, locale, scale = 2, scrollTo }) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale })
   await page.addInitScript(([th, lo]) => {
     localStorage.setItem('baby:theme', JSON.stringify(th))
@@ -22,7 +22,10 @@ async function shoot(browser, { name, hash, width = 390, height = 844, theme, lo
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   await page.goto(BASE + '#' + hash)
   await page.waitForTimeout(900)
-  if (action) { await page.locator(action).first().click(); await page.waitForTimeout(500) }
+  if (scrollTo !== undefined) {
+    await page.evaluate((i) => { const p = document.querySelector('.pager'); p.scrollTo({ left: i * p.clientWidth, behavior: 'instant' }) }, scrollTo)
+    await page.waitForTimeout(600)
+  }
   const file = `${OUT}/${name}-${theme}-${locale}-${width}.png`
   await page.screenshot({ path: file })
   await page.close()

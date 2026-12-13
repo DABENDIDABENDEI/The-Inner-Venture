@@ -1,5 +1,39 @@
 [
-  { "name": "home", "hash": "/", "tw": true, "desktop": true },
-  { "name": "settings", "hash": "/settings", "tw": true },
-  { "name": "gallery", "hash": "/dev/gallery" }
+  {
+    "name": "home",
+    "hash": "/",
+    "tw": true,
+    "desktop": true
+  },
+  {
+    "name": "home-left",
+    "hash": "/",
+    "scrollTo": 0
+  },
+  {
+    "name": "home-right",
+    "hash": "/",
+    "scrollTo": 2
+  },
+  {
+    "name": "settings",
+    "hash": "/settings",
+    "tw": true
+  },
+  {
+    "name": "features",
+    "hash": "/settings/features"
+  },
+  {
+    "name": "gallery",
+    "hash": "/dev/gallery"
+  },
+  {
+    "name": "calendar",
+    "hash": "/app/calendar/home"
+  },
+  {
+    "name": "calendar-day",
+    "hash": "/app/calendar/day"
+  }
 ]

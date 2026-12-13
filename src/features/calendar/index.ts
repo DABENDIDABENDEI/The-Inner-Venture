@@ -1,0 +1,23 @@
+import { defineFeature } from '@/core/feature'
+
+export default defineFeature({
+  id: 'calendar',
+  name: 'calendar.name',
+  icon: 'calendar',
+  locales: {
+    'zh-CN': () => import('./locales/zh-CN.json'),
+    'zh-TW': () => import('./locales/zh-TW.json'),
+  },
+  screens: {
+    home: () => import('./screens/MonthScreen.vue'),
+    day: () => import('./screens/DayScreen.vue'),
+  },
+  homeIcon: { screen: 'home' },
+  widgets: [{ id: 'month', size: '4x4', component: () => import('./widgets/MonthWidget.vue') }],
+  data: { mock: () => import('./data/mock') },
+  tables: [
+    { name: 'calendar_days', version: 1, backup: 'stream', sync: true },
+    { name: 'calendar_tasks', version: 1, backup: 'stream', sync: true },
+  ],
+  emits: ['calendar:task-done'],
+})
