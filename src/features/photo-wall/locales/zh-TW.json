@@ -1,0 +1,16 @@
+{
+  "name": "照片牆",
+  "title": "照片牆",
+  "add": "加照片",
+  "added": "照片已經貼上牆了",
+  "remove": "從牆上拿掉",
+  "emptyWhisper": "no pictures yet",
+  "by": {
+    "me": "我拍的",
+    "them": "他拍的"
+  },
+  "widget": {
+    "label": "照片牆，{n} 張照片",
+    "title": "照片牆 · {n}"
+  }
+}

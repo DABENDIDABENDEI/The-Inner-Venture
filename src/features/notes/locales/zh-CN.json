@@ -1,0 +1,22 @@
+{
+  "name": "随笔",
+  "title": "随笔",
+  "new": "新的一篇",
+  "write": "写一篇",
+  "remove": "删除这篇",
+  "removeConfirm": "确定要删除这篇随笔吗？",
+  "emptyWhisper": "write something small",
+  "moodLabel": "今天的天气",
+  "mood": { "rainy": "雨", "cloudy": "阴", "sunny": "晴", "starry": "星夜" },
+  "kicker": {
+    "rainy": { "day": "RAINY DAY", "night": "RAINY NIGHT" },
+    "cloudy": { "day": "CLOUDY DAY", "night": "CLOUDY NIGHT" },
+    "sunny": { "day": "SUNNY DAY", "night": "CLEAR NIGHT" },
+    "starry": { "day": "QUIET DAY", "night": "STARRY NIGHT" }
+  },
+  "titlePh": "标题",
+  "bodyPh": "今天想写点什么…",
+  "whisperPh": "a little line for the home screen",
+  "whisperLabel": "主画面显示的一句话",
+  "widget": { "label": "随笔", "empty": "write something", "foot": "{date} · 随笔" }
+}

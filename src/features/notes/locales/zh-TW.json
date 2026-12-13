@@ -1,0 +1,43 @@
+{
+  "name": "隨筆",
+  "title": "隨筆",
+  "new": "新的一篇",
+  "write": "寫一篇",
+  "remove": "刪除這篇",
+  "removeConfirm": "確定要刪除這篇隨筆嗎？",
+  "emptyWhisper": "write something small",
+  "moodLabel": "今天的天氣",
+  "mood": {
+    "rainy": "雨",
+    "cloudy": "陰",
+    "sunny": "晴",
+    "starry": "星夜"
+  },
+  "kicker": {
+    "rainy": {
+      "day": "RAINY DAY",
+      "night": "RAINY NIGHT"
+    },
+    "cloudy": {
+      "day": "CLOUDY DAY",
+      "night": "CLOUDY NIGHT"
+    },
+    "sunny": {
+      "day": "SUNNY DAY",
+      "night": "CLEAR NIGHT"
+    },
+    "starry": {
+      "day": "QUIET DAY",
+      "night": "STARRY NIGHT"
+    }
+  },
+  "titlePh": "標題",
+  "bodyPh": "今天想寫點什麼…",
+  "whisperPh": "a little line for the home screen",
+  "whisperLabel": "主畫面顯示的一句話",
+  "widget": {
+    "label": "隨筆",
+    "empty": "write something",
+    "foot": "{date} · 隨筆"
+  }
+}

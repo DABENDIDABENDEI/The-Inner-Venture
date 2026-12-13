@@ -79,5 +79,17 @@
   {
     "name": "theme-studio",
     "hash": "/settings/theme"
+  },
+  {
+    "name": "photo-wall",
+    "hash": "/app/photo-wall/home"
+  },
+  {
+    "name": "notes",
+    "hash": "/app/notes/home"
+  },
+  {
+    "name": "notes-edit",
+    "hash": "/app/notes/edit?id=n1"
   }
 ]

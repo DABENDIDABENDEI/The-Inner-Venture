@@ -4,10 +4,14 @@ import calendar from './calendar'
 import sms from './sms'
 import pomodoro from './pomodoro'
 import music from './music'
+import photoWall from './photo-wall'
+import notes from './notes'
 
 export const FEATURES: FeatureManifest[] = [
   calendar,
   sms,
   pomodoro,
   music,
+  photoWall,
+  notes,
 ]
