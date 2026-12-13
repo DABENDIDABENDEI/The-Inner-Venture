@@ -1,0 +1,17 @@
+// 外殼啟動：載入語言、主題、功能註冊表。
+import { registerMessages, restoreLocale } from '@/core/i18n'
+import { restoreTheme } from '@/core/theme'
+import { installFeatures } from '@/core/feature'
+import { platform } from '@/core/platform'
+import { FEATURES } from '@/features/registry'
+import zhCN from './locales/zh-CN.json'
+import zhTW from './locales/zh-TW.json'
+
+export async function setupShell(): Promise<void> {
+  registerMessages('zh-CN', zhCN)
+  registerMessages('zh-TW', zhTW)
+  restoreLocale()
+  restoreTheme()
+  await installFeatures(FEATURES)
+  void platform.requestPersistentStorage()
+}

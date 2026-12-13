@@ -1,0 +1,5 @@
+export { i18n, registerMessages, unregisterNamespace, LOCALES, DEFAULT_LOCALE } from './setup'
+export type { Locale } from './setup'
+export { setLocale, currentLocale, restoreLocale } from './locale'
+export { formatTime, formatMonthDayWeekday, formatNumber } from './format'
+export { useI18n } from 'vue-i18n'

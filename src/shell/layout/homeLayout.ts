@@ -1,0 +1,51 @@
+// 主畫面預設排版（左頁、主頁、右頁、Dock）。之後編輯模式會把使用者的排版存起來覆蓋這份。
+// 指到不存在或關閉的功能時，那一格自動略過，不會壞掉。
+export type HomeItem =
+  | { kind: 'app'; feature: string }
+  | { kind: 'widget'; feature: string; widget: string }
+  | { kind: 'shell'; id: 'settings' }
+
+export interface HomePage {
+  id: 'left' | 'main' | 'right'
+  header: 'big-clock' | 'small-clock'
+  items: HomeItem[]
+}
+
+export const DEFAULT_PAGES: HomePage[] = [
+  {
+    id: 'left', header: 'small-clock', items: [
+      { kind: 'widget', feature: 'calendar', widget: 'month' },
+      { kind: 'widget', feature: 'sms', widget: 'unread' },
+    ],
+  },
+  {
+    id: 'main', header: 'big-clock', items: [
+      { kind: 'widget', feature: 'photo-wall', widget: 'grid' },
+      { kind: 'widget', feature: 'notes', widget: 'latest' },
+      { kind: 'app', feature: 'worldbook' },
+      { kind: 'app', feature: 'prompts' },
+      { kind: 'app', feature: 'character' },
+      { kind: 'app', feature: 'persona' },
+      { kind: 'app', feature: 'store' },
+      { kind: 'app', feature: 'games' },
+      { kind: 'app', feature: 'music' },
+      { kind: 'shell', id: 'settings' },
+    ],
+  },
+  {
+    id: 'right', header: 'small-clock', items: [
+      { kind: 'widget', feature: 'pomodoro', widget: 'timer' },
+      { kind: 'widget', feature: 'music', widget: 'now-playing' },
+      { kind: 'widget', feature: 'games', widget: 'continue' },
+    ],
+  },
+]
+
+export const DEFAULT_DOCK: HomeItem[] = [
+  { kind: 'app', feature: 'chat' },
+  { kind: 'app', feature: 'sms' },
+  { kind: 'app', feature: 'space' },
+  { kind: 'app', feature: 'his-phone' },
+]
+
+export const MAIN_PAGE_INDEX = 1

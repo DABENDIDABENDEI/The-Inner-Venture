@@ -1,0 +1,18 @@
+{
+  "common": {
+    "loading": "加载中…",
+    "retry": "重试",
+    "empty": "这里还什么都没有",
+    "error": "出了点问题",
+    "close": "关闭",
+    "confirm": "确定",
+    "cancel": "取消",
+    "save": "保存",
+    "back": "返回",
+    "more": "更多",
+    "search": "搜索",
+    "featureOff": "这个功能目前没有开启",
+    "platformUnsupported": "这个平台不支持",
+    "requiresMissing": "无法使用：需要先开启 {deps}"
+  }
+}

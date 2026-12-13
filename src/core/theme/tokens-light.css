@@ -1,0 +1,56 @@
+/* 薄暮（亮色）。變數清單是公開介面，見 docs/theming.md。 */
+@layer tokens {
+  :root {
+    --wallpaper: linear-gradient(180deg, #4C7DB2 0%, #5A8CB0 34%, #6596B2 56%, #8790B8 70%, #A889B0 84%, #B48BA8 100%);
+    --wallpaper-image: none;
+    --wallpaper-glow-1: rgba(243, 201, 212, 0.32);
+    --wallpaper-glow-2: rgba(168, 224, 236, 0.4);
+    --wallpaper-glow-3: rgba(205, 239, 245, 0.38);
+    --wallpaper-beam: rgba(255, 255, 255, 0.55);
+    --wallpaper-fish: rgba(255, 255, 255, 0.3);
+    --wallpaper-grain-opacity: 0.14;
+
+    --text: #FFFFFF;
+    --text-soft: rgba(255, 255, 255, 0.85);
+    --text-faint: rgba(255, 255, 255, 0.7);
+    --text-shadow: 0 1px 8px rgba(20, 55, 90, 0.45);
+    --text-glow: 0 0 28px rgba(255, 255, 255, 0.55), 0 2px 10px rgba(40, 50, 110, 0.3);
+    --text-glow-soft: 0 0 12px rgba(255, 255, 255, 0.6);
+
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-bg: linear-gradient(140deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 60%, rgba(255, 255, 255, 0.14) 100%);
+    --glass-shadow: inset 0 0 18px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.18), 0 0 1px rgba(255, 255, 255, 0.95), 0 0 10px rgba(255, 255, 255, 0.6), 0 0 28px rgba(255, 235, 250, 0.35), 0 12px 32px rgba(20, 30, 70, 0.12);
+    --glass-blur: blur(20px) saturate(150%);
+    --glass-solid: rgba(88, 120, 170, 0.92);
+
+    --icon-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08));
+    --icon-shadow: inset 0 0 12px rgba(255, 255, 255, 0.2), inset 0 -2px 6px rgba(255, 255, 255, 0.12), 0 0 8px rgba(255, 255, 255, 0.6), 0 0 20px rgba(255, 235, 250, 0.3);
+
+    --pill-bg: rgba(255, 255, 255, 0.88);
+    --pill-text: #3B4A86;
+    --pill-glow: 0 0 16px rgba(255, 255, 255, 0.5);
+    --ghost-bg: rgba(255, 255, 255, 0.1);
+    --ghost-border: rgba(255, 255, 255, 0.55);
+    --hairline: rgba(255, 255, 255, 0.25);
+    --track: rgba(255, 255, 255, 0.35);
+
+    --accent: #FFC6DD;
+    --accent-glow: 0 0 8px #FFC6DD;
+    --accent-soft: rgba(255, 198, 221, 0.32);
+    --danger: #FFB3C1;
+    --badge-bg: #FF8FB8;
+    --badge-text: #2A0F1E;
+    --badge-glow: 0 0 10px rgba(255, 143, 184, 0.8);
+    --round-btn-bg: rgba(255, 255, 255, 0.12);
+    --panel-bg: rgba(255, 255, 255, 0.14);
+    --row-bg: rgba(255, 255, 255, 0.06);
+    --row-border: rgba(255, 255, 255, 0.22);
+    --scrim: rgba(20, 30, 70, 0.35);
+
+    --bubble-bg: rgba(255, 255, 255, 0.18);
+    --bubble-border: rgba(255, 255, 255, 0.7);
+    --bubble-glow: 0 0 8px rgba(255, 255, 255, 0.5);
+    --bubble-user-bg: rgba(255, 255, 255, 0.85);
+    --bubble-user-text: #3B4A86;
+  }
+}

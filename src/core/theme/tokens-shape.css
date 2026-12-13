@@ -1,0 +1,37 @@
+/* 尺寸、圓角、字型：亮暗共用。 */
+@layer tokens {
+  :root {
+    --radius-card: 26px;
+    --radius-panel: 28px;
+    --radius-icon: 20px;
+    --radius-dock: 36px;
+    --radius-bubble: 16px;
+    --radius-pill: 999px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+
+    --font-latin: 'Jost';
+    --font-serif: 'Cormorant Garamond', 'Songti SC', serif;
+    --font-cjk: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    --font-ui: var(--font-latin), var(--font-cjk);
+    --weight-thin: 200;
+    --weight-light: 300;
+    --weight-regular: 400;
+
+    --phone-width: 390px;
+    --tap-size: 44px;
+    --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  }
+  [data-locale='zh-TW'] {
+    --font-cjk: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  }
+  [data-glass='lite'] {
+    --glass-blur: none;
+  }
+}

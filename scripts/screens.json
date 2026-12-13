@@ -1,0 +1,5 @@
+[
+  { "name": "home", "hash": "/", "tw": true, "desktop": true },
+  { "name": "settings", "hash": "/settings", "tw": true },
+  { "name": "gallery", "hash": "/dev/gallery" }
+]

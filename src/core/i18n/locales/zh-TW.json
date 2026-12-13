@@ -1,0 +1,18 @@
+{
+  "common": {
+    "loading": "載入中…",
+    "retry": "重試",
+    "empty": "這裡還什麼都沒有",
+    "error": "出了點問題",
+    "close": "關閉",
+    "confirm": "確定",
+    "cancel": "取消",
+    "save": "儲存",
+    "back": "返回",
+    "more": "更多",
+    "search": "搜尋",
+    "featureOff": "這個功能目前沒有開啟",
+    "platformUnsupported": "這個平台不支援",
+    "requiresMissing": "無法使用：需要先開啟 {deps}"
+  }
+}

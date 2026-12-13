@@ -1,0 +1,50 @@
+// 用 OpenCC（簡體 → 台灣繁體＋用語）從 zh-CN.json 產生 zh-TW.json 的初稿。
+// 已經存在的繁體條目不覆蓋（那些是人工檢查過的）；只補缺的 key。產生後要逐條檢查用詞。
+// 用法：node scripts/gen-zh-tw.mjs [--force]   --force 會整份重新轉換
+import fs from 'node:fs'
+import path from 'node:path'
+import * as OpenCC from 'opencc-js'
+
+const convert = OpenCC.Converter({ from: 'cn', to: 'twp' })
+const force = process.argv.includes('--force')
+
+// OpenCC 轉不好或語氣不對的詞，轉換後再修一次。
+const FIXES = [
+  ['屏幕', '螢幕'], ['主屏幕', '主畫面'], ['組件', '組件'], ['設置', '設定'], ['默認', '預設'],
+  ['視頻', '影片'], ['消息', '訊息'], ['信息', '訊息'], ['短信', '短信'], ['音頻', '音訊'],
+  ['加載', '載入'], ['保存', '儲存'], ['網絡', '網路'], ['文件夾', '資料夾'], ['數據', '資料'],
+  ['聊天后', '聊天後'], ['平臺', '平台'], ['繫結', '綁定'], ['寬屏', '寬螢幕'], ['主螢幕', '主畫面'], ['這條', '這則'],
+]
+
+function fix(text) {
+  let out = convert(text)
+  for (const [a, b] of FIXES) out = out.split(a).join(b)
+  return out
+}
+
+function walk(obj, existing) {
+  if (typeof obj === 'string') return typeof existing === 'string' && !force ? existing : fix(obj)
+  const out = {}
+  for (const [k, v] of Object.entries(obj)) out[k] = walk(v, existing?.[k])
+  return out
+}
+
+function findLocaleDirs(dir, acc = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (!entry.isDirectory()) continue
+    if (entry.name === 'locales') acc.push(full)
+    else if (entry.name !== 'node_modules') findLocaleDirs(full, acc)
+  }
+  return acc
+}
+
+for (const dir of findLocaleDirs('src')) {
+  const cnFile = path.join(dir, 'zh-CN.json')
+  const twFile = path.join(dir, 'zh-TW.json')
+  if (!fs.existsSync(cnFile)) continue
+  const cn = JSON.parse(fs.readFileSync(cnFile, 'utf8'))
+  const tw = fs.existsSync(twFile) ? JSON.parse(fs.readFileSync(twFile, 'utf8')) : undefined
+  fs.writeFileSync(twFile, JSON.stringify(walk(cn, tw), null, 2) + '\n')
+  console.log('wrote', twFile)
+}
