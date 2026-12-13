@@ -75,5 +75,9 @@
   {
     "name": "music-together",
     "hash": "/app/music/player?together=1"
+  },
+  {
+    "name": "theme-studio",
+    "hash": "/settings/theme"
   }
 ]

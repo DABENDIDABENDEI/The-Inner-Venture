@@ -21,6 +21,10 @@ function resolveOne(item: HomeItem, list: FeatureManifest[]): ResolvedItem | nul
   return widget ? { key: `widget:${feature.id}/${widget.id}`, kind: 'widget', feature, widget } : null
 }
 
+export function resolveItems(items: HomeItem[]): ResolvedItem[] {
+  return items.map((i) => resolveOne(i, installed.value)).filter((i): i is ResolvedItem => !!i)
+}
+
 export function useHomeItems(items: () => HomeItem[]) {
-  return computed(() => items().map((i) => resolveOne(i, installed.value)).filter((i): i is ResolvedItem => !!i))
+  return computed(() => resolveItems(items()))
 }

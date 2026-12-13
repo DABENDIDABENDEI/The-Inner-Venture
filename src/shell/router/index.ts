@@ -9,6 +9,7 @@ export const router = createRouter({
     { path: '/', name: 'home', component: HomeScreen },
     { path: '/app/:feature/:screen?', name: 'feature', component: FeatureScreenHost },
     { path: '/settings', name: 'settings', component: () => import('../screens/SettingsScreen.vue') },
+    { path: '/settings/theme', name: 'theme-studio', component: () => import('../screens/ThemeStudioScreen.vue') },
     { path: '/settings/features', name: 'settings-features', component: () => import('../screens/FeaturesScreen.vue') },
     { path: '/dev/gallery', name: 'gallery', component: () => import('../screens/GalleryScreen.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },

@@ -49,6 +49,8 @@ export default tseslint.config(
       'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
       'vue/max-lines-per-block': ['error', { template: 150, script: 150, style: 150, skipBlankLines: true }],
       'vue/multi-word-component-names': 'off',
+      // 用解構拿掉不要的欄位（const { img, ...rest } = x）是常見寫法。
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true, argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       // TS 的選填 prop 本來就是 undefined，不需要預設值。
       'vue/require-default-prop': 'off',
       'vue/max-attributes-per-line': 'off',
@@ -65,7 +67,7 @@ export default tseslint.config(
         }],
       }],
       '@intlify/vue-i18n/no-raw-text': ['error', {
-        ignorePattern: '^[-—–#:()&·/|%+.,·:0-9\\s×]+$',
+        ignorePattern: '^[-—–−#:()&·/|%+.,·:0-9\\s×]+$',
       }],
     },
   },

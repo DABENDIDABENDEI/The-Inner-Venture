@@ -11,7 +11,7 @@ withDefaults(defineProps<{ as?: string; radius?: 'card' | 'panel' | 'dock'; pad?
 <style scoped>
 @layer components {
   .glass {
-    border: 1px solid var(--glass-border);
+    border: var(--glass-bw, 1px) solid var(--glass-border);
     background: var(--glass-bg);
     box-shadow: var(--glass-shadow);
     backdrop-filter: var(--glass-blur);

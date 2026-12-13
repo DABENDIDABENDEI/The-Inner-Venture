@@ -1,37 +1,74 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+// 主畫面：三頁左右滑、Dock。長按桌面、App 或組件 1 秒進入編輯模式。
+import { computed, ref } from 'vue'
+import { useI18n } from '@/core/i18n'
 import ClockHeader from '../components/ClockHeader.vue'
 import HomeGrid from '../components/HomeGrid.vue'
 import AppDock from '../components/AppDock.vue'
 import PageDots from '../components/PageDots.vue'
-import { DEFAULT_PAGES, DEFAULT_DOCK, MAIN_PAGE_INDEX } from '../layout/homeLayout'
-import { useHomeItems } from '../composables/useHomeItems'
+import EditBar from '../components/EditBar.vue'
+import AddItemSheet from '../components/AddItemSheet.vue'
+import CustomizeSheet from '../components/customize/CustomizeSheet.vue'
+import { MAIN_PAGE_INDEX } from '../layout/homeLayout'
+import { layout, removeItem } from '../layout/layoutStore'
+import { resolveItems } from '../composables/useHomeItems'
 import { usePager } from '../composables/usePager'
+import { useLongPress } from '../composables/useLongPress'
+import { closeCustom, editState, enterEdit, exitEdit, openCustom, selectedKey } from '../customize/editMode'
+import { desk } from '../customize/store'
 
+const { t } = useI18n()
 const pagerEl = ref<HTMLElement | null>(null)
 const { active, onScroll } = usePager(pagerEl, MAIN_PAGE_INDEX)
-const pages = DEFAULT_PAGES.map((page) => ({ page, items: useHomeItems(() => page.items) }))
-const dock = useHomeItems(() => DEFAULT_DOCK)
+const pages = computed(() => layout.pages.map((page) => ({ page, items: resolveItems(page.items) })))
+const dock = computed(() => resolveItems(layout.dock))
+const editing = computed(() => editState.value !== 'home')
+const press = useLongPress(1000, () => { if (!editing.value) enterEdit() })
+const adding = ref(false)
+const sheetOpen = computed({ get: () => editState.value === 'custom', set: (v: boolean) => { if (!v) closeCustom() } })
+const current = computed(() => {
+  const k = selectedKey.value
+  const found = k ? [...pages.value.flatMap((p) => p.items), ...dock.value].find((i) => i.key === k) : undefined
+  if (!found) return null
+  return found.kind === 'app' ? { name: t(found.label), icon: found.icon } : { name: t(found.feature.name), icon: found.feature.icon }
+})
+const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap': `${desk.gap}px`, '--icon-size': `${desk.iconSize}px` }))
+function onScrollAll(): void {
+  press.onScroll()
+  onScroll()
+}
 </script>
 
 <template>
-  <div data-screen="home" class="home">
-    <div ref="pagerEl" class="pager" @scroll.passive="onScroll">
+  <div
+    data-screen="home" class="home" :class="{ nolabels: !desk.labels }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
+    @pointerdown="press.onPointerdown" @pointermove="press.onPointermove" @pointerup="press.onPointerup"
+    @pointercancel="press.onPointercancel" @click.capture="press.onClickCapture" @contextmenu="press.onContextmenu"
+  >
+    <EditBar v-if="editing" @add="adding = true" @done="exitEdit" />
+    <div ref="pagerEl" class="pager" @scroll.passive="onScrollAll">
       <section v-for="{ page, items } in pages" :key="page.id" class="page" :data-page="page.id">
         <ClockHeader :size="page.header === 'big-clock' ? 'big' : 'small'" />
-        <HomeGrid :items="items.value" class="grid" :class="{ tight: page.header === 'small-clock' }" />
+        <HomeGrid
+          :items="items" class="grid" :class="{ tight: page.header === 'small-clock' }" :editing="editing" :selected="selectedKey"
+          @pick="openCustom" @remove="removeItem"
+        />
       </section>
     </div>
     <footer class="foot">
+      <div v-if="editState === 'edit'" class="hint">{{ t('shell.edit.hint') }}</div>
       <PageDots :count="pages.length" :active="active" />
-      <AppDock :items="dock" />
+      <AppDock v-if="desk.dock" :items="dock" />
     </footer>
+    <AddItemSheet v-model:open="adding" :page-id="layout.pages[active]?.id ?? 'main'" />
+    <CustomizeSheet v-if="selectedKey && current" v-model:open="sheetOpen" :item-key="selectedKey" :name="current.name" :icon="current.icon" />
   </div>
 </template>
 
 <style scoped>
 @layer components {
-  .home { height: 100%; display: flex; flex-direction: column; text-shadow: var(--text-shadow); }
+  .home { position: relative; height: 100%; display: flex; flex-direction: column; text-shadow: var(--text-shadow); -webkit-touch-callout: none; }
+  .home[data-state='editing'] { user-select: none; }
   .pager { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pager::-webkit-scrollbar { display: none; }
   .page {
@@ -41,5 +78,7 @@ const dock = useHomeItems(() => DEFAULT_DOCK)
   .grid { margin-top: 18px; }
   .grid.tight { margin-top: 14px; }
   .foot { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 0 20px calc(max(var(--safe-bottom), 8px) + 14px); }
+  .hint { align-self: center; height: 32px; padding: 0 16px; border-radius: 16px; background: rgba(232, 241, 242, 0.14); border: 1px solid var(--ghost-border); font-size: 11.5px; line-height: 30px; }
+  .nolabels :deep([data-part='app-label']) { display: none; }
 }
 </style>

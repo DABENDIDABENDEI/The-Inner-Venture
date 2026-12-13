@@ -31,6 +31,7 @@ const mock = computed({ get: () => mockMode.value, set: setMockMode })
     </SettingsGroup>
 
     <SettingsGroup :title="t('shell.settings.appearance')">
+      <SettingsItem :title="t('shell.studio.title')" :hint="t('shell.settings.studioHint')" :to="{ name: 'theme-studio' }" />
       <SettingsItem :title="t('shell.settings.theme')" stacked>
         <SegmentTabs v-model="theme" :items="themeTabs" :label="t('shell.settings.theme')" />
       </SettingsItem>

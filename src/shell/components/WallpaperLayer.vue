@@ -1,10 +1,15 @@
 <script setup lang="ts">
 // 桌布：漸層＋光斑＋光束＋魚影＋格紋＋顆粒。顏色全部來自主題變數，使用者可以用 CSS 換掉。
+import { computed } from 'vue'
 import { resolvedTheme } from '@/core/theme'
+import { wallpaper } from '../customize/store'
+
+const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night : wallpaper.day))
 </script>
 
 <template>
   <div data-part="wallpaper" class="wall" aria-hidden="true">
+    <span v-if="photo" class="photo" :style="{ backgroundImage: `url(&quot;${photo}&quot;)`, filter: wallpaper.blur ? `blur(${wallpaper.blur}px)` : undefined }" />
     <span class="glow g1" /><span class="glow g2" /><span class="glow g3" />
     <span class="beam b1" /><span class="beam b2" />
     <svg class="fish f1" viewBox="0 0 120 60"><ellipse cx="44" cy="30" rx="30" ry="13" /><path d="M70 30L112 8Q98 30 112 52Z" /><path d="M36 18Q50 2 62 19" /><path d="M40 41Q48 54 58 42" /></svg>
@@ -14,6 +19,7 @@ import { resolvedTheme } from '@/core/theme'
       <path d="M58 8l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2zM50 40l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5zM44 78l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM42 112l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8zM54 186l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" />
     </svg>
     <span class="tiles" />
+    <span v-if="wallpaper.dim" class="dim" :style="{ opacity: wallpaper.dim / 100 }" />
     <svg class="grain"><filter id="wall-grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#wall-grain)" /></svg>
   </div>
 </template>
@@ -21,6 +27,8 @@ import { resolvedTheme } from '@/core/theme'
 <style scoped>
 @layer components {
   .wall { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--wallpaper-image), var(--wallpaper); background-size: cover; pointer-events: none; }
+  .photo { position: absolute; inset: -40px; background: center / cover no-repeat; }
+  .dim { position: absolute; inset: 0; background: #050818; }
   .glow { position: absolute; border-radius: 50%; filter: blur(60px); }
   .g1 { left: -20%; top: -7%; width: 82%; aspect-ratio: 1; background: var(--wallpaper-glow-1); }
   .g2 { left: 46%; top: 31%; width: 77%; aspect-ratio: 1; background: var(--wallpaper-glow-2); }

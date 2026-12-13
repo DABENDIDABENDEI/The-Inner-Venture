@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import PhoneFrame from './components/PhoneFrame.vue'
 import WallpaperLayer from './components/WallpaperLayer.vue'
-import { ToastHost } from '@/ui'
+import { ToastHost, showToast } from '@/ui'
+import { useI18n } from '@/core/i18n'
 import { fillWindow } from './composables/useAppearance'
+import { useSafeModeGesture } from './composables/useSafeModeGesture'
+
+const { t } = useI18n()
+useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studio.safeOff')))
 </script>
 
 <template>
