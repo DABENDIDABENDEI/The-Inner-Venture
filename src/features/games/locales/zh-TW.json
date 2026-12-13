@@ -1,0 +1,39 @@
+{
+  "name": "小遊戲",
+  "whisper": "play a little, then rest",
+  "soon": "這個遊戲還在做",
+  "soonTag": "即將開放",
+  "progress": "第 {level} 關 / 共 {total} 關",
+  "list": {
+    "guess": {
+      "name": "猜詞",
+      "desc": "他出謎題，你來猜"
+    },
+    "draw": {
+      "name": "你畫我猜",
+      "desc": "畫給他看，看他猜不猜得到"
+    },
+    "truth": {
+      "name": "真心話",
+      "desc": "輪流問一個問題"
+    },
+    "twenty": {
+      "name": "二十問",
+      "desc": "只能回答是或不是"
+    }
+  },
+  "guess": {
+    "level": "LEVEL {n}",
+    "from": "他出的題",
+    "placeholder": "你的答案",
+    "check": "猜",
+    "right": "答對了！",
+    "wrong": "不對哦，再想想",
+    "askHint": "再給點提示",
+    "next": "下一關"
+  },
+  "widget": {
+    "last": "上次玩到：{game} 第 {level} 關",
+    "continue": "繼續"
+  }
+}

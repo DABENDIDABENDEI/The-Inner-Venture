@@ -1,0 +1,19 @@
+import { defineFeature } from '@/core/feature'
+
+export default defineFeature({
+  id: 'chat',
+  name: 'chat.name',
+  icon: 'chat',
+  locales: {
+    'zh-CN': () => import('./locales/zh-CN.json'),
+    'zh-TW': () => import('./locales/zh-TW.json'),
+  },
+  screens: { home: () => import('./screens/ListScreen.vue'), room: () => import('./screens/RoomScreen.vue') },
+  homeIcon: { screen: 'home' },
+  data: { mock: () => import('./data/mock') },
+  tables: [
+    { name: 'chat_threads', version: 1, backup: 'small', sync: true },
+    { name: 'chat_messages', version: 1, backup: 'stream', sync: true },
+  ],
+  ai: { slots: ['chat-reply', 'chat-summary'] },
+})

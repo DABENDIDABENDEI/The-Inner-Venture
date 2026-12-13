@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useI18n, formatTime } from '@/core/i18n'
-import { AppScreen, AsyncBlock, ChatBubble } from '@/ui'
-import Composer from '../components/Composer.vue'
+import { AppScreen, AsyncBlock, ChatBubble, ChatComposer } from '@/ui'
 import { useThread } from '../composables/useThread'
 
 const { t } = useI18n()
@@ -19,7 +18,7 @@ const { thread, messages, draft, loading, error, reload, send } = useThread()
       </div>
     </AsyncBlock>
     <template #bottom>
-      <Composer v-model="draft" class="composer" :placeholder="t('sms.thread.placeholder')" :send-label="t('sms.thread.send')" @send="send" />
+      <ChatComposer v-model="draft" class="composer" :placeholder="t('sms.thread.placeholder')" :send-label="t('sms.thread.send')" @send="send" />
     </template>
   </AppScreen>
 </template>

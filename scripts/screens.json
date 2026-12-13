@@ -91,5 +91,22 @@
   {
     "name": "notes-edit",
     "hash": "/app/notes/edit?id=n1"
+  },
+  {
+    "name": "games",
+    "hash": "/app/games/home"
+  },
+  {
+    "name": "games-guess",
+    "hash": "/app/games/guess"
+  },
+  {
+    "name": "chat",
+    "hash": "/app/chat/home",
+    "tw": true
+  },
+  {
+    "name": "chat-room",
+    "hash": "/app/chat/room?id=him"
   }
 ]

@@ -1,0 +1,15 @@
+{
+  "name": "對話",
+  "title": "對話",
+  "new": "新對話",
+  "soon": "這個功能還在做",
+  "search": "搜尋聊天",
+  "unread": "{n} 則未讀",
+  "more": "聊天設定",
+  "log": "聊天記錄",
+  "typing": "{name} 正在輸入",
+  "read": "已讀 {time}",
+  "plus": "更多功能",
+  "placeholder": "說點什麼…",
+  "send": "傳送"
+}

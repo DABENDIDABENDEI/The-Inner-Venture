@@ -1,0 +1,24 @@
+{
+  "name": "小游戏",
+  "whisper": "play a little, then rest",
+  "soon": "这个游戏还在做",
+  "soonTag": "即将开放",
+  "progress": "第 {level} 关 / 共 {total} 关",
+  "list": {
+    "guess": { "name": "猜词", "desc": "他出谜题，你来猜" },
+    "draw": { "name": "你画我猜", "desc": "画给他看，看他猜不猜得到" },
+    "truth": { "name": "真心话", "desc": "轮流问一个问题" },
+    "twenty": { "name": "二十问", "desc": "只能回答是或不是" }
+  },
+  "guess": {
+    "level": "LEVEL {n}",
+    "from": "他出的题",
+    "placeholder": "你的答案",
+    "check": "猜",
+    "right": "答对了！",
+    "wrong": "不对哦，再想想",
+    "askHint": "再给点提示",
+    "next": "下一关"
+  },
+  "widget": { "last": "上次玩到：{game} 第 {level} 关", "continue": "继续" }
+}

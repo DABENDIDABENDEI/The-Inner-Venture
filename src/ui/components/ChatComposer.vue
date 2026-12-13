@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// 輸入列：電腦上 Enter 送出、Shift+Enter 換行；手機上 Enter 換行（之後可在設定改）。
+// 聊天輸入列（短信、對話共用）：電腦上 Enter 送出、Shift+Enter 換行；手機上 Enter 換行（之後可在設定改）。
 import { platform } from '@/core/platform'
-import { Icon } from '@/ui'
+import Icon from './Icon.vue'
 
 const model = defineModel<string>({ required: true })
 defineProps<{ placeholder: string; sendLabel: string }>()
@@ -23,7 +23,7 @@ function onKey(e: KeyboardEvent): void {
 </template>
 
 <style scoped>
-@layer features {
+@layer components {
   .composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px; border-radius: 26px; border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .field { flex: 1; min-height: 40px; max-height: 120px; padding: 9px 12px; border: 0; background: none; outline: none; resize: none; font-size: 14px; line-height: 1.5; text-shadow: none; }
   .field::placeholder { color: var(--text-faint); }
