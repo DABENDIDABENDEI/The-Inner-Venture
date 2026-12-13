@@ -3,7 +3,7 @@ withDefaults(defineProps<{ as?: string; radius?: 'card' | 'panel' | 'dock'; pad?
 </script>
 
 <template>
-  <component :is="as" data-part="glass-card" class="glass" :class="`r-${radius}`" :style="{ padding: pad }">
+  <component :is="as" data-part="glass-card" class="glass" :class="`r-${radius}`" :style="{ padding: `var(--widget-pad, ${pad})` }">
     <slot />
   </component>
 </template>

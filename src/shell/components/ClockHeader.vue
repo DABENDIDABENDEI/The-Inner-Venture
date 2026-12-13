@@ -31,5 +31,14 @@ const tagline = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.home.ta
   .tagline { font-size: 18px; line-height: 1.4; opacity: 0.9; }
   .small { display: flex; justify-content: flex-end; }
   .clock-sm { font-size: 30px; font-weight: var(--weight-thin); line-height: 1; text-shadow: var(--text-glow-soft); }
+  @container desktop-pages (max-height: 580px) {
+    .clock { font-size: clamp(44px, 40cqh - 144px, 88px); }
+    .clock-sm { font-size: 24px; }
+    .tagline { font-size: 16px; }
+  }
+  @container phone (min-width: 540px) and (max-height: 480px) {
+    .big { display: flex; align-items: center; justify-content: space-evenly; }
+    .clock { font-size: 36px; }
+  }
 }
 </style>

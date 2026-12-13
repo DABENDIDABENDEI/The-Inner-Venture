@@ -48,9 +48,36 @@ function inspect() {
   return errors
 }
 
+// Safari's expanded toolbars leave much less height than the physical screen.
+// Check every page, including the ones outside the horizontal viewport.
+async function checkDesktop(width, height) {
+  await page.waitForSelector('[data-page=left] .days', { state: 'attached' })
+  await page.waitForSelector('[data-page=right] [role=slider]', { state: 'attached' })
+  await page.evaluate(() => document.fonts.ready)
+  const overflow = await page.locator('.pager > [data-page]').evaluateAll(pages => pages.map(el => ({
+    page: el.dataset.page,
+    excess: el.scrollHeight - el.clientHeight,
+    clipped: [...el.querySelectorAll('[data-part=app-label], [data-part=widget]')].some(item =>
+      item.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom + 1),
+  })))
+  assert.equal(overflow.length, 3)
+  for (const result of overflow) {
+    if (result.excess > 0 || result.clipped) failures.push({ width, height, ...result })
+  }
+}
+
+async function desktop() {
+  await go('/')
+  for (const [width, height] of [...sizes, [393, 648], [390, 642], [375, 550], [390, 720], [390, 642]]) {
+    await resize(width, height)
+    await checkDesktop(width, height)
+  }
+}
+
 async function sweep(route) {
   for (const [width, height] of sizes) {
     await resize(width, height)
+    if (route === '/') await checkDesktop(width, height)
     const errors = await page.evaluate(inspect)
     if (errors.length) failures.push({ route, width, errors })
   }
@@ -185,7 +212,8 @@ async function gestures() {
 }
 
 try {
-  if (process.argv.includes('--gestures')) await gestures()
+  if (process.argv.includes('--desktop')) await desktop()
+  else if (process.argv.includes('--gestures')) await gestures()
   else if (process.argv.includes('--dialogs')) await dialogs()
   else {
     for (const route of routes) {

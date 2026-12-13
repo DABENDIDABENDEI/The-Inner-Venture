@@ -24,9 +24,9 @@ const { data } = useRepoQuery('photo-wall', (r: PhotoRepo) => r.list())
 <style scoped>
 @layer features {
   .link { display: block; color: inherit; text-decoration: none; }
-  .w { height: 168px; display: flex; flex-direction: column; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .cell { height: 52px; }
-  .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding: 0 2px; font-size: 11px; letter-spacing: 1px; }
+  .w { height: var(--square-height, 168px); display: flex; flex-direction: column; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: 1; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .cell { min-height: 0; }
+  .foot { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 2px; font-size: 11px; letter-spacing: 1px; }
 }
 </style>

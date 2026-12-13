@@ -17,7 +17,7 @@ const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
     </RouterLink>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <div class="week" aria-hidden="true"><span v-for="(w, i) in WEEK" :key="i">{{ w }}</span></div>
-      <div class="days">
+      <div class="days" :class="{ six: cells.length > 35 }">
         <template v-for="c in cells" :key="c.key">
           <span v-if="c.kind === 'blank'" />
           <span v-else class="d" :data-strip="c.strip ?? undefined" :data-state="c.isToday ? 'today' : undefined">
@@ -56,6 +56,27 @@ const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
   .rec {
     height: 34px; padding: 0 16px; border-radius: 17px; display: flex; align-items: center; flex: none;
     background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); font-size: 12px; font-weight: var(--weight-regular); text-decoration: none;
+  }
+  @container desktop-pages (max-height: 740px) {
+    .days { --day: clamp(21px, 6cqh - 6px, 34px); }
+    .d { height: var(--day); }
+    .d[data-strip] { height: calc(var(--day) - 2px); margin: 1px 0; }
+    .d[data-state='today'] .n { width: min(30px, var(--day)); height: min(30px, var(--day)); }
+    .week { margin-top: 2px; }
+    .foot { margin-top: 6px; padding-top: 6px; }
+  }
+  @container desktop-pages (max-height: 490px) {
+    .month { font-size: 20px; }
+    .foot { margin-top: 3px; padding-top: 3px; }
+    .rec { padding-inline: 10px; }
+  }
+  @container desktop-pages (max-height: 740px) {
+    .days.six { --day: clamp(18px, 5cqh - 5px, 29px); }
+  }
+  @container desktop-pages (max-height: 420px) {
+    .days { font-size: 12px; }
+    .fc { font-size: 11px; gap: 3px; }
+    .rec { padding-inline: 6px; }
   }
 }
 </style>

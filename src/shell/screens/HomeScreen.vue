@@ -38,7 +38,7 @@ const current = computed(() => {
   if (!found) return null
   return found.kind === 'app' ? { name: t(found.label), icon: found.icon } : { name: t(found.feature.name), icon: found.feature.icon }
 })
-const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap': `${desk.gap}px`, '--icon-size': `${desk.iconSize}px` }))
+const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap': `${desk.gap}px`, '--icon-size': 'var(--requested-icon)', '--requested-icon': `${desk.iconSize}px` }))
 </script>
 
 <template>
@@ -71,20 +71,54 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
 @layer components {
   .home { position: relative; height: 100%; display: flex; flex-direction: column; text-shadow: var(--text-shadow); -webkit-touch-callout: none; }
   .home[data-state='editing'] { user-select: none; }
-  .pager { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .pager { container: desktop-pages / size; margin-top: var(--safe-top); flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pager::-webkit-scrollbar { display: none; }
   .page {
     min-width: 0; flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none;
-    padding: calc(max(var(--safe-top), 44px) + 12px) 20px 12px;
+    padding: max(12px, 56px - var(--safe-top)) 20px 12px;
   }
-  @container phone (max-height: 460px) {
-    .page { padding-top: calc(12px + var(--safe-top)); }
-    .foot { gap: 4px; padding-bottom: calc(6px + var(--safe-bottom)); }
-  }
+
   .grid { margin-top: 18px; }
   .grid.tight { margin-top: 14px; }
   .foot { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 0 20px calc(max(var(--safe-bottom), 8px) + 14px); }
   .hint { align-self: center; height: 32px; padding: 0 16px; border-radius: 16px; background: rgba(232, 241, 242, 0.14); border: 1px solid var(--ghost-border); font-size: 11.5px; line-height: 30px; }
   .nolabels :deep([data-part='app-label']) { display: none; }
+  /* The pager's content box excludes the safe area, dots and dock. */
+  @container phone (max-height: 740px) {
+    .foot { gap: 8px; padding-bottom: max(10px, var(--safe-bottom)); }
+    .foot :deep(.dock) { height: 62px; }
+  }
+  @container desktop-pages (max-height: 740px) {
+    .page { padding-block: clamp(8px, 12cqh - 34px, 48px) 8px; --widget-pad: 10px 14px; }
+    .grid, .grid.tight { margin-top: clamp(8px, 3cqh - 6px, 14px); row-gap: clamp(8px, 3cqh - 6px, 14px); }
+  }
+  @container desktop-pages (max-height: 570px) {
+    .page {
+      --icon-size: min(var(--requested-icon), clamp(44px, 14cqh - 20px, 56px));
+      --widget-pad: 8px 12px;
+      --square-height: clamp(116px, 38cqh - 44px, 168px);
+    }
+    .grid { margin-top: 10px; }
+  }
+  @container desktop-pages (max-height: 470px) {
+    .page { padding-inline: 14px; --widget-pad: 6px 10px; }
+    .grid, .grid.tight { row-gap: 7px; margin-top: 6px; }
+  }
+  .home[data-state='editing'] .page { padding-top: 57px; }
+  /* Keep the dock beside the pages on short landscape phones. */
+  @container phone (min-width: 540px) and (max-height: 480px) {
+    .home { flex-direction: row; padding-bottom: var(--safe-bottom); }
+    .pager { min-width: 0; }
+    .foot { justify-content: center; padding: var(--safe-top) 8px 0 0; }
+    .foot :deep(.dock) { height: min(260px, 90%); padding: 4px; flex-direction: column; }
+    .page { align-content: safe center; padding: 8px 12px; --home-gap: 8px; --widget-pad: 6px 10px; }
+    .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .grid :deep(.s-2x2) { grid-row: span 2; }
+    .grid.tight { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.tight :deep(.slot) { grid-column: auto; }
+    .grid.tight :deep([data-feature=music]) { grid-row: span 2; }
+    .grid.tight :deep([data-feature=games]) { grid-column: 1; }
+    .hint { position: absolute; bottom: 0; left: 12px; }
+  }
 }
 </style>

@@ -27,10 +27,13 @@ const kicker = computed(() => t(`notes.kicker.${latest.value?.mood ?? 'rainy'}.$
 <style scoped>
 @layer features {
   .link { display: block; color: inherit; text-decoration: none; }
-  .w { height: 168px; display: flex; flex-direction: column; }
+  .w { height: var(--square-height, 168px); display: flex; flex-direction: column; }
   .top { display: flex; align-items: center; justify-content: space-between; font-size: 10px; letter-spacing: 2px; opacity: 0.85; }
   .quote { margin-top: 14px; font-size: 22px; line-height: 1.25; white-space: pre-line; text-shadow: var(--text-glow-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .line { margin-top: auto; height: 1px; background: rgba(220, 230, 255, 0.45); box-shadow: 0 0 6px rgba(160, 185, 255, 0.5); }
   .foot { margin-top: 6px; font-size: 10.5px; opacity: 0.8; }
+  @container desktop-pages (max-height: 555px) {
+    .quote { margin-top: 6px; font-size: 18px; }
+  }
 }
 </style>

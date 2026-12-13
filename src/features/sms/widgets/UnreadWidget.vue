@@ -42,5 +42,17 @@ const total = computed(() => unread.value.reduce((n, x) => n + x.unread, 0))
     background: var(--bubble-bg); box-shadow: var(--bubble-glow); font-size: 13px; line-height: 1.5;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  @container desktop-pages (max-height: 705px) {
+    .list { margin-top: 4px; gap: 4px; }
+    .bubble { display: block; width: fit-content; padding-block: 4px; }
+  }
+  @container desktop-pages (max-height: 530px) {
+    .item { display: flex; align-items: center; gap: 6px; }
+    .who { flex: none; }
+    .bubble { padding: 5px 10px; }
+  }
+  @container desktop-pages (max-height: 420px) and (min-width: 450px) {
+    .item { display: block; }
+  }
 }
 </style>

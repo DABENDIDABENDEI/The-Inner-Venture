@@ -49,5 +49,18 @@ const C = 2 * Math.PI * 45
   .pill, .ghost { height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: var(--weight-regular); color: inherit; text-decoration: none; }
   .pill { background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); }
   .ghost { border: 1px solid var(--ghost-border); background: var(--ghost-bg); }
+  @container desktop-pages (max-height: 645px) {
+    .w { gap: 10px; }
+    .ring { width: clamp(80px, 20cqh, 110px); height: auto; aspect-ratio: 1; }
+    .time { font-size: 22px; }
+    .btns { flex-direction: row; margin-top: 6px; gap: 4px; }
+    .pill, .ghost { flex: 1; font-size: 12px; }
+  }
+  @container phone (min-width: 540px) and (max-height: 480px) {
+    .ring { width: 72px; }
+    .w { gap: 6px; }
+    .time { font-size: 19px; }
+    .btns { flex-wrap: wrap; }
+  }
 }
 </style>

@@ -33,5 +33,13 @@ const now = pb.now
   .ctl { margin-top: 8px; }
   .ctl :deep(.play) { box-shadow: 0 0 18px rgba(190, 205, 255, 0.45); }
   .quote { margin-top: 8px; text-align: center; font-size: 15px; line-height: 1.6; opacity: 0.8; white-space: pre-line; }
+  @container desktop-pages (max-height: 610px) {
+    .pg, .ctl, .quote { margin-top: 3px; }
+    .quote { line-height: 1.35; }
+  }
+  @container desktop-pages (max-height: 490px) {
+    .big { font-size: 21px; }
+    .quote { white-space: normal; font-size: 13px; }
+  }
 }
 </style>
