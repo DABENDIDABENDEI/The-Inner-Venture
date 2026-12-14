@@ -15,7 +15,7 @@ export default defineFeature({
     player: () => import('./screens/PlayerScreen.vue'),
   },
   homeIcon: { screen: 'home' },
-  widgets: [{ id: 'now-playing', size: '4x2', component: () => import('./widgets/NowPlayingWidget.vue') }],
+  widgets: [{ id: 'now-playing', size: '4x2', sizes: ['2x2', '4x1'], component: () => import('./widgets/NowPlayingWidget.vue') }],
   data: { mock: () => import('./data/mock') },
   tables: [
     { name: 'music_tracks', version: 1, backup: 'small', sync: true },

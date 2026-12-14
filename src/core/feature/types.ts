@@ -11,7 +11,10 @@ export type WidgetSize = '2x2' | '4x2' | '4x4' | '4x1'
 
 export interface WidgetDef {
   id: string
+  /** 預設尺寸。 */
   size: WidgetSize
+  /** 另外還能拉成的尺寸（編輯模式拖右下角）。組件會收到 `size` prop，要自己排好每一種。 */
+  sizes?: WidgetSize[]
   component: LazyComponent
 }
 

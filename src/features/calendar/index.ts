@@ -13,7 +13,7 @@ export default defineFeature({
     day: () => import('./screens/DayScreen.vue'),
   },
   homeIcon: { screen: 'home' },
-  widgets: [{ id: 'month', size: '4x4', component: () => import('./widgets/MonthWidget.vue') }],
+  widgets: [{ id: 'month', size: '4x4', sizes: ['4x2', '2x2'], component: () => import('./widgets/MonthWidget.vue') }],
   data: { mock: () => import('./data/mock') },
   tables: [
     { name: 'calendar_days', version: 1, backup: 'stream', sync: true },

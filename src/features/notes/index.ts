@@ -10,7 +10,7 @@ export default defineFeature({
   },
   screens: { home: () => import('./screens/ListScreen.vue'), edit: () => import('./screens/EditScreen.vue') },
   homeIcon: { screen: 'home' },
-  widgets: [{ id: 'latest', size: '2x2', component: () => import('./widgets/LatestWidget.vue') }],
+  widgets: [{ id: 'latest', size: '2x2', sizes: ['4x2'], component: () => import('./widgets/LatestWidget.vue') }],
   data: { mock: () => import('./data/mock') },
   tables: [{ name: 'notes', version: 1, backup: 'small', sync: true }],
   ai: { slots: ['notes-diary'] },

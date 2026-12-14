@@ -2,13 +2,17 @@
 // 載入功能的小組件。功能的依賴沒開時顯示「無法使用」，不報錯。
 // 編輯模式時蓋一層透明按鈕：點一下打開自訂外觀，左上角可以刪掉；組件本身不會被點到。
 // 大小用 zoom 縮放整個組件：寬度照樣填滿格子，字、留白和高度一起變小。
+// 尺寸（佔幾欄幾列）是另一回事：編輯模式拖右下角的把手改，組件會收到 size prop 自己排版。
 import { computed, defineAsyncComponent } from 'vue'
-import { missingRequirements, getFeature, type FeatureManifest, type WidgetDef } from '@/core/feature'
+import { missingRequirements, getFeature, type FeatureManifest, type WidgetDef, type WidgetSize } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { GlassCard, LoadingState, ErrorState } from '@/ui'
+import { GlassCard, Icon, LoadingState, ErrorState } from '@/ui'
 import { useItemLook } from '../composables/useItemLook'
+import { useWidgetResize } from '../composables/useWidgetResize'
 
-const props = defineProps<{ feature: FeatureManifest; widget: WidgetDef; itemKey: string; editing?: boolean; selected?: boolean; index?: number }>()
+const props = defineProps<{
+  feature: FeatureManifest; widget: WidgetDef; size: WidgetSize; sizes: WidgetSize[]; itemKey: string; editing?: boolean; selected?: boolean; index?: number
+}>()
 defineEmits<{ pick: []; remove: [] }>()
 const { t } = useI18n()
 const missing = computed(() => missingRequirements(props.feature.id))
@@ -16,22 +20,29 @@ const missingNames = computed(() => missing.value.map((id) => t(getFeature(id)?.
 const Comp = defineAsyncComponent({ loader: props.widget.component, loadingComponent: LoadingState, errorComponent: ErrorState })
 const look = useItemLook(() => props.itemKey)
 const name = computed(() => t(props.feature.name))
+const resize = useWidgetResize(() => props.itemKey, () => props.sizes, () => props.size)
 </script>
 
 <template>
   <div
     data-part="widget" :data-feature="feature.id" :data-widget="widget.id" :data-home-key="itemKey" class="slot"
-    :class="[`s-${widget.size}`, { custom: look.custom, wig: editing && !selected, odd: (index ?? 0) % 2, nolabel: !look.label }]"
+    :class="[`s-${size}`, { custom: look.custom, wig: editing && !selected && !resize.active.value, odd: (index ?? 0) % 2, nolabel: !look.label }]" :data-size="size"
     :data-state="selected ? 'selected' : editing ? 'editing' : undefined" :style="look.vars"
   >
     <div class="body" :style="look.zoom ? { zoom: look.zoom } : undefined">
       <GlassCard v-if="missing.length" class="off">{{ t('common.requiresMissing', { deps: missingNames }) }}</GlassCard>
-      <Comp v-else :inert="editing || undefined" />
+      <Comp v-else :size="size" :inert="editing || undefined" />
     </div>
     <template v-if="editing">
       <button type="button" class="cover" :aria-label="t('shell.edit.customize', { name })" @click="$emit('pick')" />
       <span v-if="look.touched" class="dot" aria-hidden="true" />
       <button v-if="!selected" type="button" class="minus" :aria-label="t('shell.edit.remove', { name })" @click="$emit('remove')">−</button>
+      <button
+        v-if="!selected && sizes.length > 1" type="button" class="resize" data-part="resize-handle" :aria-label="t('shell.edit.resize', { name })"
+        @pointerdown="resize.onPointerdown"
+      >
+        <Icon name="resize" :size="13" />
+      </button>
     </template>
   </div>
 </template>
@@ -55,6 +66,13 @@ const name = computed(() => t(props.feature.name))
     background: var(--pill-bg); color: var(--pill-text); font-size: 16px; line-height: 1; text-shadow: none; box-shadow: 0 0 10px rgba(160, 185, 255, 0.8);
     display: flex; align-items: center; justify-content: center;
   }
+  .resize {
+    position: absolute; z-index: 3; right: -8px; bottom: -8px; width: 26px; height: 26px; border-radius: 50%; touch-action: none;
+    background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: 0 0 10px rgba(160, 185, 255, 0.8);
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* 把手很小，觸控範圍往外放大一圈。 */
+  .resize::after { content: ''; position: absolute; inset: -10px; }
   .nolabel :deep([data-part='widget-label']) { display: none; }
   .wig { animation: wig-a 0.6s ease-in-out infinite alternate; }
   .wig.odd { animation-name: wig-b; }

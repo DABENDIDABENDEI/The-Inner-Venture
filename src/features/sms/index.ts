@@ -13,7 +13,7 @@ export default defineFeature({
     thread: () => import('./screens/ThreadScreen.vue'),
   },
   homeIcon: { screen: 'home' },
-  widgets: [{ id: 'unread', size: '4x2', component: () => import('./widgets/UnreadWidget.vue') }],
+  widgets: [{ id: 'unread', size: '4x2', sizes: ['2x2'], component: () => import('./widgets/UnreadWidget.vue') }],
   data: { mock: () => import('./data/mock') },
   tables: [
     { name: 'sms_threads', version: 1, backup: 'small', sync: true },

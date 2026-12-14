@@ -1,24 +1,30 @@
 <script setup lang="ts">
+// 主畫面的日曆。預設 4x4 是整個月；4x2 只留今天那一週；2x2 是大大的今天日期和經期預測。
 import { useI18n } from '@/core/i18n'
-import { featureRoute } from '@/core/feature'
+import { featureRoute, type WidgetSize } from '@/core/feature'
 import { GlassCard, AsyncBlock } from '@/ui'
 import { useMonthWidget } from '../composables/useMonthWidget'
 
+defineProps<{ size?: WidgetSize }>()
 const { t } = useI18n()
-const { data, loading, error, reload, cells, year, month, monthEn, monthLocal } = useMonthWidget()
+const { data, loading, error, reload, cells, weekCells, year, month, day, weekday, monthEn, monthLocal } = useMonthWidget()
 const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 </script>
 
 <template>
-  <GlassCard :aria-label="t('calendar.widget.label')">
+  <GlassCard class="w" :data-size="size" :aria-label="t('calendar.widget.label')">
     <RouterLink :to="featureRoute('calendar', 'home')" class="head">
       <span class="serif month">{{ monthEn }}</span>
       <span class="ym">{{ t('calendar.widget.yearMonth', { year, month: monthLocal }) }}</span>
     </RouterLink>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
-      <div class="week" aria-hidden="true"><span v-for="(w, i) in WEEK" :key="i">{{ w }}</span></div>
-      <div class="days" :class="{ six: cells.length > 35 }">
-        <template v-for="c in cells" :key="c.key">
+      <RouterLink v-if="size === '2x2'" :to="featureRoute('calendar', 'home')" class="today">
+        <span class="serif num">{{ day }}</span>
+        <span class="wd">{{ weekday }}</span>
+      </RouterLink>
+      <div v-if="size !== '2x2'" class="week" aria-hidden="true"><span v-for="(w, i) in WEEK" :key="i">{{ w }}</span></div>
+      <div v-if="size !== '2x2'" class="days" :class="{ six: size !== '4x2' && cells.length > 35 }">
+        <template v-for="c in size === '4x2' ? weekCells : cells" :key="c.key">
           <span v-if="c.kind === 'blank'" />
           <span v-else class="d" :data-strip="c.strip ?? undefined" :data-state="c.isToday ? 'today' : undefined">
             <span class="n">{{ c.record.day }}</span>
@@ -27,7 +33,7 @@ const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
       </div>
       <div class="foot">
         <span class="fc"><i class="pink" aria-hidden="true" />{{ data?.forecast ? t('calendar.widget.forecast', { month, start: data.forecast.start, end: data.forecast.end }) : t('calendar.widget.noForecast') }}</span>
-        <RouterLink class="rec" :to="featureRoute('calendar', 'home')">{{ t('calendar.widget.record') }}</RouterLink>
+        <RouterLink v-if="size !== '2x2'" class="rec" :to="featureRoute('calendar', 'home')">{{ t('calendar.widget.record') }}</RouterLink>
       </div>
     </AsyncBlock>
   </GlassCard>
@@ -57,6 +63,14 @@ const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
     height: 34px; padding: 0 16px; border-radius: 17px; display: flex; align-items: center; flex: none;
     background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); font-size: 12px; font-weight: var(--weight-regular); text-decoration: none;
   }
+  .w[data-size='2x2'] { height: var(--square-height, 168px); display: flex; flex-direction: column; }
+  .w[data-size='2x2'] .month { font-size: 20px; }
+  .w[data-size='2x2'] .ym { display: none; }
+  .today { flex: 1; min-height: 0; display: flex; align-items: baseline; gap: 8px; color: inherit; text-decoration: none; }
+  .num { font-size: 56px; line-height: 1; text-shadow: var(--text-glow-soft); }
+  .wd { font-size: 12px; letter-spacing: 1px; opacity: 0.85; }
+  .w[data-size='2x2'] .foot { margin-top: 0; padding-top: 6px; }
+  .w[data-size='2x2'] .fc { font-size: 11px; gap: 5px; }
   @container desktop-pages (max-height: 740px) {
     .days { --day: clamp(21px, 6cqh - 6px, 34px); }
     .d { height: var(--day); }

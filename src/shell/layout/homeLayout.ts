@@ -1,12 +1,14 @@
 // 主畫面預設排版（左頁、主頁、右頁、Dock）。之後編輯模式會把使用者的排版存起來覆蓋這份。
 // 指到不存在或關閉的功能時，那一格自動略過，不會壞掉。
+import type { WidgetSize } from '@/core/feature'
 /** 外殼自己的 App：設置、美化（不是功能模組，但和其他 App 一樣放在桌面上）。 */
 export type ShellId = 'settings' | 'beautify'
 export const SHELL_IDS: ShellId[] = ['settings', 'beautify']
 
 export type HomeItem =
   | { kind: 'app'; feature: string }
-  | { kind: 'widget'; feature: string; widget: string }
+  /** size：使用者拉過的尺寸；沒有就用組件的預設尺寸。 */
+  | { kind: 'widget'; feature: string; widget: string; size?: WidgetSize }
   | { kind: 'shell'; id: ShellId }
 
 export interface HomePage {

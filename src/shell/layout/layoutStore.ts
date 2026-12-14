@@ -1,6 +1,6 @@
 // 使用者自己的主畫面排版（編輯模式刪掉／加回的結果）。存起來，沒存過就用預設排版。
 import { computed, reactive, watch } from 'vue'
-import { installed, isEnabled } from '@/core/feature'
+import { installed, isEnabled, type WidgetSize } from '@/core/feature'
 import { readSetting, writeSetting } from '@/core/storage'
 import { DEFAULT_DOCK, DEFAULT_PAGES, SHELL_IDS, type HomeItem, type HomePage } from './homeLayout'
 
@@ -43,6 +43,14 @@ export function removeItem(key: string): void {
   for (const page of layout.pages) {
     const i = page.items.findIndex((it) => itemKey(it) === key)
     if (i >= 0) page.items.splice(i, 1)
+  }
+}
+
+/** 改組件的尺寸（拖右下角）。 */
+export function setItemSize(key: string, size: WidgetSize): void {
+  for (const page of layout.pages) {
+    const item = page.items.find((it) => itemKey(it) === key)
+    if (item?.kind === 'widget') item.size = size
   }
 }
 

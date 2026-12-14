@@ -13,7 +13,7 @@ const { t } = useI18n()
   <div class="grid" data-part="home-grid">
     <template v-for="(item, i) in items" :key="item.key">
       <WidgetSlot
-        v-if="item.kind === 'widget'" :feature="item.feature" :widget="item.widget" :item-key="item.key" :index="i" :data-dragging="dragging === item.key || undefined"
+        v-if="item.kind === 'widget'" :feature="item.feature" :widget="item.widget" :size="item.size" :sizes="item.sizes" :item-key="item.key" :index="i" :data-dragging="dragging === item.key || undefined"
         :editing="editing" :selected="selected === item.key" @pick="$emit('pick', item.key)" @remove="$emit('remove', item.key)"
       />
       <AppIcon

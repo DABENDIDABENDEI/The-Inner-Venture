@@ -10,7 +10,7 @@ export default defineFeature({
   },
   screens: { home: () => import('./screens/FocusScreen.vue') },
   homeIcon: { screen: 'home' },
-  widgets: [{ id: 'timer', size: '4x2', component: () => import('./widgets/TimerWidget.vue') }],
+  widgets: [{ id: 'timer', size: '4x2', sizes: ['2x2', '4x1'], component: () => import('./widgets/TimerWidget.vue') }],
   data: { mock: () => import('./data/mock') },
   tables: [{ name: 'pomodoro_sessions', version: 1, backup: 'small', sync: true }],
   ai: { slots: ['pomodoro-chat'] },

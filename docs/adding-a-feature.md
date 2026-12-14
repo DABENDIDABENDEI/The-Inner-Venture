@@ -46,7 +46,9 @@ export default defineFeature({
 
 其他可選欄位：
 
-- `widgets`：桌面組件。`{ id, size: '2x2' | '4x1' | '4x2' | '4x4', component }`
+- `widgets`：桌面組件。`{ id, size: '2x2' | '4x1' | '4x2' | '4x4', sizes?, component }`
+  - `size` 是預設尺寸；`sizes` 列出另外還能拉成的尺寸（編輯模式拖組件右下角）。`2x2` 是半排方塊，其他是整排；1／2／4 是列數。
+  - 組件會收到 `size` prop，要自己排好每一種尺寸（通常在根元素加 `:data-size="size"`，再用 CSS 分開寫）。方塊和整排 2 列的高度用 `var(--square-height, 168px)`。
 - `requires`：依賴的功能 id。
 - `settings`：功能自己的設定頁。
 - `links`：和其他功能的連動（使用者可以在設定裡開關）。

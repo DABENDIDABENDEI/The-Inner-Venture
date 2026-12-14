@@ -1,17 +1,19 @@
 <script setup lang="ts">
+// 主畫面的番茄鐘。預設 4x2：圓環＋今天完成多少＋開始／休息；2x2 只留圓環和開始；4x1 是一長條：時間、標題、開始。
 import { useI18n } from '@/core/i18n'
-import { useRepoQuery, featureRoute } from '@/core/feature'
+import { useRepoQuery, featureRoute, type WidgetSize } from '@/core/feature'
 import { GlassCard } from '@/ui'
 import type { PomodoroRepo } from '../data/repo'
 import type { PomoToday } from '../types'
 
+defineProps<{ size?: WidgetSize }>()
 const { t } = useI18n()
 const { data } = useRepoQuery<PomodoroRepo, PomoToday>('pomodoro', (r) => r.getToday())
 const C = 2 * Math.PI * 45
 </script>
 
 <template>
-  <GlassCard class="w" :aria-label="t('pomodoro.widget.label')" pad="18px">
+  <GlassCard class="w" :data-size="size" :aria-label="t('pomodoro.widget.label')" pad="18px">
     <div class="ring">
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="45" class="track" />
@@ -21,9 +23,12 @@ const C = 2 * Math.PI * 45
       <span class="time">25:00</span>
       <span class="serif unit">{{ t('pomodoro.widget.minutes') }}</span>
     </div>
+    <span class="mini" aria-hidden="true">25:00</span>
     <div class="side">
-      <div class="title">{{ t('pomodoro.widget.label') }}</div>
-      <div v-if="data" class="sub">{{ t('pomodoro.widget.today', { done: data.done, minutes: data.minutes }) }}</div>
+      <div class="txt">
+        <div class="title">{{ t('pomodoro.widget.label') }}</div>
+        <div v-if="data" class="sub">{{ t('pomodoro.widget.today', { done: data.done, minutes: data.minutes }) }}</div>
+      </div>
       <div class="btns">
         <RouterLink class="pill" :to="featureRoute('pomodoro', 'home')">{{ t('pomodoro.widget.start') }}</RouterLink>
         <RouterLink class="ghost" :to="featureRoute('pomodoro', 'home')">{{ t('pomodoro.widget.rest', { n: 5 }) }}</RouterLink>
@@ -49,6 +54,22 @@ const C = 2 * Math.PI * 45
   .pill, .ghost { height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: var(--weight-regular); color: inherit; text-decoration: none; }
   .pill { background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); }
   .ghost { border: 1px solid var(--ghost-border); background: var(--ghost-bg); }
+  .mini { display: none; }
+  .w[data-size='2x2'] { height: var(--square-height, 168px); flex-direction: column; justify-content: center; gap: 8px; }
+  .w[data-size='2x2'] .ring { width: auto; height: auto; flex: 1; min-height: 0; aspect-ratio: 1; }
+  .w[data-size='2x2'] .time { font-size: 22px; }
+  .w[data-size='2x2'] .unit, .w[data-size='2x2'] .txt, .w[data-size='2x2'] .ghost { display: none; }
+  .w[data-size='2x2'] .side { flex: none; width: 100%; }
+  .w[data-size='2x2'] .btns { margin-top: 0; }
+  .w[data-size='2x2'] .pill { height: 34px; }
+  .w[data-size='4x1'] .ring, .w[data-size='4x1'] .ghost { display: none; }
+  .w[data-size='4x1'] .mini { display: block; font-size: 26px; font-weight: var(--weight-thin); text-shadow: 0 0 14px rgba(255, 255, 255, 0.6); }
+  .w[data-size='4x1'] { gap: 14px; }
+  .w[data-size='4x1'] .side { display: flex; align-items: center; gap: 10px; }
+  .w[data-size='4x1'] .txt { flex: 1; min-width: 0; }
+  .w[data-size='4x1'] .title { font-size: 14px; }
+  .w[data-size='4x1'] .btns { margin-top: 0; }
+  .w[data-size='4x1'] .pill { padding: 0 18px; }
   @container desktop-pages (max-height: 645px) {
     .w { gap: 10px; }
     .ring { width: clamp(80px, 20cqh, 110px); height: auto; aspect-ratio: 1; }

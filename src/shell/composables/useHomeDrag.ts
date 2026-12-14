@@ -179,7 +179,7 @@ function edge(c: Ctx, d: Drag): void {
 }
 
 function start(c: Ctx, e: PointerEvent): void {
-  if (!e.isPrimary || e.button !== 0 || !(e.target instanceof Element) || e.target.closest('.minus')) return
+  if (!e.isPrimary || e.button !== 0 || !(e.target instanceof Element) || e.target.closest('.minus, [data-part=resize-handle]')) return
   const el = e.target.closest<HTMLElement>(ITEM)
   if (!el?.dataset.homeKey) return
   const key = el.dataset.homeKey

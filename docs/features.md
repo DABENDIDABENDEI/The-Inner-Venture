@@ -6,13 +6,13 @@
 
 | 功能 | id | 畫面 | 桌面組件 | 資料表 |
 | --- | --- | --- | --- | --- |
-| 日曆 | `calendar` | `home` 月曆、`day` 某一天 | `month` 4×4 | calendar_days、calendar_tasks |
-| 短信 | `sms` | `home` 列表、`thread` 對話 | `unread` 4×2 | sms_threads、sms_messages |
-| 番茄鐘 | `pomodoro` | `home` 計時 | `timer` 4×2 | pomodoro_sessions |
-| 音樂 | `music` | `home` 搜尋、`library` 音樂庫、`collection` 歌單、`player` 播放頁（`?together=1` 一起聽） | `now-playing` 4×2 | music_tracks、music_collections |
-| 照片牆 | `photo-wall` | `home` 兩欄瀑布流、上傳 | `grid` 2×2 | photos |
-| 隨筆 | `notes` | `home` 列表、`edit` 編輯 | `latest` 2×2 | notes |
-| 小遊戲 | `games` | `home` 遊戲列表、`guess` 猜詞 | `continue` 4×1 | games_progress |
+| 日曆 | `calendar` | `home` 月曆、`day` 某一天 | `month` 4×4（可拉成 4×2 一週、2×2 今天） | calendar_days、calendar_tasks |
+| 短信 | `sms` | `home` 列表、`thread` 對話 | `unread` 4×2（可拉成 2×2） | sms_threads、sms_messages |
+| 番茄鐘 | `pomodoro` | `home` 計時 | `timer` 4×2（可拉成 2×2、4×1） | pomodoro_sessions |
+| 音樂 | `music` | `home` 搜尋、`library` 音樂庫、`collection` 歌單、`player` 播放頁（`?together=1` 一起聽） | `now-playing` 4×2（可拉成 2×2、4×1） | music_tracks、music_collections |
+| 照片牆 | `photo-wall` | `home` 兩欄瀑布流、上傳 | `grid` 2×2（可拉成 4×2） | photos |
+| 隨筆 | `notes` | `home` 列表、`edit` 編輯 | `latest` 2×2（可拉成 4×2） | notes |
+| 小遊戲 | `games` | `home` 遊戲列表、`guess` 猜詞 | `continue` 4×1（可拉成 2×2） | games_progress |
 | 對話 | `chat` | `home` 聊天列表、`room` 聊天室 | — | chat_threads、chat_messages |
 | 寫卡 | `character` | `home` 角色卡、`edit` 編輯 | — | characters |
 | 使用者 | `persona` | `home` 身分列表和編輯 | — | personas |
@@ -27,7 +27,7 @@
 | 畫面 | 網址 |
 | --- | --- |
 | 鎖屏（每次打開先顯示，上滑解鎖；離開超過 5 分鐘再回來會重新鎖上；設定裡可以關掉） | 蓋在所有畫面上 |
-| 主畫面（長按 1 秒進入編輯模式，按住拖動換位置，拖到左右邊緣停一下換頁；從 App 返回會回到原本那一頁） | `/` |
+| 主畫面（長按 1 秒進入編輯模式，按住拖動換位置，拖到左右邊緣停一下換頁；拖組件右下角的把手改尺寸；從 App 返回會回到原本那一頁） | `/` |
 | 設置 App：只放和美化無關的東西。最上面是目前的 API 配置（可切換）；AI 與對話（API 配置、提示詞、世界書）、手機功能（鎖屏、功能管理）、顯示與語言（介面大小、語言、簡化玻璃、電腦版填滿）、資料（儲存空間、備份與還原）、進階（假資料模式、組件展示） | `/settings` |
 | API 配置（點一組就改用那一組） | `/settings/api` |
 | 美化 App（桌布、主題、樣式、排版、CSS；舊網址 `/settings/theme` 會轉過來） | `/beautify` |
