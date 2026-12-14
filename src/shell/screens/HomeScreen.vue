@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Icon } from '@/ui'
 // 主畫面：三頁左右滑、Dock。長按桌面、App 或組件 800 毫秒進入編輯模式，編輯時可以拖動換位置。
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
@@ -61,9 +60,6 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
         />
       </section>
     </div>
-    <RouterLink v-if="!editing" class="settings" :class="{ inset: desk.dock }" :to="{ name: 'settings' }" :aria-label="t('shell.settings.title')" @pointerdown.stop>
-      <Icon name="gear" :size="24" />
-    </RouterLink>
     <footer class="foot">
       <div v-if="editState === 'edit'" class="hint">{{ t(drag.draggingKey.value ? 'shell.edit.dragHint' : 'shell.edit.hint') }}</div>
       <PageDots :count="pages.length" :active="active" />
@@ -87,15 +83,6 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
     padding: max(12px, var(--screen-top) + 16px - var(--safe-top)) 20px 12px;
   }
 
-  .settings {
-    position: absolute; top: calc(var(--safe-top) + 8px); right: 20px;
-    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-    color: var(--text); background: var(--glass-bg); border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur);
-  }
-  @container phone (min-height: 741px) {
-    .settings { top: calc(var(--safe-top) + 24px); }
-  }
   .grid { margin-top: 18px; }
   @container desktop-pages (min-height: 625px) {
     .grid:not(.tight) { margin-top: clamp(18px, 10cqh - 44px, 28px); row-gap: clamp(14px, 20cqh - 110px, 34px); }
@@ -130,7 +117,6 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
   @container phone (min-width: 540px) and (max-height: 480px) {
     .home { flex-direction: row; padding-bottom: var(--safe-bottom); }
     .pager { min-width: 0; }
-    .settings.inset { right: 108px; }
     .page :deep(.big) { padding-right: 56px; }
     .foot { justify-content: center; padding: var(--safe-top) 8px 0 0; }
     .foot :deep(.dock) { height: min(260px, 90%); padding: 4px; flex-direction: column; }

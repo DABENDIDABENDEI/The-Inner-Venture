@@ -15,7 +15,8 @@ export function useSwipeUnlock(onUnlock: () => void) {
     window.setTimeout(onUnlock, 280)
   }
   function down(e: PointerEvent): void {
-    if (leaving.value || !e.isPrimary) return
+    // 點提示按鈕直接解鎖；不要抓住指標，不然 click 會跑到整個鎖屏上，按鈕收不到。
+    if (leaving.value || !e.isPrimary || (e.target as Element | null)?.closest?.('button')) return
     startY = e.clientY
     startT = performance.now()
     height = (e.currentTarget as HTMLElement).clientHeight || 1

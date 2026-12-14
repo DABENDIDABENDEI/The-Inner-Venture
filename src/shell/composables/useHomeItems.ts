@@ -1,7 +1,13 @@
 // 把排版資料轉成可以顯示的格子：找出 manifest、過濾掉關閉或不存在的功能。
 import { computed } from 'vue'
 import { installed, isEnabled, featureRoute, type FeatureManifest, type WidgetDef } from '@/core/feature'
-import type { HomeItem } from '../layout/homeLayout'
+import type { HomeItem, ShellId } from '../layout/homeLayout'
+
+/** 外殼 App 的名字、圖示和去哪裡。 */
+export const SHELL_APPS: Record<ShellId, { label: string; icon: string; to: object }> = {
+  settings: { label: 'shell.settings.title', icon: 'gear', to: { name: 'settings' } },
+  beautify: { label: 'shell.edit.beautify', icon: 'sparkle', to: { name: 'theme-studio' } },
+}
 
 export interface ResolvedApp { key: string; kind: 'app'; label: string; icon: string; to: object }
 export interface ResolvedWidget { key: string; kind: 'widget'; feature: FeatureManifest; widget: WidgetDef }
@@ -9,7 +15,8 @@ export type ResolvedItem = ResolvedApp | ResolvedWidget
 
 function resolveOne(item: HomeItem, list: FeatureManifest[]): ResolvedItem | null {
   if (item.kind === 'shell') {
-    return { key: 'shell:settings', kind: 'app', label: 'shell.edit.beautify', icon: 'sparkle', to: { name: 'theme-studio' } }
+    const app = SHELL_APPS[item.id]
+    return app ? { key: `shell:${item.id}`, kind: 'app', ...app } : null
   }
   const feature = list.find((f) => f.id === item.feature)
   if (!feature || !isEnabled(feature.id)) return null

@@ -113,7 +113,7 @@ async function dialogs() {
     if (selector) await page.locator(selector).first().click()
     await checkDialog(route)
   }
-  await go('/settings/theme')
+  await go('/beautify')
   for (const [index, selector] of [[1, '.wide'], [1, '.half'], [4, 'button.pill']]) {
     await page.getByRole('tab').nth(index).click()
     await pause(450)
@@ -186,12 +186,12 @@ async function gestures() {
   assert.match(page.url(), /player/)
   assert.ok(+await slider.getAttribute('aria-valuenow') > 0.7 * +await slider.getAttribute('aria-valuemax'))
 
-  await go('/settings/theme')
+  await go('/beautify')
   await page.getByRole('tab').nth(1).click()
   await pause(500)
   const track = await page.locator('[data-swipeable]').boundingBox()
   await swipe(track.x + 8, track.y + 40, 210, 2)
-  assert.match(page.url(), /settings\/theme/)
+  assert.match(page.url(), /beautify/)
 
   await go('/')
   await swipe(8, 290, 200, 2)

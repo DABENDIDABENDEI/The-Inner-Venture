@@ -21,6 +21,10 @@
     "tw": true
   },
   {
+    "name": "settings-api",
+    "hash": "/settings/api"
+  },
+  {
     "name": "features",
     "hash": "/settings/features"
   },
@@ -78,7 +82,7 @@
   },
   {
     "name": "theme-studio",
-    "hash": "/settings/theme"
+    "hash": "/beautify"
   },
   {
     "name": "photo-wall",

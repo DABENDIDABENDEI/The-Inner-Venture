@@ -11,12 +11,8 @@
       "hint": "上滑解锁"
     },
     "settings": {
-      "general": "一般设置",
       "title": "设置",
-      "api": "AI 与 API",
       "apiNote": "每组 API 设置可以绑定到不同功能，例如总结用便宜的模型。现在显示的是假数据。",
-      "appearance": "外观与个性化",
-      "theme": "主题",
       "themeLight": "薄暮",
       "themeDark": "水底",
       "themeAuto": "跟随系统",
@@ -34,18 +30,37 @@
       "fillWindow": "电脑版填满窗口",
       "fillWindowHint": "宽屏时不显示手机外框",
       "language": "界面语言",
-      "features": "功能",
       "featureList": "功能管理",
       "featureCount": "已安装 {n} 个功能",
       "developer": "进阶设置",
       "mockMode": "假数据模式",
       "mockModeHint": "打开时整个 App 都用假数据，方便改界面",
       "gallery": "组件展示",
-      "studioHint": "桌布、主题、全局样式、排版、进阶 CSS",
       "help": {
-        "intro": "调整整个 baby机 的外观和功能。",
-        "tips": "「界面大小」选小、中、大，框框和文字一起变\n「桌面美化」换桌布、主题、图标样式\n「功能管理」开关每个 App"
-      }
+        "intro": "调整 baby机 本身：API、锁屏、显示和资料。",
+        "tips": "最上面可以切换正在用的 API 配置\n「界面大小」选小、中、大，框框和文字一起变\n换桌布、主题、图标，请打开桌面上的「美化」"
+      },
+      "sections": {
+        "ai": "AI 与对话",
+        "phone": "手机功能",
+        "display": "显示与语言",
+        "data": "资料",
+        "advanced": "进阶"
+      },
+      "current": "目前使用的配置",
+      "noProfile": "还没有配置",
+      "switch": "切换",
+      "switchTitle": "切换 API 配置",
+      "switched": "已切换配置",
+      "apiProfiles": "API 配置",
+      "apiCount": "{n} 个配置",
+      "inUse": "使用中",
+      "slots": "用于：{slots}",
+      "storage": "储存空间",
+      "storageUsed": "已用 {size}",
+      "backup": "备份与还原",
+      "soon": "即将推出",
+      "soonToast": "这个还在做，很快就好"
     },
     "features": {
       "title": "功能管理",
