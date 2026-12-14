@@ -54,11 +54,11 @@ const tilt = computed(() => ((props.index ?? 0) % 2 ? 'odd' : 'even'))
     background: var(--pill-bg); color: var(--pill-text); font-size: 16px; line-height: 1; text-shadow: none; box-shadow: 0 0 10px rgba(160, 185, 255, 0.8);
     display: flex; align-items: center; justify-content: center;
   }
-  @keyframes wiggle-a { from { transform: rotate(-1.6deg); } to { transform: rotate(1.2deg); } }
-  @keyframes wiggle-b { from { transform: rotate(1.6deg); } to { transform: rotate(-1.2deg); } }
+  @keyframes wiggle-a { from { rotate: -1.6deg; } to { rotate: 1.2deg; } }
+  @keyframes wiggle-b { from { rotate: 1.6deg; } to { rotate: -1.2deg; } }
   @media (prefers-reduced-motion: reduce) {
-    .even { animation: none; transform: rotate(-1.6deg); }
-    .odd { animation: none; transform: rotate(1.6deg); }
+    .even { animation: none; rotate: -1.6deg; }
+    .odd { animation: none; rotate: 1.6deg; }
   }
 }
 </style>

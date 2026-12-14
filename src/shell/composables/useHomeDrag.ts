@@ -3,13 +3,16 @@
 // 跟著手指的是一個複製出來的「影子」，放在整個主畫面最上層；原本那一格留在格子裡當空位、跟著換位
 // （空位的樣子由 HomeGrid 依 draggingKey 標上 data-dragging）。
 // 這樣影子不會被頁面裁掉，也不會因為格子重排而亂跳。
-import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 import { itemKey, layout } from '../layout/layoutStore'
 
 const START_PX = 6
 const EDGE_PX = 28
 const EDGE_WAIT_MS = 550
 const ITEM = '.page [data-home-key]'
+/** 換位後其他格子滑到新位置的時間；滑完前不判斷手指下是哪一格，免得在滑動中的格子上連續換位。 */
+const SLIDE_MS = 200
+const SETTLE_MS = 220
 /** 頁面上設定的尺寸變數；影子不在頁面裡，要從原本那一格抄過去才會一樣大。 */
 const COPY_VARS = ['--icon-size', '--requested-icon', '--widget-zoom', '--widget-pad', '--square-height']
 
@@ -30,6 +33,11 @@ interface Drag {
   /** 開始拖之前在哪一頁、第幾格：拖動被取消時放回去。 */
   fromPage: number
   fromIndex: number
+  /** 一幀只更新一次（手指移動事件很密，每個都處理會卡）。 */
+  frame: number
+  settleUntil: number
+  /** 影子所在的主畫面在螢幕上的位置和縮放；開始拖時量一次就好。 */
+  box: { left: number; top: number; z: number } | null
 }
 
 interface Ctx {
@@ -86,18 +94,41 @@ function makeGhost(c: Ctx, d: Drag): void {
   ghost.style.width = `${slot.offsetWidth}px`
   ghost.style.height = `${slot.offsetHeight}px`
   host.append(ghost)
+  // 主畫面可能被「介面大小」縮放，所以要把螢幕座標換回主畫面自己的座標。
+  const box = host.getBoundingClientRect()
+  d.box = { left: box.left, top: box.top, z: host.offsetWidth ? box.width / host.offsetWidth : 1 }
   d.ghost = ghost
-  placeGhost(c, d)
+  placeGhost(d)
 }
 
-/** 影子跟著手指。主畫面可能被「介面大小」縮放，所以把螢幕座標換回主畫面自己的座標。 */
-function placeGhost(c: Ctx, d: Drag): void {
-  const host = c.pager.value?.parentElement
-  if (!d.ghost || !host) return
-  const box = host.getBoundingClientRect()
-  const z = host.offsetWidth ? box.width / host.offsetWidth : 1
-  d.ghost.style.left = `${(d.x - d.grabX - box.left) / z}px`
-  d.ghost.style.top = `${(d.y - d.grabY - box.top) / z}px`
+/** 影子跟著手指：只改 translate，不觸發重新排版（用 translate 不用 transform，才不會被放大的 scale 一起放大位移）。 */
+function placeGhost(d: Drag): void {
+  if (!d.ghost || !d.box) return
+  const { left, top, z } = d.box
+  d.ghost.style.translate = `${(d.x - d.grabX - left) / z}px ${(d.y - d.grabY - top) / z}px`
+}
+
+/** 換位：先記下每一格的位置，換完以後讓它們從舊位置滑到新位置，而不是瞬間跳過去。 */
+function moveWithSlide(d: Drag, pageIndex: number, target: string | null): void {
+  d.settleUntil = performance.now() + SETTLE_MS
+  const page = document.querySelector(`.page[data-page="${layout.pages[pageIndex]?.id}"]`)
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const before = new Map<string, DOMRect>()
+  if (page && !reduce) for (const el of page.querySelectorAll<HTMLElement>('[data-home-key]')) before.set(el.dataset.homeKey ?? '', el.getBoundingClientRect())
+  moveItem(d.key, pageIndex, target)
+  if (!before.size) return
+  void nextTick(() => {
+    const z = d.box?.z ?? 1
+    for (const el of page?.querySelectorAll<HTMLElement>('[data-home-key]') ?? []) {
+      const old = before.get(el.dataset.homeKey ?? '')
+      if (!old) continue
+      const now = el.getBoundingClientRect()
+      const dx = (old.left - now.left) / z
+      const dy = (old.top - now.top) / z
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: SLIDE_MS, easing: 'ease-out' })
+    }
+  })
 }
 
 /** 手指停在最後一項後面的空白處：放到這一頁的最後。 */
@@ -118,12 +149,12 @@ function hover(d: Drag): void {
     // 回到自己或空白處以後，才可以再換到剛剛那一格（避免在兩格交界來回跳）。
     d.lastTarget = null
     const tail = target ? -1 : overTail(d)
-    if (tail >= 0) moveItem(d.key, tail, null)
+    if (tail >= 0) moveWithSlide(d, tail, null)
     return
   }
   if (target === d.lastTarget) return
   d.lastTarget = target
-  moveItem(d.key, pageIndexOf(target), target)
+  moveWithSlide(d, pageIndexOf(target), target)
 }
 
 function clearEdge(c: Ctx): void {
@@ -165,7 +196,7 @@ function start(c: Ctx, e: PointerEvent): void {
   c.drag = {
     key, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY,
     grabX: e.clientX - r.left, grabY: e.clientY - r.top, started: false, lastTarget: null, ghost: null,
-    touch, fromPage, fromIndex,
+    touch, fromPage, fromIndex, frame: 0, settleUntil: 0, box: null,
   }
 }
 
@@ -187,8 +218,14 @@ function move(c: Ctx, e: PointerEvent): void {
     c.draggingKey.value = d.key
     makeGhost(c, d)
   }
-  placeGhost(c, d)
-  hover(d)
+  if (!d.frame) d.frame = requestAnimationFrame(() => step(c, d))
+}
+
+function step(c: Ctx, d: Drag): void {
+  d.frame = 0
+  if (c.drag !== d) return
+  placeGhost(d)
+  if (performance.now() >= d.settleUntil) hover(d)
   edge(c, d)
 }
 
@@ -206,6 +243,7 @@ function end(c: Ctx, e?: PointerEvent): void {
   const d = c.drag
   if (!d || (e && e.pointerId !== d.id)) return
   d.touch.abort()
+  cancelAnimationFrame(d.frame)
   c.drag = null
   clearEdge(c)
   if (!d.started) return

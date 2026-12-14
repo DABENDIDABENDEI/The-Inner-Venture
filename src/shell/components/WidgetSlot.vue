@@ -58,8 +58,8 @@ const name = computed(() => t(props.feature.name))
   .nolabel :deep([data-part='widget-label']) { display: none; }
   .wig { animation: wig-a 0.6s ease-in-out infinite alternate; }
   .wig.odd { animation-name: wig-b; }
-  @keyframes wig-a { from { transform: rotate(-0.8deg); } to { transform: rotate(0.6deg); } }
-  @keyframes wig-b { from { transform: rotate(0.8deg); } to { transform: rotate(-0.6deg); } }
+  @keyframes wig-a { from { rotate: -0.8deg; } to { rotate: 0.6deg; } }
+  @keyframes wig-b { from { rotate: 0.8deg; } to { rotate: -0.6deg; } }
   @media (prefers-reduced-motion: reduce) { .wig, .wig.odd { animation: none; } }
 }
 </style>

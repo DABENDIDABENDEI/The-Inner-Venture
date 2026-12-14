@@ -48,7 +48,7 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
 
 <template>
   <div
-    data-screen="home" class="home" :class="{ nolabels: !desk.labels }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
+    data-screen="home" class="home" :class="{ nolabels: !desk.labels, dragging: !!drag.draggingKey.value }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
     @pointerdown="startPress" @dragstart.prevent
     @click.capture="press.onClickCapture" @contextmenu="press.onContextmenu"
   >
@@ -79,10 +79,14 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
   .home[data-state='editing'] .page :deep([data-home-key]) { touch-action: none; }
   /* 拖動中：格子裡留一個淡淡的空位，手指上的是影子（見 useHomeDrag）。 */
   .home .pager :deep([data-dragging]) { animation: none; opacity: 0.25; }
+  /* 拖動中先停止晃動：每個圖示都是毛玻璃，一起轉動很吃效能，手機上會卡。 */
+  .home.dragging .pager :deep([data-home-key]) { animation-play-state: paused; }
   .home > :deep([data-ghost]) {
-    position: absolute; z-index: 40; margin: 0; animation: none; scale: 1.08; pointer-events: none;
-    filter: drop-shadow(0 8px 18px rgba(10, 16, 48, 0.35));
+    position: absolute; z-index: 40; left: 0; top: 0; margin: 0; animation: none; rotate: none; scale: 1.08; pointer-events: none;
+    will-change: translate; filter: drop-shadow(0 8px 18px rgba(10, 16, 48, 0.35));
   }
+  /* 影子每一幀都在動，毛玻璃要一直重算背景，很吃效能；拿掉以後看起來幾乎一樣。 */
+  .home > :deep([data-ghost]) * { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .home > :deep([data-ghost]) .minus { display: none; }
   .pager { container: desktop-pages / size; margin-top: var(--safe-top); flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pager::-webkit-scrollbar { display: none; }
