@@ -1,5 +1,7 @@
 @layer base {
   html, body, #app { height: 100%; }
+  /* 整份文件不能捲：iOS Safari 只認 html 上的 overscroll-behavior，body 上的不會擋住整頁回彈與下拉重新整理。 */
+  html, body { overflow: hidden; overscroll-behavior: none; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;

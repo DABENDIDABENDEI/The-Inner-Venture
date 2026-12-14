@@ -4,6 +4,7 @@ import { h, ref } from 'vue'
 import { useEscape } from '@/ui/composables/useEscape'
 import { useLongPress } from '../composables/useLongPress'
 import { protectedTarget } from '../composables/useSwipeBack'
+import { shouldBlock } from '../composables/useOverscrollGuard'
 import { useViewport } from '../composables/useViewport'
 
 enableAutoUnmount(afterEach)
@@ -80,6 +81,30 @@ describe('行動版互動', () => {
     expect(protectedTarget(child)).toBe(true)
     expect(protectedTarget(document.createElement('textarea'))).toBe(true)
     parent.remove()
+  })
+
+  it('沒有東西可捲或已捲到邊時，擋住整頁被拖動', () => {
+    const log = document.body.appendChild(document.createElement('div'))
+    const bubble = log.appendChild(document.createElement('p'))
+    // 內容沒有超出：上下拖都會拖到整頁，要擋。
+    expect(shouldBlock(bubble, 0, 30)).toBe(true)
+    expect(shouldBlock(bubble, 0, -30)).toBe(true)
+    log.style.overflowY = 'auto'
+    Object.defineProperties(log, { scrollHeight: { value: 900 }, clientHeight: { value: 400 }, scrollTop: { value: 0, writable: true } })
+    // 在最上面：往下拖（看更上面）沒得捲要擋，往上拖可以捲。
+    expect(shouldBlock(bubble, 0, 30)).toBe(true)
+    expect(shouldBlock(bubble, 0, -30)).toBe(false)
+    log.scrollTop = 200
+    expect(shouldBlock(bubble, 0, 30)).toBe(false)
+    log.scrollTop = 500
+    expect(shouldBlock(bubble, 0, -30)).toBe(true)
+    // 橫向拖曳看橫向能不能捲；滑桿等控制元件不擋。
+    expect(shouldBlock(bubble, 30, 2)).toBe(true)
+    const slider = log.appendChild(document.createElement('input'))
+    slider.type = 'range'
+    expect(shouldBlock(slider, 30, 0)).toBe(false)
+    expect(shouldBlock(bubble, 0, 0)).toBe(false)
+    log.remove()
   })
 
   it('長按在移動、多指、中斷及卸載後取消', () => {

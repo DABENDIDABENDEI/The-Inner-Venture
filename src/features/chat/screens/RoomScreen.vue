@@ -59,7 +59,7 @@ const meta = (m: ChatMessage): string => (m.from === 'me' && m.state === 'read' 
 <style scoped>
 @layer features {
   .who { margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11.5px; opacity: 0.85; }
-  .log { height: 100%; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+  .log { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
   .log::-webkit-scrollbar { display: none; }
   .day { display: flex; flex-direction: column; gap: 10px; }
   .bottom { margin-top: 8px; display: flex; align-items: flex-end; gap: 8px; }

@@ -26,7 +26,8 @@ const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night :
 
 <style scoped>
 @layer components {
-  .wall { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--wallpaper-image), var(--wallpaper); background-size: cover; pointer-events: none; }
+  /* 自己一層、內容不受外面影響：模糊和雜訊濾鏡只畫一次，捲動時不重畫。 */
+  .wall { position: absolute; inset: 0; z-index: 0; overflow: hidden; contain: strict; transform: translateZ(0); background: var(--wallpaper-image), var(--wallpaper); background-size: cover; pointer-events: none; }
   .photo { position: absolute; inset: -40px; background: center / cover no-repeat; }
   .dim { position: absolute; inset: 0; background: #050818; }
   .glow { position: absolute; border-radius: 50%; filter: blur(60px); }
