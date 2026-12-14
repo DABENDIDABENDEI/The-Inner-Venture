@@ -1,16 +1,20 @@
 // 桌面拖動換位置：編輯模式下按住 App 或組件拖到別的位置，放開就存起來。
 // 長按進入編輯後手指不放，直接拖也可以。拖到螢幕左右邊緣停一下，會換到隔壁那一頁。
-import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+// 跟著手指的是一個複製出來的「影子」，放在整個主畫面最上層；原本那一格留在格子裡當空位、跟著換位
+// （空位的樣子由 HomeGrid 依 draggingKey 標上 data-dragging）。
+// 這樣影子不會被頁面裁掉，也不會因為格子重排而亂跳。
+import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 import { itemKey, layout } from '../layout/layoutStore'
 
 const START_PX = 6
 const EDGE_PX = 28
 const EDGE_WAIT_MS = 550
 const ITEM = '.page [data-home-key]'
+/** 頁面上設定的尺寸變數；影子不在頁面裡，要從原本那一格抄過去才會一樣大。 */
+const COPY_VARS = ['--icon-size', '--requested-icon', '--widget-zoom', '--widget-pad', '--square-height']
 
 interface Drag {
   key: string
-  el: HTMLElement
   id: number
   sx: number
   sy: number
@@ -18,10 +22,12 @@ interface Drag {
   y: number
   grabX: number
   grabY: number
-  tx: number
-  ty: number
   started: boolean
   lastTarget: string | null
+  ghost: HTMLElement | null
+  /** 手指一開始按到的元素：觸控事件會一直送到它身上，即使它已經被換掉、不在畫面上。 */
+  origin: Element
+  stopScroll: (e: Event) => void
 }
 
 interface Ctx {
@@ -39,34 +45,83 @@ function pageIndexOf(key: string): number {
   return layout.pages.findIndex((p) => p.items.some((it) => itemKey(it) === key))
 }
 
-/** 把 key 移到 target 的位置；target 為 null 時放到那一頁的最後。 */
+/**
+ * 把 key 移到 target 的位置；target 為 null 時放到那一頁的最後。
+ * 同一頁往後拖時放在 target 後面，往前拖時放在 target 前面：被拖的那一格會剛好佔到 target 原本的位置。
+ */
 export function moveItem(key: string, pageIndex: number, target: string | null): void {
   const from = pageIndexOf(key)
   const to = layout.pages[pageIndex]
   if (from < 0 || !to) return
   const src = layout.pages[from].items
-  const [item] = src.splice(src.findIndex((it) => itemKey(it) === key), 1)
+  const oldAt = src.findIndex((it) => itemKey(it) === key)
+  const forward = from === pageIndex && target !== null && to.items.findIndex((it) => itemKey(it) === target) > oldAt
+  const [item] = src.splice(oldAt, 1)
   const at = target ? to.items.findIndex((it) => itemKey(it) === target) : -1
-  to.items.splice(at < 0 ? to.items.length : at, 0, item)
+  to.items.splice(at < 0 ? to.items.length : at + (forward ? 1 : 0), 0, item)
 }
 
-/** 讓被拖的那一格跟著手指：它在格子裡的位置會因為換位而改變，所以每次都重新算。 */
-function place(d: Drag | null): void {
-  if (!d) return
-  const zoom = (d.el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1
-  const r = d.el.getBoundingClientRect()
-  d.tx = (d.x - d.grabX - (r.left - d.tx * zoom)) / zoom
-  d.ty = (d.y - d.grabY - (r.top - d.ty * zoom)) / zoom
-  d.el.style.translate = `${d.tx}px ${d.ty}px`
+/** 格子裡目前代表這一項的元素（換頁、長按進入編輯時元素會換成新的）。 */
+function slotOf(c: Ctx, key: string): HTMLElement | null {
+  return c.pager.value?.querySelector<HTMLElement>(`[data-home-key="${CSS.escape(key)}"]`) ?? null
+}
+
+function makeGhost(c: Ctx, d: Drag): void {
+  const slot = slotOf(c, d.key)
+  const host = c.pager.value?.parentElement
+  if (!slot || !host) return
+  const ghost = slot.cloneNode(true) as HTMLElement
+  const css = getComputedStyle(slot)
+  for (const v of COPY_VARS) {
+    const value = css.getPropertyValue(v)
+    if (value) ghost.style.setProperty(v, value)
+  }
+  ghost.removeAttribute('data-home-key')
+  ghost.removeAttribute('data-dragging')
+  ghost.dataset.ghost = 'true'
+  ghost.setAttribute('aria-hidden', 'true')
+  ghost.inert = true
+  ghost.style.width = `${slot.offsetWidth}px`
+  ghost.style.height = `${slot.offsetHeight}px`
+  host.append(ghost)
+  d.ghost = ghost
+  placeGhost(c, d)
+}
+
+/** 影子跟著手指。主畫面可能被「介面大小」縮放，所以把螢幕座標換回主畫面自己的座標。 */
+function placeGhost(c: Ctx, d: Drag): void {
+  const host = c.pager.value?.parentElement
+  if (!d.ghost || !host) return
+  const box = host.getBoundingClientRect()
+  const z = host.offsetWidth ? box.width / host.offsetWidth : 1
+  d.ghost.style.left = `${(d.x - d.grabX - box.left) / z}px`
+  d.ghost.style.top = `${(d.y - d.grabY - box.top) / z}px`
+}
+
+/** 手指停在最後一項後面的空白處：放到這一頁的最後。 */
+function overTail(d: Drag): number {
+  const page = document.elementFromPoint(d.x, d.y)?.closest<HTMLElement>('.page')
+  const items = page?.querySelectorAll<HTMLElement>('[data-home-key]')
+  const last = items?.[items.length - 1]
+  if (!page || !last || last.dataset.homeKey === d.key) return -1
+  const r = last.getBoundingClientRect()
+  const after = d.y > r.bottom || (d.y > r.top && d.x > r.right)
+  return after ? layout.pages.findIndex((p) => p.id === page.dataset.page) : -1
 }
 
 function hover(d: Drag): void {
   const under = document.elementFromPoint(d.x, d.y)?.closest<HTMLElement>(ITEM)
   const target = under?.dataset.homeKey ?? null
-  if (!target || target === d.key || target === d.lastTarget) return
+  if (!target || target === d.key) {
+    // 回到自己或空白處以後，才可以再換到剛剛那一格（避免在兩格交界來回跳）。
+    d.lastTarget = null
+    const tail = target ? -1 : overTail(d)
+    if (tail >= 0) moveItem(d.key, tail, null)
+    return
+  }
+  if (target === d.lastTarget) return
   d.lastTarget = target
   moveItem(d.key, pageIndexOf(target), target)
-  void nextTick(() => place(d))
 }
 
 function clearEdge(c: Ctx): void {
@@ -87,7 +142,6 @@ function edge(c: Ctx, d: Drag): void {
     moveItem(d.key, next, null)
     d.lastTarget = null
     c.goTo(next)
-    window.setTimeout(() => place(d), 380)
   }, EDGE_WAIT_MS)
 }
 
@@ -96,10 +150,17 @@ function start(c: Ctx, e: PointerEvent): void {
   const el = e.target.closest<HTMLElement>(ITEM)
   if (!el?.dataset.homeKey) return
   const r = el.getBoundingClientRect()
-  c.drag = {
-    key: el.dataset.homeKey, el, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY,
-    grabX: e.clientX - r.left, grabY: e.clientY - r.top, tx: 0, ty: 0, started: false, lastTarget: null,
+  const stopScroll = (t: Event): void => {
+    if (c.drag && c.editing.value && t.cancelable) t.preventDefault()
   }
+  c.drag = {
+    key: el.dataset.homeKey, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY,
+    grabX: e.clientX - r.left, grabY: e.clientY - r.top, started: false, lastTarget: null, ghost: null,
+    origin: e.target, stopScroll,
+  }
+  // 長按進入編輯時圖示會重新產生，原本按到的元素就離開畫面了，它的觸控事件不會再傳到 window。
+  // 所以直接在它身上擋捲動，不然瀏覽器會把這次觸控當成滑頁面，拖到一半被取消。
+  e.target.addEventListener('touchmove', stopScroll, { passive: false })
 }
 
 function move(c: Ctx, e: PointerEvent): void {
@@ -107,19 +168,22 @@ function move(c: Ctx, e: PointerEvent): void {
   if (!d || e.pointerId !== d.id) return
   d.x = e.clientX
   d.y = e.clientY
-  const dist = Math.hypot(d.x - d.sx, d.y - d.sy)
   if (!d.started) {
+    const dist = Math.hypot(d.x - d.sx, d.y - d.sy)
     // 還沒進編輯就移動了：是在滑頁面，不是拖圖示。
     if (!c.editing.value) {
-      if (dist > 12) c.drag = null
+      if (dist > 12) {
+        d.origin.removeEventListener('touchmove', d.stopScroll)
+        c.drag = null
+      }
       return
     }
     if (dist < START_PX) return
     d.started = true
-    d.el.dataset.dragging = 'true'
     c.draggingKey.value = d.key
+    makeGhost(c, d)
   }
-  place(d)
+  placeGhost(c, d)
   hover(d)
   edge(c, d)
 }
@@ -129,9 +193,9 @@ function end(c: Ctx, e: PointerEvent): void {
   if (!d || e.pointerId !== d.id) return
   c.drag = null
   clearEdge(c)
+  d.origin.removeEventListener('touchmove', d.stopScroll)
   if (!d.started) return
-  d.el.style.translate = ''
-  delete d.el.dataset.dragging
+  d.ghost?.remove()
   c.draggingKey.value = null
   c.justDropped = true
   window.setTimeout(() => { c.justDropped = false }, 0)
@@ -160,6 +224,7 @@ export function useHomeDrag(editing: Ref<boolean>, pager: Ref<HTMLElement | null
   onBeforeUnmount(() => {
     controller.abort()
     clearEdge(c)
+    c.drag?.ghost?.remove()
   })
   return { draggingKey: c.draggingKey, onPointerdown: (e: PointerEvent) => start(c, e) }
 }

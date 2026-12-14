@@ -57,7 +57,7 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
       <section v-for="{ page, items } in pages" :key="page.id" class="page" :data-page="page.id">
         <ClockHeader :size="page.header === 'big-clock' ? 'big' : 'small'" />
         <HomeGrid
-          :items="items" class="grid" :class="{ tight: page.header === 'small-clock' }" :editing="editing" :selected="selectedKey"
+          :items="items" class="grid" :class="{ tight: page.header === 'small-clock' }" :editing="editing" :selected="selectedKey" :dragging="drag.draggingKey.value"
           @pick="openCustom" @remove="removeItem"
         />
       </section>
@@ -77,7 +77,13 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
   .home { position: relative; height: 100%; display: flex; flex-direction: column; text-shadow: var(--text-shadow); -webkit-touch-callout: none; }
   .home[data-state='editing'] { user-select: none; }
   .home[data-state='editing'] .page :deep([data-home-key]) { touch-action: none; }
-  .home .pager :deep([data-dragging]) { position: relative; z-index: 10; animation: none; scale: 1.08; pointer-events: none; filter: drop-shadow(0 8px 18px rgba(10, 16, 48, 0.35)); }
+  /* 拖動中：格子裡留一個淡淡的空位，手指上的是影子（見 useHomeDrag）。 */
+  .home .pager :deep([data-dragging]) { animation: none; opacity: 0.25; }
+  .home > :deep([data-ghost]) {
+    position: absolute; z-index: 40; margin: 0; animation: none; scale: 1.08; pointer-events: none;
+    filter: drop-shadow(0 8px 18px rgba(10, 16, 48, 0.35));
+  }
+  .home > :deep([data-ghost]) .minus { display: none; }
   .pager { container: desktop-pages / size; margin-top: var(--safe-top); flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pager::-webkit-scrollbar { display: none; }
   .page {

@@ -4,7 +4,7 @@ import AppIcon from './AppIcon.vue'
 import WidgetSlot from './WidgetSlot.vue'
 import type { ResolvedItem } from '../composables/useHomeItems'
 
-defineProps<{ items: ResolvedItem[]; editing?: boolean; selected?: string | null }>()
+defineProps<{ items: ResolvedItem[]; editing?: boolean; selected?: string | null; dragging?: string | null }>()
 defineEmits<{ pick: [key: string]; remove: [key: string] }>()
 const { t } = useI18n()
 </script>
@@ -13,11 +13,11 @@ const { t } = useI18n()
   <div class="grid" data-part="home-grid">
     <template v-for="(item, i) in items" :key="item.key">
       <WidgetSlot
-        v-if="item.kind === 'widget'" :feature="item.feature" :widget="item.widget" :item-key="item.key" :index="i"
+        v-if="item.kind === 'widget'" :feature="item.feature" :widget="item.widget" :item-key="item.key" :index="i" :data-dragging="dragging === item.key || undefined"
         :editing="editing" :selected="selected === item.key" @pick="$emit('pick', item.key)" @remove="$emit('remove', item.key)"
       />
       <AppIcon
-        v-else :label="t(item.label)" :icon="item.icon" :to="item.to" :app-id="item.key" :index="i"
+        v-else :label="t(item.label)" :icon="item.icon" :to="item.to" :app-id="item.key" :index="i" :data-dragging="dragging === item.key || undefined"
         :editing="editing" :selected="selected === item.key" @pick="$emit('pick', item.key)" @remove="$emit('remove', item.key)"
       />
     </template>
