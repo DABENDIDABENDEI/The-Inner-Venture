@@ -27,12 +27,12 @@ const tagline = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.home.ta
 @layer components {
   .big { text-align: center; }
   .date { font-size: 13px; line-height: 1.5; letter-spacing: 2px; }
-  .clock { display: block; margin-top: 2px; font-size: 88px; font-weight: var(--weight-thin); line-height: 1.05; letter-spacing: 1px; text-shadow: var(--text-glow); }
+  .clock { display: block; margin-top: 2px; font-size: 72px; font-weight: var(--weight-thin); line-height: 1.05; letter-spacing: 1px; text-shadow: var(--text-glow); }
   .tagline { font-size: 18px; line-height: 1.4; opacity: 0.9; }
-  .small { display: flex; justify-content: flex-end; }
+  .small { display: flex; justify-content: flex-start; min-height: 38px; }
   .clock-sm { font-size: 30px; font-weight: var(--weight-thin); line-height: 1; text-shadow: var(--text-glow-soft); }
   @container desktop-pages (max-height: 580px) {
-    .clock { font-size: clamp(44px, 40cqh - 144px, 88px); }
+    .clock { font-size: clamp(44px, 40cqh - 144px, 72px); }
     .clock-sm { font-size: 24px; }
     .tagline { font-size: 16px; }
   }

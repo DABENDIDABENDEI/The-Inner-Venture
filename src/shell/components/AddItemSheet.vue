@@ -11,7 +11,7 @@ const open = defineModel<boolean>('open', { required: true })
 const props = defineProps<{ pageId: HomePage['id'] }>()
 const { t } = useI18n()
 const rows = computed(() => addable.value.map((item) => {
-  if (item.kind === 'shell') return { item, name: t('shell.settings.name'), icon: 'code' as IconName, kind: t('shell.edit.kindApp') }
+  if (item.kind === 'shell') return { item, name: t('shell.edit.beautify'), icon: 'sparkle' as IconName, kind: t('shell.edit.kindApp') }
   const f = getFeature(item.feature)
   const kind = item.kind === 'widget' ? t('shell.edit.kindWidget') : t('shell.edit.kindApp')
   return { item, name: t(f?.name ?? item.feature), icon: (f?.icon ?? 'puzzle') as IconName, kind }

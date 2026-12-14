@@ -44,7 +44,7 @@ const tilt = computed(() => ((props.index ?? 0) % 2 ? 'odd' : 'even'))
   .img { border-radius: inherit; }
   .img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .img.center { width: 60%; height: 60%; object-fit: contain; }
-  .label { max-width: min(100%, 76px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .label { font-size: 13px; text-shadow: 0 1px 4px #274869; max-width: min(100%, 76px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .even { animation: wiggle-a 0.5s ease-in-out infinite alternate; }
   .odd { animation: wiggle-b 0.5s ease-in-out infinite alternate; }
   [data-state='selected'] .tile { outline: 1.5px dashed rgba(232, 241, 242, 0.85); outline-offset: 5px; }

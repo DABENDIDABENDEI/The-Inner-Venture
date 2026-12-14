@@ -22,18 +22,16 @@ const mock = computed({ get: () => mockMode.value, set: setMockMode })
 
 <template>
   <AppScreen screen="settings" :title="t('shell.settings.title')" back-to="/">
-    <SettingsGroup :title="t('shell.settings.api')" :note="t('shell.settings.apiNote')">
-      <AsyncBlock :loading="loading" :error="error" :empty="!profiles?.length" @retry="reload">
-        <SettingsItem v-for="(p, i) in profiles" :key="p.id" :title="p.name" :hint="`${p.model} · ${p.slots.join(' / ')}`">
-          <AvatarBlob :seed="i + 2" :size="32" shape="round" />
-        </SettingsItem>
-      </AsyncBlock>
-    </SettingsGroup>
-
     <SettingsGroup :title="t('shell.settings.appearance')">
       <SettingsItem :title="t('shell.studio.title')" :hint="t('shell.settings.studioHint')" :to="{ name: 'theme-studio' }" />
       <SettingsItem :title="t('shell.settings.theme')" stacked>
         <SegmentTabs v-model="theme" :items="themeTabs" :label="t('shell.settings.theme')" />
+      </SettingsItem>
+    </SettingsGroup>
+
+    <SettingsGroup :title="t('shell.settings.general')">
+      <SettingsItem :title="t('shell.settings.language')" stacked>
+        <SegmentTabs v-model="locale" :items="localeTabs" :label="t('shell.settings.language')" />
       </SettingsItem>
       <SettingsItem :title="t('shell.settings.glassLite')" :hint="t('shell.settings.glassLiteHint')">
         <ToggleSwitch v-model="glassLite" :label="t('shell.settings.glassLite')" />
@@ -43,14 +41,16 @@ const mock = computed({ get: () => mockMode.value, set: setMockMode })
       </SettingsItem>
     </SettingsGroup>
 
-    <SettingsGroup :title="t('shell.settings.language')">
-      <SettingsItem :title="t('shell.settings.language')" stacked>
-        <SegmentTabs v-model="locale" :items="localeTabs" :label="t('shell.settings.language')" />
-      </SettingsItem>
+    <SettingsGroup>
+      <SettingsItem :title="t('shell.settings.featureList')" :hint="t('shell.settings.featureCount', { n: installed.length })" :to="{ name: 'settings-features' }" />
     </SettingsGroup>
 
-    <SettingsGroup :title="t('shell.settings.features')">
-      <SettingsItem :title="t('shell.settings.featureList')" :hint="t('shell.settings.featureCount', { n: installed.length })" :to="{ name: 'settings-features' }" />
+    <SettingsGroup :title="t('shell.settings.api')" :note="t('shell.settings.apiNote')">
+      <AsyncBlock :loading="loading" :error="error" :empty="!profiles?.length" @retry="reload">
+        <SettingsItem v-for="(p, i) in profiles" :key="p.id" :title="p.name" :hint="`${p.model} · ${p.slots.join(' / ')}`">
+          <AvatarBlob :seed="i + 2" :size="32" shape="round" />
+        </SettingsItem>
+      </AsyncBlock>
     </SettingsGroup>
 
     <SettingsGroup :title="t('shell.settings.developer')">

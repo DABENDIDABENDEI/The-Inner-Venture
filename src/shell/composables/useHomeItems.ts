@@ -9,7 +9,7 @@ export type ResolvedItem = ResolvedApp | ResolvedWidget
 
 function resolveOne(item: HomeItem, list: FeatureManifest[]): ResolvedItem | null {
   if (item.kind === 'shell') {
-    return { key: 'shell:settings', kind: 'app', label: 'shell.settings.name', icon: 'code', to: { name: 'settings' } }
+    return { key: 'shell:settings', kind: 'app', label: 'shell.edit.beautify', icon: 'sparkle', to: { name: 'theme-studio' } }
   }
   const feature = list.find((f) => f.id === item.feature)
   if (!feature || !isEnabled(feature.id)) return null
