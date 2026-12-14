@@ -6,24 +6,28 @@ import { DEFAULT_DOCK, DEFAULT_PAGES, SHELL_IDS, type HomeItem, type HomePage } 
 
 interface Saved { v?: number; pages: HomePage[]; dock: HomeItem[] }
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
-const VERSION = 2
+const VERSION = 3
 
 /**
  * 第 1 版的 shell:settings 是「美化」。第 2 版起美化和設置分成兩個 App：舊的改名成美化，後面補上設置。
- * 主頁放不下第三排，所以右頁已經有小遊戲組件時，用設置換掉主頁的小遊戲圖示（組件標題也能進小遊戲）。
+ * 第 3 版：小遊戲圖示放回主頁（第 2 版曾經拿掉）；主頁放不下時改由 useFitPages 收緊時鐘。
  */
 export function migrate(saved: Saved): Saved {
   if ((saved.v ?? 1) >= VERSION) return saved
   const settings: HomeItem = { kind: 'shell', id: 'settings' }
-  for (const page of saved.pages) {
-    const i = page.items.findIndex((it) => it.kind === 'shell')
-    if (i >= 0) page.items.splice(i, 1, { kind: 'shell', id: 'beautify' })
+  if ((saved.v ?? 1) < 2) {
+    for (const page of saved.pages) {
+      const i = page.items.findIndex((it) => it.kind === 'shell')
+      if (i >= 0) page.items.splice(i, 1, { kind: 'shell', id: 'beautify' })
+    }
   }
   const main = saved.pages.find((p) => p.id === 'main') ?? saved.pages[0]
-  const games = main?.items.findIndex((it) => it.kind === 'app' && it.feature === 'games') ?? -1
-  const hasWidget = saved.pages.some((p) => p.items.some((it) => it.kind === 'widget' && it.feature === 'games'))
-  if (main && games >= 0 && hasWidget) main.items.splice(games, 1)
-  main?.items.push(settings)
+  const has = (match: (it: HomeItem) => boolean) => [...saved.pages.flatMap((p) => p.items), ...saved.dock].some(match)
+  if (!has((it) => it.kind === 'shell' && it.id === 'settings')) main?.items.push(settings)
+  if (main && !has((it) => it.kind === 'app' && it.feature === 'games')) {
+    const store = main.items.findIndex((it) => it.kind === 'app' && it.feature === 'store')
+    main.items.splice(store >= 0 ? store + 1 : main.items.length, 0, { kind: 'app', feature: 'games' })
+  }
   return { ...saved, v: VERSION }
 }
 

@@ -94,4 +94,4 @@ node scripts/screenshots.mjs http://localhost:5199/
 
 ## 桌面排版的版本
 
-桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。
+桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。第 3 版把小遊戲放回主頁（插在應用商城後面；已經在別頁的不會重複加）。

@@ -16,6 +16,7 @@ import { usePager } from '../composables/usePager'
 import { inSafeCorner } from '../composables/useSafeModeGesture'
 import { useLongPress } from '../composables/useLongPress'
 import { useHomeDrag } from '../composables/useHomeDrag'
+import { useFitPages } from '../composables/useFitPages'
 import { closeCustom, editState, enterEdit, exitEdit, openCustom, selectedKey } from '../customize/editMode'
 import { desk } from '../customize/store'
 
@@ -24,6 +25,7 @@ const pagerEl = ref<HTMLElement | null>(null)
 const { active, onScroll, goTo } = usePager(pagerEl, MAIN_PAGE_INDEX, 'home')
 const pages = computed(() => layout.pages.map((page) => ({ page, items: resolveItems(page.items) })))
 const dock = computed(() => resolveItems(layout.dock))
+useFitPages(pagerEl, () => [pages.value.map((p) => p.items.length), editState.value, desk.cols, desk.iconSize, desk.labels])
 const editing = computed(() => editState.value !== 'home')
 const press = useLongPress(() => enterEdit(), 800)
 const drag = useHomeDrag(editing, pagerEl, active, goTo)
@@ -113,6 +115,11 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
     .grid, .grid.tight { row-gap: 7px; margin-top: 6px; }
   }
   .home[data-state='editing'] .page { padding-top: 57px; }
+  /* 放不下時收緊時鐘（見 useFitPages）。 */
+  .page[data-fit] :deep([data-part='tagline']) { display: none; }
+  .page[data-fit] :deep([data-part='clock']) { font-size: 52px; }
+  .page[data-fit='tighter'] :deep([data-part='date-line']) { display: none; }
+  .page[data-fit='tighter'] :deep(.big [data-part='clock']) { font-size: 44px; }
   /* Keep the dock beside the pages on short landscape phones. */
   @container phone (min-width: 540px) and (max-height: 480px) {
     .home { flex-direction: row; padding-bottom: var(--safe-bottom); }

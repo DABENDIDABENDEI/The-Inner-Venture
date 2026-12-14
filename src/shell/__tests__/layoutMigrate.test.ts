@@ -1,4 +1,4 @@
-// 桌面排版第 1 版 → 第 2 版：舊的 shell:settings（當時是美化）改成美化，再補上設置。
+// 桌面排版搬家：第 1 版的 shell:settings（當時是美化）改成美化並補上設置；第 3 版把小遊戲圖示放回主頁。
 import { describe, it, expect } from 'vitest'
 import { migrate } from '../layout/layoutStore'
 import type { HomeItem, HomePage } from '../layout/homeLayout'
@@ -18,19 +18,24 @@ function v1(mainItems: HomeItem[], rightItems: HomeItem[] = []): { pages: HomePa
 }
 
 describe('桌面排版搬家', () => {
-  it('舊的美化改名，小遊戲有組件時用設置換掉小遊戲圖示', () => {
-    const out = migrate(v1([app('store'), app('games'), app('music'), { kind: 'shell', id: 'settings' }], [{ kind: 'widget', feature: 'games', widget: 'continue' }]))
-    expect(out.v).toBe(2)
-    expect(keys(out.pages[1].items)).toEqual(['store', 'music', 'shell:beautify', 'shell:settings'])
+  it('第 1 版：舊的美化改名，設置放在最後，小遊戲留著', () => {
+    const out = migrate(v1([app('store'), app('games'), app('music'), { kind: 'shell', id: 'settings' }]))
+    expect(out.v).toBe(3)
+    expect(keys(out.pages[1].items)).toEqual(['store', 'games', 'music', 'shell:beautify', 'shell:settings'])
   })
 
-  it('沒有小遊戲組件時保留小遊戲圖示，設置放在最後', () => {
-    const out = migrate(v1([app('games'), { kind: 'shell', id: 'settings' }]))
-    expect(keys(out.pages[1].items)).toEqual(['games', 'shell:beautify', 'shell:settings'])
+  it('第 2 版：小遊戲被拿掉了，放回應用商城後面；設置排在前面也不會被改名', () => {
+    const out = migrate({ v: 2, ...v1([{ kind: 'shell', id: 'settings' }, app('store'), app('music'), { kind: 'shell', id: 'beautify' }]) })
+    expect(keys(out.pages[1].items)).toEqual(['shell:settings', 'store', 'games', 'music', 'shell:beautify'])
   })
 
-  it('已經是第 2 版就不動', () => {
-    const saved = { v: 2, ...v1([{ kind: 'shell', id: 'settings' }]) }
+  it('小遊戲已經在別頁就不重複加', () => {
+    const out = migrate({ v: 2, ...v1([app('store'), { kind: 'shell', id: 'settings' }], [app('games')]) })
+    expect(keys(out.pages[1].items)).toEqual(['store', 'shell:settings'])
+  })
+
+  it('已經是最新版就不動', () => {
+    const saved = { v: 3, ...v1([{ kind: 'shell', id: 'settings' }]) }
     expect(migrate(saved)).toBe(saved)
   })
 })

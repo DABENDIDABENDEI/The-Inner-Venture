@@ -31,6 +31,7 @@ export const DEFAULT_PAGES: HomePage[] = [
       { kind: 'app', feature: 'character' },
       { kind: 'app', feature: 'persona' },
       { kind: 'app', feature: 'store' },
+      { kind: 'app', feature: 'games' },
       { kind: 'app', feature: 'music' },
       { kind: 'shell', id: 'beautify' },
       { kind: 'shell', id: 'settings' },
