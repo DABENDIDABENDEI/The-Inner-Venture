@@ -114,6 +114,10 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
     .page { padding-inline: 14px; --widget-pad: 6px 10px; }
     .grid, .grid.tight { row-gap: 7px; margin-top: 6px; }
   }
+  /* 組件「自動」大小：頁面越矮縮得越多；單獨選了大小的組件不受影響（見 WidgetSlot）。 */
+  @container desktop-pages (max-height: 700px) { .page { --widget-zoom: 0.94; } }
+  @container desktop-pages (max-height: 600px) { .page { --widget-zoom: 0.88; } }
+  @container desktop-pages (max-height: 500px) { .page { --widget-zoom: 0.85; } }
   .home[data-state='editing'] .page { padding-top: 57px; }
   /* 放不下時收緊時鐘（見 useFitPages）。 */
   .page[data-fit] :deep([data-part='tagline']) { display: none; }

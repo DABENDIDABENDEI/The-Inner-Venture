@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 載入功能的小組件。功能的依賴沒開時顯示「無法使用」，不報錯。
 // 編輯模式時蓋一層透明按鈕：點一下打開自訂外觀，左上角可以刪掉；組件本身不會被點到。
+// 大小用 zoom 縮放整個組件：寬度照樣填滿格子，字、留白和高度一起變小。
 import { computed, defineAsyncComponent } from 'vue'
 import { missingRequirements, getFeature, type FeatureManifest, type WidgetDef } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
@@ -23,8 +24,10 @@ const name = computed(() => t(props.feature.name))
     :class="[`s-${widget.size}`, { custom: look.custom, wig: editing && !selected, odd: (index ?? 0) % 2, nolabel: !look.label }]"
     :data-state="selected ? 'selected' : editing ? 'editing' : undefined" :style="look.vars"
   >
-    <GlassCard v-if="missing.length" class="off">{{ t('common.requiresMissing', { deps: missingNames }) }}</GlassCard>
-    <Comp v-else :inert="editing || undefined" />
+    <div class="body" :style="look.zoom ? { zoom: look.zoom } : undefined">
+      <GlassCard v-if="missing.length" class="off">{{ t('common.requiresMissing', { deps: missingNames }) }}</GlassCard>
+      <Comp v-else :inert="editing || undefined" />
+    </div>
     <template v-if="editing">
       <button type="button" class="cover" :aria-label="t('shell.edit.customize', { name })" @click="$emit('pick')" />
       <span v-if="look.touched" class="dot" aria-hidden="true" />
@@ -36,6 +39,7 @@ const name = computed(() => t(props.feature.name))
 <style scoped>
 @layer components {
   .slot { position: relative; min-width: 0; }
+  .body { zoom: var(--widget-zoom, 1); }
   .s-2x2 { grid-column: span 2; }
   .s-4x1, .s-4x2, .s-4x4 { grid-column: 1 / -1; }
   .off { font-size: 12px; opacity: 0.8; text-align: center; }

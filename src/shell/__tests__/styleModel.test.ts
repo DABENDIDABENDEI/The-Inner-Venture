@@ -9,6 +9,9 @@ describe('styleModel', () => {
   it('沒改過就不輸出變數，跟隨主題', () => {
     expect(styleVars({}, 'app')).toEqual({})
   })
+  it('只改組件大小不算改外觀，照樣跟隨主題', () => {
+    expect(styleVars({ size: 's' }, 'widget')).toEqual({})
+  })
   it('改過就算出邊框、圓角、底色、發光', () => {
     const v = styleVars({ bw: 2, radius: 30, fill: 'solid', alpha: 50, tint: '#121A3E' }, 'app')
     expect(v['--it-bw']).toBe('2px')

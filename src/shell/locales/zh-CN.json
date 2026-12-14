@@ -143,6 +143,9 @@
       "fillGrad": "渐层",
       "fillSolid": "纯色",
       "showName": "显示名称",
+      "size": "组件大小",
+      "sizeHint": "自动：屏幕越小，组件跟着缩小",
+      "sizes": { "auto": "自动", "s": "小", "m": "中", "l": "大" },
       "colors": {
         "C8D7FF": "雾蓝",
         "FFFFFF": "白",

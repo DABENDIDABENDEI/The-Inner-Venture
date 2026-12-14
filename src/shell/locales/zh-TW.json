@@ -143,6 +143,14 @@
       "fillGrad": "漸層",
       "fillSolid": "純色",
       "showName": "顯示名稱",
+      "size": "組件大小",
+      "sizeHint": "自動：螢幕越小，組件跟著縮小",
+      "sizes": {
+        "auto": "自動",
+        "s": "小",
+        "m": "中",
+        "l": "大"
+      },
       "colors": {
         "C8D7FF": "霧藍",
         "FFFFFF": "白",

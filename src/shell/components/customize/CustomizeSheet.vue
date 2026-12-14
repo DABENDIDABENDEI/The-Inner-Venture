@@ -41,7 +41,7 @@ const set = (patch: Partial<ItemStyle>): void => setItemStyle(props.itemKey, pat
         <p>{{ t('shell.edit.previewNote', { kind: kindName }) }}</p>
       </div>
       <div class="body">
-        <StyleFields v-if="customTab === 'style'" :value="value" @set="set" />
+        <StyleFields v-if="customTab === 'style'" :value="value" :widget="kind === 'widget'" @set="set" />
         <IconFields v-else-if="customTab === 'icon'" :value="value" :widget="kind === 'widget'" @set="set" />
         <CssFields v-else :css="value.css" :kind="kindName" @set="(css) => set({ css })" />
       </div>

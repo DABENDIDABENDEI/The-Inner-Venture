@@ -1,5 +1,8 @@
 // App 圖示和組件的外觀設定（編輯模式的「自訂外觀」）。純函式：算出要套在元素上的 CSS 變數。
 export type ItemKind = 'app' | 'widget'
+/** 組件大小：auto＝跟著螢幕高度自動縮（見 HomeScreen 的 --widget-zoom），其他是固定比例。 */
+export type WidgetSize = 'auto' | 's' | 'm' | 'l'
+export const WIDGET_ZOOM: Record<Exclude<WidgetSize, 'auto'>, number> = { s: 0.78, m: 0.88, l: 1 }
 
 export interface ItemStyle {
   bw: number
@@ -16,6 +19,7 @@ export interface ItemStyle {
   fit: 'cover' | 'center'
   imgOp: number
   css: string
+  size: WidgetSize
 }
 
 export const SWATCHES = {
@@ -28,7 +32,7 @@ export function baseStyle(kind: ItemKind): ItemStyle {
   const w = kind === 'widget'
   return {
     bw: 1, bc: '#C8D7FF', glow: w ? 10 : 8, alpha: w ? 10 : 12, radius: w ? 26 : 20, tint: '#FFFFFF', icon: '#E8F1F2',
-    label: true, fill: 'grad', src: 'line', img: '', fit: 'cover', imgOp: 100, css: '',
+    label: true, fill: 'grad', src: 'line', img: '', fit: 'cover', imgOp: 100, css: '', size: 'auto',
   }
 }
 
@@ -40,7 +44,9 @@ export function hexA(hex: string, a: number): string {
 
 /** 只回傳使用者改過的部分對應的 CSS 變數；沒改過的地方交給主題預設。 */
 export function styleVars(own: Partial<ItemStyle>, kind: ItemKind): Record<string, string> {
-  if (!Object.keys(own).length) return {}
+  // 大小不是外觀：只改了大小時照樣跟隨主題。
+  const { size: _size, ...rest } = own
+  if (!Object.keys(rest).length) return {}
   const s = { ...baseStyle(kind), ...own }
   const a = s.alpha / 100
   return {
