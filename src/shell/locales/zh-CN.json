@@ -6,6 +6,10 @@
       "taglineNight": "dreaming under the water",
       "dock": "常用"
     },
+    "lock": {
+      "label": "锁屏",
+      "hint": "上滑解锁"
+    },
     "settings": {
       "general": "一般设置",
       "title": "设置",
@@ -16,6 +20,15 @@
       "themeLight": "薄暮",
       "themeDark": "水底",
       "themeAuto": "跟随系统",
+      "size": {
+        "title": "界面大小",
+        "hint": "框框和文字一起变大变小",
+        "small": "小",
+        "medium": "中",
+        "large": "大"
+      },
+      "lock": "锁屏",
+      "lockHint": "打开 baby机 时先显示锁屏，上滑解锁",
       "glassLite": "简化玻璃",
       "glassLiteHint": "关掉模糊效果，旧手机会顺一些",
       "fillWindow": "电脑版填满窗口",
@@ -28,7 +41,11 @@
       "mockMode": "假数据模式",
       "mockModeHint": "打开时整个 App 都用假数据，方便改界面",
       "gallery": "组件展示",
-      "studioHint": "桌布、主题、全局样式、排版、进阶 CSS"
+      "studioHint": "桌布、主题、全局样式、排版、进阶 CSS",
+      "help": {
+        "intro": "调整整个 baby机 的外观和功能。",
+        "tips": "「界面大小」选小、中、大，框框和文字一起变\n「桌面美化」换桌布、主题、图标样式\n「功能管理」开关每个 App"
+      }
     },
     "features": {
       "title": "功能管理",
@@ -83,7 +100,8 @@
       "add": "新增组件",
       "beautify": "美化",
       "done": "完成",
-      "hint": "点一下 App 或组件 · 自定义外观",
+      "hint": "拖动换位置 · 点一下自定义外观",
+      "dragHint": "拖到边缘停一下可以换页",
       "customize": "自定义 {name} 的外观",
       "remove": "从桌面移除 {name}",
       "addTitle": "放回桌面",
@@ -192,7 +210,11 @@
       "safeNote": "CSS 写坏看不到按钮时，长按屏幕左下角 3 秒，会切换安全模式。每次保存都会留一份上一版。",
       "safeOn": "安全模式已开启：自定义 CSS 暂停",
       "safeOff": "安全模式已关闭",
-      "saved": "已保存"
+      "saved": "已保存",
+      "help": {
+        "intro": "把桌面变成你喜欢的样子。",
+        "tips": "左右滑动切换桌布、主题、样式、排版\n改完会立刻生效\n在桌面长按也能进入编辑，拖动图标换位置"
+      }
     }
   }
 }

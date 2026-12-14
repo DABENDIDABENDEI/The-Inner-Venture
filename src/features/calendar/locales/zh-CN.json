@@ -50,7 +50,9 @@
     "legendChar": "点日子看{name}的日记",
     "cellAria": "{month} 月 {day} 日",
     "unrecorded": "未记录心情",
-    "todoCount": "{n} 件待办"
+    "todoCount": "{n} 件待办",
+    "markPeriod": "标记为经期",
+    "unmarkPeriod": "取消经期标记"
   },
   "widget": {
     "label": "日历",
@@ -74,5 +76,9 @@
     "comments": "{n} 条评论",
     "markDone": "标为完成：{name}",
     "markTodo": "标为未完成：{name}"
+  },
+  "help": {
+    "intro": "记心情、待办和经期，也能看他的日历。",
+    "tips": "左上切换「我的 / 他的」日历\n点某一天，下方卡片会显示那天的心情、日记和待办\n点「标记为经期」记录经期，日历会变成粉色\n点「今日计划」写当天的计划和心情"
   }
 }

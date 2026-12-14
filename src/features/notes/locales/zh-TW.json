@@ -39,5 +39,9 @@
     "label": "隨筆",
     "empty": "write something",
     "foot": "{date} · 隨筆"
+  },
+  "help": {
+    "intro": "隨手寫下今天的心情。",
+    "tips": "點「寫一篇」開始寫\n可以選今天的天氣\n最新一篇會顯示在桌面組件上"
   }
 }

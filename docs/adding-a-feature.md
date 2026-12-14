@@ -98,6 +98,8 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 
 - 畫面網址是 `/app/<功能 id>/<畫面>`，參數放 query：`featureRoute('space', 'post', { id })`。
 - `AppScreen` 會加上 `data-screen`、`data-feature`，使用者的美化 CSS 靠這些選到你的畫面。
+- 在語言檔加 `help: { intro, tips }`，標題旁就會出現「?」說明（見 [features.md](features.md)）。文字要短：一句話說是做什麼的，再列兩三條怎麼用。
+- 頂部的裝飾（封面、推薦卡、簽名）加起來不要超過螢幕高度的四分之一，留位置給真正有用的內容。
 - 樣式一定包在 `@layer features { }` 裡，不能用 `!important`。
 - 共用元件從 `@/ui` 拿；需要新的共用元件時加在 `src/ui/components/` 並從 `src/ui/index.ts` 匯出。
 

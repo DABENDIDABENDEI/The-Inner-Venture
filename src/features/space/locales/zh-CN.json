@@ -1,8 +1,9 @@
 {
   "name": "空间",
   "title": "空间",
-  "ours": "{a} 和 {b}",
   "posts": "动态",
+  "tabsLabel": "看谁的动态",
+  "tabs": { "me": "我的动态", "him": "{name}的动态" },
   "visitors": "访客",
   "compose": "发动态",
   "placeholder": "此刻在想什么…",
@@ -19,5 +20,9 @@
   "commentPh": "留个言…",
   "send": "发送",
   "replying": "{name} 正在回复…",
-  "missing": "这条动态不见了"
+  "missing": "这条动态不见了",
+  "help": {
+    "intro": "你的个人空间，像朋友圈一样发动态。",
+    "tips": "点「此刻在想什么」或右上笔发一条\n他会来点赞、留言\n点一条动态看全部留言"
+  }
 }

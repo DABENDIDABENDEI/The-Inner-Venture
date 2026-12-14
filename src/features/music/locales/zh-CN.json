@@ -60,5 +60,9 @@
     "chat": "边听边聊"
   },
   "mini": { "label": "迷你播放器", "expand": "展开播放器：{title}", "collapse": "收起播放器", "openPlayer": "打开完整播放页" },
-  "widget": { "label": "音乐", "position": "{name} · 第 {i} 首 / 共 {n} 首" }
+  "widget": { "label": "音乐", "position": "{name} · 第 {i} 首 / 共 {n} 首" },
+  "help": {
+    "intro": "听歌、看歌词，也能和他一起听同一首。",
+    "tips": "上方搜索歌名、歌手或歌词\n点歌曲播放，点下方小播放条进入歌词页\n「一起听」会让他陪你听并聊几句"
+  }
 }

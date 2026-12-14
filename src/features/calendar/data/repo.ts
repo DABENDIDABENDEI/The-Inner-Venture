@@ -7,4 +7,6 @@ export interface CalendarRepo {
   getDayPlan(ownerId: string, date: string): Promise<DayPlan>
   setMood(ownerId: string, date: string, mood: Mood): Promise<void>
   toggleTask(ownerId: string, date: string, taskId: string): Promise<void>
+  /** 標記或取消某一天是經期（只有自己的日曆有經期）。 */
+  setPeriod(ownerId: string, date: string, on: boolean): Promise<void>
 }

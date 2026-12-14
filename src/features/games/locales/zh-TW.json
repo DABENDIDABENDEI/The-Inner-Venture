@@ -35,5 +35,9 @@
   "widget": {
     "last": "上次玩到：{game} 第 {level} 關",
     "continue": "繼續"
+  },
+  "help": {
+    "intro": "和他玩的小遊戲。",
+    "tips": "點一張卡開始玩\n標「即將開放」的還在做"
   }
 }

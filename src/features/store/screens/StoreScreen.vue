@@ -34,15 +34,12 @@ async function wish(id: string): Promise<void> {
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <template v-if="data">
         <RouterLink v-if="hero" :to="featureRoute('store', 'item', { id: hero.id })" class="hero-link">
-          <GlassCard radius="card" pad="18px" class="hero" data-part="store-hero">
-            <span class="kicker">{{ t('store.today') }}</span>
-            <div class="hero-row">
-              <AppTile :icon="hero.icon" :size="64" />
-              <span class="hero-text">
-                <span class="hero-name serif">{{ hero.name }}</span>
-                <span class="hero-line">{{ data.featured.line }}</span>
-              </span>
-            </div>
+          <GlassCard radius="card" pad="10px 14px" class="hero" data-part="store-hero">
+            <AppTile :icon="hero.icon" :size="42" />
+            <span class="hero-text">
+              <span class="hero-top"><span class="kicker">{{ t('store.today') }}</span><span class="hero-name">{{ hero.name }}</span></span>
+              <span class="hero-line">{{ data.featured.line }}</span>
+            </span>
           </GlassCard>
         </RouterLink>
         <SegmentTabs v-model="tab" :items="tabs" :label="t('store.tabsLabel')" class="tabs" />
@@ -63,14 +60,14 @@ async function wish(id: string): Promise<void> {
 
 <style scoped>
 @layer features {
-  .hero-link { display: block; color: inherit; text-decoration: none; margin-bottom: 16px; }
-  .hero { display: flex; flex-direction: column; gap: 12px; background-image: linear-gradient(135deg, var(--accent-soft), transparent 70%); }
-  .kicker { font-size: 10.5px; letter-spacing: 3px; opacity: 0.75; }
-  .hero-row { display: flex; align-items: center; gap: 14px; }
-  .hero-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .hero-name { font-size: 24px; letter-spacing: 3px; }
-  .hero-line { font-size: 12.5px; opacity: 0.85; }
-  .tabs { margin-bottom: 14px; }
+  .hero-link { display: block; color: inherit; text-decoration: none; margin-bottom: 10px; }
+  .hero { display: flex; align-items: center; gap: 12px; background-image: linear-gradient(135deg, var(--accent-soft), transparent 70%); }
+  .hero-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .hero-top { display: flex; align-items: baseline; gap: 8px; }
+  .kicker { font-size: 10.5px; letter-spacing: 2px; opacity: 0.75; }
+  .hero-name { font-size: 15px; letter-spacing: 1px; }
+  .hero-line { font-size: 12px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tabs { margin-bottom: 10px; }
   .packs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .foot { text-align: center; margin-top: 22px; opacity: 0.6; font-size: 14px; }
 }

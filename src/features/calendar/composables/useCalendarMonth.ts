@@ -3,7 +3,7 @@ import { computed, ref, shallowRef, watch, onMounted } from 'vue'
 import { loadRepo } from '@/core/feature'
 import type { CalendarRepo } from '../data/repo'
 import type { MonthData, Owner } from '../types'
-import { buildMonthCells, shiftMonth } from '../logic/monthCells'
+import { buildMonthCells, dateKey, shiftMonth } from '../logic/monthCells'
 
 export function useCalendarMonth() {
   const today = new Date()
@@ -37,7 +37,16 @@ export function useCalendarMonth() {
     selected.value = 1
   }
 
+  /** 把選中的那天標成經期，或取消標記。 */
+  async function togglePeriod(): Promise<void> {
+    const day = selectedDay.value
+    if (!day) return
+    const date = dateKey(ym.value.year, ym.value.month, day.day)
+    await (await loadRepo<CalendarRepo>('calendar')).setPeriod(ownerId.value, date, day.phase !== 'period')
+    await load()
+  }
+
   watch([ownerId, ym], load)
   onMounted(load)
-  return { owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload: load, go, today }
+  return { owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload: load, go, today, togglePeriod }
 }

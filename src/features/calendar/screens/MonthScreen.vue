@@ -8,7 +8,7 @@ import DayDetail from '../components/DayDetail.vue'
 import { useCalendarMonth } from '../composables/useCalendarMonth'
 
 const { t } = useI18n()
-const { owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload, go, today } = useCalendarMonth()
+const { owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload, go, today, togglePeriod } = useCalendarMonth()
 const isToday = computed(() => ym.value.year === today.getFullYear() && ym.value.month === today.getMonth() + 1 && selected.value === today.getDate())
 const isFuture = computed(() => new Date(ym.value.year, ym.value.month - 1, selected.value) > today)
 const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.name : t('calendar.month.ownerSelf')))
@@ -26,11 +26,14 @@ const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.nam
       </div>
     </div>
     <AsyncBlock :loading="loading && !cells.length" :error="error" @retry="reload">
-      <GlassCard class="month" pad="12px 14px 14px" :aria-label="t('calendar.month.monthOf', { name: ownerName, month: ym.month })">
+      <GlassCard class="month" pad="10px 12px 10px" :aria-label="t('calendar.month.monthOf', { name: ownerName, month: ym.month })">
         <MonthGrid v-model:selected="selected" :cells="cells" :month="ym.month" :owner="owner" />
       </GlassCard>
-      <GlassCard v-if="selectedDay" class="day" radius="card" pad="14px 16px">
-        <DayDetail :record="selectedDay" :year="ym.year" :month="ym.month" :owner="owner" :is-today="isToday" :is-future="isFuture" />
+      <GlassCard v-if="selectedDay" class="day" radius="card" pad="12px 14px">
+        <DayDetail
+          :record="selectedDay" :year="ym.year" :month="ym.month" :owner="owner" :is-today="isToday" :is-future="isFuture"
+          @toggle-period="togglePeriod"
+        />
       </GlassCard>
     </AsyncBlock>
   </AppScreen>
@@ -38,11 +41,12 @@ const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.nam
 
 <style scoped>
 @layer features {
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .nav { display: flex; align-items: center; gap: 2px; flex: none; }
-  .arrow { width: 32px; height: 44px; display: flex; align-items: center; justify-content: center; }
-  .ym { font-size: 19px; font-weight: var(--weight-regular); letter-spacing: 1px; }
-  .month { margin-top: 14px; }
-  .day { margin-top: 14px; margin-bottom: 8px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .nav { display: flex; align-items: center; flex: none; }
+  .arrow { width: 28px; height: 38px; display: flex; align-items: center; justify-content: center; }
+  .arrow :deep(svg) { width: 18px; height: 18px; }
+  .ym { font-size: 16px; font-weight: var(--weight-regular); letter-spacing: 0.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .month { margin-top: 8px; }
+  .day { margin-top: 8px; margin-bottom: 4px; }
 }
 </style>

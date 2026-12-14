@@ -9,6 +9,6 @@ import './tokens-light.css'
 import './tokens-dark.css'
 import './base.css'
 
-export { themeMode, resolvedTheme, setThemeMode, setGlassLevel, restoreTheme } from './mode'
-export type { ThemeMode, GlassLevel } from './mode'
+export { themeMode, resolvedTheme, uiSize, setThemeMode, setGlassLevel, setUiSize, restoreTheme } from './mode'
+export type { ThemeMode, GlassLevel, UiSize } from './mode'
 export { PUBLIC_PARTS, PUBLIC_ATTRS } from './hooks'

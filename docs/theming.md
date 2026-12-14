@@ -40,6 +40,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--icon-bg`、`--icon-shadow`、`--radius-icon` | 主畫面圖示 |
 | `--wallpaper`、`--wallpaper-beam` | 背景 |
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |
+| `--ui-zoom` | 介面大小。設定裡選「小／中／大」時 `<html data-size>` 會是 `small`／`medium`／`large`，整個畫面（含彈窗、鎖屏）依這個比例縮放 |
 
 元件裡不要寫死顏色，一律用變數。這樣使用者改一個變數就能換整套顏色：
 

@@ -4,6 +4,7 @@ import { OWNERS, MY_MOODS, HIS_MOODS, MY_NOTES, HIS_NOTES, MY_TASKS, HIS_TASKS, 
 
 const moodOverrides = new Map<string, Mood>()
 const doneOverrides = new Map<string, boolean>()
+const periodOverrides = new Map<string, boolean>()
 
 function isPast(year: number, month: number, day: number): boolean {
   const now = new Date()
@@ -19,7 +20,10 @@ function buildDay(ownerId: string, year: number, month: number, day: number): Da
   const tasks = ((self ? MY_TASKS : HIS_TASKS)[day] ?? []).map((task) => ({
     ...task, done: doneOverrides.get(`${key}/${task.id}`) ?? task.done,
   }))
-  return { day, mood, phase: self ? phaseOf(day) : 'none', note: (self ? MY_NOTES : HIS_NOTES)[day], tasks }
+  const base = phaseOf(day)
+  const marked = periodOverrides.get(key)
+  const phase = marked === undefined ? base : marked ? 'period' : base === 'period' ? 'none' : base
+  return { day, mood, phase: self ? phase : 'none', note: (self ? MY_NOTES : HIS_NOTES)[day], tasks }
 }
 
 const repo: CalendarRepo = {
@@ -45,6 +49,10 @@ const repo: CalendarRepo = {
     const key = `${ownerId}/${y}-${m}-${d}/${taskId}`
     const task = buildDay(ownerId, y, m, d).tasks.find((x) => x.id === taskId)
     doneOverrides.set(key, !task?.done)
+  },
+  async setPeriod(ownerId, date, on) {
+    const [y, m, d] = date.split('-').map(Number)
+    periodOverrides.set(`${ownerId}/${y}-${m}-${d}`, on)
   },
 }
 

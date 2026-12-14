@@ -13,6 +13,8 @@ const sizes = [
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
 page.setDefaultTimeout(5000)
+// 鎖屏另外測；這裡直接進畫面。
+await page.addInitScript(() => localStorage.setItem('baby:lock.enabled', 'false'))
 const failures = []
 page.on('pageerror', e => failures.push(e.message))
 const pause = ms => page.waitForTimeout(ms)

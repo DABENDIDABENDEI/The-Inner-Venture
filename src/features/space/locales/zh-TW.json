@@ -1,8 +1,12 @@
 {
   "name": "空間",
   "title": "空間",
-  "ours": "{a} 和 {b}",
   "posts": "動態",
+  "tabsLabel": "看誰的動態",
+  "tabs": {
+    "me": "我的動態",
+    "him": "{name}的動態"
+  },
   "visitors": "訪客",
   "compose": "發動態",
   "placeholder": "此刻在想什麼…",
@@ -19,5 +23,9 @@
   "commentPh": "留個言…",
   "send": "傳送",
   "replying": "{name} 正在回覆…",
-  "missing": "這則動態不見了"
+  "missing": "這則動態不見了",
+  "help": {
+    "intro": "你的個人空間，像朋友圈一樣發動態。",
+    "tips": "點「此刻在想什麼」或右上筆發一條\n他會來按讚、留言\n點一條動態看全部留言"
+  }
 }

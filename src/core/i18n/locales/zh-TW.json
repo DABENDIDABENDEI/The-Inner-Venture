@@ -15,6 +15,8 @@
     "platformUnsupported": "這個平台不支援",
     "requiresMissing": "無法使用：需要先開啟 {deps}",
     "themeDay": "切換白天",
-    "themeNight": "切換夜晚"
+    "themeNight": "切換夜晚",
+    "help": "{name}是做什麼的",
+    "gotIt": "知道了"
   }
 }

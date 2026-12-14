@@ -16,6 +16,7 @@ async function shoot(browser, { name, hash, width = 390, height = 844, theme, lo
   await page.addInitScript(([th, lo]) => {
     localStorage.setItem('baby:theme', JSON.stringify(th))
     localStorage.setItem('baby:locale', JSON.stringify(lo))
+    localStorage.setItem('baby:lock.enabled', 'false')
   }, [theme, locale])
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))

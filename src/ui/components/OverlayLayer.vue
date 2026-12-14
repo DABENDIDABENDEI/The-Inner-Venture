@@ -27,7 +27,7 @@ watch(layer, (node, _, cleanup) => {
 <style scoped>
 @layer components {
   .overlay-layer {
-    position: absolute; inset: 0; z-index: 50; outline: none; overscroll-behavior: contain;
+    position: absolute; inset: 0; z-index: 50; outline: none; overscroll-behavior: contain; zoom: var(--ui-zoom, 1);
     animation: reveal 180ms ease-out;
   }
   .overlay-layer :deep([data-part=sheet]), .overlay-layer :deep([data-part=customize-sheet]) {

@@ -20,5 +20,9 @@
     "askHint": "再给点提示",
     "next": "下一关"
   },
-  "widget": { "last": "上次玩到：{game} 第 {level} 关", "continue": "继续" }
+  "widget": { "last": "上次玩到：{game} 第 {level} 关", "continue": "继续" },
+  "help": {
+    "intro": "和他玩的小游戏。",
+    "tips": "点一张卡开始玩\n标「即将开放」的还在做"
+  }
 }

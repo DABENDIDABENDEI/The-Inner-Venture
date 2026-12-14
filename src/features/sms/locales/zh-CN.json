@@ -21,5 +21,9 @@
   "day": { "today": "今天", "yesterday": "昨天", "weekday": "周{w}", "date": "" },
   "weekdays": { "0": "日", "1": "一", "2": "二", "3": "三", "4": "四", "5": "五", "6": "六" },
   "widget": { "title": "未读短信", "count": "{n} unread", "empty": "没有新短信" },
-  "thread": { "placeholder": "发短信…", "send": "发送", "read": "已读" }
+  "thread": { "placeholder": "发短信…", "send": "发送", "read": "已读" },
+  "help": {
+    "intro": "像普通手机一样收发短信，角色也会主动发给你。",
+    "tips": "点一个对话进去回复\n上方切换全部、未读、已拉黑\n拉黑的角色发来的短信会静静拦下"
+  }
 }

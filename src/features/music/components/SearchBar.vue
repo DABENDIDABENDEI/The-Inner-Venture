@@ -2,7 +2,7 @@
 // 搜尋頁頂端：回桌面、搜尋框、我的音樂（頭像）。
 import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
-import { Icon } from '@/ui'
+import { HelpButton, Icon } from '@/ui'
 import { coverOf } from '../logic/covers'
 const query = defineModel<string>({ required: true })
 defineProps<{ avatar: number }>()
@@ -17,6 +17,7 @@ const { t } = useI18n()
       <input v-model="query" type="search" enterkeyhint="search" :aria-label="t('music.search')" :placeholder="t('music.searchPlaceholder')">
       <button v-if="query" type="button" class="clear" :aria-label="t('music.clear')" @click="query = ''"><Icon name="close" :size="16" /></button>
     </label>
+    <HelpButton help-key="music.help" :title="t('music.name')" />
     <RouterLink class="round me" :to="featureRoute('music', 'library')" :aria-label="t('music.library.title')">
       <span class="ava" :style="{ background: coverOf(avatar) }" />
     </RouterLink>

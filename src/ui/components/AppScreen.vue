@@ -1,12 +1,20 @@
 <script setup lang="ts">
 // App 內頁的標準外框：頂欄＋可捲動內容。data-screen、data-feature 是美化用的掛鉤。
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from '@/core/i18n'
 import { topLayer } from '../composables/useEscape'
 import TopBar from './TopBar.vue'
 
-const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; scroll?: boolean; backTo?: string }>(), { scroll: true })
+// help：說明文字在語言檔裡的位置（{ intro, tips }）。不給時用「功能 id.help」，有這個 key 才顯示「?」。
+const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; scroll?: boolean; backTo?: string; help?: string }>(), { scroll: true })
 const emit = defineEmits<{ back: [] }>()
 const router = useRouter()
+const { te } = useI18n()
+const helpKey = computed(() => {
+  const key = props.help ?? (props.feature ? `${props.feature}.help` : '')
+  return key && te(`${key}.intro`) ? key : undefined
+})
 
 function goBack(): void {
   const layer = topLayer()
@@ -23,7 +31,7 @@ function goBack(): void {
 
 <template>
   <div :data-screen="screen" :data-feature="feature" class="screen">
-    <TopBar :title="title" @back="goBack">
+    <TopBar :title="title" :help-key="helpKey" @back="goBack">
       <template #end><slot name="end" /></template>
     </TopBar>
     <slot name="top" />

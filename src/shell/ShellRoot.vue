@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import PhoneFrame from './components/PhoneFrame.vue'
 import WallpaperLayer from './components/WallpaperLayer.vue'
+import LockScreen from './components/LockScreen.vue'
+import { locked } from './composables/useLock'
 import { ToastHost, showToast } from '@/ui'
 import { useI18n } from '@/core/i18n'
 import { fillWindow } from './composables/useAppearance'
@@ -19,15 +21,16 @@ useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studi
 <template>
   <PhoneFrame :fill="fillWindow">
     <WallpaperLayer />
-    <div class="view">
+    <div class="view" :inert="locked || undefined">
       <RouterView />
     </div>
+    <LockScreen v-if="locked" />
     <ToastHost />
   </PhoneFrame>
 </template>
 
 <style scoped>
 @layer components {
-  .view { position: relative; z-index: 1; height: 100%; }
+  .view { position: relative; z-index: 1; height: 100%; zoom: var(--ui-zoom, 1); }
 }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Icon } from '@/ui'
-// 主畫面：三頁左右滑、Dock。長按桌面、App 或組件 800 毫秒進入編輯模式。
+// 主畫面：三頁左右滑、Dock。長按桌面、App 或組件 800 毫秒進入編輯模式，編輯時可以拖動換位置。
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import ClockHeader from '../components/ClockHeader.vue'
@@ -16,17 +16,20 @@ import { resolveItems } from '../composables/useHomeItems'
 import { usePager } from '../composables/usePager'
 import { inSafeCorner } from '../composables/useSafeModeGesture'
 import { useLongPress } from '../composables/useLongPress'
+import { useHomeDrag } from '../composables/useHomeDrag'
 import { closeCustom, editState, enterEdit, exitEdit, openCustom, selectedKey } from '../customize/editMode'
 import { desk } from '../customize/store'
 
 const { t } = useI18n()
 const pagerEl = ref<HTMLElement | null>(null)
-const { active, onScroll } = usePager(pagerEl, MAIN_PAGE_INDEX)
+const { active, onScroll, goTo } = usePager(pagerEl, MAIN_PAGE_INDEX, 'home')
 const pages = computed(() => layout.pages.map((page) => ({ page, items: resolveItems(page.items) })))
 const dock = computed(() => resolveItems(layout.dock))
 const editing = computed(() => editState.value !== 'home')
 const press = useLongPress(() => enterEdit(), 800)
+const drag = useHomeDrag(editing, pagerEl, active, goTo)
 function startPress(e: PointerEvent) {
+  drag.onPointerdown(e)
   if (editing.value || inSafeCorner(e)) return
   if (e.target instanceof Element && e.target.closest('input,textarea,[role=slider],[data-gesture-lock]')) return
   press.onPointerdown(e)
@@ -62,7 +65,7 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
       <Icon name="gear" :size="24" />
     </RouterLink>
     <footer class="foot">
-      <div v-if="editState === 'edit'" class="hint">{{ t('shell.edit.hint') }}</div>
+      <div v-if="editState === 'edit'" class="hint">{{ t(drag.draggingKey.value ? 'shell.edit.dragHint' : 'shell.edit.hint') }}</div>
       <PageDots :count="pages.length" :active="active" />
       <AppDock v-if="desk.dock" :items="dock" />
     </footer>
@@ -75,6 +78,8 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
 @layer components {
   .home { position: relative; height: 100%; display: flex; flex-direction: column; text-shadow: var(--text-shadow); -webkit-touch-callout: none; }
   .home[data-state='editing'] { user-select: none; }
+  .home[data-state='editing'] .page :deep([data-home-key]) { touch-action: none; }
+  .home .pager :deep([data-dragging]) { position: relative; z-index: 10; animation: none; scale: 1.08; pointer-events: none; filter: drop-shadow(0 8px 18px rgba(10, 16, 48, 0.35)); }
   .pager { container: desktop-pages / size; margin-top: var(--safe-top); flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pager::-webkit-scrollbar { display: none; }
   .page {

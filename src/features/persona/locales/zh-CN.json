@@ -11,5 +11,9 @@
   "calledAs": "他叫你「{name}」",
   "changeColor": "点头像换颜色",
   "nickPh": "他平常怎么叫你",
-  "fields": { "name": "名字", "nickname": "称呼", "bio": "关于你" }
+  "fields": { "name": "名字", "nickname": "称呼", "bio": "关于你" },
+  "help": {
+    "intro": "你在故事里是谁。",
+    "tips": "可以建好几个身份\n点「使用这个身份」切换\n他会用你填的称呼叫你"
+  }
 }

@@ -26,11 +26,11 @@ defineProps<{
 <style scoped>
 @layer features {
   .cell {
-    position: relative; height: 48px; width: 100%; border-radius: 14px;
+    position: relative; height: var(--cell-h, 48px); width: 100%; border-radius: 13px;
     background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.2);
   }
   .face { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .num { position: absolute; left: 0; right: 0; top: 15px; font-size: 15px; font-weight: var(--weight-regular); line-height: 18px; text-align: center; }
+  .num { position: absolute; left: 0; right: 0; top: calc(50% - 9px); font-size: 15px; font-weight: var(--weight-regular); line-height: 18px; text-align: center; }
   .cell[data-state='future'] .num { opacity: 0.55; }
   .cell[data-phase='period'] { background: rgba(255, 143, 184, 0.34); border-color: rgba(255, 198, 221, 0.75); }
   .cell[data-phase='predict'] { background: rgba(255, 143, 184, 0.1); border: 1px dashed rgba(255, 198, 221, 0.75); }

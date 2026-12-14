@@ -28,7 +28,7 @@ function save(): void {
 </script>
 
 <template>
-  <AppScreen screen="theme-studio" :title="t('shell.studio.title')" :scroll="false" back-to="/">
+  <AppScreen screen="theme-studio" :title="t('shell.studio.title')" help="shell.studio.help" :scroll="false" back-to="/">
     <template #end>
       <button type="button" class="save" @click="save">{{ t('common.save') }}</button>
     </template>

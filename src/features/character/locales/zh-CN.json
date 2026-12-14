@@ -9,5 +9,9 @@
   "changeColor": "点头像换颜色",
   "needName": "先给他取个名字",
   "tagsPh": "用逗号分开，例如：温柔、夜猫子",
-  "fields": { "name": "名字", "tagline": "一句话介绍", "tags": "标签", "personality": "性格", "scenario": "场景", "greeting": "开场白" }
+  "fields": { "name": "名字", "tagline": "一句话介绍", "tags": "标签", "personality": "性格", "scenario": "场景", "greeting": "开场白" },
+  "help": {
+    "intro": "写他的角色卡：名字、性格、开场白。",
+    "tips": "点「新角色卡」写一张\n点卡片可以修改\n聊天时会照这张卡扮演他"
+  }
 }

@@ -50,12 +50,13 @@ function label(c: Extract<MonthCell, { kind: 'day' }>): string {
 
 <style scoped>
 @layer features {
-  .head, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-  .head { font-size: 11px; line-height: 1.6; text-align: center; opacity: 0.7; }
-  .grid { margin-top: 6px; }
-  .legend { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 11px; line-height: 1.5; }
-  .item { display: flex; align-items: center; gap: 5px; }
-  .sw { width: 10px; height: 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.4); }
+  .head, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .head { font-size: 11px; line-height: 1.5; text-align: center; opacity: 0.7; }
+  /* 格子高度跟著螢幕高度：矮的手機也能一屏放下整個月和下面的當日卡片。 */
+  .grid { margin-top: 4px; --cell-h: clamp(34px, 6.4cqh - 4px, 48px); }
+  .legend { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 10px; font-size: 10.5px; line-height: 1.4; opacity: 0.9; }
+  .item { display: flex; align-items: center; gap: 4px; }
+  .sw { width: 9px; height: 9px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.4); }
   .sw[data-phase='period'] { background: rgba(255, 143, 184, 0.34); border-color: rgba(255, 198, 221, 0.75); }
   .sw[data-phase='predict'] { background: rgba(255, 143, 184, 0.1); border: 1px dashed rgba(255, 198, 221, 0.75); }
   .sw[data-phase='fertile'] { background: rgba(168, 224, 236, 0.26); border-color: rgba(168, 224, 236, 0.6); }

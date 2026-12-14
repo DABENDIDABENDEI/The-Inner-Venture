@@ -13,5 +13,9 @@
   "alwaysTag": "常驻",
   "alwaysHint": "不用提到关键字，也会一直带进聊天",
   "keysPh": "聊天提到这些字时会带入，用逗号分开",
-  "fields": { "title": "标题", "keys": "关键字", "content": "内容", "always": "常驻" }
+  "fields": { "title": "标题", "keys": "关键字", "content": "内容", "always": "常驻" },
+  "help": {
+    "intro": "你们世界里的设定和规则。",
+    "tips": "一本书里有很多条目\n聊天提到条目的关键字时，会自动带入那条设定\n「常驻」的条目一直都会带入"
+  }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 空間頂部：封面、兩個人的頭像疊在一起、簽名、訪客和動態數。
+// 空間頂部＝我的主頁：一條封面、我的頭像和名字、簽名、動態數和訪客數。盡量矮，留位置給動態。
 import { useI18n } from '@/core/i18n'
 import { AvatarBlob } from '@/ui'
 import type { SpaceProfile } from '../types'
@@ -11,32 +11,34 @@ const { t } = useI18n()
 <template>
   <section class="hero" data-part="space-hero">
     <div class="cover" />
-    <div class="avatars">
-      <AvatarBlob :seed="profile.him.seed" :size="64" shape="round" class="a1" />
-      <AvatarBlob :seed="profile.me.seed" :size="64" shape="round" class="a2" />
-    </div>
-    <p class="names">{{ t('space.ours', { a: profile.him.name, b: profile.me.name }) }}</p>
-    <p class="sign serif">{{ profile.sign }}</p>
-    <div class="stats">
-      <span><b>{{ count }}</b>{{ t('space.posts') }}</span>
-      <span><b>{{ profile.visitors }}</b>{{ t('space.visitors') }}</span>
+    <div class="me">
+      <AvatarBlob :seed="profile.me.seed" :size="56" shape="round" class="ava" />
+      <div class="who">
+        <p class="name">{{ profile.me.name }}</p>
+        <p class="sign serif">{{ profile.sign }}</p>
+      </div>
+      <div class="stats">
+        <span><b>{{ count }}</b>{{ t('space.posts') }}</span>
+        <span><b>{{ profile.visitors }}</b>{{ t('space.visitors') }}</span>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
 @layer features {
-  .hero { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 16px; }
+  .hero { margin-bottom: 10px; }
   .cover {
-    width: 100%; height: 120px; border-radius: 22px; border: 1px solid var(--glass-border);
+    height: 64px; border-radius: 18px; border: 1px solid var(--glass-border);
     background: radial-gradient(circle at 25% 30%, rgba(255, 230, 240, 0.9), transparent 55%), radial-gradient(circle at 80% 70%, rgba(170, 190, 255, 0.85), transparent 60%), var(--glass-bg);
   }
-  .avatars { display: flex; margin-top: -34px; }
-  .avatars > * { border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; }
-  .a2 { margin-left: -16px; }
-  .names { margin-top: 8px; font-size: 15px; letter-spacing: 2px; }
-  .sign { font-size: 16px; opacity: 0.85; margin-top: 2px; }
-  .stats { display: flex; gap: 22px; margin-top: 10px; font-size: 11px; opacity: 0.8; }
-  .stats b { font-size: 15px; font-weight: var(--weight-regular); margin-right: 4px; }
+  .me { display: flex; align-items: flex-start; gap: 10px; margin-top: -24px; padding-inline: 12px; }
+  .ava { flex: none; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; }
+  .who { flex: 1; min-width: 0; padding-top: 26px; }
+  .name { font-size: 15px; letter-spacing: 1px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sign { font-size: 13.5px; line-height: 1.3; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stats { flex: none; display: flex; gap: 12px; padding-top: 28px; font-size: 10.5px; opacity: 0.85; }
+  .stats span { display: flex; flex-direction: column; align-items: center; line-height: 1.3; }
+  .stats b { font-size: 15px; font-weight: var(--weight-regular); }
 }
 </style>

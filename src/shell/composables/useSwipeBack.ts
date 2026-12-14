@@ -6,7 +6,7 @@ import { platform } from '@/core/platform'
 const protectedArea = [
   'input', 'textarea', 'select', 'canvas', 'video', 'audio', '[contenteditable]', '[role=slider]',
   '[draggable=true]', '[data-no-swipe-back]', '[data-draggable]', '[data-swipeable]',
-  '[data-scrollable]', '[data-gesture-lock]', '.carousel', '.swiper',
+  '[data-scrollable]', '[data-gesture-lock]', '[data-part=lock-screen]', '.carousel', '.swiper',
 ].join(',')
 
 export function protectedTarget(target: Element) {
