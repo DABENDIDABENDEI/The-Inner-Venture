@@ -47,7 +47,7 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
 <template>
   <div
     data-screen="home" class="home" :class="{ nolabels: !desk.labels }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
-    @pointerdown="startPress"
+    @pointerdown="startPress" @dragstart.prevent
     @click.capture="press.onClickCapture" @contextmenu="press.onContextmenu"
   >
     <EditBar v-if="editing" @add="adding = true" @done="exitEdit" />

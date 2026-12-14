@@ -9,6 +9,7 @@ const EDGE_WAIT_MS = 550
 const ITEM = '.page [data-home-key]'
 
 interface Drag {
+  touch: AbortController
   key: string
   el: HTMLElement
   id: number
@@ -21,14 +22,17 @@ interface Drag {
   tx: number
   ty: number
   started: boolean
-  lastTarget: string | null
+  origin: number
+  index: number
+  hoverX: number
+  hoverY: number
 }
 
 interface Ctx {
   editing: Ref<boolean>
   pager: Ref<HTMLElement | null>
   active: Ref<number>
-  goTo: (i: number) => void
+  goTo: (i: number, smooth?: boolean) => void
   draggingKey: Ref<string | null>
   drag: Drag | null
   edgeTimer: number
@@ -45,14 +49,23 @@ export function moveItem(key: string, pageIndex: number, target: string | null):
   const to = layout.pages[pageIndex]
   if (from < 0 || !to) return
   const src = layout.pages[from].items
-  const [item] = src.splice(src.findIndex((it) => itemKey(it) === key), 1)
+  // 先記住目標格，再移除來源，往後拖才不會少移一格。
   const at = target ? to.items.findIndex((it) => itemKey(it) === target) : -1
+  const [item] = src.splice(src.findIndex((it) => itemKey(it) === key), 1)
   to.items.splice(at < 0 ? to.items.length : at, 0, item)
 }
 
 /** 讓被拖的那一格跟著手指：它在格子裡的位置會因為換位而改變，所以每次都重新算。 */
-function place(d: Drag | null): void {
-  if (!d) return
+function place(c: Ctx, d: Drag): void {
+  if (c.drag !== d) return
+  // 長按會把連結換成編輯按鈕，跨頁也會重建節點。
+  if (!d.el.isConnected) {
+    const el = c.pager.value?.querySelector<HTMLElement>(`[data-home-key="${CSS.escape(d.key)}"]`)
+    if (!el) return
+    d.el = el
+    d.tx = d.ty = 0
+  }
+  d.el.dataset.dragging = 'true'
   const zoom = (d.el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1
   const r = d.el.getBoundingClientRect()
   d.tx = (d.x - d.grabX - (r.left - d.tx * zoom)) / zoom
@@ -60,13 +73,16 @@ function place(d: Drag | null): void {
   d.el.style.translate = `${d.tx}px ${d.ty}px`
 }
 
-function hover(d: Drag): void {
+function hover(c: Ctx, d: Drag): void {
+  // 大小不同的組件重排後，手指下方可能立刻換成另一格。
+  if (Math.hypot(d.x - d.hoverX, d.y - d.hoverY) < 12) return
   const under = document.elementFromPoint(d.x, d.y)?.closest<HTMLElement>(ITEM)
   const target = under?.dataset.homeKey ?? null
-  if (!target || target === d.key || target === d.lastTarget) return
-  d.lastTarget = target
+  if (!target || target === d.key) return
+  d.hoverX = d.x
+  d.hoverY = d.y
   moveItem(d.key, pageIndexOf(target), target)
-  void nextTick(() => place(d))
+  void nextTick(() => place(c, d))
 }
 
 function clearEdge(c: Ctx): void {
@@ -85,9 +101,10 @@ function edge(c: Ctx, d: Drag): void {
     c.edgeTimer = 0
     if (c.drag !== d) return
     moveItem(d.key, next, null)
-    d.lastTarget = null
-    c.goTo(next)
-    window.setTimeout(() => place(d), 380)
+    d.hoverX = d.x
+    d.hoverY = d.y
+    c.goTo(next, false)
+    void nextTick(() => place(c, d))
   }, EDGE_WAIT_MS)
 }
 
@@ -95,10 +112,19 @@ function start(c: Ctx, e: PointerEvent): void {
   if (!e.isPrimary || e.button !== 0 || !(e.target instanceof Element) || e.target.closest('.minus')) return
   const el = e.target.closest<HTMLElement>(ITEM)
   if (!el?.dataset.homeKey) return
+  const origin = pageIndexOf(el.dataset.homeKey)
+  if (origin < 0) return
+  const index = layout.pages[origin].items.findIndex((it) => itemKey(it) === el.dataset.homeKey)
   const r = el.getBoundingClientRect()
+  // 進入編輯後原始觸控節點可能已離開 DOM，touchmove 仍送到該節點，不會冒泡到 window。
+  const touch = new AbortController()
+  e.target.addEventListener('touchmove', (event) => {
+    if (c.editing.value && event.cancelable) event.preventDefault()
+  }, { signal: touch.signal, passive: false })
   c.drag = {
+    touch,
     key: el.dataset.homeKey, el, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY,
-    grabX: e.clientX - r.left, grabY: e.clientY - r.top, tx: 0, ty: 0, started: false, lastTarget: null,
+    grabX: e.clientX - r.left, grabY: e.clientY - r.top, tx: 0, ty: 0, started: false, origin, index, hoverX: -Infinity, hoverY: -Infinity,
   }
 }
 
@@ -111,25 +137,35 @@ function move(c: Ctx, e: PointerEvent): void {
   if (!d.started) {
     // 還沒進編輯就移動了：是在滑頁面，不是拖圖示。
     if (!c.editing.value) {
-      if (dist > 12) c.drag = null
+      if (dist > 12) end(c, e)
       return
     }
     if (dist < START_PX) return
     d.started = true
-    d.el.dataset.dragging = 'true'
+    c.pager.value?.setPointerCapture?.(d.id)
     c.draggingKey.value = d.key
   }
-  place(d)
-  hover(d)
+  place(c, d)
+  hover(c, d)
   edge(c, d)
 }
 
-function end(c: Ctx, e: PointerEvent): void {
+function end(c: Ctx, e?: PointerEvent): void {
   const d = c.drag
-  if (!d || e.pointerId !== d.id) return
+  if (!d || (e && e.pointerId !== d.id)) return
+  d.touch.abort()
   c.drag = null
   clearEdge(c)
   if (!d.started) return
+  if (e?.type !== 'pointerup') {
+    const from = pageIndexOf(d.key)
+    if (from >= 0) {
+      const src = layout.pages[from].items
+      const [item] = src.splice(src.findIndex((it) => itemKey(it) === d.key), 1)
+      layout.pages[d.origin].items.splice(d.index, 0, item)
+      c.goTo(d.origin, false)
+    }
+  }
   d.el.style.translate = ''
   delete d.el.dataset.dragging
   c.draggingKey.value = null
@@ -138,13 +174,10 @@ function end(c: Ctx, e: PointerEvent): void {
 }
 
 function listen(c: Ctx, signal: AbortSignal): void {
+  window.addEventListener('blur', () => end(c), { signal })
   window.addEventListener('pointermove', (e) => move(c, e), { signal })
   window.addEventListener('pointerup', (e) => end(c, e), { signal })
   window.addEventListener('pointercancel', (e) => end(c, e), { signal })
-  // 長按時瀏覽器已經準備好橫向捲動頁面；開始拖以後擋掉捲動，手指才不會被頁面搶走。
-  window.addEventListener('touchmove', (e) => {
-    if (c.drag && c.editing.value && e.cancelable) e.preventDefault()
-  }, { signal, passive: false })
   // 拖完放開時不要順便打開自訂外觀。
   window.addEventListener('click', (e) => {
     if (!c.justDropped) return
@@ -153,13 +186,13 @@ function listen(c: Ctx, signal: AbortSignal): void {
   }, { signal, capture: true })
 }
 
-export function useHomeDrag(editing: Ref<boolean>, pager: Ref<HTMLElement | null>, active: Ref<number>, goTo: (i: number) => void) {
+export function useHomeDrag(editing: Ref<boolean>, pager: Ref<HTMLElement | null>, active: Ref<number>, goTo: (i: number, smooth?: boolean) => void) {
   const c: Ctx = { editing, pager, active, goTo, draggingKey: ref(null), drag: null, edgeTimer: 0, justDropped: false }
   const controller = new AbortController()
   onMounted(() => listen(c, controller.signal))
   onBeforeUnmount(() => {
     controller.abort()
-    clearEdge(c)
+    end(c)
   })
   return { draggingKey: c.draggingKey, onPointerdown: (e: PointerEvent) => start(c, e) }
 }
