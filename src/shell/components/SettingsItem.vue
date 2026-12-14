@@ -24,7 +24,7 @@ defineProps<{ title: string; hint?: string; to?: object; stacked?: boolean }>()
   .stacked { flex-direction: column; align-items: stretch; }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .title { font-size: 14px; font-weight: var(--weight-regular); line-height: 1.4; }
-  .hint { font-size: 11.5px; line-height: 1.5; opacity: 0.75; }
+  .hint { font-size: 12px; line-height: 1.5; opacity: 0.96; }
   .arrow { opacity: 0.7; flex: none; }
 }
 </style>

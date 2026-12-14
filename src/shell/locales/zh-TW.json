@@ -7,11 +7,11 @@
       "dock": "常用"
     },
     "settings": {
-      "name": "設定 · API",
+      "general": "一般設定",
       "title": "設定",
-      "api": "API 連線",
+      "api": "AI 與 API",
       "apiNote": "每組 API 設定可以綁定到不同功能，例如總結用便宜的模型。現在顯示的是假資料。",
-      "appearance": "外觀",
+      "appearance": "外觀與個人化",
       "theme": "主題",
       "themeLight": "薄暮",
       "themeDark": "水底",
@@ -24,7 +24,7 @@
       "features": "功能",
       "featureList": "功能管理",
       "featureCount": "已安裝 {n} 個功能",
-      "developer": "開發者",
+      "developer": "進階設定",
       "mockMode": "假資料模式",
       "mockModeHint": "開啟時整個 App 都用假資料，方便改介面",
       "gallery": "組件展示",
