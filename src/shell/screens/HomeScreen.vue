@@ -75,7 +75,7 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
   .pager::-webkit-scrollbar { display: none; }
   .page {
     min-width: 0; flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none;
-    padding: max(12px, 56px - var(--safe-top)) 20px 12px;
+    padding: max(12px, var(--screen-top) + 16px - var(--safe-top)) 20px 12px;
   }
 
   .grid { margin-top: 18px; }

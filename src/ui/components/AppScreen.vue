@@ -36,7 +36,7 @@ function goBack(): void {
 @layer components {
   .screen {
     position: relative; height: 100%; display: flex; flex-direction: column;
-    padding: calc(max(var(--safe-top), 40px) + 12px) 20px calc(16px + var(--safe-bottom));
+    padding: calc(var(--screen-top) + 8px) 20px calc(16px + var(--safe-bottom));
     text-shadow: var(--text-shadow);
   }
   .screen > :not(.body) { flex-shrink: 0; }

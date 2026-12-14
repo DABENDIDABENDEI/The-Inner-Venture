@@ -27,6 +27,8 @@
     --tap-size: 44px;
     --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
     --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    /* 內頁頂端留白：有瀏海就讓開瀏海，瀏覽器分頁裡上方已有網址列，只留一點點。電腦版手機框另外設定。 */
+    --screen-top: max(var(--safe-top), 10px);
   }
   [data-locale='zh-TW'] {
     --font-cjk: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;

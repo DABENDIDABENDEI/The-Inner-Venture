@@ -73,7 +73,7 @@ const soon = (): void => showToast(t('music.soon'))
 
 <style scoped>
 @layer features {
-  .screen { height: 100%; display: flex; flex-direction: column; padding: calc(max(var(--safe-top), 40px) + 12px) 20px 0; text-shadow: var(--text-shadow); }
+  .screen { height: 100%; display: flex; flex-direction: column; padding: calc(var(--screen-top) + 8px) 20px 0; text-shadow: var(--text-shadow); }
   .body { flex: 1; min-height: 0; margin: 4px -20px 0; padding: 0 20px calc(32px + var(--safe-bottom)); overflow-y: auto; scrollbar-width: none; }
   .body::-webkit-scrollbar { display: none; }
   @container phone (max-height: 520px) { .screen { padding-top: calc(4px + var(--safe-top)); } }

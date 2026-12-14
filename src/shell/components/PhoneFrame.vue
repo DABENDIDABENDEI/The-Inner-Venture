@@ -23,6 +23,7 @@ defineProps<{ fill?: boolean }>()
     }
     .stage:not(.fill) .phone {
       width: clamp(390px, 30vw, 430px); height: min(100%, 932px); border-radius: 44px;
+      --screen-top: 40px; /* 讓開圓角 */
       box-shadow: 0 0 0 10px #0A0E24, 0 0 0 11px rgba(200, 215, 255, 0.25), 0 30px 80px rgba(0, 0, 0, 0.5);
     }
   }
