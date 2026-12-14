@@ -25,16 +25,18 @@ interface Drag {
   started: boolean
   lastTarget: string | null
   ghost: HTMLElement | null
-  /** 手指一開始按到的元素：觸控事件會一直送到它身上，即使它已經被換掉、不在畫面上。 */
-  origin: Element
-  stopScroll: (e: Event) => void
+  /** 掛在手指一開始按到的元素上的監聽；放開或取消時一起拿掉。 */
+  touch: AbortController
+  /** 開始拖之前在哪一頁、第幾格：拖動被取消時放回去。 */
+  fromPage: number
+  fromIndex: number
 }
 
 interface Ctx {
   editing: Ref<boolean>
   pager: Ref<HTMLElement | null>
   active: Ref<number>
-  goTo: (i: number) => void
+  goTo: (i: number, smooth?: boolean) => void
   draggingKey: Ref<string | null>
   drag: Drag | null
   edgeTimer: number
@@ -149,18 +151,22 @@ function start(c: Ctx, e: PointerEvent): void {
   if (!e.isPrimary || e.button !== 0 || !(e.target instanceof Element) || e.target.closest('.minus')) return
   const el = e.target.closest<HTMLElement>(ITEM)
   if (!el?.dataset.homeKey) return
+  const key = el.dataset.homeKey
+  const fromPage = pageIndexOf(key)
+  if (fromPage < 0) return
+  const fromIndex = layout.pages[fromPage].items.findIndex((it) => itemKey(it) === key)
   const r = el.getBoundingClientRect()
-  const stopScroll = (t: Event): void => {
-    if (c.drag && c.editing.value && t.cancelable) t.preventDefault()
-  }
-  c.drag = {
-    key: el.dataset.homeKey, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY,
-    grabX: e.clientX - r.left, grabY: e.clientY - r.top, started: false, lastTarget: null, ghost: null,
-    origin: e.target, stopScroll,
-  }
   // 長按進入編輯時圖示會重新產生，原本按到的元素就離開畫面了，它的觸控事件不會再傳到 window。
   // 所以直接在它身上擋捲動，不然瀏覽器會把這次觸控當成滑頁面，拖到一半被取消。
-  e.target.addEventListener('touchmove', stopScroll, { passive: false })
+  const touch = new AbortController()
+  e.target.addEventListener('touchmove', (t) => {
+    if (c.editing.value && t.cancelable) t.preventDefault()
+  }, { signal: touch.signal, passive: false })
+  c.drag = {
+    key, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY,
+    grabX: e.clientX - r.left, grabY: e.clientY - r.top, started: false, lastTarget: null, ghost: null,
+    touch, fromPage, fromIndex,
+  }
 }
 
 function move(c: Ctx, e: PointerEvent): void {
@@ -172,14 +178,12 @@ function move(c: Ctx, e: PointerEvent): void {
     const dist = Math.hypot(d.x - d.sx, d.y - d.sy)
     // 還沒進編輯就移動了：是在滑頁面，不是拖圖示。
     if (!c.editing.value) {
-      if (dist > 12) {
-        d.origin.removeEventListener('touchmove', d.stopScroll)
-        c.drag = null
-      }
+      if (dist > 12) end(c, e)
       return
     }
     if (dist < START_PX) return
     d.started = true
+    c.pager.value?.setPointerCapture?.(d.id)
     c.draggingKey.value = d.key
     makeGhost(c, d)
   }
@@ -188,13 +192,24 @@ function move(c: Ctx, e: PointerEvent): void {
   edge(c, d)
 }
 
-function end(c: Ctx, e: PointerEvent): void {
+/** 拖動被取消（不是手指放開）：放回原本的頁和位置。 */
+function restore(c: Ctx, d: Drag): void {
+  const from = pageIndexOf(d.key)
+  if (from < 0) return
+  const src = layout.pages[from].items
+  const [item] = src.splice(src.findIndex((it) => itemKey(it) === d.key), 1)
+  layout.pages[d.fromPage].items.splice(d.fromIndex, 0, item)
+  c.goTo(d.fromPage, false)
+}
+
+function end(c: Ctx, e?: PointerEvent): void {
   const d = c.drag
-  if (!d || e.pointerId !== d.id) return
+  if (!d || (e && e.pointerId !== d.id)) return
+  d.touch.abort()
   c.drag = null
   clearEdge(c)
-  d.origin.removeEventListener('touchmove', d.stopScroll)
   if (!d.started) return
+  if (e?.type !== 'pointerup') restore(c, d)
   d.ghost?.remove()
   c.draggingKey.value = null
   c.justDropped = true
@@ -202,13 +217,10 @@ function end(c: Ctx, e: PointerEvent): void {
 }
 
 function listen(c: Ctx, signal: AbortSignal): void {
+  window.addEventListener('blur', () => end(c), { signal })
   window.addEventListener('pointermove', (e) => move(c, e), { signal })
   window.addEventListener('pointerup', (e) => end(c, e), { signal })
   window.addEventListener('pointercancel', (e) => end(c, e), { signal })
-  // 長按時瀏覽器已經準備好橫向捲動頁面；開始拖以後擋掉捲動，手指才不會被頁面搶走。
-  window.addEventListener('touchmove', (e) => {
-    if (c.drag && c.editing.value && e.cancelable) e.preventDefault()
-  }, { signal, passive: false })
   // 拖完放開時不要順便打開自訂外觀。
   window.addEventListener('click', (e) => {
     if (!c.justDropped) return
@@ -217,14 +229,13 @@ function listen(c: Ctx, signal: AbortSignal): void {
   }, { signal, capture: true })
 }
 
-export function useHomeDrag(editing: Ref<boolean>, pager: Ref<HTMLElement | null>, active: Ref<number>, goTo: (i: number) => void) {
+export function useHomeDrag(editing: Ref<boolean>, pager: Ref<HTMLElement | null>, active: Ref<number>, goTo: (i: number, smooth?: boolean) => void) {
   const c: Ctx = { editing, pager, active, goTo, draggingKey: ref(null), drag: null, edgeTimer: 0, justDropped: false }
   const controller = new AbortController()
   onMounted(() => listen(c, controller.signal))
   onBeforeUnmount(() => {
     controller.abort()
-    clearEdge(c)
-    c.drag?.ghost?.remove()
+    end(c)
   })
   return { draggingKey: c.draggingKey, onPointerdown: (e: PointerEvent) => start(c, e) }
 }
