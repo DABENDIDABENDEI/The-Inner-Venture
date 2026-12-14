@@ -12,7 +12,8 @@ export type HomeItem =
   | { kind: 'shell'; id: ShellId }
 
 export interface HomePage {
-  id: 'left' | 'main' | 'right'
+  /** 'left'、'main'、'right' 是內建的三頁；放不下時自動加的頁是 'p' 開頭（見 layoutStore 的 addPage）。 */
+  id: string
   header: 'big-clock' | 'small-clock'
   items: HomeItem[]
 }
@@ -56,3 +57,4 @@ export const DEFAULT_DOCK: HomeItem[] = [
 ]
 
 export const MAIN_PAGE_INDEX = 1
+export const BUILTIN_PAGES = ['left', 'main', 'right']

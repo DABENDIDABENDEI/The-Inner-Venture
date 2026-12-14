@@ -54,6 +54,9 @@ function measure(slot: HTMLElement, x: number): Geometry | null {
   return { colW, gap, rowH: (2 * colW + gap) / 2, w: r.width, h: r.height, room: Math.max(0, window.innerWidth - x) }
 }
 
+/** 有沒有任何組件正在被拉尺寸（拉的時候先不要把東西擠到下一頁）。 */
+export const resizing = ref(false)
+
 export function useWidgetResize(key: () => string, sizes: () => WidgetSize[], current: () => WidgetSize) {
   const active = ref(false)
   function onPointerdown(e: PointerEvent): void {
@@ -65,11 +68,13 @@ export function useWidgetResize(key: () => string, sizes: () => WidgetSize[], cu
     e.stopPropagation()
     handle.setPointerCapture?.(e.pointerId)
     active.value = true
+    resizing.value = true
     const from = current()
     const stop = new AbortController()
     const finish = (ok: boolean) => {
       if (!ok) setItemSize(key(), from)
       active.value = false
+      resizing.value = false
       stop.abort()
     }
     handle.addEventListener('pointermove', (m) => {

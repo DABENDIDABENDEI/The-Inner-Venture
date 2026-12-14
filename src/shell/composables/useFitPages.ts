@@ -4,7 +4,7 @@ import { nextTick, onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
 
 const LEVELS = ['tight', 'tighter'] as const
 
-function fitPage(page: HTMLElement): void {
+export function fitPage(page: HTMLElement): void {
   delete page.dataset.fit
   for (const level of LEVELS) {
     if (page.scrollHeight <= page.clientHeight + 1) return

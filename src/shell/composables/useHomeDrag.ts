@@ -4,7 +4,7 @@
 // （空位的樣子由 HomeGrid 依 draggingKey 標上 data-dragging）。
 // 這樣影子不會被頁面裁掉，也不會因為格子重排而亂跳。
 import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
-import { itemKey, layout } from '../layout/layoutStore'
+import { addPage, itemKey, layout } from '../layout/layoutStore'
 
 const START_PX = 6
 const EDGE_PX = 28
@@ -167,14 +167,17 @@ function edge(c: Ctx, d: Drag): void {
   if (!box) return
   const dir = d.x < box.left + EDGE_PX ? -1 : d.x > box.right - EDGE_PX ? 1 : 0
   const next = c.active.value + dir
-  if (!dir || next < 0 || next >= layout.pages.length) return clearEdge(c)
+  // 最後一頁再往右：那一頁除了自己還有別的東西，就加一頁新的（空白頁不再往右加）。
+  const canAdd = dir === 1 && next === layout.pages.length && layout.pages[c.active.value]?.items.some((it) => itemKey(it) !== d.key)
+  if (!dir || next < 0 || (next >= layout.pages.length && !canAdd)) return clearEdge(c)
   if (c.edgeTimer) return
   c.edgeTimer = window.setTimeout(() => {
     c.edgeTimer = 0
     if (c.drag !== d) return
+    if (next >= layout.pages.length) addPage()
     moveItem(d.key, next, null)
     d.lastTarget = null
-    c.goTo(next)
+    void nextTick(() => c.goTo(next))
   }, EDGE_WAIT_MS)
 }
 

@@ -1,0 +1,48 @@
+// 編輯模式下某一頁放不下（組件拉大、拖進來、新增）時，把那一頁最後一個東西擠到下一頁最前面；
+// 最後一頁也放不下就自動加一頁。手指還按著（拖動、拉尺寸）時先不擠，放開以後才整理，東西才不會在手指底下亂跑。
+// 量的時候用一般狀態的版面（不算編輯模式頂部多出來的空間），免得一進編輯就把東西擠走。
+import { nextTick, watch, type Ref } from 'vue'
+import { layout, pushToNextPage } from '../layout/layoutStore'
+import { fitPage } from './useFitPages'
+
+const MAX_STEPS = 40
+
+/** 找出第一個放不下的頁，把它最後一個看得到的東西擠到下一頁。有擠就回傳 true。 */
+export function spillOnce(home: HTMLElement): boolean {
+  home.dataset.measuring = 'true'
+  try {
+    const pages = [...home.querySelectorAll<HTMLElement>('.pager > .page')]
+    for (const [i, page] of pages.entries()) {
+      fitPage(page)
+      if (page.scrollHeight <= page.clientHeight + 1) continue
+      const shown = page.querySelectorAll<HTMLElement>('[data-home-key]')
+      // 只剩一個還放不下（例如很矮的螢幕上的大日曆）：擠過去也一樣，就不動了。
+      if (shown.length <= 1) continue
+      const last = shown[shown.length - 1].dataset.homeKey
+      if (!last || i >= layout.pages.length) continue
+      pushToNextPage(last, i)
+      return true
+    }
+    return false
+  } finally {
+    delete home.dataset.measuring
+    for (const page of home.querySelectorAll<HTMLElement>('.pager > .page')) fitPage(page)
+  }
+}
+
+export function usePageSpill(home: Ref<HTMLElement | null>, editing: Ref<boolean>, busy: () => boolean) {
+  let running = false
+  async function spill(): Promise<void> {
+    if (running || !home.value) return
+    running = true
+    try {
+      for (let step = 0; step < MAX_STEPS && home.value && spillOnce(home.value); step++) await nextTick()
+    } finally {
+      running = false
+    }
+  }
+  const shape = () => JSON.stringify(layout.pages.map((p) => p.items))
+  watch([shape, busy], () => {
+    if (editing.value && !busy()) void nextTick(spill)
+  })
+}

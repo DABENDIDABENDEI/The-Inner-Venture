@@ -2,7 +2,7 @@
 import { computed, reactive, watch } from 'vue'
 import { installed, isEnabled, type WidgetSize } from '@/core/feature'
 import { readSetting, writeSetting } from '@/core/storage'
-import { DEFAULT_DOCK, DEFAULT_PAGES, SHELL_IDS, type HomeItem, type HomePage } from './homeLayout'
+import { BUILTIN_PAGES, DEFAULT_DOCK, DEFAULT_PAGES, SHELL_IDS, type HomeItem, type HomePage } from './homeLayout'
 
 interface Saved { v?: number; pages: HomePage[]; dock: HomeItem[] }
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
@@ -44,6 +44,28 @@ export function removeItem(key: string): void {
     const i = page.items.findIndex((it) => itemKey(it) === key)
     if (i >= 0) page.items.splice(i, 1)
   }
+}
+
+/** 在最後面加一頁空白頁，回傳它的位置。 */
+export function addPage(): number {
+  let n = layout.pages.length + 1
+  while (layout.pages.some((p) => p.id === `p${n}`)) n++
+  layout.pages.push({ id: `p${n}`, header: 'small-clock', items: [] })
+  return layout.pages.length - 1
+}
+
+/** 把某一頁的 key 擠到下一頁最前面；沒有下一頁就加一頁。 */
+export function pushToNextPage(key: string, pageIndex: number): void {
+  const src = layout.pages[pageIndex]?.items
+  const at = src?.findIndex((it) => itemKey(it) === key) ?? -1
+  if (!src || at < 0) return
+  const next = layout.pages[pageIndex + 1] ?? layout.pages[addPage()]
+  next.items.unshift(...src.splice(at, 1))
+}
+
+/** 拿掉自動加出來、現在是空的頁（內建的三頁永遠留著）。 */
+export function pruneEmptyPages(): void {
+  layout.pages = layout.pages.filter((p) => BUILTIN_PAGES.includes(p.id) || p.items.length > 0)
 }
 
 /** 改組件的尺寸（拖右下角）。 */

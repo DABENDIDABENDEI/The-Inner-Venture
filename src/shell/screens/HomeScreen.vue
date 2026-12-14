@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 主畫面：三頁左右滑、Dock。長按桌面、App 或組件 800 毫秒進入編輯模式，編輯時可以拖動換位置。
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from '@/core/i18n'
 import ClockHeader from '../components/ClockHeader.vue'
 import HomeGrid from '../components/HomeGrid.vue'
@@ -10,17 +10,20 @@ import EditBar from '../components/EditBar.vue'
 import AddItemSheet from '../components/AddItemSheet.vue'
 import CustomizeSheet from '../components/customize/CustomizeSheet.vue'
 import { MAIN_PAGE_INDEX } from '../layout/homeLayout'
-import { layout, removeItem } from '../layout/layoutStore'
+import { layout, pruneEmptyPages, removeItem } from '../layout/layoutStore'
 import { resolveItems } from '../composables/useHomeItems'
 import { usePager } from '../composables/usePager'
 import { inSafeCorner } from '../composables/useSafeModeGesture'
 import { useLongPress } from '../composables/useLongPress'
 import { useHomeDrag } from '../composables/useHomeDrag'
 import { useFitPages } from '../composables/useFitPages'
+import { usePageSpill } from '../composables/usePageSpill'
+import { resizing } from '../composables/useWidgetResize'
 import { closeCustom, editState, enterEdit, exitEdit, openCustom, selectedKey } from '../customize/editMode'
 import { desk } from '../customize/store'
 
 const { t } = useI18n()
+const homeEl = ref<HTMLElement | null>(null)
 const pagerEl = ref<HTMLElement | null>(null)
 const { active, onScroll, goTo } = usePager(pagerEl, MAIN_PAGE_INDEX, 'home')
 const pages = computed(() => layout.pages.map((page) => ({ page, items: resolveItems(page.items) })))
@@ -29,6 +32,13 @@ useFitPages(pagerEl, () => [pages.value.map((p) => p.items.map((i) => (i.kind ==
 const editing = computed(() => editState.value !== 'home')
 const press = useLongPress(() => enterEdit(), 800)
 const drag = useHomeDrag(editing, pagerEl, active, goTo)
+usePageSpill(homeEl, editing, () => !!drag.draggingKey.value || resizing.value)
+// 離開編輯時拿掉自動加出來的空白頁；剛好停在被拿掉的頁上就退回最後一頁。
+watch(editing, (on) => {
+  if (on) return
+  pruneEmptyPages()
+  if (active.value >= layout.pages.length) goTo(layout.pages.length - 1, false)
+})
 function startPress(e: PointerEvent) {
   drag.onPointerdown(e)
   if (editing.value || inSafeCorner(e)) return
@@ -48,7 +58,7 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
 
 <template>
   <div
-    data-screen="home" class="home" :class="{ nolabels: !desk.labels, dragging: !!drag.draggingKey.value }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
+    ref="homeEl" data-screen="home" class="home" :class="{ nolabels: !desk.labels, dragging: !!drag.draggingKey.value }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
     @pointerdown="startPress" @dragstart.prevent
     @click.capture="press.onClickCapture" @contextmenu="press.onContextmenu"
   >
@@ -128,7 +138,8 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
   @container desktop-pages (max-height: 700px) { .page { --widget-zoom: 0.94; } }
   @container desktop-pages (max-height: 600px) { .page { --widget-zoom: 0.88; } }
   @container desktop-pages (max-height: 500px) { .page { --widget-zoom: 0.85; } }
-  .home[data-state='editing'] .page { padding-top: 57px; }
+  /* 量版面時（usePageSpill）先不算編輯列的空間。 */
+  .home[data-state='editing']:not([data-measuring]) .page { padding-top: 57px; }
   /* 放不下時收緊時鐘（見 useFitPages）。 */
   .page[data-fit] :deep([data-part='tagline']) { display: none; }
   .page[data-fit] :deep([data-part='clock']) { font-size: 52px; }
