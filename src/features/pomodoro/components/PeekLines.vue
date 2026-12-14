@@ -21,7 +21,9 @@ const { t } = useI18n()
 
 <style scoped>
 @layer features {
-  .peek { margin-top: 12px; flex: 1; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: left; overflow: hidden; }
+  .peek { margin-top: 12px; flex: 1; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: left; overflow: hidden;
+    /* 只露出最新幾句，上緣淡出，被切到的舊訊息不會出現半截。 */
+    -webkit-mask-image: linear-gradient(transparent, #000 28px); mask-image: linear-gradient(transparent, #000 28px); }
   .line { display: flex; align-items: center; gap: 8px; }
   .bubble { max-width: 230px; padding: 7px 14px; border-radius: 16px 16px 16px 4px; border: 1px solid var(--bubble-border); background: var(--bubble-bg); box-shadow: var(--bubble-glow); font-size: 13px; line-height: 1.5; }
   .time { font-size: 10.5px; opacity: 0.65; }

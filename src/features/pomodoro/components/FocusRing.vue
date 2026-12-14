@@ -34,21 +34,26 @@ const offset = computed(() => ringOffset(props.left, props.total, C))
 
 <style scoped>
 @layer features {
-  .wrap { position: relative; overflow: clip; overflow-clip-margin: 16px; margin-top: 14px; height: 300px; flex: none; display: flex; align-items: center; justify-content: center; }
-  .wing { position: absolute; top: 110px; width: 180px; height: 90px; border-radius: 50%; background: var(--wallpaper-glow-2); filter: blur(18px); opacity: 0.55; }
+  /* 環的大小跟著剩下的高度走：螢幕矮時整個環（含中間圓盤和數字）等比縮小，不必捲動。 */
+  .wrap {
+    position: relative; overflow: clip; overflow-clip-margin: 16px; margin-top: 14px; flex: 0 1 300px; min-height: 168px;
+    display: flex; align-items: center; justify-content: center; container-type: size;
+    --d: min(300px, 100cqw, 100cqh);
+  }
+  .wing { position: absolute; top: calc(50% - var(--d) * 0.133); width: calc(var(--d) * 0.6); height: calc(var(--d) * 0.3); border-radius: 50%; background: var(--wallpaper-glow-2); filter: blur(18px); opacity: 0.55; }
   .wing.l { left: -30px; transform: rotate(-18deg); }
   .wing.r { right: -30px; transform: rotate(18deg); }
-  .ring { position: absolute; left: 50%; top: 0; width: min(100%, 300px); height: 300px; transform: translateX(-50%); overflow: visible; fill: none; }
+  .ring { position: absolute; left: 50%; top: 50%; width: var(--d); height: var(--d); transform: translate(-50%, -50%); overflow: visible; fill: none; }
   .track { stroke: var(--track); stroke-width: 14; }
   .track.thin { stroke-width: 1; }
   .tick { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.2; stroke-linecap: round; }
   .tick.long { stroke: rgba(255, 255, 255, 0.8); }
   .arc { stroke: url(#pomo-arc); stroke-width: 14; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(255, 227, 238, 0.8)); transition: stroke-dashoffset 1s linear; }
   .disc {
-    position: relative; width: 196px; height: 196px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; width: calc(var(--d) * 0.653); height: calc(var(--d) * 0.653); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
     border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
   }
-  .time { font-size: 58px; font-weight: var(--weight-thin); line-height: 1.05; letter-spacing: 1px; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(255, 255, 255, 0.6); }
+  .time { font-size: calc(var(--d) * 0.193); font-weight: var(--weight-thin); line-height: 1.05; letter-spacing: 1px; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(255, 255, 255, 0.6); }
   .mode { display: flex; align-items: center; gap: 5px; font-size: 11.5px; opacity: 0.85; }
   .task { margin-top: 2px; font-size: 15px; font-weight: var(--weight-regular); letter-spacing: 2px; }
   .noise { display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: var(--accent); }
