@@ -9,6 +9,11 @@ export function formatMonthDayWeekday(date: Date): string {
   return new Intl.DateTimeFormat(currentLocale(), { month: 'long', day: 'numeric', weekday: 'short' }).format(date)
 }
 
+/** 年月日加時間，例如「2026/12/15 10:36」。 */
+export function formatDateTime(date: Date): string {
+  return new Intl.DateTimeFormat(currentLocale(), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(date)
+}
+
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat(currentLocale()).format(value)
 }

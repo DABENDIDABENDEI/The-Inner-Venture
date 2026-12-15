@@ -56,9 +56,7 @@
       "inUse": "使用中",
       "storage": "儲存空間",
       "storageUsed": "已用 {size}",
-      "backup": "備份與還原",
-      "soon": "即將推出",
-      "soonToast": "這個還在做，很快就好"
+      "backup": "備份與還原"
     },
     "api": {
       "help": {
@@ -118,6 +116,61 @@
       "delete": "刪除配置",
       "deleteTitle": "刪除「{name}」？",
       "deleteBody": "金鑰也會一起刪掉，刪了就找不回來。"
+    },
+    "backup": {
+      "help": {
+        "intro": "把 baby機 的設定存成一個檔案，換手機或清掉瀏覽器後可以還原。",
+        "tips": "預設不含 API 金鑰，分享備份給別人比較安全\n換自己的手機時可以開啟「包含 API 金鑰」\n還原會蓋掉目前的設定，還原完會重新載入"
+      },
+      "export": "備份",
+      "last": "上次備份",
+      "never": "從未備份",
+      "secrets": "包含 API 金鑰",
+      "secretsHint": "換自己的手機時才打開，備份檔案別傳給別人",
+      "download": "下載備份檔案",
+      "exported": "備份檔案已下載",
+      "scope": "目前會備份設定、桌面排版、美化和 API 配置。各 App 的內容（聊天、隨筆、照片……）存進資料庫後也會一起備份。",
+      "restore": "還原",
+      "pick": "從備份檔案還原",
+      "restoreNote": "備份裡沒有金鑰時，同一組配置會沿用這台手機原本的金鑰。",
+      "invalid": "這不是 baby機 的備份檔案",
+      "newer": "這份備份來自比較新的版本，請先更新 baby機",
+      "confirmTitle": "還原這份備份？",
+      "confirmBody": "建立於 {time}，共 {n} 項設定，{keys}。目前的設定會被蓋掉，還原後會重新載入。",
+      "withKeys": "包含 API 金鑰",
+      "withoutKeys": "不含 API 金鑰",
+      "confirm": "還原"
+    },
+    "storage": {
+      "usage": "用量",
+      "of": "共 {quota} 可用",
+      "detail": "設定明細",
+      "detailNote": "設定共 {total}。照片、聊天這些內容之後存進資料庫，會算在上面的用量裡。",
+      "groups": {
+        "layout": "桌面排版",
+        "beautify": "美化",
+        "api": "API 配置",
+        "features": "功能開關",
+        "other": "其他"
+      },
+      "maintain": "維護",
+      "resetLayout": "重設桌面排版",
+      "resetLayoutHint": "圖示和組件回到預設位置，美化不受影響",
+      "resetLayoutBody": "桌面上的圖示、組件和頁面會回到預設的樣子。",
+      "layoutDone": "桌面已重設",
+      "wipe": "刪除這台裝置上的所有資料",
+      "wipeNote": "刪除前會再確認兩次。建議先到「備份與還原」下載一份備份。",
+      "wipeTitle": "刪除所有資料？",
+      "wipeBody": "設定、桌面、美化、API 配置和金鑰都會刪掉，回到第一次開啟的樣子。",
+      "next": "繼續",
+      "wipeTitle2": "真的要刪除嗎？",
+      "wipeBody2": "刪了就找不回來。"
+    },
+    "time": {
+      "justNow": "剛剛",
+      "minutes": "{n} 分鐘前",
+      "hours": "{n} 小時前",
+      "days": "{n} 天前"
     },
     "features": {
       "title": "功能管理",

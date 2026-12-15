@@ -13,10 +13,13 @@ import ChoiceSheet, { type Choice } from '../components/settings/ChoiceSheet.vue
 import { useAppearance } from '../composables/useAppearance'
 import { lockEnabled, setLockEnabled } from '../composables/useLock'
 import { useStorageUsage } from '../composables/useStorageUsage'
+import { useRelativeTime } from '../composables/useRelativeTime'
+import { lastBackup } from '../backup/useBackup'
 
 const { t } = useI18n()
 const { size, glassLite, locale, fill } = useAppearance()
-const used = useStorageUsage()
+const { used } = useStorageUsage()
+const relative = useRelativeTime()
 const lock = computed({ get: () => lockEnabled.value, set: setLockEnabled })
 const mock = computed({ get: () => mockMode.value, set: setMockMode })
 
@@ -82,8 +85,11 @@ const label = (list: Choice[], id: string): string => list.find((c) => c.id === 
     </SettingsGroup>
 
     <SettingsGroup :title="t('shell.settings.sections.data')">
-      <SettingsRow icon="archive" tint="gray" :title="t('shell.settings.storage')" :value="used ? t('shell.settings.storageUsed', { size: used }) : ''" />
-      <SettingsRow icon="upload" tint="blue" :title="t('shell.settings.backup')" :value="t('shell.settings.soon')" action @action="showToast(t('shell.settings.soonToast'))" />
+      <SettingsRow icon="upload" tint="blue" :title="t('shell.settings.backup')" :value="lastBackup ? relative(lastBackup) : t('shell.backup.never')" :to="{ name: 'settings-backup' }" />
+      <SettingsRow
+        icon="archive" tint="gray" :title="t('shell.settings.storage')" :to="{ name: 'settings-storage' }"
+        :value="t('shell.settings.storageUsed', { size: used })"
+      />
     </SettingsGroup>
 
     <SettingsGroup :title="t('shell.settings.sections.advanced')">

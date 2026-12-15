@@ -25,6 +25,14 @@
     "hash": "/settings/api"
   },
   {
+    "name": "settings-backup",
+    "hash": "/settings/backup"
+  },
+  {
+    "name": "settings-storage",
+    "hash": "/settings/storage"
+  },
+  {
     "name": "features",
     "hash": "/settings/features"
   },

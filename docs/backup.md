@@ -1,6 +1,6 @@
 # 備份與還原
 
-> **目前狀態：還沒實作。** 這份文件是設計，資料表的備份設定已經先寫在每個功能的 manifest 裡，`tests/registry.test.ts` 會檢查每張表都有登記。
+> **目前狀態：設定的備份已經可以用**（設置 → 備份與還原），資料表還沒有。資料表的備份設定已經先寫在每個功能的 manifest 裡，`tests/registry.test.ts` 會檢查每張表都有登記。
 
 ## 原則
 
@@ -48,6 +48,20 @@ secrets.json         只有勾選「包含金鑰」時才有
 2. 每張表依 `version` 跑 migrate。
 3. 寫入前先把目前的資料另存一份，還原失敗可以退回。
 4. 外殼設定最後還原，避免美化 CSS 寫壞時看不到畫面（還有安全模式可以救）。
+
+## 目前的備份檔（第 1 版）
+
+功能的資料表還沒接上 IndexedDB，所以現在的備份是一個 JSON 檔，只有設定：
+
+```json
+{ "app": "baby", "format": 1, "createdAt": 1765765200000, "secrets": false, "settings": { "theme": "dark", "home.layout": { … } } }
+```
+
+- `settings` 是 localStorage 裡所有 `baby:` 開頭的設定（去掉前綴）。`backup.last`（上次備份時間）是這台裝置自己的，不放進備份。
+- `secrets: false` 時，`api.profiles` 每一組的 `apiKey` 是空字串。還原時，同一組配置（`id` 一樣）沿用這台裝置原本的密鑰。
+- 還原會先清掉所有 `baby:` 設定再寫入，然後重新載入。
+- 讀檔、組檔、還原的邏輯是純函式，在 `src/shell/backup/backupFile.ts`，測試在 `src/shell/__tests__/backupFile.test.ts`。
+- 之後加上資料表時改成 zip（上面的預定格式），`format` 升到 2；還原時要認得第 1 版。
 
 ## 目前可以先用的
 

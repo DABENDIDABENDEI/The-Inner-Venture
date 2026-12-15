@@ -1,20 +1,25 @@
-// 這個瀏覽器給 baby機 用了多少空間（照片、設定、之後的聊天紀錄）。瀏覽器不支援時是空字串。
-import { onMounted, ref } from 'vue'
-
-function size(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-}
+// 這個瀏覽器給 baby機 用了多少空間。瀏覽器的估計不含 localStorage，所以加上設定佔的大小。
+import { computed, onMounted, ref } from 'vue'
+import { settingSizes } from '@/core/storage'
+import { formatBytes } from '../backup/backupFile'
 
 export function useStorageUsage() {
-  const used = ref('')
+  const browser = ref<number | null>(null)
+  const quotaBytes = ref<number | null>(null)
+  const settings = ref(Object.values(settingSizes()).reduce((a, b) => a + b, 0))
   onMounted(async () => {
     try {
       const est = await navigator.storage?.estimate?.()
-      if (est?.usage !== undefined) used.value = size(est.usage)
+      browser.value = est?.usage ?? null
+      quotaBytes.value = est?.quota || null
     } catch {
-      used.value = ''
+      browser.value = null
     }
   })
-  return used
+  const bytes = computed(() => (browser.value ?? 0) + settings.value)
+  const used = computed(() => formatBytes(bytes.value))
+  const quota = computed(() => (quotaBytes.value ? formatBytes(quotaBytes.value) : ''))
+  /** 用了幾 %；不知道容量時是 null。 */
+  const percent = computed(() => (quotaBytes.value ? Math.min(100, Math.round((bytes.value / quotaBytes.value) * 1000) / 10) : null))
+  return { used, quota, percent }
 }
