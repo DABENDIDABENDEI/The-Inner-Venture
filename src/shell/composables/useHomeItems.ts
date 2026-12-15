@@ -1,7 +1,7 @@
 // 把排版資料轉成可以顯示的格子：找出 manifest、過濾掉關閉或不存在的功能。
 import { computed } from 'vue'
 import { installed, isEnabled, featureRoute, type FeatureManifest, type WidgetDef, type WidgetSize } from '@/core/feature'
-import type { HomeItem, ShellId } from '../layout/homeLayout'
+import { itemKey, type HomeItem, type ShellId } from '../layout/homeLayout'
 
 /** 外殼 App 的名字、圖示和去哪裡。 */
 export const SHELL_APPS: Record<ShellId, { label: string; icon: string; to: object }> = {
@@ -34,7 +34,7 @@ function resolveOne(item: HomeItem, list: FeatureManifest[]): ResolvedItem | nul
   const sizes = sizesOf(widget)
   // 存著的尺寸組件不再支援（例如改版拿掉了）時，回到預設尺寸。
   const size = item.size && sizes.includes(item.size) ? item.size : widget.size
-  return { key: `widget:${feature.id}/${widget.id}`, kind: 'widget', feature, widget, size, sizes }
+  return { key: itemKey(item), kind: 'widget', feature, widget, size, sizes }
 }
 
 export function resolveItems(items: HomeItem[]): ResolvedItem[] {

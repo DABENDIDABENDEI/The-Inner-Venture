@@ -1,6 +1,7 @@
 // 放不下時擠到下一頁、沒有下一頁就加一頁；離開編輯時拿掉自動加出來的空白頁。
 import { beforeEach, describe, expect, it } from 'vitest'
-import { addItem, addPage, itemKey, layout, pruneEmptyPages, pushToNextPage } from '../layout/layoutStore'
+import { addItem, addPage, itemKey, layout, pruneEmptyPages, pushToNextPage, removeItem, setItemSize, widgetCount } from '../layout/layoutStore'
+import { itemStyles, setItemStyle } from '../customize/store'
 
 const app = (feature: string) => ({ kind: 'app' as const, feature })
 const keys = (i: number) => layout.pages[i].items.map(itemKey)
@@ -50,5 +51,22 @@ describe('新增', () => {
     addItem(app('a'), 'main')
     expect(keys(1)).toEqual(['widget:music/now-playing', 'app:a', 'app:b', 'app:c', 'app:d'])
     expect(layout.pages[1].items[0]).toMatchObject({ size: '2x2' })
+  })
+})
+
+describe('同一個組件放好幾份', () => {
+  const music = { kind: 'widget' as const, feature: 'music', widget: 'now-playing' }
+  it('第二份有自己的鍵，尺寸和外觀分開記', () => {
+    const a = addItem(music, 'main')
+    const b = addItem(music, 'main')
+    expect(a).toBe('widget:music/now-playing')
+    expect(b).toMatch(/^widget:music\/now-playing#\w+$/)
+    expect(widgetCount('music', 'now-playing')).toBe(2)
+    setItemSize(b, '2x2')
+    expect(layout.pages[1].items.find((it) => itemKey(it) === a)).not.toHaveProperty('size')
+    setItemStyle(b, { bw: 3 })
+    removeItem(b)
+    expect(itemStyles[b]).toBeUndefined()
+    expect(keys(1)).toContain(a)
   })
 })

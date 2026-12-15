@@ -97,3 +97,5 @@ node scripts/screenshots.mjs http://localhost:5199/
 桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。第 3 版把小遊戲放回主頁（插在應用商城後面；已經在別頁的不會重複加）。
 
 內建的頁是 `left`、`main`、`right`（`BUILTIN_PAGES`）。編輯時一頁放不下會自動加頁，新頁的 id 是 `p4`、`p5`…，存在同一份排版裡，不需要升版本；離開編輯時只會拿掉這種自動加出來的空白頁（`pruneEmptyPages`），內建三頁就算空了也留著。擠頁的邏輯在 `src/shell/composables/usePageSpill.ts`。
+
+同一個組件可以放好幾份：第一份（和舊排版）沒有 `id`，鍵是 `widget:功能/組件`；之後每份多一個隨機 `id`，鍵變成 `widget:功能/組件#id`（`homeLayout.ts` 的 `itemKey`）。排版、拖動、尺寸和外觀設定都用這個鍵，所以每份分開記。多放的那份被拿掉時，它的外觀設定也一起清掉。

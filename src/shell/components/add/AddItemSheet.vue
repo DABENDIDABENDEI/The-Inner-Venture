@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// 「新增組件」：上面是不在桌面上的組件（可以先選尺寸、看預覽），下面是 App。點了放回目前這一頁。
+// 「新增組件」：上面是所有組件（可以先選尺寸、看預覽，同一個可以放好幾份），下面是不在桌面上的 App。點了放到目前這一頁。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { getFeature, type WidgetSize } from '@/core/feature'
 import { BottomSheet, EmptyState, Icon, type IconName } from '@/ui'
-import { addable, addItem, itemKey } from '../../layout/layoutStore'
+import { addable, addItem, itemKey, widgetCount } from '../../layout/layoutStore'
 import { SHELL_APPS } from '../../composables/useHomeItems'
 import type { HomeItem, HomePage } from '../../layout/homeLayout'
 import WidgetPickCard from './WidgetPickCard.vue'
@@ -16,7 +16,7 @@ const widgets = computed(() => addable.value.flatMap((item) => {
   if (item.kind !== 'widget') return []
   const feature = getFeature(item.feature)
   const widget = feature?.widgets?.find((w) => w.id === item.widget)
-  return feature && widget ? [{ item, feature, widget }] : []
+  return feature && widget ? [{ item, feature, widget, count: widgetCount(feature.id, widget.id) }] : []
 }))
 interface AppRow { item: HomeItem; name: string; icon: IconName }
 const apps = computed(() => addable.value.flatMap((item): AppRow[] => {
@@ -35,7 +35,7 @@ function add(item: HomeItem, size?: WidgetSize): void {
   <BottomSheet v-model:open="open" :title="t('shell.edit.addTitle')">
     <EmptyState v-if="!widgets.length && !apps.length" :text="t('shell.edit.nothingToAdd')" />
     <h3 v-if="widgets.length" class="sec">{{ t('shell.edit.kindWidget') }}</h3>
-    <WidgetPickCard v-for="w in widgets" :key="itemKey(w.item)" :feature="w.feature" :widget="w.widget" @add="add(w.item, $event)" />
+    <WidgetPickCard v-for="w in widgets" :key="itemKey(w.item)" :feature="w.feature" :widget="w.widget" :count="w.count" @add="add(w.item, $event)" />
     <h3 v-if="apps.length" class="sec">{{ t('shell.edit.kindApp') }}</h3>
     <button v-for="r in apps" :key="itemKey(r.item)" type="button" class="row" @click="add(r.item)">
       <span class="ic"><Icon :name="r.icon" :size="20" /></span>

@@ -7,9 +7,19 @@ export const SHELL_IDS: ShellId[] = ['settings', 'beautify']
 
 export type HomeItem =
   | { kind: 'app'; feature: string }
-  /** size：使用者拉過的尺寸；沒有就用組件的預設尺寸。 */
-  | { kind: 'widget'; feature: string; widget: string; size?: WidgetSize }
+  /**
+   * size：使用者拉過的尺寸；沒有就用組件的預設尺寸。
+   * id：同一個組件放第二份以上時才有，用來分開記位置、尺寸和外觀。第一份（和舊排版）沒有 id。
+   */
+  | { kind: 'widget'; feature: string; widget: string; size?: WidgetSize; id?: string }
   | { kind: 'shell'; id: ShellId }
+
+/** 桌面上每一格的唯一鍵：排版、拖動、外觀設定都用它。 */
+export function itemKey(item: HomeItem): string {
+  if (item.kind === 'shell') return `shell:${item.id}`
+  if (item.kind === 'app') return `app:${item.feature}`
+  return `widget:${item.feature}/${item.widget}${item.id ? `#${item.id}` : ''}`
+}
 
 export interface HomePage {
   /** 'left'、'main'、'right' 是內建的三頁；放不下時自動加的頁是 'p' 開頭（見 layoutStore 的 addPage）。 */
