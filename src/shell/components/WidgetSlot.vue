@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // 載入功能的小組件。功能的依賴沒開時顯示「無法使用」，不報錯。
 // 編輯模式時蓋一層透明按鈕：點一下打開自訂外觀，左上角可以刪掉；組件本身不會被點到。
-// 大小用 zoom 縮放整個組件：寬度照樣填滿格子，字、留白和高度一起變小。
-// 尺寸（佔幾欄幾列）是另一回事：編輯模式拖右下角的把手改，組件會收到 size prop 自己排版。
+// 尺寸（佔幾欄幾列）在編輯模式拖右下角的把手改，組件會收到 size prop 自己排版。
+// 螢幕太矮時整頁用 --widget-zoom 一起縮小（HomeScreen 的 container query）。
 import { computed, defineAsyncComponent } from 'vue'
 import { missingRequirements, getFeature, type FeatureManifest, type WidgetDef, type WidgetSize } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
@@ -29,7 +29,7 @@ const resize = useWidgetResize(() => props.itemKey, () => props.sizes, () => pro
     :class="[`s-${size}`, { custom: look.custom, wig: editing && !selected && !resize.active.value, odd: (index ?? 0) % 2, nolabel: !look.label }]" :data-size="size"
     :data-state="selected ? 'selected' : editing ? 'editing' : undefined" :style="look.vars"
   >
-    <div class="body" :style="look.zoom ? { zoom: look.zoom } : undefined">
+    <div class="body">
       <GlassCard v-if="missing.length" class="off">{{ t('common.requiresMissing', { deps: missingNames }) }}</GlassCard>
       <Comp v-else :size="size" :inert="editing || undefined" />
     </div>

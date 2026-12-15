@@ -1,7 +1,7 @@
 // 編輯模式下某一頁放不下（組件拉大、拖進來、新增）時，把那一頁最後一個東西擠到下一頁最前面；
 // 最後一頁也放不下就自動加一頁。手指還按著（拖動、拉尺寸）時先不擠，放開以後才整理，東西才不會在手指底下亂跑。
 // 量的時候用一般狀態的版面（不算編輯模式頂部多出來的空間），免得一進編輯就把東西擠走。
-import { nextTick, watch, type Ref } from 'vue'
+import { nextTick, onBeforeUnmount, watch, type Ref } from 'vue'
 import { layout, pushToNextPage } from '../layout/layoutStore'
 import { fitPage } from './useFitPages'
 
@@ -42,7 +42,19 @@ export function usePageSpill(home: Ref<HTMLElement | null>, editing: Ref<boolean
     }
   }
   const shape = () => JSON.stringify(layout.pages.map((p) => p.items))
-  watch([shape, busy], () => {
-    if (editing.value && !busy()) void nextTick(spill)
+  // 組件是非同步載入的：剛放上來時還是矮矮的載入中，載完才變高。內容尺寸一變就再量一次。
+  let frame = 0
+  const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => { if (editing.value && !busy()) void spill() })
   })
+  function observe(): void {
+    ro?.disconnect()
+    if (editing.value && home.value) for (const el of home.value.querySelectorAll('.pager > .page > *')) ro?.observe(el)
+  }
+  watch([shape, busy, editing], () => {
+    if (!editing.value) return observe()
+    void nextTick(() => { observe(); if (!busy()) void spill() })
+  })
+  onBeforeUnmount(() => { ro?.disconnect(); cancelAnimationFrame(frame) })
 }

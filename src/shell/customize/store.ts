@@ -8,8 +8,19 @@ export type Overrides = Record<string, Partial<ItemStyle>>
 export interface DeskOptions { cols: 4 | 5; iconSize: number; gap: number; dock: boolean; labels: boolean }
 export interface WallpaperOptions { day: string; night: string; blur: number; dim: number }
 
-export const itemStyles = reactive<Overrides>(readSetting<Overrides>('home.styles', {}))
-export const globalStyle = reactive<Partial<ItemStyle>>(readSetting<Partial<ItemStyle>>('home.global', {}))
+/** 舊版在這裡存過組件縮放（size），現在改成拖右下角換尺寸，讀進來時丟掉；只剩它的項目當成沒改過。 */
+export function dropLegacySize(styles: Overrides): Overrides {
+  for (const [k, v] of Object.entries(styles)) {
+    const { size: _size, ...rest } = v as Partial<ItemStyle> & { size?: unknown }
+    if (Object.keys(rest).length) styles[k] = rest
+    else delete styles[k]
+  }
+  return styles
+}
+
+export const itemStyles = reactive<Overrides>(dropLegacySize(readSetting<Overrides>('home.styles', {})))
+const { size: _legacy, ...savedGlobal } = readSetting<Partial<ItemStyle> & { size?: unknown }>('home.global', {})
+export const globalStyle = reactive<Partial<ItemStyle>>(savedGlobal)
 export const desk = reactive<DeskOptions>({ cols: 4, iconSize: 56, gap: 12, dock: true, labels: true, ...readSetting('home.desk', {}) })
 export const wallpaper = reactive<WallpaperOptions>({ day: '', night: '', blur: 0, dim: 0, ...readSetting('home.wallpaper', {}) })
 export const userCss = ref<string>(readSetting('css.global', ''))

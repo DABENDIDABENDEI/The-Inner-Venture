@@ -9,9 +9,6 @@ describe('styleModel', () => {
   it('沒改過就不輸出變數，跟隨主題', () => {
     expect(styleVars({}, 'app')).toEqual({})
   })
-  it('只改組件大小不算改外觀，照樣跟隨主題', () => {
-    expect(styleVars({ size: 's' }, 'widget')).toEqual({})
-  })
   it('改過就算出邊框、圓角、底色、發光', () => {
     const v = styleVars({ bw: 2, radius: 30, fill: 'solid', alpha: 50, tint: '#121A3E' }, 'app')
     expect(v['--it-bw']).toBe('2px')
@@ -30,5 +27,13 @@ describe('styleModel', () => {
   })
   it('整頁 CSS 拿掉 </style> 和 @import', () => {
     expect(sanitizeSheet('@import url(x); a{} </style><script>')).toBe(' a{} ><script>')
+  })
+})
+
+describe('舊版的組件縮放', () => {
+  it('讀進來時丟掉 size，只剩它的項目當成沒改過', async () => {
+    const { dropLegacySize } = await import('../customize/store')
+    const saved = { 'widget:a/b': { size: 's' }, 'app:c': { size: 'm', bw: 2 } } as Parameters<typeof dropLegacySize>[0]
+    expect(dropLegacySize(saved)).toEqual({ 'app:c': { bw: 2 } })
   })
 })

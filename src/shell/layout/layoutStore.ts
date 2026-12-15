@@ -76,9 +76,12 @@ export function setItemSize(key: string, size: WidgetSize): void {
   }
 }
 
+/** 組件放在這一頁最上面（看得到），App 接在最後；放不下的由 usePageSpill 擠到下一頁。 */
 export function addItem(item: HomeItem, pageId: HomePage['id']): void {
   const page = layout.pages.find((p) => p.id === pageId) ?? layout.pages[0]
-  if (!page.items.some((it) => itemKey(it) === itemKey(item))) page.items.push(item)
+  if (page.items.some((it) => itemKey(it) === itemKey(item))) return
+  if (item.kind === 'widget') page.items.unshift(item)
+  else page.items.push(item)
 }
 
 export function resetLayout(): void {
