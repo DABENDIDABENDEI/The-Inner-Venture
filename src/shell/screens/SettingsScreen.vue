@@ -3,6 +3,7 @@
 // 桌布、主題、圖示樣式都在桌面上的「美化」App。
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
+import { activeProfile, profiles, setActiveProfile } from '@/core/ai'
 import { featureRoute, getFeature, installed, isEnabled, mockMode, setMockMode } from '@/core/feature'
 import { AppScreen, ToggleSwitch, showToast } from '@/ui'
 import SettingsGroup from '../components/SettingsGroup.vue'
@@ -10,13 +11,11 @@ import SettingsRow from '../components/settings/SettingsRow.vue'
 import ProfileCard from '../components/settings/ProfileCard.vue'
 import ChoiceSheet, { type Choice } from '../components/settings/ChoiceSheet.vue'
 import { useAppearance } from '../composables/useAppearance'
-import { setActiveApi, useApiProfiles } from '../composables/useApiProfiles'
 import { lockEnabled, setLockEnabled } from '../composables/useLock'
 import { useStorageUsage } from '../composables/useStorageUsage'
 
 const { t } = useI18n()
 const { size, glassLite, locale, fill } = useAppearance()
-const { data: profiles, active } = useApiProfiles()
 const used = useStorageUsage()
 const lock = computed({ get: () => lockEnabled.value, set: setLockEnabled })
 const mock = computed({ get: () => mockMode.value, set: setMockMode })
@@ -33,14 +32,14 @@ const sheet = ref<Sheet>('')
 const sheetOpen = computed({ get: () => !!sheet.value, set: (v: boolean) => { if (!v) sheet.value = '' } })
 const sheetTitle = computed(() => ({ api: t('shell.settings.switchTitle'), size: t('shell.settings.size.title'), locale: t('shell.settings.language'), '': '' })[sheet.value])
 const sheetOptions = computed<Choice[]>(() => {
-  if (sheet.value === 'api') return (profiles.value ?? []).map((p) => ({ id: p.id, label: p.name, sub: p.model }))
+  if (sheet.value === 'api') return profiles.map((p) => ({ id: p.id, label: p.name, sub: p.model }))
   return sheet.value === 'size' ? sizes.value : LOCALES
 })
 const sheetValue = computed({
-  get: () => (sheet.value === 'api' ? active.value?.id ?? '' : sheet.value === 'size' ? size.value : locale.value),
+  get: () => (sheet.value === 'api' ? activeProfile.value?.id ?? '' : sheet.value === 'size' ? size.value : locale.value),
   set: (id: string) => {
     if (sheet.value === 'api') {
-      setActiveApi(id)
+      setActiveProfile(id)
       showToast(t('shell.settings.switched'))
     } else if (sheet.value === 'size') size.value = id
     else locale.value = id
@@ -51,12 +50,12 @@ const label = (list: Choice[], id: string): string => list.find((c) => c.id === 
 
 <template>
   <AppScreen screen="settings" :title="t('shell.settings.title')" help="shell.settings.help" back-to="/">
-    <ProfileCard :profile="active" @switch="sheet = 'api'" />
+    <ProfileCard :profile="activeProfile" @switch="sheet = 'api'" />
 
     <SettingsGroup :title="t('shell.settings.sections.ai')">
       <SettingsRow
         icon="sparkle" tint="green" :title="t('shell.settings.apiProfiles')"
-        :value="profiles ? t('shell.settings.apiCount', { n: profiles.length }) : ''" :to="{ name: 'settings-api' }"
+        :value="t('shell.settings.apiCount', { n: profiles.length })" :to="{ name: 'settings-api' }"
       />
       <SettingsRow v-for="(s, i) in shortcuts" :key="s.id" :icon="i ? 'book' : 'bulb'" :tint="i ? 'purple' : 'yellow'" :title="s.name" :to="s.to" />
     </SettingsGroup>

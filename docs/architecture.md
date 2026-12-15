@@ -10,6 +10,7 @@ baby機 是一支「手機裡的手機」：一個桌面（主畫面）加上很
 | 狀態 | Vue 的 `ref`／`reactive`（之後需要時再用 Pinia） | Pinia 已安裝，還沒用到 |
 | 路由 | Vue Router（hash 模式） | 已使用 |
 | 語言 | vue-i18n；簡體是主要語言，繁體用 OpenCC 產生 | 已使用 |
+| AI 設定 | `src/core/ai`：API 配置（`profiles`、`activeProfile`）、拉模型清單、測試連線；Claude 走 `/messages`，其他走 OpenAI 相容格式 | 已使用 |
 | 本機資料庫 | Dexie（IndexedDB） | **還沒接**，目前設定存在 localStorage |
 | 原生 App | Capacitor | **還沒接** |
 | 測試 | Vitest + jsdom；截圖用 Playwright | 已使用 |

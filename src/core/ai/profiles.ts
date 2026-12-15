@@ -1,0 +1,47 @@
+// API 配置存在這台裝置（localStorage 的 api.profiles）。改了就存。
+import { computed, reactive, ref, watch } from 'vue'
+import { readSetting, writeSetting } from '../storage'
+import { DEFAULT_PARAMS, type ApiProfile } from './types'
+import { providerInfo } from './providers'
+
+const saved = readSetting<ApiProfile[]>('api.profiles', [])
+export const profiles = reactive<ApiProfile[]>(saved.map((p) => ({ ...p, params: { ...DEFAULT_PARAMS, ...p.params } })))
+export const activeId = ref<string>(readSetting('api.active', ''))
+watch(profiles, (v) => writeSetting('api.profiles', v), { deep: true })
+watch(activeId, (v) => writeSetting('api.active', v))
+
+/** 目前用的配置；沒選過或選的被刪了就用第一組。 */
+export const activeProfile = computed<ApiProfile | undefined>(() => profiles.find((p) => p.id === activeId.value) ?? profiles[0])
+
+const newId = (): string => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
+export function getProfile(id: string): ApiProfile | undefined {
+  return profiles.find((p) => p.id === id)
+}
+
+export function setActiveProfile(id: string): void {
+  activeId.value = id
+}
+
+/** 新的一組，預設 OpenAI。第一組會直接變成目前用的。 */
+export function createProfile(name: string): ApiProfile {
+  const info = providerInfo('openai')
+  const p: ApiProfile = { id: newId(), name, provider: info.id, endpoint: info.endpoint, apiKey: '', model: info.models[0] ?? '', params: { ...DEFAULT_PARAMS } }
+  profiles.push(p)
+  if (profiles.length === 1) activeId.value = p.id
+  return profiles[profiles.length - 1]
+}
+
+export function duplicateProfile(id: string, name: string): ApiProfile | undefined {
+  const src = getProfile(id)
+  if (!src) return undefined
+  const copy: ApiProfile = { ...JSON.parse(JSON.stringify(src)) as ApiProfile, id: newId(), name }
+  profiles.splice(profiles.indexOf(src) + 1, 0, copy)
+  return getProfile(copy.id)
+}
+
+export function removeProfile(id: string): void {
+  const i = profiles.findIndex((p) => p.id === id)
+  if (i >= 0) profiles.splice(i, 1)
+  if (activeId.value === id) activeId.value = profiles[0]?.id ?? ''
+}
