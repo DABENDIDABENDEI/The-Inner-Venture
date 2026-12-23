@@ -271,7 +271,8 @@ async function stable() {
   await resize(390, 641)
   await page.waitForSelector('[data-page=left] .days', { state: 'attached' })
   await page.waitForSelector('[data-page=main] .cell')
-  await page.waitForSelector('[data-page=right] [role=slider]', { state: 'attached' })
+  // 歌曲資料到了才有這句，組件的高度也才確定。
+  await page.waitForSelector('[data-page=right] [data-feature=music] .quote', { state: 'attached' })
   await pause(300)
   const moved = await page.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms))
