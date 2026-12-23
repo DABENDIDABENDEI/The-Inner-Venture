@@ -27,6 +27,13 @@
     --lemon-rgb: 242 230 160;
     --mint-rgb: 168 224 236;
     --lilac-rgb: 198 166 232;
+    /* 彩色底（空間的大字動態、明信片、路人頭像）：不管主題深淺都是柔和的粉彩配深色字，跟照片一樣當成內容看。 */
+    --paper-base-rgb: 255 255 255;
+    --paper-ink-rgb: 38 44 84;
+    --paper-rose-rgb: 255 186 209;
+    --paper-lemon-rgb: 250 233 168;
+    --paper-mint-rgb: 178 228 232;
+    --paper-lilac-rgb: 212 194 246;
     --shadow-rgb: 10 16 48;
     --ok: #9EE2C0;
     --control: #C8D7FF;

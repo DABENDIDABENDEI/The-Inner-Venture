@@ -47,3 +47,20 @@ export function postTimes(count: number, now: number, random = Math.random): num
   })
   return [...past, ...later]
 }
+
+export interface Thread { root: SpaceComment; replies: { comment: SpaceComment; to?: string }[] }
+/** 留言排成一串一串：回覆都放在最上面那句底下，只縮排一層。回的不是最上面那句時，才寫出回誰。 */
+export function threadsOf(comments: SpaceComment[]): Thread[] {
+  const byId = new Map(comments.map((c) => [c.id, c]))
+  const threads = new Map<string, Thread>()
+  const rootOf = (c: SpaceComment, seen = new Set<string>()): SpaceComment => {
+    const up = c.replyTo && !seen.has(c.id) ? byId.get(c.replyTo) : undefined
+    return up ? rootOf(up, seen.add(c.id)) : c
+  }
+  for (const c of comments) if (rootOf(c) === c) threads.set(c.id, { root: c, replies: [] })
+  for (const c of comments) {
+    const root = rootOf(c)
+    if (root !== c) threads.get(root.id)?.replies.push({ comment: c, to: c.replyTo === root.id ? undefined : byId.get(c.replyTo!)?.who.name })
+  }
+  return [...threads.values()]
+}

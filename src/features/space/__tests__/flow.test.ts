@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asOf, commentTimes, likesOf, pinnedFirst, postTimes, writingSoon } from '../logic/flow'
+import { asOf, commentTimes, likesOf, pinnedFirst, postTimes, threadsOf, writingSoon } from '../logic/flow'
 import type { SpaceComment, SpacePost } from '../types'
 
 const NOW = 1_000_000_000
@@ -45,5 +45,16 @@ describe('空間的時間', () => {
   })
   it('置頂的在最前面，其他順序不變', () => {
     expect(pinnedFirst([post('a'), post('b', { pinned: true }), post('c')]).map((p) => p.id)).toEqual(['b', 'a', 'c'])
+  })
+  it('回覆都收在同一串底下，回的不是最上面那句時寫出回誰', () => {
+    const reply = (id: string, to: string, name: string): SpaceComment => ({ ...comment(id, 1, name), replyTo: to })
+    const threads = threadsOf([comment('a', 1, '甲'), reply('b', 'a', '乙'), comment('c', 1, '丙'), reply('d', 'b', '丁'), reply('e', 'gone', '戊')])
+    expect(threads.map((x) => [x.root.id, x.replies.map((r) => [r.comment.id, r.to])])).toEqual([
+      ['a', [['b', undefined], ['d', '乙']]], ['c', []], ['e', []],
+    ])
+  })
+  it('互相回來回去的壞資料不會卡住，也不會不見', () => {
+    const loop = [{ ...comment('a'), replyTo: 'b' }, { ...comment('b'), replyTo: 'a' }]
+    expect(threadsOf(loop).flatMap((x) => [x.root, ...x.replies.map((r) => r.comment)])).toHaveLength(2)
   })
 })

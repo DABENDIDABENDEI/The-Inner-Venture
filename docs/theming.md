@@ -43,6 +43,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--wallpaper`、`--wallpaper-beam` | 背景 |
 | `--ink-rgb`、`--line-rgb`、`--halo-rgb`、`--well-rgb`、`--shadow-rgb` | 共用色號：墨色（字和細線）、邊線、光暈、凹下去的底、陰影 |
 | `--rose-rgb`、`--rose-soft-rgb`、`--lemon-rgb`、`--mint-rgb`、`--lilac-rgb` | 共用色號：日曆標記、提示等小面積的顏色 |
+| `--paper-*-rgb` | 空間的彩色底、明信片、路人頭像：當成內容看，亮色暗色都一樣（粉彩底配 `--paper-ink-rgb` 深色字） |
 | `--ok`、`--danger`、`--control`、`--field-border`、`--unread-bg` | 成功、錯誤、滑桿、輸入框邊、未讀底色 |
 | `--code-bg`、`--code-text`、`--his-*`、`--blocked-*` | 寫 CSS 的框、他的手機、短信已拉黑的場景 |
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |

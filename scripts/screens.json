@@ -174,12 +174,12 @@
     "hash": "/app/space/person?c=c1"
   },
   {
-    "name": "space-people",
-    "hash": "/app/space/home?tab=him"
+    "name": "space-me",
+    "hash": "/app/space/home?tab=me"
   },
   {
     "name": "space-square",
-    "hash": "/app/space/home?tab=passer"
+    "hash": "/app/space/home?tab=square"
   },
   {
     "name": "his-phone",

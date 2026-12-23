@@ -22,8 +22,8 @@ async function withoutApi() {
   await go('space/home')
   await find('button.compose').click()
   await textbox().fill('好累，今天一直下雨')
-  await page.getByRole('button', { name: '便笺' }).click()
-  await page.getByRole('button', { name: '薄荷便笺' }).click()
+  await page.getByRole('button', { name: '底色' }).click()
+  await page.getByRole('button', { name: '薄荷', exact: true }).click()
   await page.getByRole('button', { name: '心情' }).click()
   await page.getByRole('button', { name: '难过' }).click()
   await page.getByRole('button', { name: '地点' }).click()
@@ -34,11 +34,11 @@ async function withoutApi() {
   await post.locator('.paper[data-paper=mint]').waitFor()
   await post.getByText('难过').waitFor()
   await post.getByText('窗边').waitFor()
-  await post.locator('.peek-line[data-author=him]').waitFor()
+  await post.locator('.peek .line[data-author=him]').waitFor()
   await page.waitForTimeout(1600)
   await later(60)
-  await post.locator('.peek-line[data-author=passer]').first().waitFor()
-  await post.locator('.acts a').click()
+  await post.locator('.peek .line[data-author=passer]').first().waitFor()
+  await post.locator('[data-act=comment]').click()
   const lines = comments.locator('[data-author=passer] .c-text')
   await lines.nth(1).waitFor()
   const said = await lines.allInnerTexts()
@@ -64,7 +64,15 @@ async function photos() {
   // 他真的看得到你的照片。
   assert.equal(askOf(sent.at(-1)).filter((x) => x.type === 'image_url').length, 2)
   await page.reload()
-  await mine('两张照片').locator('.media .one').first().click()
+  const photo = mine('两张照片').locator('.media .one').first()
+  const liked = mine('两张照片').locator('.like')
+  // 點兩下是喜歡，再點兩下也不會取消。
+  for (let i = 0; i < 2; i++) {
+    await photo.dblclick()
+    await liked.and(find('[aria-pressed=true]')).waitFor()
+  }
+  assert.equal(await page.getByRole('dialog').count(), 0)
+  await photo.click()
   await page.getByRole('dialog', { name: '第 1 张图' }).getByRole('button', { name: '下一张' }).click()
   await page.getByRole('dialog', { name: '第 2 张图' }).waitFor()
   await page.keyboard.press('Escape')
@@ -94,13 +102,15 @@ async function crowd() {
   await comments.getByText('这片海有声音').waitFor()
   await comments.getByText('你也听得到吗？').waitFor()
   assert.equal(await page.getByText('冒充的').count(), 0)
-  await comments.locator('li').filter({ hasText: '这片海有声音' }).getByText('回复', { exact: true }).click()
+  await comments.getByRole('button', { name: '回复云朵收藏家' }).click()
   answer.text = '听得到，很小声。'
   await say('真的吗')
   await comments.getByText('听得到，很小声。').waitFor()
   assert.match(systemOf(sent.at(-1)), /昵称是「云朵收藏家」/)
   assert.match(askOf(sent.at(-1)), /真的吗/)
   await page.reload()
+  // 回覆多了先收起來。
+  await comments.getByRole('button', { name: /看另外 \d 条回复/ }).click()
   await comments.getByText('听得到，很小声。').waitFor()
 }
 async function passer() {
@@ -108,31 +118,45 @@ async function passer() {
   await page.getByText('每天拍一朵').waitFor()
   await find('[data-act=follow]').click()
   await find('[data-act=follow][aria-pressed=true]').waitFor()
-  await go('space/home?tab=him')
+  await go('space/home')
   await find('.people').getByText('云朵收藏家').click()
   await page.getByRole('button', { name: '不看这个人' }).click()
   await find('[data-part=dialog]').getByRole('button', { name: '不看这个人' }).click()
   await find('.people').waitFor()
   assert.equal(await find('.people').getByText('云朵收藏家').count(), 0)
   await go('space/home')
-  await mine('画了一片海').locator('.acts a').click()
+  await mine('画了一片海').locator('[data-act=comment]').click()
   await comments.getByText('想去').waitFor()
   assert.equal(await page.getByText('这片海有声音').count(), 0)
+  // 留言抽屜裡點頭像也去得了他的主頁，返回還在原來的地方。
+  await comments.locator('a[href*="person"]').first().click()
+  await find('[data-screen=space-person]').waitFor()
+  await page.goBack()
+  await mine('画了一片海').waitFor()
 }
 async function square() {
   const names = ['周末修收音机', '云朵收藏家', '暹罗', '芒果核', '七楼没有电梯', '下雨收衣服']
   answer.text = (body) => (/公开广场/.test(systemOf(body))
     ? JSON.stringify({ posts: names.map((name, i) => ({ name, bio: '路过', topic: '日常', text: `第${i}件小事`, scene: i === 0 ? '夜里亮着灯的收音机' : '', likes: 30, comments: [] })) })
     : '喵。')
-  await go('space/home?tab=passer')
+  await go('space/home?tab=square')
   await find('[data-act=liven]').click()
   await page.getByText('第0件小事').waitFor()
   await find('.cap').getByText('夜里亮着灯的收音机').waitFor()
   await page.getByText(/还有 \d 条正在路上/).waitFor()
   // 角色也在逛，會在看得到的其中一則留言。
-  await find('.peek-line[data-author=him]').filter({ hasText: '喵。' }).first().waitFor()
+  await find('.peek .line[data-author=him]').filter({ hasText: '喵。' }).first().waitFor()
   await later(600)
+  // 新的先數著，不會自己插進來把畫面往下推。
+  const more = page.getByRole('button', { name: /条新动态/ })
+  await more.waitFor()
+  assert.equal(await page.getByText('第5件小事').count(), 0)
+  await more.click()
   await page.getByText('第5件小事').waitFor()
+  await find('.topics').getByRole('button', { name: '#求助' }).click()
+  await page.getByText('第5件小事').waitFor({ state: 'detached' })
+  await find('article').getByText('自习室').waitFor()
+  await find('.topics').getByRole('button', { name: '#求助' }).click()
   assert.equal(await page.getByText('第1件小事').count(), 0)
   assert.equal(await page.getByText('第2件小事').count(), 0)
 }
@@ -151,7 +175,7 @@ async function person() {
   assert.match(systemOf(sent.at(-1)), /路人薄荷汽水不加冰留言：想去/)
 }
 async function share() {
-  await go('space/home?tab=passer')
+  await go('space/home?tab=square')
   await find('article').filter({ hasText: '夜班第四天' }).getByRole('button', { name: '更多' }).click()
   await find('[data-act=share]').click()
   answer.text = '我也想喝热牛奶。'
@@ -162,13 +186,15 @@ async function share() {
   await find('article').first().waitFor()
 }
 async function home() {
-  await go('space/home')
+  await go('space/home?tab=me')
+  await find('.grid .tile').first().waitFor()
+  await page.getByRole('radio', { name: '一条一条' }).click()
   await page.getByRole('button', { name: '布置主页' }).click()
   await page.getByRole('textbox', { name: '签名' }).fill('海边见')
   await page.getByRole('button', { name: '第 3 款封面' }).click()
   await page.getByRole('button', { name: '保存' }).click()
   await find('.sign').getByText('海边见').waitFor()
-  await find('.came').click()
+  await find('[data-stat=came]').click()
   await page.getByRole('dialog', { name: '来过的人' }).getByText('半夜的猫头鹰').waitFor()
   await page.keyboard.press('Escape')
   await find('.ava[data-role=me]').click()
@@ -189,7 +215,7 @@ async function home() {
 }
 async function broken() {
   answer.status = 500
-  await go('space/home?tab=passer')
+  await go('space/home?tab=square')
   await page.reload()
   await find('[data-act=liven]').click()
   await page.getByText('现在叫不到人，等一下再试').waitFor()

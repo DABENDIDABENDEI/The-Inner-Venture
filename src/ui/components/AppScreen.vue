@@ -6,8 +6,9 @@ import { useI18n } from '@/core/i18n'
 import { topLayer } from '../composables/useEscape'
 import TopBar from './TopBar.vue'
 
+// bleed：內容貼到螢幕兩邊和底部（動態這種要滿版看的），左右留白由內容自己決定。
 // help：說明文字在語言檔裡的位置（{ intro, tips }）。不給時用「功能 id.help」，有這個 key 才顯示「?」。
-const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; scroll?: boolean; backTo?: string; help?: string }>(), { scroll: true })
+const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; scroll?: boolean; backTo?: string; help?: string; bleed?: boolean }>(), { scroll: true })
 const emit = defineEmits<{ back: [] }>()
 const router = useRouter()
 const { te } = useI18n()
@@ -35,7 +36,7 @@ function goBack(): void {
       <template #end><slot name="end" /></template>
     </TopBar>
     <slot name="top" />
-    <main class="body" :class="{ scroll }"><slot /></main>
+    <main class="body" :class="{ scroll, bleed }"><slot /></main>
     <slot name="bottom" />
   </div>
 </template>
@@ -44,17 +45,20 @@ function goBack(): void {
 @layer components {
   .screen {
     position: relative; height: 100%; display: flex; flex-direction: column;
-    padding: calc(var(--screen-top) + 8px) 20px calc(16px + var(--safe-bottom));
+    --edge: 20px; --foot: calc(16px + var(--safe-bottom));
+    padding: calc(var(--screen-top) + 8px) var(--edge) var(--foot);
     text-shadow: var(--text-shadow);
   }
   .screen > :not(.body) { flex-shrink: 0; }
   .body { min-width: 0; flex: 1; min-height: 0; margin-top: 12px; }
   .scroll { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
   @container phone (max-height: 520px) {
-    .screen { padding-block: calc(4px + var(--safe-top)) calc(6px + var(--safe-bottom)); }
+    .screen { --foot: calc(6px + var(--safe-bottom)); padding-top: calc(4px + var(--safe-top)); }
     .body { margin-top: 4px; }
   }
-  @container phone (max-width: 359px) { .screen { padding-inline: 12px; } }
+  @container phone (max-width: 359px) { .screen { --edge: 12px; } }
+  .bleed { margin-inline: calc(var(--edge) * -1); }
+  .bleed:last-child { margin-bottom: calc(var(--foot) * -1); padding-bottom: var(--foot); }
   .scroll::-webkit-scrollbar { display: none; }
   .screen[data-feature] { font-weight: var(--weight-regular); }
   .screen[data-feature] :deep(:is(a, button, input, textarea):focus-visible) {

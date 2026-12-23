@@ -30,11 +30,11 @@ export function usePersonPage() {
   const isHim = (x: { characterId?: string; passerId?: string }): boolean => (characterId ? x.characterId === characterId : !!passerId && x.passerId === passerId)
   const posts = computed(() => space.posts.value.filter(isHim))
   const talks = computed(() => between(space.posts.value, space.home.value?.id ?? '', isHim))
-  const stats = computed(() => ({
-    posts: posts.value.length,
-    likes: posts.value.reduce((n, p) => n + p.likes, 0),
-    came: (space.home.value?.visits ?? []).filter((v) => isHim(v) && v.at <= space.now.value).length,
-  }))
+  const stats = computed(() => [
+    { id: 'posts', n: posts.value.length, label: t('space.posts') },
+    { id: 'likes', n: posts.value.reduce((n, p) => n + p.likes, 0), label: t('space.likes') },
+    { id: 'came', n: (space.home.value?.visits ?? []).filter((v) => isHim(v) && v.at <= space.now.value).length, label: t('space.person.came') },
+  ])
   const cover = toneOf(hashOf(id))
   const busyPosting = computed(() => busy.posting === characterId)
   async function urge(): Promise<void> {

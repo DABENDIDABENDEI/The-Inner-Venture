@@ -37,6 +37,7 @@ export default defineFeature({
   screens: {
     home: () => import('./screens/FeedScreen.vue'),
     post: () => import('./screens/PostScreen.vue'),
+    person: () => import('./screens/PersonScreen.vue'),
   },
   homeIcon: { screen: 'home' },   // 主畫面圖示點下去開哪個畫面
   data: { mock: () => import('./data/mock') },
@@ -58,6 +59,7 @@ export default defineFeature({
   - `knows`：他會知道的事。`{ id, label, defaultOn, build(ctx) }`，`build` 回傳一小段文字，空字串就不放。私密的內容 `defaultOn` 寫 `false`。
   - `shares`：「＋」裡可以分享的東西。`{ id, label, icon, list(ctx) }`，回傳 `ShareCard[]`（`title`／`note` 給人看，`text` 給 AI 看，`link` 點開回到你的畫面）。
   - `actions`：他能做的事。`{ tag, label, guide, defaultOn, run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。
+  - 要在你的畫面裡把東西拿去問某位角色：`loadRepo('chat')` 的 `shareTo(角色, card)` 會放進對話並回傳對話 id，再開 `featureRoute('chat', 'room', { id, ask: '1' })`，他就會接著說話。
   - 例子：`features/space/chat.ts`、`features/music/chat.ts`。
 - `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
 
@@ -106,6 +108,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 - 畫面網址是 `/app/<功能 id>/<畫面>`，參數放 query：`featureRoute('space', 'post', { id })`。
 - `AppScreen` 會加上 `data-screen`、`data-feature`，使用者的美化 CSS 靠這些選到你的畫面。
 - 在語言檔加 `help: { intro, tips }`，標題旁就會出現「?」說明（見 [features.md](features.md)）。文字要短：一句話說是做什麼的，再列兩三條怎麼用。
+- 內容要貼滿螢幕兩邊時（照片、一整張的列表）用 `<AppScreen bleed>`，左右留白由內容自己決定。分頁很寬、下面緊接列表時用 `<SegmentTabs look="line">`。
 - 頂部的裝飾（封面、推薦卡、簽名）加起來不要超過螢幕高度的四分之一，留位置給真正有用的內容。
 - 樣式一定包在 `@layer features { }` 裡，不能用 `!important`。
 - 共用元件從 `@/ui` 拿；需要新的共用元件時加在 `src/ui/components/` 並從 `src/ui/index.ts` 匯出。
@@ -117,7 +120,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 ## 6. 截圖和檢查
 
 1. 在 `scripts/screens.json` 加上畫面網址。
-2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`（用假的 API，不會連到真的服務）。
+2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到空間時跑 `space-check.mjs`（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
 3. `npm run i18n:tw`，檢查繁體用詞。
 4. `npm run lint`、`npm test` 都要過才能 commit。
 5. 在 [features.md](features.md) 補上這個功能。

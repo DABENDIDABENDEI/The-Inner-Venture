@@ -22,6 +22,6 @@ const letter = computed(() => (props.by.author === 'passer' ? [...props.who.name
 <style scoped>
 @layer features {
   .face { position: relative; flex: none; display: block; border-radius: 50%; color: inherit; text-decoration: none; }
-  .letter { display: grid; place-items: center; border: 1px solid rgb(var(--ink-rgb) / 0.5); border-radius: 50%; line-height: 1; text-shadow: 0 0 3px rgb(var(--well-rgb) / 0.9), 0 1px 6px rgb(var(--well-rgb) / 0.9); box-shadow: 0 0 8px rgb(var(--halo-rgb) / 0.35); }
+  .letter { display: grid; place-items: center; border-radius: 50%; line-height: 1; color: rgb(var(--paper-ink-rgb)); text-shadow: none; }
 }
 </style>

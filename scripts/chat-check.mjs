@@ -150,14 +150,14 @@ async function links() {
   await until('嗯。')
   assert.doesNotMatch(systemOf(sent.at(-1)), /<post>/)
   await go('space/home')
-  await page.getByRole('tab', { name: '他们' }).click()
   await find('[data-author=him]').filter({ hasText: '水面很亮' }).filter({ hasText: '暹罗' }).waitFor()
   assert.equal(await page.getByText('偷偷发').count(), 0)
-  await find('[data-author=him] .acts a').first().click()
+  await find('article[data-author=him] [data-act=comment]').first().click()
   answer.text = '因为你也在听。'
   await say('怎么突然发动态')
   await find('.comments').getByText('因为你也在听。').waitFor()
   assert.match(systemOf(sent.at(-1)), /高冷/)
+  await page.keyboard.press('Escape')
   await go('character/edit?id=c3')
   await page.getByRole('link', { name: '看他的手机' }).click()
   await page.getByText('趁暹罗不注意').waitFor()
@@ -240,8 +240,8 @@ async function space() {
   const asked = sent.length
   await page.getByRole('button', { name: '发布' }).click()
   const post = find('[data-author=me]').filter({ hasText: '今天画了一片海' })
-  await post.locator('b', { hasText: '暹罗' }).waitFor()
-  await post.locator('b', { hasText: '小林' }).waitFor()
+  await post.locator('.peek b', { hasText: '暹罗' }).waitFor()
+  await post.locator('.peek b', { hasText: '小林' }).waitFor()
   // 沒叫路人，就只問叫來的兩位。
   assert.equal(sent.length - asked, 2)
   assert.equal(await page.getByText('失眠第三天').count(), 0)
