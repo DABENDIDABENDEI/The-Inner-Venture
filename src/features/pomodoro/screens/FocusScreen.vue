@@ -12,9 +12,9 @@ import { formatTogether } from '../logic/clock'
 
 const { t } = useI18n()
 const { session, chat, loading, error, reload, noiseOn, chatOpen, openChat, swapped, timer, send, theirLines, unread } = usePomodoro()
-const seeds = computed(() => {
-  const a = session.value?.self.avatarSeed ?? 0
-  const b = session.value?.companion.avatarSeed ?? 0
+const faces = computed(() => {
+  const a = { seed: session.value?.self.avatarSeed ?? 0 }
+  const b = { seed: session.value?.companion.avatarSeed ?? 0, assetId: session.value?.companion.avatarId }
   return swapped.value ? [b, a] : [a, b]
 })
 </script>
@@ -31,20 +31,20 @@ const seeds = computed(() => {
       <div v-if="session" class="col">
         <CompanionBar
           :name="session.companion.name" :together="formatTogether(session.togetherMinutes)"
-          :left-seed="seeds[0]" :right-seed="seeds[1]" @swap="swapped = !swapped"
+          :left="faces[0]" :right="faces[1]" @swap="swapped = !swapped"
         />
         <FocusRing
           :left="timer.left.value" :total="timer.total.value" :running="timer.running.value"
           :round="session.round" :task="session.task" :noise="noiseOn ? t(`pomodoro.noise.${session.noise}`) : undefined"
         />
-        <PeekLines :lines="theirLines" :seed="session.companion.avatarSeed" :unread="unread" @open="openChat" />
+        <PeekLines :lines="theirLines" :seed="session.companion.avatarSeed" :asset-id="session.companion.avatarId" :unread="unread" @open="openChat" />
         <ControlDock
           :running="timer.running.value" :noise-on="noiseOn" :unread="unread"
           @noise="noiseOn = !noiseOn" @reset="timer.reset()" @toggle="timer.toggle()" @chat="openChat"
         />
       </div>
     </AsyncBlock>
-    <ChatPanel v-if="session" v-model:open="chatOpen" :lines="chat" :name="session.companion.name" :seed="session.companion.avatarSeed" @send="send" />
+    <ChatPanel v-if="session" v-model:open="chatOpen" :lines="chat" :name="session.companion.name" :character-id="session.companion.id" :seed="session.companion.avatarSeed" :asset-id="session.companion.avatarId" @send="send" />
   </AppScreen>
 </template>
 

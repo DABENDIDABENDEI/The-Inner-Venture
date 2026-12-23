@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { chat } from './chat'
 
 export default defineFeature({
   id: 'space',
@@ -16,4 +17,5 @@ export default defineFeature({
     { name: 'space_comments', version: 1, backup: 'small', sync: true },
   ],
   ai: { slots: ['space-post', 'space-comment'] },
+  chat,
 })

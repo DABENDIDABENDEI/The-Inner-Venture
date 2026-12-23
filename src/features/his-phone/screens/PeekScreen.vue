@@ -4,7 +4,7 @@ import { computed, onMounted, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import { featureRoute, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock } from '@/ui'
+import { AppScreen, AsyncBlock, EmptyState } from '@/ui'
 import MemoView from '../components/MemoView.vue'
 import AlbumView from '../components/AlbumView.vue'
 import ChatsView from '../components/ChatsView.vue'
@@ -28,7 +28,8 @@ onMounted(() => { if (!unlocked.value) router.replace(featureRoute('his-phone'))
   <AppScreen :screen="`his-phone-${id}`" feature="his-phone" :title="t(`his-phone.apps.${id}`)" back-to="/app/his-phone/home">
     <p class="lead">{{ t(`his-phone.leads.${id}`) }}</p>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
-      <component :is="VIEWS[id]" v-if="data" :items="data" />
+      <EmptyState v-if="data && !data.length" :text="t('his-phone.empty')" />
+      <component :is="VIEWS[id]" v-else-if="data" :items="data" />
     </AsyncBlock>
   </AppScreen>
 </template>

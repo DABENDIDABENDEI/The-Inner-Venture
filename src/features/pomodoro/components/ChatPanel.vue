@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { AvatarBlob, ChatBubble, Icon, OverlayLayer, useEscape } from '@/ui'
 import type { PomoChatLine } from '../types'
 
 const open = defineModel<boolean>('open', { required: true })
-defineProps<{ lines: PomoChatLine[]; name: string; seed: number }>()
+defineProps<{ lines: PomoChatLine[]; name: string; seed: number; assetId?: string; characterId?: string }>()
 const emit = defineEmits<{ send: [string] }>()
 const { t } = useI18n()
 const draft = ref('')
@@ -23,8 +24,9 @@ function submit(): void {
       <button type="button" class="dim" :aria-label="t('common.close')" @click="open = false" />
       <section role="dialog" aria-modal="true" class="panel" :aria-label="t('pomodoro.chat.with', { name })">
         <header class="head" data-sheet-handle>
-          <AvatarBlob :seed="seed" :size="32" shape="round" />
+          <AvatarBlob :seed="seed" :asset-id="assetId" :size="32" shape="round" />
           <div class="who"><div class="name">{{ name }}</div><div class="status">{{ t('pomodoro.chat.status') }}</div></div>
+          <RouterLink v-if="characterId && isUsable('chat')" class="room" :to="featureRoute('chat', 'room', { with: characterId })">{{ t('pomodoro.chat.room') }}</RouterLink>
           <button type="button" class="close" :aria-label="t('pomodoro.chat.close')" @click="open = false"><Icon name="down" /></button>
         </header>
         <div class="msgs" role="log">
@@ -52,6 +54,7 @@ function submit(): void {
   .who { flex: 1; min-width: 0; }
   .name { font-size: 14px; font-weight: var(--weight-regular); }
   .status { font-size: 10.5px; opacity: 0.75; }
+  .room { flex: none; min-height: 34px; display: flex; align-items: center; padding: 0 12px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); color: inherit; font-size: 12.5px; text-decoration: none; }
   .close { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
   .msgs { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; }
   .form { display: flex; gap: 8px; }

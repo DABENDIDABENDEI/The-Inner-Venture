@@ -1,3 +1,4 @@
+import { collection, newId } from '@/core/storage'
 import type { PhotoRepo } from './repo'
 import type { Photo } from '../types'
 
@@ -11,18 +12,22 @@ const photos: Photo[] = [
   { id: 'p7', tone: 1, caption: '雨天的窗', date: '11.15', by: 'me' },
 ]
 
+const db = collection('photos', photos, () => undefined)
+
 const repo: PhotoRepo = {
-  async list() { return photos.map((p) => ({ ...p })) },
-  async add(src, caption) {
+  list: db.list,
+  add(src, caption) {
     const d = new Date()
-    const p: Photo = { id: `p${Date.now()}`, src, tone: photos.length % 6, caption, date: `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`, by: 'me' }
-    photos.unshift(p)
-    return { ...p }
+    return db.update((rows) => {
+      const p: Photo = { id: newId(), src, tone: rows.length % 6, caption, date: `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`, by: 'me' }
+      rows.unshift(p)
+      return p
+    })
   },
-  async remove(id) {
-    const i = photos.findIndex((p) => p.id === id)
-    if (i >= 0) photos.splice(i, 1)
-  },
+  remove: (id) => db.update((rows) => {
+    const i = rows.findIndex((p) => p.id === id)
+    if (i >= 0) rows.splice(i, 1)
+  }),
 }
 
 export default repo

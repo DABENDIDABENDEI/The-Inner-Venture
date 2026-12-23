@@ -7,7 +7,11 @@
   "remaining": "剩余 {time}",
   "modeRunning": "专注中 · 第 {n} 轮",
   "modePaused": "已暂停 · 第 {n} 轮",
-  "noise": { "rain": "雨声", "waves": "海浪", "fire": "炉火" },
+  "noise": {
+    "rain": "雨声",
+    "waves": "海浪",
+    "fire": "炉火"
+  },
   "controls": "计时控制",
   "whiteNoise": "白噪音",
   "reset": "重新计时",
@@ -22,7 +26,8 @@
     "close": "收起聊天",
     "placeholder": "专注中也可以回他一句…",
     "reply": "回复{name}",
-    "send": "发送"
+    "send": "发送",
+    "room": "去聊天室"
   },
   "widget": {
     "label": "番茄钟",
@@ -34,5 +39,6 @@
   "help": {
     "intro": "他陪你专心二十五分钟。",
     "tips": "点中间的按钮开始或暂停\n可以开白噪音\n专注时也能和他聊两句，结束后会记到今日计划"
-  }
+  },
+  "ask": "（你们正在一起专注，对方在做「{task}」，还剩 {minutes} 分钟。）\n{text}"
 }

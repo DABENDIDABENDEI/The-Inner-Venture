@@ -3,16 +3,17 @@
 import { useI18n } from '@/core/i18n'
 import { AvatarBlob, Icon } from '@/ui'
 
-defineProps<{ name: string; together: string; leftSeed: number; rightSeed: number }>()
+interface Face { seed: number; assetId?: string }
+defineProps<{ name: string; together: string; left: Face; right: Face }>()
 const emit = defineEmits<{ swap: [] }>()
 const { t } = useI18n()
 </script>
 
 <template>
   <div class="bar">
-    <button type="button" class="av" :aria-label="t('pomodoro.swap')" @click="emit('swap')"><AvatarBlob :seed="leftSeed" :size="54" shape="round" /></button>
+    <button type="button" class="av" :aria-label="t('pomodoro.swap')" @click="emit('swap')"><AvatarBlob v-bind="left" :size="54" shape="round" /></button>
     <div class="pill"><Icon name="heart" :size="14" /><span>{{ t('pomodoro.together', { name }) }} <b class="time">{{ together }}</b></span></div>
-    <button type="button" class="av" :aria-label="t('pomodoro.swap')" @click="emit('swap')"><AvatarBlob :seed="rightSeed" :size="54" shape="round" /></button>
+    <button type="button" class="av" :aria-label="t('pomodoro.swap')" @click="emit('swap')"><AvatarBlob v-bind="right" :size="54" shape="round" /></button>
   </div>
 </template>
 

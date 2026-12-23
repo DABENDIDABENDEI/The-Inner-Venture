@@ -50,7 +50,7 @@
   "chatWith": "和{name}聊天",
   "isMain": "主要的他",
   "setMain": "设为主要的他",
-  "mainHint": "番茄钟、音乐、空间和他的手机会跟着主要的他。",
+  "mainHint": "日历、番茄钟、音乐和他的手机会跟着主要的他，你发动态时也是他来留言。",
   "removeCard": "只删角色卡",
   "removeChats": "连同 {n} 段对话一起删",
   "books": {

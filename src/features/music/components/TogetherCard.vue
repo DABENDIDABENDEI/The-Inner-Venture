@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 「一起聽」浮出卡：兩個人的頭像連在一起、這次聽了多久、邊聽邊聊。
 import { useI18n } from '@/core/i18n'
-import { featureRoute } from '@/core/feature'
+import { featureRoute, isUsable } from '@/core/feature'
 import { Icon, OverlayLayer, useEscape } from '@/ui'
 import IconBtn from './IconBtn.vue'
 import type { Together } from '../types'
@@ -33,7 +33,7 @@ useEscape(open)
         <div class="clock" :aria-label="t('music.together.session')">{{ mmss(seconds) }}</div>
         <span class="sum">{{ t('music.together.minutes', { n: info.minutes }) }}</span>
       </div>
-      <RouterLink class="chat" :to="featureRoute('chat')"><Icon name="chat" :size="16" />{{ t('music.together.chat') }}</RouterLink>
+      <RouterLink v-if="isUsable('chat')" class="chat" :to="info.partnerId ? featureRoute('chat', 'room', { with: info.partnerId }) : featureRoute('chat')"><Icon name="chat" :size="16" />{{ t('music.together.chat') }}</RouterLink>
     </section>
   </OverlayLayer>
 </template>

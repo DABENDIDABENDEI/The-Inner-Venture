@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { chat } from './chat'
 
 export default defineFeature({
   id: 'notes',
@@ -14,4 +15,5 @@ export default defineFeature({
   data: { mock: () => import('./data/mock') },
   tables: [{ name: 'notes', version: 1, backup: 'small', sync: true }],
   ai: { slots: ['notes-diary'] },
+  chat,
 })

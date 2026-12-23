@@ -163,11 +163,82 @@ async function prompts() {
   await find('.timeline').waitFor()
   assert.match(await find('main').innerText(), /副本/)
 }
-const steps = [withoutApi, setApi, reply, redo, away, settings, cards, draft, prompts]
+async function links() {
+  await go('music/player')
+  await find('.stage').first().waitFor()
+  await go('chat/room?id=cat')
+  await page.getByRole('button', { name: '更多功能' }).click()
+  await find('[data-source="music/song"]').click()
+  answer.text = '喵，好听。\n<post>今天听了一首歌\n水面很亮</post><memo>他喜欢的歌\n深海</memo>'
+  await find('.pick').first().click()
+  await until('喵，好听。')
+  await find('.log').getByText('他发了一条动态、写了一则备忘录').waitFor()
+  assert.match(sent.at(-1).messages.map((m) => m.content).join('\n'), /分享了一首歌/)
+  assert.match(systemOf(sent.at(-1)), /正在听：《/)
+  await go('chat/settings?id=cat')
+  await find('[data-link="space/post"] [role=switch]').click()
+  await go('chat/room?id=cat')
+  answer.text = '<post>偷偷发</post>嗯。'
+  await say('喵')
+  await until('嗯。')
+  assert.doesNotMatch(systemOf(sent.at(-1)), /<post>/)
+  await go('space/home')
+  await page.getByRole('tab', { name: '他们的动态' }).click()
+  await find('[data-author=him]').filter({ hasText: '水面很亮' }).filter({ hasText: '暹罗' }).waitFor()
+  assert.equal(await page.getByText('偷偷发').count(), 0)
+  await find('[data-author=him] a[aria-label="留言"]').first().click()
+  answer.text = '因为你也在听。'
+  await say('怎么突然发动态')
+  await find('.comments').getByText('因为你也在听。').waitFor()
+  assert.match(systemOf(sent.at(-1)), /高冷/)
+  await go('character/edit?id=c3')
+  await page.getByRole('button', { name: '设为主要的他' }).click()
+  await go('his-phone/home')
+  await find('.unlock').click()
+  for (const n of '0520') await find('.keys').getByRole('button', { name: n, exact: true }).click()
+  await find('[data-app=memo]').click()
+  await page.getByText('他喜欢的歌').waitFor()
+  assert.equal(await find('.memo').count(), 1)
+  await find('[data-back]').click()
+  await find('[data-app=chats]').click()
+  await find('.chat').first().waitFor()
+  assert.equal(await find('.chat').count(), 1)
+  assert.match(await find('.chat').innerText(), /小猫/)
+}
+async function kept() {
+  const now = new Date()
+  const date = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
+  await go(`calendar/day?date=${date}`)
+  await page.getByRole('radio', { name: '生气' }).click()
+  await find('[role=radio][aria-checked=true][aria-label="生气"]').waitFor()
+  await go('notes/edit')
+  await page.getByLabel('标题').fill('留下来的随笔')
+  await page.getByRole('button', { name: '保存' }).click()
+  await page.getByText('留下来的随笔').first().waitFor()
+  await go('photo-wall/home')
+  await find('input[type=file]').setInputFiles({ name: 'sea.png', mimeType: 'image/png', buffer: await page.screenshot() })
+  await page.getByText('照片已经贴上墙了').waitFor()
+  await page.reload()
+  await page.getByRole('button', { name: 'sea' }).waitFor()
+  await go('notes/home')
+  await page.getByText('留下来的随笔').first().waitFor()
+  await go('chat/room?id=him')
+  answer.text = '怎么了？'
+  await say('哼')
+  await until('怎么了？')
+  assert.match(systemOf(sent.at(-1)), /今天的心情：生气/)
+  await go('pomodoro/home')
+  await page.getByRole('button', { name: /^聊天，/ }).click()
+  answer.text = '专心。'
+  await find('.panel input').fill('好累')
+  await find('.panel [type=submit]').click()
+  await find('.panel').getByText('专心。').waitFor()
+}
+const steps = [withoutApi, setApi, reply, redo, away, settings, cards, draft, prompts, links, kept]
 try {
   for (const step of steps) {
     try { await step() } catch (err) { await page.screenshot({ path: process.env.SHOT ?? 'chat-check-failed.png' }); console.error(`failed at ${step.name}`); throw err }
   }
   assert.deepEqual(errors, [])
-  console.log('Chat, retry, regenerate, background reply, memory, card files, drafts and presets passed')
+  console.log('Chat, retry, regenerate, background reply, memory, card files, drafts, presets and app links passed')
 } finally { await browser.close() }

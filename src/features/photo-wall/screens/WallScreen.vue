@@ -6,6 +6,7 @@ import { loadRepo, useRepoQuery } from '@/core/feature'
 import { AppScreen, AsyncBlock, EmptyState, Icon, ModalDialog, showToast } from '@/ui'
 import PhotoTile from '../components/PhotoTile.vue'
 import type { PhotoRepo } from '../data/repo'
+import { shrink } from '../logic/shrink'
 import type { Photo } from '../types'
 
 const { t } = useI18n()
@@ -17,16 +18,16 @@ const cols = computed(() => {
   return [list.filter((_, i) => i % 2 === 0), list.filter((_, i) => i % 2 === 1)]
 })
 
-function onFile(e: Event): void {
-  const file = (e.target as HTMLInputElement).files?.[0]
+async function onFile(e: Event): Promise<void> {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
   if (!file) return
-  const reader = new FileReader()
-  reader.onload = async () => {
-    await (await loadRepo<PhotoRepo>('photo-wall')).add(String(reader.result), file.name.replace(/\.[^.]+$/, ''))
+  input.value = ''
+  try {
+    await (await loadRepo<PhotoRepo>('photo-wall')).add(await shrink(file), file.name.replace(/\.[^.]+$/, ''))
     showToast(t('photo-wall.added'))
     await reload()
-  }
-  reader.readAsDataURL(file)
+  } catch { showToast(t('common.badImage'), 'error') }
 }
 async function remove(): Promise<void> {
   if (!viewing.value) return

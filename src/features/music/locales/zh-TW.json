@@ -99,5 +99,11 @@
   "help": {
     "intro": "聽歌、看歌詞，也能和他一起聽同一首。",
     "tips": "上方搜尋歌名、歌手或歌詞\n點歌曲播放，點下方小播放條進入歌詞頁\n「一起聽」會讓他陪你聽並聊幾句"
+  },
+  "links": {
+    "listening": "你正在聽的歌",
+    "listeningText": "正在聽：《{title}》— {artist}",
+    "song": "歌曲",
+    "shareText": "[分享了一首歌：《{title}》— {artist}]"
   }
 }

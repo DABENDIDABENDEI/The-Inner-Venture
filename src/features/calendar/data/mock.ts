@@ -1,10 +1,21 @@
+import { getMainCharacter } from '@/core/identity'
+import { collection } from '@/core/storage'
 import type { CalendarRepo } from './repo'
 import type { DayRecord, Mood } from '../types'
 import { OWNERS, MY_MOODS, HIS_MOODS, MY_NOTES, HIS_NOTES, MY_TASKS, HIS_TASKS, phaseOf } from './mockFixtures'
 
-const moodOverrides = new Map<string, Mood>()
-const doneOverrides = new Map<string, boolean>()
-const periodOverrides = new Map<string, boolean>()
+/** 使用者改過的地方，蓋在範例上面。key 是「誰/日期」，待辦再加「/待辦 ID」。 */
+interface Mark { key: string; mood?: Mood; period?: boolean; done?: boolean }
+type Marks = Map<string, Mark>
+const db = collection<Mark>('calendar_marks', [], () => undefined)
+const marks = async (): Promise<Marks> => new Map((await db.list()).map((m) => [m.key, m]))
+const mark = (key: string, patch: Omit<Mark, 'key'>): Promise<void> => db.update((rows) => {
+  const old = rows.find((m) => m.key === key)
+  if (old) Object.assign(old, patch)
+  else rows.push({ key, ...patch })
+})
+/** 日期去掉補零，和 buildDay 的 key 一致。 */
+const keyOf = (ownerId: string, date: string): string => `${ownerId}/${date.split('-').map(Number).join('-')}`
 
 function isPast(year: number, month: number, day: number): boolean {
   const now = new Date()
@@ -12,48 +23,47 @@ function isPast(year: number, month: number, day: number): boolean {
   return target <= now
 }
 
-function buildDay(ownerId: string, year: number, month: number, day: number): DayRecord {
+function buildDay(saved: Marks, ownerId: string, year: number, month: number, day: number): DayRecord {
   const self = ownerId === 'me'
   const key = `${ownerId}/${year}-${month}-${day}`
   const moods = self ? MY_MOODS : HIS_MOODS
-  const mood = moodOverrides.get(key) ?? (isPast(year, month, day) ? moods[(day - 1) % moods.length] : undefined)
+  const mood = saved.get(key)?.mood ?? (isPast(year, month, day) ? moods[(day - 1) % moods.length] : undefined)
   const tasks = ((self ? MY_TASKS : HIS_TASKS)[day] ?? []).map((task) => ({
-    ...task, done: doneOverrides.get(`${key}/${task.id}`) ?? task.done,
+    ...task, done: saved.get(`${key}/${task.id}`)?.done ?? task.done,
   }))
   const base = phaseOf(day)
-  const marked = periodOverrides.get(key)
+  const marked = saved.get(key)?.period
   const phase = marked === undefined ? base : marked ? 'period' : base === 'period' ? 'none' : base
   return { day, mood, phase: self ? phase : 'none', note: (self ? MY_NOTES : HIS_NOTES)[day], tasks }
 }
 
 const repo: CalendarRepo = {
+  async marked(date) {
+    const { mood, period } = (await marks()).get(keyOf('me', date)) ?? {}
+    return { mood, period }
+  },
+  // 角色的日曆跟著「主要的他」。
   async listOwners() {
-    return OWNERS
+    const him = await getMainCharacter()
+    return OWNERS.map((o) => (o.kind === 'char' && him ? { ...o, name: him.name, avatarSeed: him.seed } : o))
   },
   async getMonth(ownerId, year, month) {
     const count = new Date(year, month, 0).getDate()
-    const days = Array.from({ length: count }, (_, i) => buildDay(ownerId, year, month, i + 1))
+    const saved = await marks()
+    const days = Array.from({ length: count }, (_, i) => buildDay(saved, ownerId, year, month, i + 1))
     return { ownerId, year, month, days, forecast: ownerId === 'me' ? { start: 15, end: 19 } : undefined }
   },
   async getDayPlan(ownerId, date) {
     const [y, m, d] = date.split('-').map(Number)
-    const day = buildDay(ownerId, y, m, d)
+    const day = buildDay(await marks(), ownerId, y, m, d)
     return { date, mood: day.mood, weather: '台北 16° 阴', tasks: day.tasks }
   },
-  async setMood(ownerId, date, mood) {
-    const [y, m, d] = date.split('-').map(Number)
-    moodOverrides.set(`${ownerId}/${y}-${m}-${d}`, mood)
-  },
+  setMood: (ownerId, date, mood) => mark(keyOf(ownerId, date), { mood }),
   async toggleTask(ownerId, date, taskId) {
-    const [y, m, d] = date.split('-').map(Number)
-    const key = `${ownerId}/${y}-${m}-${d}/${taskId}`
-    const task = buildDay(ownerId, y, m, d).tasks.find((x) => x.id === taskId)
-    doneOverrides.set(key, !task?.done)
+    const task = (await repo.getDayPlan(ownerId, date)).tasks.find((x) => x.id === taskId)
+    await mark(`${keyOf(ownerId, date)}/${taskId}`, { done: !task?.done })
   },
-  async setPeriod(ownerId, date, on) {
-    const [y, m, d] = date.split('-').map(Number)
-    periodOverrides.set(`${ownerId}/${y}-${m}-${d}`, on)
-  },
+  setPeriod: (ownerId, date, period) => mark(keyOf(ownerId, date), { period }),
 }
 
 export default repo

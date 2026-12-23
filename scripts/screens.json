@@ -118,6 +118,10 @@
     "hash": "/app/chat/room?id=him"
   },
   {
+    "name": "chat-settings",
+    "hash": "/app/chat/settings?id=him"
+  },
+  {
     "name": "character",
     "hash": "/app/character/home"
   },

@@ -10,8 +10,8 @@ baby機 是一支「手機裡的手機」：一個桌面（主畫面）加上很
 | 狀態 | Vue 的 `ref`／`reactive`（之後需要時再用 Pinia） | Pinia 已安裝，還沒用到 |
 | 路由 | Vue Router（hash 模式） | 已使用 |
 | 語言 | vue-i18n；簡體是主要語言，繁體用 OpenCC 產生 | 已使用 |
-| AI 設定 | `src/core/ai`：API 配置（`profiles`、`activeProfile`）、拉模型清單、測試連線；Claude 走 `/messages`，其他走 OpenAI 相容格式 | 已使用 |
-| 本機資料庫 | IndexedDB | 角色卡、世界書和兩者的圖片。設定存在 localStorage |
+| AI | `src/core/ai`：API 配置（`profiles`、`activeProfile`、`aiReady`）、拉模型清單、測試連線、`chat()` 送出對話（串流、停止、錯誤分類）；Claude 走 `/messages`，其他走 OpenAI 相容格式 | 已使用 |
+| 本機資料庫 | IndexedDB | 對話、角色卡、世界書、提示詞、使用者身分、隨筆、照片、空間、日曆標記、他的備忘錄，和相關圖片。設定存在 localStorage |
 | 原生 App | Capacitor | **還沒接** |
 | 測試 | Vitest + jsdom；截圖用 Playwright | 已使用 |
 
@@ -45,7 +45,7 @@ shell     ─┼─>  ui  ─>  core
   - 事件（`@/core/events` 的 `on`／`emit`）；
   - 共用角色摘要和使用範圍（`@/core/identity`）；
   - 路由跳轉（`featureRoute('music', 'player')`）；
-  - manifest 裡的 `links`、`tools`、`chat.promptFragments`、`chat.cards`。
+  - manifest 裡的 `chat`（和聊天的關聯，見下面）、`links`、`tools`。
 - 只能 import `@/core/<服務>`，不能直接 import 服務裡面的檔案。
 
 ## 大小限制（ESLint 會擋）
@@ -55,6 +55,40 @@ shell     ─┼─>  ui  ─>  core
 - `.vue` 的 `<template>`、`<script>`、`<style>` 各最多 150 行。
 
 超過就拆成元件（`components/`）、組合式函式（`composables/`）或純邏輯（`logic/`）。
+
+## 聊天、角色卡、世界書怎麼連在一起
+
+```
+角色卡（寫卡）◄── characterId ── 對話 ──► 身分（使用者）、提示詞組
+   ▲                              ▲
+   └── 書上的「指定角色」 ─ 世界書 ─ 書上的「指定對話」
+
+送出一句話：contextFor(對話) → assemblePrompt → fitLines（太長先丟最舊的聊天記錄）→ chat()
+```
+
+- **角色卡是源頭**。對話只記 `characterId`，名字、頭像、人設都在讀出時現查，改了卡，所有對話馬上跟著變。備註名（`nickname`）只影響顯示，`{{char}}` 一律用卡片本名。
+- **世界書的範圍只記在書上**。角色卡頁和聊天設定頁都是讀同一份 `Binding`，沒有第二份名單要同步。角色卡頁的開關是直接改書。
+- **對話**另外記：用哪個身分（`personaId`）、哪組提示詞（`presetId`）、他記得的事（`memory`）、App 關聯開關（`links`）。前兩個沒選就跟著目前使用中的。
+- **組裝預覽和真的送出是同一份**（`loadPromptContext`／`contextFor`）。其他 App 要讓角色說話時用 `speakAs(characterId, 要他做什麼)`，會帶上人設、世界書和最近的聊天。
+- **主要的他**（`@/core/identity` 的 `getMainCharacter`）：日曆、番茄鐘、音樂、空間、他的手機這些只有一個「他」的地方，都跟著同一張卡，在角色卡頁設定。
+- 回覆在 `features/chat/logic/engine.ts` 裡跑，不綁畫面：離開聊天室也會寫完，沒在看時加未讀並提醒。寫入對話後會發 `chat:changed`，開著的畫面自己重讀。
+- 有沒有真的問 AI 只看 `aiReady`（選好的配置有端點、模型和密鑰），和「假資料模式」無關。沒設定時聊天用示範句子，畫面會說明。
+
+### 功能和聊天的關聯（manifest 的 `chat`）
+
+每個功能在自己的 `chat.ts` 宣告，聊天收集所有開著的功能，不需要認識它們：
+
+| 欄位 | 用途 | 目前有的 |
+| --- | --- | --- |
+| `knows` | 他會知道的事，放進提示詞的「近況」 | 日曆（心情、待辦、經期）、音樂（正在聽）、隨筆、空間（最近動態） |
+| `shares` | 聊天「＋」裡可以挑來分享的東西 | 歌曲、隨筆、照片 |
+| `actions` | 他能做的事：回覆裡寫 `<tag>內容</tag>` 就執行，並從氣泡裡拿掉 | 改狀態、發動態、寫備忘錄 |
+
+每一項都能在聊天設定按對話開關。私密的（經期、隨筆、待辦）`defaultOn` 要是 `false`。範例資料不要當成使用者真的說過的事送出去。
+
+### 角色卡檔案
+
+`features/character/logic/`：`png.ts` 讀寫 PNG 的文字區塊，`stCard.ts` 轉換通用的 V1／V2／V3 格式，`cardFile.ts` 把兩個接起來。內嵌的世界書由 `features/worldbook/logic/cardBook.ts` 轉成一本綁定他的書；「指定深度的提示」變成一條固定生效的條目。沒有對應的欄位（次要關鍵字、正則、群組）不帶入。
 
 ## 資料：假資料和真資料
 
@@ -68,14 +102,15 @@ shell     ─┼─>  ui  ─>  core
 
 - 寫卡保管角色原始資料。用 `listCharacters()` 取得 ID、名字、漸層色號和頭像 ID。用 `resolveIdentity(contact, cards)` 顯示聯絡人，只有明確的 `characterId` 會跟隨角色卡。聯絡人可另設暱稱或頭像。群聊不從成員推算角色。
 - 功能自己保存 `Binding`。世界書只在書上記錄使用範圍，可選全部對話、角色 ID 列表或對話 ID 列表。角色卡不用反向登記。停用功能或刪除角色時，找不到的 ID 保留為不可用，空列表不匹配任何對話。
-- 以 `WorldbookRepo.entriesForChat(chatId)` 取得可用條目。它會查目前的對話和角色，檢查範圍、書與條目開關。關鍵字和常駐條目的挑選由 `@/core/prompt` 負責。封面不參與篩選。
-- 角色卡和世界書從範例資料起步，編輯結果透過 `@/core/storage` 的 `collection` 保存在 IndexedDB。新功能若直接持有一張圖，傳入取得圖片 ID 的函式，讓資料和圖片在同一筆交易寫入。只跟隨角色頭像時存角色 ID，讀取時才取最新頭像。
+- 以 `WorldbookRepo.entriesFor(chat)` 取得可用條目。它會查對話綁定的角色，檢查範圍、書與條目開關。關鍵字和常駐條目的挑選由 `@/core/prompt` 負責。封面不參與篩選。
+- 有保存的功能都從範例資料起步，編輯結果透過 `@/core/storage` 的 `collection` 保存在 IndexedDB。新功能若直接持有一張圖，傳入取得圖片 ID 的函式，讓資料和圖片在同一筆交易寫入。只跟隨角色頭像時存角色 ID，讀取時才取最新頭像。
 - `ImagePicker` 暫存選圖，離開時釋放預覽。每張圖片在每個使用它的集合只計一次，最後一個集合移除圖片時才刪除。設定備份不包含這些資料。
 - 用 `node scripts/worldbook-check.mjs http://localhost:5173/` 驗證建立、換圖、解除綁定、刪除及重載。執行環境與 mobile-check 相同。
 
 ### 世界書條目與提示詞組裝
 
-- `loadPromptContext(chatId, blocks)` 載入選定對話、角色卡、使用者和適用的世界書條目。`assemblePrompt(ctx)` 回傳依序排列的 `messages`、附來源的 `lines` 和各條目判定 `decisions`。目前供本機預覽使用，聊天仍是範例回覆。
+- `loadPromptContext(chatId)` 載入選定對話、角色卡、使用者、提示詞組和適用的世界書條目。`assemblePrompt(ctx)` 回傳依序排列的 `messages`、附來源的 `lines` 和各條目判定 `decisions`。
+- 區塊裡可以寫 `{{char}}`、`{{user}}`、`{{char_card}}`、`{{persona}}`、`{{worldbook}}`、`{{history}}`，以及 `card_system`、`examples`、`memory`、`life`、`time`、`abilities`、`card_final`。後面這幾個整組都沒寫到時，自動補在聊天記錄前（`card_system` 在最前、`card_final` 在最後）；寫了但把那段關掉就不送。寫在 `{{history}}` 後面的區塊會排在聊天記錄之後。
 - `entrySettings` 讀取舊條目時自動補預設值。預設在第一個啟用的 `{{worldbook}}` 插入。如果沒有這個位置，預覽列出原因。角色卡前後以第一個 `{{char_card}}` 為準，沒有角色卡位置時排在歷史前。其他選項為聊天記錄之前、指定聊天深度。
 - 深度 0 在最後，1 在最新訊息之前，超出長度時放在最前一則歷史訊息之前。只計原始對話，試寫訊息也算一則。相同位置優先順序數值高的先插入，同值保留書架與條目順序。
 - 關鍵字在最近 N 則訊息內逐則比對，不分英文大小寫。常駐略過關鍵字，仍受機率和冷卻影響。開啟遞迴的條目可由其他已命中條目的原始內容觸發。每回合每個條目只抽樣一次。

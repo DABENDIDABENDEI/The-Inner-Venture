@@ -1,5 +1,9 @@
+import { formatMonthDayWeekday, formatTime } from '@/core/i18n'
+import { callMe, getMainCharacter, getMe, SAMPLE_CHARACTER } from '@/core/identity'
+import { isUsable, loadRepo } from '@/core/feature'
+import { collection, newId } from '@/core/storage'
 import type { HisPhoneRepo } from './repo'
-import type { HisAppData, LockInfo } from '../types'
+import type { ChatLog, HisAppData, HisAppId, LockInfo, Memo } from '../types'
 
 const lock: LockInfo = { hint: '提示：你们第一次见面的日子', notice: { from: '波斯小猫猫', text: '今天也要早点回家哦', time: '现在' } }
 const CODE = '0520'
@@ -32,10 +36,38 @@ const data: HisAppData = {
   ],
 }
 
+type Stored = Memo & { characterId: string }
+const memos = collection<Stored>('his_phone_memos', data.memo.map((m) => ({ ...m, characterId: SAMPLE_CHARACTER })), () => undefined)
+
+interface Talk { messages: { from: 'me' | 'them'; text: string; at: number }[] }
+/** 他手機裡和你的對話，就是你們真的聊天記錄。 */
+async function ours(characterId: string): Promise<ChatLog[]> {
+  if (!isUsable('chat')) return []
+  const [found, me] = await Promise.all([(await loadRepo<{ latestWith(id: string): Promise<Talk | undefined> }>('chat')).latestWith(characterId), getMe()])
+  const lines = (found?.messages ?? []).filter((m) => m.text).slice(-12)
+  if (!lines.length) return []
+  return [{ id: 'us', name: callMe(me), seed: me?.seed ?? 4, time: formatTime(new Date(lines.at(-1)!.at)), lines: lines.map((m) => ({ from: m.from === 'them' ? 'him' as const : 'them' as const, text: m.text })) }]
+}
+
+/** 範例內容只屬於範例裡的那張角色卡，別的角色從空的開始。 */
+const LOADERS: { [K in HisAppId]: (id: string) => Promise<HisAppData[K]> } = {
+  memo: async (id) => (await memos.list()).filter((m) => m.characterId === id),
+  album: async (id) => (id === SAMPLE_CHARACTER ? structuredClone(data.album) : []),
+  chats: async (id) => [...await ours(id), ...(id === SAMPLE_CHARACTER ? structuredClone(data.chats) : [])],
+  browser: async (id) => (id === SAMPLE_CHARACTER ? structuredClone(data.browser) : []),
+}
+
 const repo: HisPhoneRepo = {
-  async lock() { return { ...lock, notice: { ...lock.notice } } },
+  async lock() { return { ...lock, notice: { ...lock.notice, from: callMe(await getMe()) } } },
   async unlock(code) { return code === CODE },
-  async app(id) { return structuredClone(data[id]) },
+  addMemo: (characterId, title, body) => memos.update((rows) => {
+    const at = rows.findIndex((m) => !m.pinned)
+    rows.splice(at < 0 ? rows.length : at, 0, { id: newId(), title, body, date: formatMonthDayWeekday(new Date()), characterId })
+  }),
+  async app(id) {
+    const him = await getMainCharacter()
+    return him ? LOADERS[id](him.id) : []
+  },
 }
 
 export default repo

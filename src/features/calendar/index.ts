@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { chat } from './chat'
 
 export default defineFeature({
   id: 'calendar',
@@ -20,4 +21,5 @@ export default defineFeature({
     { name: 'calendar_tasks', version: 1, backup: 'stream', sync: true },
   ],
   emits: ['calendar:task-done'],
+  chat,
 })

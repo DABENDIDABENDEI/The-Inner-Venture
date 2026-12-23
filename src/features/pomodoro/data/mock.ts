@@ -1,3 +1,4 @@
+import { getMainCharacter, getMe } from '@/core/identity'
 import type { PomodoroRepo } from './repo'
 import type { PomoChatLine } from '../types'
 
@@ -11,9 +12,10 @@ const chat: PomoChatLine[] = [
 
 const repo: PomodoroRepo = {
   async getSession() {
+    const [him, me] = await Promise.all([getMainCharacter(), getMe()])
     return {
-      companion: { id: 'c_dog', name: '小狗', avatarSeed: 0 },
-      self: { avatarSeed: 4 },
+      companion: { id: him?.id ?? '', name: him?.name ?? '', avatarSeed: him?.seed ?? 0, avatarId: him?.avatarId },
+      self: { avatarSeed: me?.seed ?? 4 },
       togetherMinutes: 134,
       round: 2,
       task: '画画',
@@ -28,9 +30,9 @@ const repo: PomodoroRepo = {
   async listChat() {
     return chat.map((c) => ({ ...c }))
   },
-  async sendChat(text) {
+  async sendChat(text, from = 'me') {
     const now = new Date()
-    const line: PomoChatLine = { id: `c${Date.now()}`, from: 'me', text, time: `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}` }
+    const line: PomoChatLine = { id: `c${Date.now()}`, from, text, time: `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}` }
     chat.push(line)
     return line
   },

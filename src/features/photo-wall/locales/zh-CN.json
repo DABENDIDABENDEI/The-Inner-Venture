@@ -5,10 +5,21 @@
   "added": "照片已经贴上墙了",
   "remove": "从墙上拿掉",
   "emptyWhisper": "no pictures yet",
-  "by": { "me": "我拍的", "them": "他拍的" },
-  "widget": { "label": "照片墙，{n} 张照片", "title": "照片墙 · {n}" },
+  "by": {
+    "me": "我拍的",
+    "them": "他拍的"
+  },
+  "widget": {
+    "label": "照片墙，{n} 张照片",
+    "title": "照片墙 · {n}"
+  },
   "help": {
     "intro": "把喜欢的照片贴在桌面上。",
     "tips": "点「加照片」贴上一张\n点开照片可以从墙上拿掉\n桌面的照片墙组件会显示最新几张"
+  },
+  "links": {
+    "share": "照片墙",
+    "me": "[分享了一张自己拍的照片：{caption}]",
+    "them": "[分享了一张你拍的照片：{caption}]"
   }
 }

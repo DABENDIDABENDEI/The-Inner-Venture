@@ -1,6 +1,6 @@
 {
-  "name": "番茄鍾",
-  "title": "番茄鍾",
+  "name": "番茄鐘",
+  "title": "番茄鐘",
   "history": "專注記錄",
   "together": "和{name}一起專注了",
   "swap": "交換位置",
@@ -26,10 +26,11 @@
     "close": "收起聊天",
     "placeholder": "專注中也可以回他一句…",
     "reply": "回覆{name}",
-    "send": "傳送"
+    "send": "傳送",
+    "room": "去聊天室"
   },
   "widget": {
-    "label": "番茄鍾",
+    "label": "番茄鐘",
     "minutes": "minutes",
     "today": "今日已完成 {done} 個 · {minutes} 分鐘",
     "start": "開始專注",
@@ -38,5 +39,6 @@
   "help": {
     "intro": "他陪你專心二十五分鐘。",
     "tips": "點中間的按鈕開始或暫停\n可以開白噪音\n專注時也能和他聊兩句，結束後會記到今日計畫"
-  }
+  },
+  "ask": "（你們正在一起專注，對方在做「{task}」，還剩 {minutes} 分鐘。）\n{text}"
 }

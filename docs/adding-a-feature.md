@@ -54,7 +54,11 @@ export default defineFeature({
 - `settings`：功能自己的設定頁。
 - `links`：和其他功能的連動（使用者可以在應用商城的應用詳情裡開關）。
 - `tools`：給 AI 用的工具。
-- `chat`：對話的「＋」選單、卡片、提示詞片段、回覆標籤。
+- `chat`：和聊天的關聯，寫在功能自己的 `chat.ts` 再放進 manifest。三種都是選填，使用者可以按對話開關：
+  - `knows`：他會知道的事。`{ id, label, defaultOn, build(ctx) }`，`build` 回傳一小段文字，空字串就不放。私密的內容 `defaultOn` 寫 `false`。
+  - `shares`：「＋」裡可以分享的東西。`{ id, label, icon, list(ctx) }`，回傳 `ShareCard[]`（`title`／`note` 給人看，`text` 給 AI 看，`link` 點開回到你的畫面）。
+  - `actions`：他能做的事。`{ tag, label, guide, defaultOn, run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。
+  - 例子：`features/space/chat.ts`、`features/music/chat.ts`。
 - `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
 
 每個資料表都**必須**寫 `backup` 和 `sync`，`tests/registry.test.ts` 會檢查。
@@ -113,7 +117,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 ## 6. 截圖和檢查
 
 1. 在 `scripts/screens.json` 加上畫面網址。
-2. 跑截圖，亮色和暗色都要看。
+2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`（用假的 API，不會連到真的服務）。
 3. `npm run i18n:tw`，檢查繁體用詞。
 4. `npm run lint`、`npm test` 都要過才能 commit。
 5. 在 [features.md](features.md) 補上這個功能。

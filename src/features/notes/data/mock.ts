@@ -1,3 +1,4 @@
+import { collection, newId } from '@/core/storage'
 import type { NotesRepo } from './repo'
 import type { Note } from '../types'
 
@@ -14,26 +15,24 @@ const stamp = (): string => {
   return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
 }
 
+const db = collection('notes', notes, () => undefined)
+
 const repo: NotesRepo = {
-  async list() { return notes.map((n) => ({ ...n })).sort((a, b) => b.updatedAt - a.updatedAt) },
-  async get(id) {
-    const n = notes.find((x) => x.id === id)
-    return n && { ...n }
+  async list() { return (await db.list()).sort((a, b) => b.updatedAt - a.updatedAt) },
+  async get(id) { return (await db.list()).find((x) => x.id === id) },
+  save(input) {
+    return db.update((rows) => {
+      const old = input.id ? rows.find((x) => x.id === input.id) : undefined
+      if (old) return Object.assign(old, input, { updatedAt: Date.now() })
+      const n: Note = { ...input, id: newId(), date: stamp(), updatedAt: Date.now() }
+      rows.unshift(n)
+      return n
+    })
   },
-  async save(input) {
-    const old = input.id ? notes.find((x) => x.id === input.id) : undefined
-    if (old) {
-      Object.assign(old, input, { updatedAt: Date.now() })
-      return { ...old }
-    }
-    const n: Note = { ...input, id: `n${Date.now()}`, date: stamp(), updatedAt: Date.now() }
-    notes.unshift(n)
-    return { ...n }
-  },
-  async remove(id) {
-    const i = notes.findIndex((x) => x.id === id)
-    if (i >= 0) notes.splice(i, 1)
-  },
+  remove: (id) => db.update((rows) => {
+    const i = rows.findIndex((x) => x.id === id)
+    if (i >= 0) rows.splice(i, 1)
+  }),
 }
 
 export default repo

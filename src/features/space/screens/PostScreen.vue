@@ -3,8 +3,9 @@
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, AvatarBlob, ChatComposer, EmptyState } from '@/ui'
+import { AppScreen, AsyncBlock, AvatarBlob, ChatComposer, EmptyState, showToast } from '@/ui'
 import PostCard from '../components/PostCard.vue'
+import { timeText } from '../logic/time'
 import { spaceRepo, useSpaceFeed } from '../composables/useSpace'
 
 const { t } = useI18n()
@@ -24,6 +25,9 @@ async function send(): Promise<void> {
   waiting.value = true
   try {
     addComment(id, await r.awaitReply(id))
+  } catch (err) {
+    console.warn('[space] reply failed', err)
+    showToast(t('space.noReply'), 'error')
   } finally {
     waiting.value = false
   }
@@ -35,17 +39,17 @@ async function send(): Promise<void> {
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <EmptyState v-if="data && !post()" :text="t('space.missing')" />
       <template v-else-if="post() && people">
-        <PostCard :post="post()!" :people="people" @like="like" />
+        <PostCard :post="post()!" @like="like" />
         <h2 class="label">{{ t('space.commentsN', { n: post()!.comments.length }) }}</h2>
         <ul class="comments">
           <li v-for="c in post()!.comments" :key="c.id" class="c" :data-author="c.author">
-            <AvatarBlob :seed="people[c.author].seed" :size="30" shape="round" />
+            <AvatarBlob :seed="c.who.seed" :asset-id="c.who.avatarId" :size="30" shape="round" />
             <span class="c-body">
-              <span class="c-head"><span class="c-name">{{ people[c.author].name }}</span><span class="c-time">{{ c.time }}</span></span>
+              <span class="c-head"><span class="c-name">{{ c.who.name }}</span><span class="c-time">{{ timeText(c) }}</span></span>
               <span class="c-text">{{ c.text }}</span>
             </span>
           </li>
-          <li v-if="waiting" class="c waiting">{{ t('space.replying', { name: people.him.name }) }}</li>
+          <li v-if="waiting" class="c waiting">{{ t('space.replying', { name: post()!.author === 'him' ? post()!.who.name : people.him.name }) }}</li>
         </ul>
       </template>
     </AsyncBlock>

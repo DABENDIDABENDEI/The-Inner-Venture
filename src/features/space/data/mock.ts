@@ -1,61 +1,85 @@
+import { aiReady } from '@/core/ai'
+import { getMainCharacter, getMe, listCharacters } from '@/core/identity'
+import { i18n } from '@/core/i18n'
+import { speakAs } from '@/core/prompt'
+import { collection, newId } from '@/core/storage'
 import type { SpaceRepo } from './repo'
-import type { SpaceComment, SpacePost, SpaceProfile } from '../types'
+import type { SpacePerson, SpacePost, StoredComment, StoredPost } from '../types'
+import { POSTS, REPLIES } from './samples'
 
-const profile: SpaceProfile = { him: { name: '他', seed: 1 }, me: { name: '波斯小猫猫', seed: 4 }, sign: '今天也有好好想你', visitors: 1314 }
+const db = collection<StoredPost>('space_posts', POSTS, () => undefined)
+type Who = (x: { author: 'him' | 'me'; characterId?: string }) => SpacePerson
 
-const posts: SpacePost[] = [
-  {
-    id: 'p1', author: 'him', text: '下班路上的天空，颜色很像你上次说的那首歌。', photos: [1, 3], time: '18:42', likes: 12, liked: true,
-    comments: [
-      { id: 'c1', author: 'me', text: '是《雾里》吗！', time: '18:50' },
-      { id: 'c2', author: 'him', text: '嗯，所以拍下来给你看。', time: '18:51' },
-    ],
-  },
-  { id: 'p2', author: 'me', text: '失眠第三天，数了好多只羊，最后一只长得像他。', photos: [], time: '昨天 02:14', likes: 3, liked: false, comments: [{ id: 'c3', author: 'him', text: '那只羊叫你早点睡。', time: '昨天 02:20' }] },
-  { id: 'p3', author: 'him', text: '买了你喜欢的那家布丁，冰箱第二层。', photos: [5], time: '周三 21:07', likes: 8, liked: false, comments: [] },
-  { id: 'p4', author: 'me', text: '雨天、热可可、一首循环了一下午的歌。', photos: [0, 2, 4], time: '周一 16:30', likes: 21, liked: true, comments: [] },
-]
-
-const REPLIES = ['看到了。', '你今天也很可爱。', '等我下班。', '嗯，我也是。']
-const copy = (p: SpacePost): SpacePost => ({ ...p, photos: [...p.photos], comments: p.comments.map((c) => ({ ...c })) })
-const find = (id: string): SpacePost => {
-  const p = posts.find((x) => x.id === id)
-  if (!p) throw new Error('not found')
-  return p
+/** 角色卡刪掉以後，他留下的動態還在，只是認不出是誰。 */
+async function whoIs(): Promise<Who> {
+  const [cards, me] = await Promise.all([listCharacters(), getMe()])
+  return ({ author, characterId }) => {
+    if (author === 'me') return { name: me?.name ?? '', seed: me?.seed ?? 4 }
+    const card = cards.find((c) => c.id === characterId)
+    return card ? { name: card.name, seed: card.seed, avatarId: card.avatarId } : { name: i18n.global.t('space.someone'), seed: 1 }
+  }
 }
-const now = (): string => new Date().toTimeString().slice(0, 5)
+const show = (p: StoredPost, who: Who): SpacePost => ({ ...p, who: who(p), comments: p.comments.map((c) => ({ ...c, who: who(c) })) })
+
+function edit(id: string, change: (p: StoredPost) => void): Promise<StoredPost> {
+  return db.update((rows) => {
+    const p = rows.find((x) => x.id === id)
+    if (!p) throw new Error('not found')
+    change(p)
+    return p
+  })
+}
+async function addPost(input: Pick<StoredPost, 'author' | 'characterId' | 'text' | 'photos'>): Promise<StoredPost> {
+  const p: StoredPost = { ...input, id: newId(), time: '', at: Date.now(), likes: 0, liked: false, comments: [] }
+  return db.update((rows) => { rows.unshift(p); return p })
+}
+async function addComment(id: string, input: Pick<StoredComment, 'author' | 'characterId' | 'text'>) {
+  const c: StoredComment = { ...input, id: newId(), time: '', at: Date.now() }
+  await edit(id, (p) => { p.comments.push(c) })
+  return { ...c, who: (await whoIs())(c) }
+}
+
+function task(post: SpacePost): string {
+  const lines = post.comments.map((c) => `${c.who.name}：${c.text}`)
+  return i18n.global.t('space.ask', { name: post.who.name, text: post.text, comments: lines.join('\n') || i18n.global.t('space.noComments') })
+}
 
 const repo: SpaceRepo = {
-  async profile() { return { ...profile, him: { ...profile.him }, me: { ...profile.me } } },
-  async feed() { return posts.map(copy) },
-  async get(id) { const p = posts.find((x) => x.id === id); return p && copy(p) },
-  async publish(text, photos) {
-    const p: SpacePost = { id: `p${Date.now()}`, author: 'me', text, photos, time: now(), likes: 0, liked: false, comments: [] }
-    posts.unshift(p)
-    return copy(p)
+  async profile() {
+    const [him, me] = await Promise.all([getMainCharacter(), getMe()])
+    return {
+      him: { name: him?.name ?? '', seed: him?.seed ?? 1, avatarId: him?.avatarId }, me: { name: me?.name ?? '', seed: me?.seed ?? 4 },
+      sign: '今天也有好好想你', visitors: 1314,
+    }
   },
+  async feed() {
+    const [rows, who] = await Promise.all([db.list(), whoIs()])
+    return rows.map((p) => show(p, who))
+  },
+  async get(id) { return (await repo.feed()).find((p) => p.id === id) },
+  async publish(text, photos) { return show(await addPost({ author: 'me', text, photos: [...photos] }), await whoIs()) },
+  async publishAs(characterId, text) { await addPost({ author: 'him', characterId, text, photos: [] }) },
   async toggleLike(id) {
-    const p = find(id)
-    p.liked = !p.liked
-    p.likes += p.liked ? 1 : -1
-    return copy(p)
+    const p = await edit(id, (x) => {
+      x.liked = !x.liked
+      x.likes += x.liked ? 1 : -1
+    })
+    return show(p, await whoIs())
   },
-  async comment(id, text) {
-    const c: SpaceComment = { id: `c${Date.now()}`, author: 'me', text, time: now() }
-    find(id).comments.push(c)
-    return { ...c }
-  },
+  comment: (id, text) => addComment(id, { author: 'me', text }),
   async awaitReply(id) {
-    await new Promise((r) => setTimeout(r, 1200))
-    const p = find(id)
-    const c: SpaceComment = { id: `c${Date.now()}`, author: 'him', text: REPLIES[p.comments.length % REPLIES.length], time: now() }
-    p.comments.push(c)
-    return { ...c }
+    const post = await repo.get(id)
+    const characterId = post?.characterId ?? (await getMainCharacter())?.id
+    if (!post || !characterId) throw new Error('Nobody to reply')
+    if (!aiReady.value) await new Promise((r) => setTimeout(r, 1200))
+    const text = aiReady.value ? (await speakAs(characterId, task(post))).replace(/\n+/g, ' ') : REPLIES[post.comments.length % REPLIES.length]
+    if (!text) throw new Error('Empty reply')
+    return addComment(id, { author: 'him', characterId, text })
   },
-  async remove(id) {
-    const i = posts.findIndex((x) => x.id === id)
-    if (i >= 0) posts.splice(i, 1)
-  },
+  remove: (id) => db.update((rows) => {
+    const i = rows.findIndex((x) => x.id === id)
+    if (i >= 0) rows.splice(i, 1)
+  }),
 }
 
 export default repo

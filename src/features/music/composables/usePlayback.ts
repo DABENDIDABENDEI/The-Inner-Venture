@@ -69,6 +69,9 @@ function ensure(): Promise<void> {
   return loading
 }
 
+/** 正在播的歌；暫停或還沒打開過音樂時沒有。 */
+export const nowListening = (): Track | undefined => (playing.value ? track.value : undefined)
+
 export function usePlayback() {
   ensure().catch((err: unknown) => console.error('[music] playback failed', err))
   const duration = computed(() => track.value?.duration ?? 0)

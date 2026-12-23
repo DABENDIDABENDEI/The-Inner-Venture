@@ -5,20 +5,20 @@ import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
 import { AvatarBlob, GlassCard, Icon } from '@/ui'
 import SpacePhoto from './SpacePhoto.vue'
-import type { SpacePerson, SpacePost } from '../types'
+import { timeText } from '../logic/time'
+import type { SpacePost } from '../types'
 
-const props = defineProps<{ post: SpacePost; people: Record<'him' | 'me', SpacePerson>; preview?: boolean }>()
+const props = defineProps<{ post: SpacePost; preview?: boolean }>()
 const emit = defineEmits<{ like: [id: string] }>()
 const { t } = useI18n()
-const who = computed(() => props.people[props.post.author])
 const shown = computed(() => (props.preview ? props.post.comments.slice(-2) : []))
 </script>
 
 <template>
   <GlassCard as="article" radius="card" pad="16px" class="post" :data-author="post.author">
     <header class="head">
-      <AvatarBlob :seed="who.seed" :size="40" shape="round" />
-      <span class="meta"><span class="name">{{ who.name }}</span><span class="time">{{ post.time }}</span></span>
+      <AvatarBlob :seed="post.who.seed" :asset-id="post.who.avatarId" :size="40" shape="round" />
+      <span class="meta"><span class="name">{{ post.who.name }}</span><span class="time">{{ timeText(post) }}</span></span>
     </header>
     <p class="text">{{ post.text }}</p>
     <div v-if="post.photos.length" class="photos" :data-count="post.photos.length">
@@ -33,7 +33,7 @@ const shown = computed(() => (props.preview ? props.post.comments.slice(-2) : []
       </RouterLink>
     </footer>
     <RouterLink v-if="shown.length" :to="featureRoute('space', 'post', { id: post.id })" class="peek">
-      <span v-for="c in shown" :key="c.id" class="peek-line"><b>{{ people[c.author].name }}</b>{{ t('space.colon') }}{{ c.text }}</span>
+      <span v-for="c in shown" :key="c.id" class="peek-line"><b>{{ c.who.name }}</b>{{ t('space.colon') }}{{ c.text }}</span>
     </RouterLink>
   </GlassCard>
 </template>

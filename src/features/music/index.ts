@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { chat } from './chat'
 
 export default defineFeature({
   id: 'music',
@@ -22,4 +23,5 @@ export default defineFeature({
     { name: 'music_collections', version: 1, backup: 'small', sync: true },
   ],
   ai: { slots: ['music-together-chat'] },
+  chat,
 })

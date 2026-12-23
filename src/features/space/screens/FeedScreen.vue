@@ -12,7 +12,7 @@ const { t } = useI18n()
 const { data, loading, error, reload, people, like, publish } = useSpaceFeed()
 const composing = ref(false)
 const tab = ref<'me' | 'him'>('me')
-const tabs = computed(() => [{ id: 'me', label: t('space.tabs.me') }, { id: 'him', label: t('space.tabs.him', { name: people.value?.him.name ?? '' }) }])
+const tabs = computed(() => [{ id: 'me', label: t('space.tabs.me') }, { id: 'him', label: t('space.tabs.him') }])
 const mine = computed(() => data.value?.posts.filter((p) => p.author === 'me') ?? [])
 const shown = computed(() => (tab.value === 'me' ? mine.value : data.value?.posts.filter((p) => p.author === 'him') ?? []))
 
@@ -40,7 +40,7 @@ async function onPublish(text: string, photos: number[]): Promise<void> {
         <SegmentTabs v-model="tab" :items="tabs" :label="t('space.tabsLabel')" class="tabs" />
         <EmptyState v-if="!shown.length" :text="t('space.empty')" />
         <div class="feed">
-          <PostCard v-for="p in shown" :key="p.id" :post="p" :people="people" preview @like="like" />
+          <PostCard v-for="p in shown" :key="p.id" :post="p" preview @like="like" />
         </div>
       </template>
     </AsyncBlock>

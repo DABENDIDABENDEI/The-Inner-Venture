@@ -1,6 +1,9 @@
 // 番茄鐘頁的狀態：場次、倒數、白噪音、聊天面板、交換頭像。
 import { computed, ref, shallowRef, onMounted } from 'vue'
+import { aiReady } from '@/core/ai'
 import { loadRepo } from '@/core/feature'
+import { i18n } from '@/core/i18n'
+import { speakAs } from '@/core/prompt'
 import type { PomodoroRepo } from '../data/repo'
 import type { PomoChatLine, PomoSession } from '../types'
 import { useCountdown } from './useCountdown'
@@ -35,8 +38,15 @@ export function usePomodoro() {
   }
 
   async function send(text: string): Promise<void> {
-    if (!text.trim()) return
-    chat.value.push(await (await loadRepo<PomodoroRepo>('pomodoro')).sendChat(text.trim()))
+    const s = session.value
+    if (!text.trim() || !s) return
+    const repo = await loadRepo<PomodoroRepo>('pomodoro')
+    chat.value.push(await repo.sendChat(text.trim()))
+    if (!aiReady.value || !s.companion.id) return
+    try {
+      const task = i18n.global.t('pomodoro.ask', { task: s.task, minutes: Math.ceil(timer.left.value / 60), text: text.trim() })
+      chat.value.push(await repo.sendChat(await speakAs(s.companion.id, task), 'them'))
+    } catch (err) { console.warn('[pomodoro] reply failed', err) }
   }
 
   const theirLines = computed(() => chat.value.filter((c) => c.from === 'them').slice(-3))

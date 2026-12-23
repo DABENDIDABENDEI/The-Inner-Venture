@@ -4,10 +4,29 @@
   "search": "搜索音乐",
   "searchPlaceholder": "歌名、歌手、歌词",
   "clear": "清除",
-  "cats": { "label": "搜索分类", "all": "综合", "songs": "歌曲", "playlists": "歌单", "albums": "专辑", "artists": "歌手", "together": "一起听" },
-  "artist": { "kicker": "歌手", "meta": "歌曲 {songs} · 专辑 {albums} · 收藏过 {faved} 首", "play": "播放{name}的热门歌曲" },
-  "song": { "withAlbum": "{artist} · 专辑《{album}》", "play": "播放 {title}" },
-  "tag": { "original": "原唱", "live": "现场", "backing": "伴奏" },
+  "cats": {
+    "label": "搜索分类",
+    "all": "综合",
+    "songs": "歌曲",
+    "playlists": "歌单",
+    "albums": "专辑",
+    "artists": "歌手",
+    "together": "一起听"
+  },
+  "artist": {
+    "kicker": "歌手",
+    "meta": "歌曲 {songs} · 专辑 {albums} · 收藏过 {faved} 首",
+    "play": "播放{name}的热门歌曲"
+  },
+  "song": {
+    "withAlbum": "{artist} · 专辑《{album}》",
+    "play": "播放 {title}"
+  },
+  "tag": {
+    "original": "原唱",
+    "live": "现场",
+    "backing": "伴奏"
+  },
   "singles": "单曲",
   "all": "全部",
   "playAll": "播放全部",
@@ -39,7 +58,11 @@
     "title": "我的音乐",
     "profile": "个人资料",
     "stats": "收藏 {fav} 首 · 一起听 {minutes} 分钟",
-    "tabs": { "favs": "收藏", "playlists": "歌单", "recent": "最近" },
+    "tabs": {
+      "favs": "收藏",
+      "playlists": "歌单",
+      "recent": "最近"
+    },
     "count": "{n} 首",
     "new": "新建收藏夹"
   },
@@ -51,7 +74,11 @@
     "songs": "收藏的歌 · {n}",
     "order": "按加入时间"
   },
-  "player": { "title": "正在播放", "comments": "评论", "together": "一起听" },
+  "player": {
+    "title": "正在播放",
+    "comments": "评论",
+    "together": "一起听"
+  },
   "together": {
     "label": "正在一起听 · {title}",
     "invite": "邀请朋友",
@@ -59,10 +86,24 @@
     "minutes": "已经一起听了 {n} 分钟",
     "chat": "边听边聊"
   },
-  "mini": { "label": "迷你播放器", "expand": "展开播放器：{title}", "collapse": "收起播放器", "openPlayer": "打开完整播放页" },
-  "widget": { "label": "音乐", "position": "{name} · 第 {i} 首 / 共 {n} 首" },
+  "mini": {
+    "label": "迷你播放器",
+    "expand": "展开播放器：{title}",
+    "collapse": "收起播放器",
+    "openPlayer": "打开完整播放页"
+  },
+  "widget": {
+    "label": "音乐",
+    "position": "{name} · 第 {i} 首 / 共 {n} 首"
+  },
   "help": {
     "intro": "听歌、看歌词，也能和他一起听同一首。",
     "tips": "上方搜索歌名、歌手或歌词\n点歌曲播放，点下方小播放条进入歌词页\n「一起听」会让他陪你听并聊几句"
+  },
+  "links": {
+    "listening": "你正在听的歌",
+    "listeningText": "正在听：《{title}》— {artist}",
+    "song": "歌曲",
+    "shareText": "[分享了一首歌：《{title}》— {artist}]"
   }
 }

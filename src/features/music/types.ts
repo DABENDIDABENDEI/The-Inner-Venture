@@ -34,7 +34,7 @@ export interface NowPlaying {
   quote: string
 }
 
-export interface Together { partner: string; partnerCover: number; me: string; myCover: number; minutes: number; sessionSeconds: number }
+export interface Together { partnerId?: string; partner: string; partnerCover: number; me: string; myCover: number; minutes: number; sessionSeconds: number }
 
 export type SearchCat = 'all' | 'songs' | 'playlists' | 'albums' | 'artists' | 'together'
 

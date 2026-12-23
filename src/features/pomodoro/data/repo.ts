@@ -4,5 +4,5 @@ export interface PomodoroRepo {
   getSession(): Promise<PomoSession>
   getToday(): Promise<PomoToday>
   listChat(): Promise<PomoChatLine[]>
-  sendChat(text: string): Promise<PomoChatLine>
+  sendChat(text: string, from?: PomoChatLine['from']): Promise<PomoChatLine>
 }
