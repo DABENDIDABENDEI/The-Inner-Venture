@@ -1,57 +1,52 @@
-// 備份檔：目前只有設定（localStorage），等功能的資料表接上 IndexedDB 後再加進來（見 docs/backup.md）。
-// 純函式，方便測試。
-export const BACKUP_FORMAT = 1
+// 備份檔裡的設定，和檔名、大小這些小工具。純函式，方便測試。內容（聊天、角色卡、圖片……）在 content.ts。
+/** 第 1 版是只有設定的 JSON；第 2 版是 zip，內容也在裡面（見 docs/backup.md）。 */
+export const BACKUP_FORMAT = 2
 /** 這些是這台裝置自己的狀態，不放進備份，也不會被還原蓋掉。 */
 export const LOCAL_ONLY = ['backup.last']
 
-export interface BackupFile {
-  app: 'baby'
-  format: number
-  createdAt: number
-  /** 有沒有包含 API 密鑰 */
-  secrets: boolean
-  settings: Record<string, unknown>
-}
-
+export type Settings = Record<string, unknown>
+/** 每組 API 配置的密鑰，用配置的 id 找。 */
+export type Secrets = Record<string, string>
 type Profiles = { id: string; apiKey?: string }[]
+const profilesIn = (settings: Settings): Profiles => (Array.isArray(settings['api.profiles']) ? settings['api.profiles'] as Profiles : [])
 
-/** 不含密鑰時把每組 API 配置的密鑰清空（配置本身留著）。 */
-export function buildBackup(settings: Record<string, unknown>, secrets: boolean, now = Date.now()): BackupFile {
-  const out = { ...settings }
-  for (const k of LOCAL_ONLY) delete out[k]
-  if (!secrets && Array.isArray(out['api.profiles'])) out['api.profiles'] = (out['api.profiles'] as Profiles).map((p) => ({ ...p, apiKey: '' }))
-  return { app: 'baby', format: BACKUP_FORMAT, createdAt: now, secrets, settings: out }
+/** 設定和密鑰一律分開放：設定那份永遠沒有密鑰。 */
+export function splitSettings(all: Settings): { settings: Settings; secrets: Secrets } {
+  const settings = { ...all }
+  for (const k of LOCAL_ONLY) delete settings[k]
+  if ('api.profiles' in all) settings['api.profiles'] = profilesIn(all).map((p) => ({ ...p, apiKey: '' }))
+  return { settings, secrets: Object.fromEntries(profilesIn(all).filter((p) => p.apiKey).map((p) => [p.id, p.apiKey!])) }
 }
 
 export class BackupError extends Error {
-  constructor(public code: 'invalid' | 'newer') { super(code) }
+  constructor(public code: 'invalid' | 'newer' | 'broken') { super(code) }
 }
 
-export function parseBackup(text: string): BackupFile {
-  let data: Partial<BackupFile>
-  try { data = JSON.parse(text) as Partial<BackupFile> } catch { throw new BackupError('invalid') }
+export interface OldBackup { createdAt: number; secrets: boolean; settings: Settings }
+/** 第 1 版的備份檔：只有設定的 JSON。 */
+export function parseOldBackup(text: string): OldBackup {
+  let data: Partial<OldBackup & { app: string; format: number }>
+  try { data = JSON.parse(text) as typeof data } catch { throw new BackupError('invalid') }
   if (data?.app !== 'baby' || typeof data.settings !== 'object' || !data.settings || typeof data.format !== 'number') throw new BackupError('invalid')
-  if (data.format > BACKUP_FORMAT) throw new BackupError('newer')
-  return { app: 'baby', format: data.format, createdAt: Number(data.createdAt) || 0, secrets: !!data.secrets, settings: data.settings }
+  return { createdAt: Number(data.createdAt) || 0, secrets: !!data.secrets, settings: data.settings }
 }
 
 /**
  * 還原時真正要寫進去的設定：備份的內容，加上這台裝置自己的狀態。
  * 備份沒含密鑰時，同一組配置（id 一樣）沿用這台裝置原本的密鑰，免得還原完 API 就不能用。
  */
-export function restoreSettings(current: Record<string, unknown>, backup: BackupFile): Record<string, unknown> {
-  const out = { ...backup.settings }
+export function restoreSettings(current: Settings, saved: Settings, secrets: Secrets = {}): Settings {
+  const out = { ...saved }
   for (const k of LOCAL_ONLY) if (k in current) out[k] = current[k]
-  const mine = Array.isArray(current['api.profiles']) ? (current['api.profiles'] as Profiles) : []
-  if (Array.isArray(out['api.profiles'])) {
-    out['api.profiles'] = (out['api.profiles'] as Profiles).map((p) => (p.apiKey ? p : { ...p, apiKey: mine.find((m) => m.id === p.id)?.apiKey ?? '' }))
+  if ('api.profiles' in out) {
+    out['api.profiles'] = profilesIn(out).map((p) => ({ ...p, apiKey: p.apiKey || secrets[p.id] || (profilesIn(current).find((m) => m.id === p.id)?.apiKey ?? '') }))
   }
   return out
 }
 
 export function backupFileName(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `baby-backup-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.json`
+  return `baby-backup-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.zip`
 }
 
 /** 設定依用途分組，儲存空間頁顯示明細用。 */

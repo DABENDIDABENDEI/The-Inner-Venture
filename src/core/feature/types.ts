@@ -19,10 +19,13 @@ export interface WidgetDef {
 }
 
 export interface TableDef {
+  /** 和 `collection()` 存的名字一樣；分成好幾份存的（`chat_messages:<對話>`）寫冒號前面那段。 */
   name: string
   version: number
   backup: BackupMode
   sync: boolean
+  /** 備份畫面上怎麼數這張表（語言檔 key，帶 {n}），例如「120 則訊息」。都不寫就顯示「n 項」。 */
+  count?: string
   migrate?: Record<number, (row: unknown) => unknown>
 }
 

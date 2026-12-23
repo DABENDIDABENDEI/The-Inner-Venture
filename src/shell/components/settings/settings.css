@@ -6,6 +6,8 @@
   }
   .view:has(> [data-screen^='settings']) ~ .overlay-layer [data-part='sheet'] {
     animation: none;
+    /* 卡片色有一點透，疊兩層就不會透出後面的字。 */
+    background-image: linear-gradient(var(--settings-surface), var(--settings-surface)), linear-gradient(var(--settings-surface), var(--settings-surface));
   }
   .screen[data-screen='settings'] { max-width: 1060px; }
   [data-screen^='settings'] > main.body {
@@ -23,9 +25,9 @@
   }
   [data-screen^='settings'] [data-part='help-button']::after { inset: -2px; }
   [data-screen^='settings'] [data-part='help-button'] svg { width: 21px; height: 21px; }
-  [data-screen^='settings'] [data-part='switch'] { width: 48px; height: 28px; border: none; background: var(--settings-switch); }
-  [data-screen^='settings'] [data-part='switch'][data-state='on'] { background: var(--settings-switch-on); box-shadow: none; }
-  [data-screen^='settings'] [data-part='switch'] .knob { background: var(--settings-knob); }
+  :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) [data-part='switch'] { width: 48px; height: 28px; border: none; background: var(--settings-switch); }
+  :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) [data-part='switch'][data-state='on'] { background: var(--settings-switch-on); box-shadow: none; }
+  :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) [data-part='switch'] .knob { background: var(--settings-knob); }
   [data-screen^='settings'] [data-part='switch']::after { content: ''; position: absolute; inset: -7px 0; }
   [data-screen^='settings'] :is(button, .knob) { transition: none; }
   [data-screen^='settings'] :is(a, button, summary):focus-visible { outline-offset: -3px; }

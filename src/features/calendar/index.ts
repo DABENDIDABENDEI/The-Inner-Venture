@@ -17,8 +17,7 @@ export default defineFeature({
   widgets: [{ id: 'month', size: '4x4', sizes: ['4x2', '2x2'], component: () => import('./widgets/MonthWidget.vue') }],
   data: { mock: () => import('./data/mock') },
   tables: [
-    { name: 'calendar_days', version: 1, backup: 'stream', sync: true },
-    { name: 'calendar_tasks', version: 1, backup: 'stream', sync: true },
+    { name: 'calendar_marks', version: 1, backup: 'small', sync: true },
   ],
   emits: ['calendar:task-done'],
   chat,
