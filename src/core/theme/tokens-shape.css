@@ -93,5 +93,6 @@
   [data-size='large'] { --ui-zoom: 1.12; }
   :root[data-glass='lite'] {
     --glass-blur: none;
+    --card-blur: none;
   }
 }

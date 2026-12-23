@@ -21,6 +21,7 @@
     --glass-bg: linear-gradient(140deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 60%, rgba(255, 255, 255, 0.14) 100%);
     --glass-shadow: inset 0 0 18px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.18), 0 0 1px rgba(255, 255, 255, 0.95), 0 0 10px rgba(255, 255, 255, 0.6), 0 0 28px rgba(255, 235, 250, 0.35), 0 12px 32px rgba(20, 30, 70, 0.12);
     --glass-blur: blur(20px) saturate(150%);
+    --card-blur: none;
     --glass-solid: rgba(88, 120, 170, 0.92);
 
     --icon-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08));
@@ -61,7 +62,8 @@
 
   /* 內頁的文字直接疊在玻璃上，與桌面圖示和小工具分開調整。 */
   [data-screen][data-feature] {
-    --glass-bg: linear-gradient(135deg, rgb(39 60 113 / 58%), rgb(56 56 110 / 51%));
+    /* 卡片沒有即時模糊，底色要夠實，後面的星星和魚才不會跟文字搶。 */
+    --glass-bg: linear-gradient(135deg, rgb(58 85 134 / 84%), rgb(92 88 136 / 82%));
     --glass-border: rgb(236 244 255 / 46%);
     --glass-shadow: inset 0 1px rgb(255 255 255 / 10%), 0 3px 10px rgb(30 36 85 / 12%);
     --row-bg: rgb(40 55 108 / 48%);
@@ -82,10 +84,10 @@
   [data-look='glass'] {
     --row-bg: rgb(40 55 108 / 48%);
     --row-border: rgb(240 246 255 / 33%);
-    --glass-bg: var(--row-bg);
+    --glass-bg: rgb(64 88 136 / 82%);
     --glass-border: rgb(255 255 255 / 75%);
     --glass-shadow: 0 0 1px rgb(255 255 255 / 95%), 0 0 10px rgb(255 255 255 / 60%), 0 0 28px rgb(255 235 250 / 35%);
-    --icon-bg: var(--row-bg);
+    --icon-bg: var(--glass-bg);
     --icon-shadow: 0 0 8px rgb(255 255 255 / 60%), 0 0 20px rgb(255 235 250 / 30%);
     --bubble-glow: none;
     --pill-glow: none;

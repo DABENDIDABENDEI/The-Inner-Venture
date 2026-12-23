@@ -12,7 +12,9 @@ const { t } = useI18n()
 
 <style scoped>
 @layer components {
-  .loading { padding: 48px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 12px; opacity: 0.85; }
+  .loading { padding: 48px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 12px; opacity: 0.85; animation: appear 0.15s 0.3s backwards; }
+  /* 很快就好的不顯示，免得閃一下。 */
+  @keyframes appear { from { opacity: 0; } }
   .dots { display: flex; gap: 6px; }
   .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--text); box-shadow: 0 0 8px var(--text); animation: pulse 1.2s ease-in-out infinite; }
   .dots i:nth-child(2) { animation-delay: 0.15s; }

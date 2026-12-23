@@ -35,7 +35,9 @@ App 自己的樣式全部放在 CSS layer 裡：
 | --- | --- |
 | `--text`、`--text-faint`、`--text-glow-soft` | 文字顏色和光暈 |
 | `--accent`、`--accent-soft`、`--accent-glow` | 粉色強調色 |
-| `--glass-bg`、`--glass-border`、`--glass-shadow`、`--glass-blur` | 玻璃卡片 |
+| `--glass-bg`、`--glass-border`、`--glass-shadow` | 玻璃卡片 |
+| `--glass-blur` | 浮在內容上面的東西（輸入列、彈窗、抽屜）背後的模糊 |
+| `--card-blur` | 卡片背後的模糊，預設沒有。卡片一多手機就會卡，要用請先在手機上試 |
 | `--pill-bg`、`--pill-text`、`--pill-glow` | 主要按鈕 |
 | `--ghost-bg`、`--ghost-border` | 次要按鈕 |
 | `--row-bg`、`--row-border`、`--hairline` | 列表 |

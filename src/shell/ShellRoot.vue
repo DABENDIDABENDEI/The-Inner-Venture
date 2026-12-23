@@ -15,6 +15,7 @@ import { useSafeModeGesture } from './composables/useSafeModeGesture'
 import { useViewport } from './composables/useViewport'
 import { useSwipeBack } from './composables/useSwipeBack'
 import { useOverscrollGuard } from './composables/useOverscrollGuard'
+import { useWarmScreens } from './composables/useWarmScreens'
 
 useViewport()
 useSwipeBack()
@@ -27,6 +28,7 @@ watch(() => route.name === 'home', (on) => {
   homeShown.value = on
   if (on) homeReady.value = true
 }, { immediate: true })
+useWarmScreens(homeReady)
 useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studio.safeOff')))
 </script>
 

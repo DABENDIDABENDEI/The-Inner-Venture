@@ -39,9 +39,9 @@ const shown = computed(() => look.value.name || props.label)
     position: relative; width: min(100%, var(--icon-size, 56px)); aspect-ratio: 1; border-radius: var(--it-radius, var(--radius-icon));
     display: flex; align-items: center; justify-content: center; color: var(--it-color, inherit);
     border: var(--it-bw, 1px) solid var(--it-bc, var(--glass-border)); background: var(--it-bg, var(--icon-bg)); box-shadow: var(--it-shadow, var(--icon-shadow));
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform 0.15s ease;
+    transition: transform 0.15s ease;
   }
-  .tile.art { border-color: transparent; background: var(--art-plate, none); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .tile.art { border-color: transparent; background: var(--art-plate, none); box-shadow: none; }
   .drawn { width: 94%; height: 94%; }
   .app:active .tile { transform: scale(0.94); }
   .img { border-radius: inherit; }

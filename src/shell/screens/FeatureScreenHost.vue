@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import { getFeature, isEnabled, missingRequirements } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, EmptyState, LoadingState, ErrorState } from '@/ui'
+import { loadedScreen } from '../router/loadedScreens'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -19,7 +20,8 @@ const problem = computed(() => {
 })
 const Screen = computed(() => {
   const loader = feature.value?.screens?.[screenId.value]
-  return loader ? defineAsyncComponent({ loader, loadingComponent: LoadingState, errorComponent: ErrorState }) : null
+  if (!loader) return null
+  return loadedScreen(loader) ?? defineAsyncComponent({ loader, loadingComponent: LoadingState, errorComponent: ErrorState })
 })
 </script>
 

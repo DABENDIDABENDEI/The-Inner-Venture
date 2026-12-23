@@ -1,5 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import { getFeature } from '@/core/feature'
 import FeatureScreenHost from '../screens/FeatureScreenHost.vue'
+import { loadScreen } from './loadedScreens'
 
 export const router = createRouter({
   // hash 模式：PWA 和原生 App 都不需要伺服器改寫網址；#safe 是安全模式，先保留。
@@ -19,4 +21,12 @@ export const router = createRouter({
     { path: '/dev/gallery', name: 'gallery', component: () => import('../screens/GalleryScreen.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
+})
+
+/** 點開 App 時先把畫面載好再換過去，才不會先露出空桌布。網路慢時最多等這麼久就先過去，改成顯示載入中。 */
+const LONGEST_WAIT = 400
+router.beforeResolve(async (to) => {
+  if (to.name !== 'feature') return
+  const load = getFeature(String(to.params.feature))?.screens?.[String(to.params.screen || 'home')]
+  if (load) await Promise.race([loadScreen(load).catch(() => undefined), new Promise((done) => setTimeout(done, LONGEST_WAIT))])
 })

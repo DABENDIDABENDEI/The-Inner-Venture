@@ -16,8 +16,9 @@ withDefaults(defineProps<{ as?: string; radius?: 'card' | 'panel' | 'dock'; pad?
     border: var(--glass-bw, 1px) solid var(--glass-border);
     background: var(--glass-bg);
     box-shadow: var(--glass-shadow);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    /* 卡片一次會有很多張，預設不即時模糊背景：手機每多一塊就多一層，畫面會一塊一塊出現。 */
+    backdrop-filter: var(--card-blur);
+    -webkit-backdrop-filter: var(--card-blur);
   }
   .r-card { border-radius: var(--radius-card); }
   .r-panel { border-radius: var(--radius-panel); }

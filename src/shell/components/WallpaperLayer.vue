@@ -23,7 +23,7 @@ const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night :
       <span class="tiles" />
     </template>
     <span v-if="wallpaper.dim" class="dim" :style="{ opacity: wallpaper.dim / 100 }" />
-    <svg v-if="appPack === 'glass'" class="grain"><filter id="wall-grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#wall-grain)" /></svg>
+    <span v-if="appPack === 'glass'" class="grain" />
   </div>
 </template>
 
@@ -57,6 +57,10 @@ const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night :
     background-image: linear-gradient(var(--wallpaper-ink) 1px, transparent 1px), linear-gradient(90deg, var(--wallpaper-ink) 1px, transparent 1px);
     background-size: 26px 26px; mask-image: linear-gradient(180deg, transparent, #000 70%);
   }
-  .grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--wallpaper-grain-opacity); fill: var(--wallpaper-ink); }
+  /* 雜訊只算一小塊再重複貼滿，不用整個螢幕都算。 */
+  .grain {
+    position: absolute; inset: 0; opacity: var(--wallpaper-grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
 }
 </style>

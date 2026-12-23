@@ -21,7 +21,6 @@ const { t } = useI18n()
   .dock {
     height: 72px; padding: 0 12px; display: flex; align-items: center; justify-content: space-around;
     border: 1px solid var(--glass-border); border-radius: var(--radius-dock); background: var(--glass-bg); box-shadow: var(--glass-shadow);
-    backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
   }
 }
 </style>

@@ -164,7 +164,13 @@ node scripts/desktop-check.mjs http://localhost:5199/
 
 電腦和平板用另一個主畫面（`WideHomeScreen.vue`）：左邊側邊欄放常看的組件（預設日曆、音樂），右邊放 App 和其他組件，可以左右翻頁。`HomeHost.vue` 依尺寸切換，寬 760px 以上而且高 481px 以上才用（`layout/surface.ts`），只看尺寸，不分裝置。
 
-主畫面不是由路由畫的：`ShellRoot` 在第一次到主畫面後就一直留著 `HomeHost`，開 App 時只加 `visibility: hidden`，排版、捲動位置和組件資料都還在，回來才不會跳。所以主畫面和組件不能靠 `onMounted` 更新：組件用 `useRepoQuery` 拿資料，回到主畫面時會自動在背後重讀；要知道主畫面有沒有露出來看 `homeShown`。
+主畫面不是由路由畫的：`ShellRoot` 在第一次到主畫面後就一直留著 `HomeHost`，開 App 時只變透明（`opacity: 0`＋`inert`），排版、捲動位置和組件資料都還在，回來才不會跳。**不要改成 `visibility: hidden` 或 `display: none`**：iPhone 會把畫好的內容清掉，回來時一塊一塊補畫，圖示的名字會整排不見。所以主畫面和組件不能靠 `onMounted` 更新：組件用 `useRepoQuery` 拿資料，回到主畫面時會自動在背後重讀；要知道主畫面有沒有露出來看 `homeShown`。
+
+畫面切換要順，還有三件事（`tests/smooth.test.ts` 會檢查前兩項）：
+
+- 桌面圖示、Dock 和 `GlassCard` 不用即時模糊（`backdrop-filter`）。一個畫面會有很多個，手機每多一個就多一層，會一塊一塊出現。要遮住後面就把底色調實。
+- 很快就好的載入不顯示「載入中」（`LoadingState` 過 0.3 秒才出現）。
+- App 的畫面在桌面出現後趁空檔先載好（`useWarmScreens`），點開時載好才換過去、直接畫（`router/loadedScreens.ts`），中間不會露出空桌布。
 
 手機主畫面怎麼排進一屏由 `layout/fitPlan.ts` 計算，`useFitPages.ts` 只負責量和寫。兩條規則，違反了 iPhone 上整個桌面會每一幀跳動：
 
