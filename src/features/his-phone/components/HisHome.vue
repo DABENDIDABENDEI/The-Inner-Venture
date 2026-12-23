@@ -30,19 +30,19 @@ const APPS: { id: HisAppId; icon: IconName }[] = [
 
 <style scoped>
 @layer features {
-  .home { height: 100%; display: flex; flex-direction: column; padding: 18px 20px 22px; color: #fff; }
+  .home { height: 100%; display: flex; flex-direction: column; padding: 18px 20px 22px; color: rgb(var(--his-ink-rgb)); }
   .bar { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; }
   .bar .serif { font-size: 14px; }
   .grid { margin-top: 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; }
   .app { display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
   .tile {
     width: 58px; height: 58px; border-radius: 17px; display: flex; align-items: center; justify-content: center;
-    background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    background: rgb(var(--his-ink-rgb) / 0.16); border: 1px solid rgb(var(--his-ink-rgb) / 0.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
-  .label { font-size: 11px; text-shadow: 0 0 6px rgba(0, 0, 0, 0.3); }
+  .label { font-size: 11px; text-shadow: 0 0 6px rgb(var(--shadow-rgb) / 0.3); }
   .lock {
     margin: auto auto 0; height: 36px; padding: 0 18px; border-radius: 18px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: inherit;
-    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgb(var(--his-ink-rgb) / 0.14); border: 1px solid rgb(var(--his-ink-rgb) / 0.35);
   }
 }
 </style>

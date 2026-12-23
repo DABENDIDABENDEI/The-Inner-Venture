@@ -4,11 +4,14 @@
     "home": {
       "taglineDay": "half asleep, half awake",
       "taglineNight": "dreaming under the water",
-      "dock": "常用"
+      "dock": "常用",
+      "page": "第 {n} 頁",
+      "prev": "上一頁",
+      "next": "下一頁"
     },
     "lock": {
       "label": "鎖屏",
-      "hint": "上滑解鎖"
+      "hint": "點選或上滑解鎖"
     },
     "settings": {
       "title": "設定",
@@ -23,31 +26,27 @@
         "large": "大"
       },
       "lock": "鎖屏",
-      "lockHint": "開啟 baby機 時先顯示鎖屏，上滑解鎖",
+      "lockHint": "開啟時先顯示鎖屏",
       "glassLite": "簡化玻璃",
-      "glassLiteHint": "關掉模糊效果，舊手機會順一些",
-      "fillWindow": "電腦版填滿視窗",
-      "fillWindowHint": "寬螢幕時不顯示手機外框",
+      "glassLiteHint": "關閉背景模糊，減少卡頓",
       "language": "介面語言",
-      "featureList": "功能管理",
-      "featureCount": "已安裝 {n} 個功能",
       "developer": "進階設定",
       "mockMode": "假資料模式",
-      "mockModeHint": "開啟時整個 App 都用假資料，方便改介面",
+      "mockModeHint": "用示例資料預覽各個應用",
       "gallery": "組件展示",
       "help": {
         "intro": "調整 baby機 本身：API、鎖屏、顯示和資料。",
-        "tips": "最上面可以切換正在用的 API 配置\n「介面大小」選小、中、大，框框和文字一起變\n換桌布、主題、圖示，請開啟桌面上的「美化」"
+        "tips": "新建 API 配置後，填寫端點、金鑰和模型，再測試連線。\n點選介面大小或語言即可生效。\n桌布、主題和圖示在桌面的「美化」裡調整。"
       },
       "sections": {
         "ai": "AI 與對話",
-        "phone": "手機功能",
+        "phone": "系統功能",
         "display": "顯示與語言",
-        "data": "資料",
-        "advanced": "進階"
+        "data": "資料管理",
+        "advanced": "開發者工具"
       },
       "current": "目前使用的配置",
-      "noProfile": "還沒有配置",
+      "noProfile": "尚未設定 API",
       "switch": "切換",
       "switchTitle": "切換 API 配置",
       "switched": "已切換配置",
@@ -56,7 +55,10 @@
       "inUse": "使用中",
       "storage": "儲存空間",
       "storageUsed": "已用 {size}",
-      "backup": "備份與還原"
+      "backup": "備份與還原",
+      "manage": "管理配置",
+      "setup": "填寫端點、金鑰和模型",
+      "incomplete": "配置未完成"
     },
     "api": {
       "help": {
@@ -172,13 +174,6 @@
       "hours": "{n} 小時前",
       "days": "{n} 天前"
     },
-    "features": {
-      "title": "功能管理",
-      "installed": "已安裝的功能",
-      "note": "關掉的功能會從主畫面和聊天裡消失，資料不會被刪除。",
-      "requires": "需要：{deps}",
-      "link": "連動"
-    },
     "gallery": {
       "title": "組件展示",
       "buttons": "按鈕",
@@ -230,6 +225,9 @@
       "customize": "自訂 {name} 的外觀",
       "remove": "從桌面移除 {name}",
       "resize": "拖動調整 {name} 的尺寸",
+      "toSide": "移到側邊欄",
+      "toBoard": "移到右邊",
+      "sideEmpty": "把組件或 App 拖到這裡",
       "addTitle": "新增組件",
       "nothingToAdd": "沒有可以加的東西了",
       "onDesk": "桌面上有 {n} 個",
@@ -251,7 +249,6 @@
         "css": "CSS"
       },
       "closePanel": "關閉自訂面板",
-      "previewNote": "{kind}的外觀會即時更新。沒調過的地方跟隨「桌面美化」的全局設定。",
       "bw": "邊框粗細",
       "glow": "發光強度",
       "alpha": "底色濃度",
@@ -294,7 +291,14 @@
       },
       "cssNote": "寫壞了也不怕：按「跟隨全局」就會清掉這個{kind}的自訂。",
       "followGlobal": "跟隨全局",
-      "applyAll": "套用到全部"
+      "applyAll": "套用到全部",
+      "srcArt": "選圖示",
+      "srcNone": "不用圖片",
+      "artAuto": "跟隨套組",
+      "artPick": "圖示 {n}",
+      "artLine": "線條圖示 {n}",
+      "name": "名字",
+      "nameHint": "用原本的名字"
     },
     "studio": {
       "title": "桌面美化",
@@ -349,6 +353,37 @@
       "help": {
         "intro": "把桌面變成你喜歡的樣子。",
         "tips": "左右滑動切換桌布、主題、樣式、排版\n改完會立刻生效\n在桌面長按也能進入編輯，拖動圖示換位置，拖組件右下角改尺寸"
+      }
+    },
+    "packs": {
+      "title": "首頁套組",
+      "names": {
+        "glass": "發光玻璃",
+        "cookie": "果醬餅乾",
+        "blob": "細線色塊",
+        "ink": "手寫線稿",
+        "animals": "小動物"
+      },
+      "short": {
+        "glass": "玻璃",
+        "cookie": "餅乾",
+        "blob": "色塊",
+        "ink": "線稿"
+      },
+      "lines": {
+        "glass": "深色玻璃、發光外框",
+        "cookie": "奶油底、會笑的小圖示",
+        "blob": "米白紙、細線條、小葉子",
+        "ink": "白紙黑線、連筆字、小星星"
+      },
+      "note": "整個首頁一起換，排版不變。長按首頁進入編輯，點一個圖示或組件，可以單獨換圖示、改名字、換風格。",
+      "auto": "跟隨首頁",
+      "widget": "組件風格",
+      "scope": {
+        "title": "套用到",
+        "all": "整個小手機",
+        "home": "只換桌面",
+        "icons": "只換圖示"
       }
     }
   }

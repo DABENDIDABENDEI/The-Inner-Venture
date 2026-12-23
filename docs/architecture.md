@@ -11,7 +11,7 @@ baby機 是一支「手機裡的手機」：一個桌面（主畫面）加上很
 | 路由 | Vue Router（hash 模式） | 已使用 |
 | 語言 | vue-i18n；簡體是主要語言，繁體用 OpenCC 產生 | 已使用 |
 | AI 設定 | `src/core/ai`：API 配置（`profiles`、`activeProfile`）、拉模型清單、測試連線；Claude 走 `/messages`，其他走 OpenAI 相容格式 | 已使用 |
-| 本機資料庫 | Dexie（IndexedDB） | **還沒接**，目前設定存在 localStorage |
+| 本機資料庫 | IndexedDB | 角色卡、世界書和兩者的圖片。設定存在 localStorage |
 | 原生 App | Capacitor | **還沒接** |
 | 測試 | Vitest + jsdom；截圖用 Playwright | 已使用 |
 
@@ -43,6 +43,7 @@ shell     ─┼─>  ui  ─>  core
 - `shell` 只能透過 `src/features/registry.ts` 認識功能。
 - **功能之間不能互相 import**。要合作的話用：
   - 事件（`@/core/events` 的 `on`／`emit`）；
+  - 共用角色摘要和使用範圍（`@/core/identity`）；
   - 路由跳轉（`featureRoute('music', 'player')`）；
   - manifest 裡的 `links`、`tools`、`chat.promptFragments`、`chat.cards`。
 - 只能 import `@/core/<服務>`，不能直接 import 服務裡面的檔案。
@@ -62,6 +63,24 @@ shell     ─┼─>  ui  ─>  core
 - 畫面一律用 `useRepoQuery(featureId, (repo) => repo.xxx())` 或 `loadRepo(featureId)` 拿資料，不直接 import mock。
 - 設定 →「開發者」裡的**假資料模式**打開時，所有功能都用 mock；關掉時有 real 的功能用 real，沒有的還是用 mock。
 - `useRepoQuery` 的 `data` 是 `shallowRef`：要更新畫面時換一份新物件（`data.value = { ...data.value, list: [...] }`），不要直接 push。
+
+### 新功能怎麼共用角色和圖片
+
+- 寫卡保管角色原始資料。用 `listCharacters()` 取得 ID、名字、漸層色號和頭像 ID。用 `resolveIdentity(contact, cards)` 顯示聯絡人，只有明確的 `characterId` 會跟隨角色卡。聯絡人可另設暱稱或頭像。群聊不從成員推算角色。
+- 功能自己保存 `Binding`。世界書只在書上記錄使用範圍，可選全部對話、角色 ID 列表或對話 ID 列表。角色卡不用反向登記。停用功能或刪除角色時，找不到的 ID 保留為不可用，空列表不匹配任何對話。
+- 以 `WorldbookRepo.entriesForChat(chatId)` 取得可用條目。它會查目前的對話和角色，檢查範圍、書與條目開關。關鍵字和常駐條目的挑選由 `@/core/prompt` 負責。封面不參與篩選。
+- 角色卡和世界書從範例資料起步，編輯結果透過 `@/core/storage` 的 `collection` 保存在 IndexedDB。新功能若直接持有一張圖，傳入取得圖片 ID 的函式，讓資料和圖片在同一筆交易寫入。只跟隨角色頭像時存角色 ID，讀取時才取最新頭像。
+- `ImagePicker` 暫存選圖，離開時釋放預覽。每張圖片在每個使用它的集合只計一次，最後一個集合移除圖片時才刪除。設定備份不包含這些資料。
+- 用 `node scripts/worldbook-check.mjs http://localhost:5173/` 驗證建立、換圖、解除綁定、刪除及重載。執行環境與 mobile-check 相同。
+
+### 世界書條目與提示詞組裝
+
+- `loadPromptContext(chatId, blocks)` 載入選定對話、角色卡、使用者和適用的世界書條目。`assemblePrompt(ctx)` 回傳依序排列的 `messages`、附來源的 `lines` 和各條目判定 `decisions`。目前供本機預覽使用，聊天仍是範例回覆。
+- `entrySettings` 讀取舊條目時自動補預設值。預設在第一個啟用的 `{{worldbook}}` 插入。如果沒有這個位置，預覽列出原因。角色卡前後以第一個 `{{char_card}}` 為準，沒有角色卡位置時排在歷史前。其他選項為聊天記錄之前、指定聊天深度。
+- 深度 0 在最後，1 在最新訊息之前，超出長度時放在最前一則歷史訊息之前。只計原始對話，試寫訊息也算一則。相同位置優先順序數值高的先插入，同值保留書架與條目順序。
+- 關鍵字在最近 N 則訊息內逐則比對，不分英文大小寫。常駐略過關鍵字，仍受機率和冷卻影響。開啟遞迴的條目可由其他已命中條目的原始內容觸發。每回合每個條目只抽樣一次。
+- 以目前規則重演歷史使用者訊息，每則為一回合。命中後額外持續指定回合數，然後進入冷卻。同一對話、回合和條目會得到固定抽樣結果。預覽本身不推進計數，沒有寫入觸發紀錄。
+- 用 `node scripts/prompt-check.mjs http://localhost:5173/` 檢查儲存、深度、窄螢幕操作和預覽隔離。
 
 ## 介面文字
 
@@ -93,10 +112,25 @@ npm test
 node scripts/screenshots.mjs http://localhost:5199/
 ```
 
+桌面滑鼠、舊版視窗偏好、縮放與 API 設定流程可用 Playwright 檢查。
+
+```bash
+node scripts/desktop-check.mjs http://localhost:5199/
+```
+
 ## 桌面排版的版本
 
 桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。第 3 版把小遊戲放回主頁（插在應用商城後面；已經在別頁的不會重複加）。
 
 內建的頁是 `left`、`main`、`right`（`BUILTIN_PAGES`）。編輯時一頁放不下會自動加頁，新頁的 id 是 `p4`、`p5`…，存在同一份排版裡，不需要升版本；離開編輯時只會拿掉這種自動加出來的空白頁（`pruneEmptyPages`），內建三頁就算空了也留著。擠頁的邏輯在 `src/shell/composables/usePageSpill.ts`。
+
+電腦和平板用另一個主畫面（`WideHomeScreen.vue`）：左邊側邊欄放常看的組件（預設日曆、音樂），右邊放 App 和其他組件，可以左右翻頁。`HomeHost.vue` 依尺寸切換，寬 760px 以上而且高 481px 以上才用（`layout/surface.ts`），只看尺寸，不分裝置。
+
+- 寬畫面的排版存在 `home.wide`，有兩區：`wide`（右邊）和 `side`（側邊欄），App 和組件都可以放在任一邊。它和手機的 `home.layout` 分開；新增、刪除、拖動、改尺寸都經過 `activePages()`，只動目前畫面上的那一份。同一個鍵的外觀設定兩邊共用。
+- 翻頁用 `flipPages()`（不含側邊欄），第一頁是 `wide`，其他是 `p3`、`p4`…。自動加頁、擠頁、離開編輯時拿掉空白頁都和手機共用同一套。視窗太小、一頁放不下時，那一頁自己往下捲。
+- 編輯時可以直接拖過去，也可以點開後按「移到側邊欄／移到右邊」（`switchArea`）。
+- `home.wide` 的版本是 `v: 2`，轉換在 `layout/wideLayout.ts`。它要知道有哪些 App，所以由 `setupShell` 在功能登記完以後呼叫 `upgradeWide()`，不能在模組載入時跑。
+- 右邊是 12 欄：App 佔 2 欄、`2x2` 佔 3 欄、`4x*` 佔 6 欄（窄時改成 3、6、12），高度照列數。內距、間距由 `WideHomeScreen` 統一給，組件要能填滿格子的高度。
+- 側邊欄只有一種寬度，同樣高的尺寸只留一種（`sideSizes`），高度由內容決定。組件的窄版排法寫在 `@container side-column (max-width: 300px)`。
 
 同一個組件可以放好幾份：第一份（和舊排版）沒有 `id`，鍵是 `widget:功能/組件`；之後每份多一個隨機 `id`，鍵變成 `widget:功能/組件#id`（`homeLayout.ts` 的 `itemKey`）。排版、拖動、尺寸和外觀設定都用這個鍵，所以每份分開記。多放的那份被拿掉時，它的外觀設定也一起清掉。

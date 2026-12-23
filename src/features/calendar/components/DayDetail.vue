@@ -61,22 +61,22 @@ const planDate = computed(() => `${props.year}-${props.month}-${props.record.day
   }
   .period {
     margin-top: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 14px; display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid rgba(255, 198, 221, 0.75); background: rgba(255, 143, 184, 0.14); font-size: 12px;
+    border: 1px solid rgb(var(--rose-soft-rgb) / 0.75); background: rgb(var(--rose-rgb) / 0.14); font-size: 12px;
   }
-  .period[data-state='on'] { background: rgba(255, 143, 184, 0.38); }
-  .drop { width: 8px; height: 8px; border-radius: 50%; background: #FF8FB8; box-shadow: 0 0 6px rgba(255, 143, 184, 0.9); }
+  .period[data-state='on'] { background: rgb(var(--rose-rgb) / 0.38); }
+  .drop { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--rose-rgb)); box-shadow: 0 0 6px rgb(var(--rose-rgb) / 0.9); }
   .note {
-    margin-top: 8px; padding: 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18);
+    margin-top: 8px; padding: 8px 12px; border-radius: 16px; background: rgb(var(--ink-rgb) / 0.07); border: 1px solid rgb(var(--ink-rgb) / 0.18);
     font-family: var(--font-serif); font-style: italic; font-size: 13.5px; line-height: 1.5;
   }
   .tasks { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
   .task { min-height: 28px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
   .name { flex: 1; }
   .dur { opacity: 0.75; }
-  .dot { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.8); }
-  .task[data-state='done'] .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 6px rgba(255, 198, 221, 0.8); }
+  .dot { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1.5px solid rgb(var(--ink-rgb) / 0.8); }
+  .task[data-state='done'] .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 6px rgb(var(--rose-soft-rgb) / 0.8); }
   .task[data-state='done'] .name { opacity: 0.75; text-decoration: line-through; }
-  .task[data-state='late'] .dot { border-color: #F2E6A0; box-shadow: 0 0 6px rgba(242, 230, 160, 0.6); }
+  .task[data-state='late'] .dot { border-color: rgb(var(--lemon-rgb)); box-shadow: 0 0 6px rgb(var(--lemon-rgb) / 0.6); }
   .empty { opacity: 0.7; }
 }
 </style>

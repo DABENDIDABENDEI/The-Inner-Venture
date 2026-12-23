@@ -44,7 +44,7 @@ useEscape(open)
   .card {
     position: absolute; z-index: 5; left: 20px; right: 20px; top: max(var(--safe-top), min(250px, 100% - var(--safe-bottom) - 370px)); max-height: calc(100% - var(--safe-top) - var(--safe-bottom)); padding: 16px 18px 18px; border-radius: 28px;
     border: 1px solid var(--glass-border); background: var(--glass-solid); box-shadow: var(--glass-shadow);
-    backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%);
+    backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
     display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
   .details { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; overflow-y: auto; width: 100%; }
@@ -52,15 +52,16 @@ useEscape(open)
   .top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
   .ttl { font-size: 14px; font-weight: var(--weight-regular); letter-spacing: 1px; }
   .pair { display: flex; align-items: center; gap: 14px; }
-  .ava { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(232, 241, 242, 0.7); box-shadow: 0 0 14px rgba(160, 185, 255, 0.7); }
+  .ava { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgb(var(--ink-rgb) / 0.7); box-shadow: 0 0 14px rgb(var(--halo-rgb) / 0.7); }
   .link { display: flex; align-items: center; gap: 4px; color: var(--accent); }
-  .link i { width: 18px; height: 1px; background: rgba(255, 198, 221, 0.6); }
+  .link i { width: 18px; height: 1px; background: rgb(var(--rose-soft-rgb) / 0.6); }
   .names { width: 220px; display: flex; justify-content: space-between; font-size: 11.5px; opacity: 0.85; }
-  .clock { height: 30px; padding: 0 22px; border-radius: 15px; background: rgba(6, 10, 32, 0.6); border: 1px solid rgba(200, 215, 255, 0.35); font-size: 15px; line-height: 30px; letter-spacing: 2px; color: #E8F1F2; }
+  .clock { height: 30px; padding: 0 22px; border-radius: 15px; background: rgb(var(--well-rgb) / 0.6); border: 1px solid rgb(var(--line-rgb) / 0.35); font-size: 15px; line-height: 30px; letter-spacing: 2px; color: var(--text); }
   .sum { font-size: 11.5px; opacity: 0.8; }
   .chat {
     height: 40px; padding: 0 18px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-size: 13px; text-decoration: none;
     background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); font-weight: var(--weight-regular);
   }
+  @container phone (min-width: 700px) { .card { left: 50%; right: auto; width: 420px; translate: -50% 0; } }
 }
 </style>

@@ -13,7 +13,7 @@ withDefaults(defineProps<{ icon: string; size?: number }>(), { size: 52 })
 @layer features {
   .tile {
     width: var(--s); height: var(--s); flex: none; display: flex; align-items: center; justify-content: center;
-    border-radius: calc(var(--s) * 0.3); border: 1px solid var(--glass-border); background: var(--icon-bg); box-shadow: var(--icon-shadow);
+    border-radius: calc(var(--s) * 0.3); border: 1px solid var(--glass-border); background: var(--icon-bg); box-shadow: var(--glass-shadow);
   }
 }
 </style>

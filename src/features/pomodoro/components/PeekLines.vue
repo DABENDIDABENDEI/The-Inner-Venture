@@ -26,6 +26,7 @@ const { t } = useI18n()
     -webkit-mask-image: linear-gradient(transparent, #000 28px); mask-image: linear-gradient(transparent, #000 28px); }
   .line { display: flex; align-items: center; gap: 8px; }
   .bubble { max-width: 230px; padding: 7px 14px; border-radius: 16px 16px 16px 4px; border: 1px solid var(--bubble-border); background: var(--bubble-bg); box-shadow: var(--bubble-glow); font-size: 13px; line-height: 1.5; }
+  @container phone (min-width: 1000px) { .bubble { max-width: 340px; } }
   .time { font-size: 10.5px; opacity: 0.65; }
 }
 </style>

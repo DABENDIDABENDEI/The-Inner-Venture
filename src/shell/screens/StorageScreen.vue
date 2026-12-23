@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
-import { clearAllSettings, settingSizes } from '@/core/storage'
+import { clearContent, clearAllSettings, settingSizes } from '@/core/storage'
 import { AppScreen, ModalDialog, showToast } from '@/ui'
 import SettingsGroup from '../components/SettingsGroup.vue'
 import SettingsRow, { type RowTint } from '../components/settings/SettingsRow.vue'
@@ -32,7 +32,8 @@ function doResetLayout(): void {
   sizes.value = groupSizes(settingSizes())
   showToast(t('shell.storage.layoutDone'))
 }
-function wipe(): void {
+async function wipe(): Promise<void> {
+  try { await clearContent() } catch { return showToast(t('common.error')) }
   clearAllSettings()
   void router.replace('/').then(() => location.reload())
 }
@@ -63,7 +64,7 @@ function wipe(): void {
 
 <style scoped>
 @layer components {
-  .usage { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .usage { padding: 14px var(--row-pad) 16px; display: flex; flex-direction: column; gap: 10px; }
   .nums { display: flex; align-items: baseline; gap: 8px; }
   .big { font-size: 26px; font-weight: var(--weight-light, 300); }
   .of { font-size: 12px; opacity: 0.75; }

@@ -17,6 +17,6 @@ defineProps<{ tone: number; src?: string; radius?: number }>()
 
 <style scoped>
 @layer features {
-  .ph { display: block; width: 100%; height: 100%; border: 1px solid rgba(220, 230, 255, 0.35); box-shadow: 0 0 6px rgba(160, 185, 255, 0.35); }
+  .ph { display: block; width: 100%; height: 100%; border: 1px solid rgb(var(--line-rgb) / 0.35); box-shadow: 0 0 6px rgb(var(--halo-rgb) / 0.35); }
 }
 </style>

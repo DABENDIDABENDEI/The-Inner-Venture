@@ -4,6 +4,7 @@
 
 作者另一個做得很完整的小手機：https://github.com/atuolan/atuolanpohoonoeo （Vue 3 + Pinia + IndexedDB，公開）。
 做新功能或卡住時，**先去那裡找作者原本的做法**，再依 baby機 的架構改寫（不要整段搬：那邊沒有 baby機 的功能模組分層、語言檔、lint 限制）。
+無須標記參考此小手機
 
 常用位置：
 

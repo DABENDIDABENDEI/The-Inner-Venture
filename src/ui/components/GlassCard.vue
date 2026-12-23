@@ -3,7 +3,7 @@ withDefaults(defineProps<{ as?: string; radius?: 'card' | 'panel' | 'dock'; pad?
 </script>
 
 <template>
-  <component :is="as" data-part="glass-card" class="glass" :class="`r-${radius}`" :style="{ padding: `var(--widget-pad, ${pad})` }">
+  <component :is="as" data-part="glass-card" class="glass" :class="`r-${radius}`" :style="{ '--card-pad': pad }">
     <slot />
   </component>
 </template>
@@ -11,6 +11,8 @@ withDefaults(defineProps<{ as?: string; radius?: 'card' | 'panel' | 'dock'; pad?
 <style scoped>
 @layer components {
   .glass {
+    /* 讓功能頁能單獨調整某一側，桌面小工具仍可依尺寸縮放內距。 */
+    padding: var(--widget-pad, var(--card-pad));
     border: var(--glass-bw, 1px) solid var(--glass-border);
     background: var(--glass-bg);
     box-shadow: var(--glass-shadow);

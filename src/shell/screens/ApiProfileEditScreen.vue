@@ -14,6 +14,7 @@ import ParamFields from '../components/settings/api/ParamFields.vue'
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const backTo = window.history.state?.back === '/settings' ? '/settings' : '/settings/api'
 const profile = computed(() => getProfile(String(route.params.id)))
 const inUse = computed(() => !!profile.value && activeProfile.value?.id === profile.value.id)
 const testing = ref(false)
@@ -51,7 +52,7 @@ function remove(): void {
 </script>
 
 <template>
-  <AppScreen screen="settings-api-edit" :title="profile?.name || t('shell.api.untitled')" back-to="/settings/api">
+  <AppScreen screen="settings-api-edit" :title="profile?.name || t('shell.api.untitled')" :back-to="backTo">
     <EmptyState v-if="!profile" :text="t('shell.api.missing')" />
     <template v-else>
       <SettingsGroup :title="t('shell.api.connection')">
@@ -85,9 +86,9 @@ function remove(): void {
 
 <style scoped>
 @layer components {
-  .test { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .test { padding: 0 var(--row-pad) 14px; display: flex; flex-direction: column; gap: 8px; }
   .res { margin: 0 8px; font-size: 11.5px; line-height: 1.5; word-break: break-word; }
-  .res[data-state='ok'] { color: #9EE2C0; }
-  .res[data-state='error'] { color: #FFB4C6; }
+  .res[data-state='ok'] { color: var(--ok); }
+  .res[data-state='error'] { color: var(--danger); }
 }
 </style>

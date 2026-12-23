@@ -69,9 +69,16 @@ async function remove(): Promise<void> {
   .cols { display: flex; gap: 12px; padding-bottom: 20px; }
   .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .card { display: flex; flex-direction: column; gap: 4px; text-align: left; color: inherit; }
-  .pic { display: block; }
+  /* 瀏覽器的按鈕不會自動把內容撐滿，寬度要自己給。 */
+  .pic { display: block; width: 100%; }
   .cap { margin-top: 4px; font-size: 13px; font-weight: var(--weight-regular); }
   .meta { font-size: 11px; opacity: 0.7; }
   .big { height: 300px; margin-bottom: 8px; }
+  /* 電腦：照片排成四欄。 */
+  @container phone (min-width: 1000px) {
+    .cols { display: block; columns: 4; column-gap: 16px; }
+    .col { display: contents; }
+    .card { width: 100%; margin-bottom: 18px; break-inside: avoid; }
+  }
 }
 </style>

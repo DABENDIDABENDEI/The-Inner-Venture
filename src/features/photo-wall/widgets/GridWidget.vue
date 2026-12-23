@@ -31,6 +31,7 @@ const { data } = useRepoQuery('photo-wall', (r: PhotoRepo) => r.list())
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: 1; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .grid.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cell { min-height: 0; }
+  .cell :deep(.ph) { box-shadow: none; }
   .foot { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 2px; font-size: 11px; letter-spacing: 1px; }
 }
 </style>

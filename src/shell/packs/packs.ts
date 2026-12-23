@@ -1,0 +1,39 @@
+// 首頁套組：一套圖示＋組件樣子＋配色。玻璃是原本的樣子；其他套組的圖放在 art/<套組>/，樣式在同名的 css。
+// 圖檔名稱：App 用功能 id（外殼的 App 用 settings、beautify），其他名字是可以自由換上去的小圖。
+import { ICON_NAMES, type IconName } from '@/ui'
+
+export type PackId = 'glass' | 'cookie' | 'blob' | 'ink'
+export const PACKS: PackId[] = ['glass', 'cookie', 'blob', 'ink']
+export const isPack = (v: unknown): v is PackId => PACKS.includes(v as PackId)
+
+/** 套組套到哪裡：all 整個小手機、home 只有桌面、icons 只換圖示。 */
+export type PackScope = 'all' | 'home' | 'icons'
+export const PACK_SCOPES: PackScope[] = ['all', 'home', 'icons']
+export const isScope = (v: unknown): v is PackScope => PACK_SCOPES.includes(v as PackScope)
+
+const files = import.meta.glob<string>('./art/*/*.svg', { eager: true, query: '?url', import: 'default' })
+const urls = new Map(Object.entries(files).map(([path, url]) => [path.slice('./art/'.length, -'.svg'.length), url]))
+
+/** 圖示選擇：'cookie/cat' 是套組的圖，'line/heart' 是線條圖示。 */
+export type ArtId = string
+
+/** 只有圖示、不是一整套的圖庫。 */
+export const ART_SETS = ['cookie', 'blob', 'ink', 'animals'] as const
+const MASCOTS: Partial<Record<PackId, ArtId>> = { cookie: 'cookie/biscuit', blob: 'blob-decor/mascot', ink: 'ink-decor/mascot' }
+
+export const artUrl = (id: ArtId): string => urls.get(id) ?? ''
+/** 這張圖是哪一組的（'ink/cat'、'ink-decor/peek' 都是 ink）；給套組的樣式認圖用，例如夜間反白。 */
+const sets = new Map([...urls].map(([id, url]) => [url, id.split(/[-/]/)[0]]))
+export const artSet = (url: string): string | undefined => sets.get(url)
+export const packArts = (pack: string): ArtId[] => [...urls.keys()].filter((k) => k.startsWith(`${pack}/`)).sort()
+/** 時鐘旁邊的小插圖。 */
+export const mascotOf = (pack: PackId): string => artUrl(MASCOTS[pack] ?? '')
+export function lineIcon(id: ArtId): IconName | '' {
+  const name = id.startsWith('line/') ? id.slice(5) : ''
+  return ICON_NAMES.includes(name as IconName) ? (name as IconName) : ''
+}
+
+/** 桌面鍵（app:chat、shell:settings）在某一套裡的圖；那一套沒有畫就回空字串，改用線條圖示。 */
+export function artOf(pack: PackId, key: string): string {
+  return artUrl(`${pack}/${key.slice(key.indexOf(':') + 1)}`)
+}

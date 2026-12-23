@@ -19,19 +19,24 @@ const { t } = useI18n()
         <span class="meta">{{ t('music.library.count', { n: item.count }) }} · {{ item.note }}</span>
       </span>
     </RouterLink>
-    <IconBtn icon="more" :label="t('music.moreOf', { name: item.name })" class="narrow" @click="$emit('more')" />
+    <IconBtn icon="more" :label="t('music.moreOf', { name: item.name })" @click="$emit('more')" />
   </div>
 </template>
 
 <style scoped>
 @layer features {
-  .row { height: 56px; display: flex; align-items: center; border-radius: 16px; border: 1px solid transparent; }
+  .row { height: 64px; padding-inline-end: calc(var(--card-inset) - 10px); display: flex; align-items: center; border-radius: 16px; border: 1px solid transparent; }
   .row[data-state='active'] { border-color: var(--row-border); background: var(--row-bg); box-shadow: 0 0 10px var(--hairline); }
-  .main { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; padding-left: 12px; color: inherit; text-decoration: none; }
-  .no { width: 20px; font-size: 12px; opacity: 0.6; }
-  .txt { min-width: 0; display: flex; flex-direction: column; }
-  .name { font-size: 14px; font-weight: var(--weight-regular); }
-  .meta { font-size: 11px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .narrow { width: 32px; }
+  .main { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; padding-inline-start: var(--card-inset); color: inherit; text-decoration: none; }
+  @media (hover: hover) {
+    .row:has(.main:hover) { border-color: var(--text-soft); }
+  }
+  .no { flex: none; width: 20px; font-size: 12px; opacity: 0.6; }
+  .txt { gap: 3px; min-width: 0; display: flex; flex-direction: column; }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: var(--weight-regular); }
+  .meta { font-size: 12px; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @container phone (max-width: 359px) {
+    .main { gap: 8px; }
+  }
 }
 </style>

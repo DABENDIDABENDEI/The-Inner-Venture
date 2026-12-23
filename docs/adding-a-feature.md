@@ -50,8 +50,9 @@ export default defineFeature({
   - `size` 是預設尺寸；`sizes` 列出另外還能拉成的尺寸（編輯模式拖組件右下角）。`2x2` 是半排方塊，其他是整排；1／2／4 是列數。
   - 組件會收到 `size` prop，要自己排好每一種尺寸（通常在根元素加 `:data-size="size"`，再用 CSS 分開寫）。方塊和整排 2 列的高度用 `var(--square-height, 168px)`。
 - `requires`：依賴的功能 id。
+- `alwaysOn`：固定開著、不能關，只有應用商城用。
 - `settings`：功能自己的設定頁。
-- `links`：和其他功能的連動（使用者可以在設定裡開關）。
+- `links`：和其他功能的連動（使用者可以在應用商城的應用詳情裡開關）。
 - `tools`：給 AI 用的工具。
 - `chat`：對話的「＋」選單、卡片、提示詞片段、回覆標籤。
 - `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
@@ -116,3 +117,10 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 3. `npm run i18n:tw`，檢查繁體用詞。
 4. `npm run lint`、`npm test` 都要過才能 commit。
 5. 在 [features.md](features.md) 補上這個功能。
+
+## 編輯表單與捲軸
+
+- 長文字用 `TextField` 的 `multiline`，右上角自動有「展開編輯」。一定要自己寫 `textarea` 時，旁邊放一個 `ExpandEditor`（程式碼加 `code`；會立刻套用的內容加 `lazy`，關掉才交回去）。
+- 在 `BottomSheet` 裡編輯東西時，用 `useDraft(() => form)`：填好初始值後呼叫 `mark()`，再把 `:dirty` 和 `@save` 傳給抽屜。使用者用任何方式關抽屜都會先問要不要保存；存好後由功能自己把 `open` 設成 `false`。
+- 整頁的編輯畫面用 `useLeaveGuard(() => dirty.value)` 配 `UnsavedDialog`，返回時會先問；存好或刪掉後先 `mark()` 再換頁。用 `node scripts/leave-check.mjs http://localhost:5173/` 檢查。
+- 捲軸統一寫在 `src/core/theme/base.css`。功能裡只能用 `scrollbar-width: none` 藏起來，不要另外設粗細和顏色。

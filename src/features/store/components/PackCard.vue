@@ -26,7 +26,7 @@ const { t } = useI18n()
   .pack { overflow: hidden; display: flex; flex-direction: column; }
   .preview { height: 92px; position: relative; opacity: 0.85; }
   .dots { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 5px; }
-  .dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.85); }
+  .dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgb(var(--ink-rgb) / 0.85); }
   .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
   .name { font-size: 18px; letter-spacing: 2px; }
   .line { font-size: 11.5px; opacity: 0.8; line-height: 1.5; }

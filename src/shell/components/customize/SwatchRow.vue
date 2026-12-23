@@ -23,7 +23,7 @@ const { t } = useI18n()
   .sw { display: flex; align-items: center; gap: 10px; }
   .lbl { width: 64px; flex: none; font-size: 11.5px; }
   .dots { display: flex; gap: 12px; }
-  .dot { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.45); box-shadow: 0 0 6px rgba(160, 185, 255, 0.35); }
+  .dot { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgb(var(--ink-rgb) / 0.45); box-shadow: 0 0 6px rgb(var(--halo-rgb) / 0.35); }
   .dot[data-state='on'] { box-shadow: 0 0 0 2px var(--glass-solid), 0 0 0 3.5px var(--text), 0 0 12px var(--c); }
 }
 </style>

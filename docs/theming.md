@@ -4,7 +4,7 @@ baby機 有兩套內建主題：**薄暮**（白天，亮色）和**水底**（�
 
 使用者可以在兩個地方改外觀：
 
-1. **主畫面編輯模式**：長按主畫面 1 秒，圖示開始晃動。點一個圖示或組件可以單獨改顏色、圓角、邊框、陰影、圖示、CSS；也可以「套用到全部」。組件的尺寸是拖右下角的把手改，不在這裡。
+1. **主畫面編輯模式**：長按主畫面 1 秒，或在電腦按右鍵，圖示會顯示移除按鈕。點一個圖示或組件可以單獨改顏色、圓角、邊框、陰影、圖示、CSS；也可以「套用到全部」。組件的尺寸是拖右下角的把手改，不在這裡。
    - 頁面太矮時組件會一起縮小：`WidgetSlot` 的 `.body` 用 `zoom: var(--widget-zoom)`，`HomeScreen.vue` 的 container query 依頁面高度設定這個值。
 2. **桌面上的「美化」App**（`/beautify`，和「設置」是兩個不同的 App）：
    - 主題：薄暮／水底／跟隨系統，也在這裡切換。
@@ -41,10 +41,31 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--row-bg`、`--row-border`、`--hairline` | 列表 |
 | `--icon-bg`、`--icon-shadow`、`--radius-icon` | 主畫面圖示 |
 | `--wallpaper`、`--wallpaper-beam` | 背景 |
+| `--ink-rgb`、`--line-rgb`、`--halo-rgb`、`--well-rgb`、`--shadow-rgb` | 共用色號：墨色（字和細線）、邊線、光暈、凹下去的底、陰影 |
+| `--rose-rgb`、`--rose-soft-rgb`、`--lemon-rgb`、`--mint-rgb`、`--lilac-rgb` | 共用色號：日曆標記、提示等小面積的顏色 |
+| `--ok`、`--danger`、`--control`、`--field-border`、`--unread-bg` | 成功、錯誤、滑桿、輸入框邊、未讀底色 |
+| `--code-bg`、`--code-text`、`--his-*`、`--blocked-*` | 寫 CSS 的框、他的手機、短信已拉黑的場景 |
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |
 | `--ui-zoom` | 介面大小。設定裡選「小／中／大」時 `<html data-size>` 會是 `small`／`medium`／`large`，整個畫面（含彈窗、鎖屏）依這個比例縮放 |
 
-元件裡不要寫死顏色，一律用變數。這樣使用者改一個變數就能換整套顏色：
+主畫面預設的「玻璃」套組是平面底色加發光外框：`[data-look='glass']` 會把 `--glass-*`、`--icon-*` 換成 `--row-bg` 底色，只留外框的光，裡面不發光。要改主畫面的卡片，請寫在 `[data-screen='home']` 上，寫在 `:root` 只會影響其他地方。面板裡的主畫面預覽加 `:data-look="deskPack"` 就會套同一組值。
+
+共用色號只寫 R G B 三個數字，要半透明就在用的地方加：`rgb(var(--ink-rgb) / 0.2)`。改一個色號，所有深淺會一起變。
+
+### 套組
+
+「美化 → 主題 → 套組」一次換掉圖示、組件、時鐘、底色和 App 裡面的顏色。「套用到」可以選整個小手機、只換桌面、只換圖示（`home.packScope`）。程式在 `src/shell/packs/`，元件用 `usePack()`：`homePack` 是圖示、`deskPack` 是桌面、`appPack` 是 App 裡面。
+
+加一套要做：
+
+1. `art/<套組>/` 放 SVG，檔名是功能 id（外殼的 App 是 `settings`、`beautify`）；沒畫到的 App 會用線條圖示。其他檔名就是可以自由換上去的小圖。
+2. 複製 `cookie.css` 改成 `<套組>.css`，並在 `setup.ts` 引入。最上面兩段是白天和夜間的整套變數，同時管桌面（`[data-look='<套組>']`）和 App 裡面（`[data-look='<套組>'] [data-screen][data-feature]`），把每個值換掉就好。下面的 `[data-pack='<套組>'][data-feature='…']` 是每種組件自己的顏色。
+3. 設定頁會自動跟著變（`app.css` 把這些變數對應過去），不用另外寫。
+4. `packs.ts` 的 `PACKS`、`ART_SETS` 加上名字，語言檔 `shell.packs` 補名稱；組件外的小裝飾寫在 `PackDecor.vue`。
+
+選了哪一套存在 `home.pack`；每個項目自己的名字、圖示和組件風格存在 `home.styles`（`name`、`art`、`pack`）。圖都要是自己畫的或授權允許的。
+
+元件裡不要寫死顏色，一律用變數；`tests/theming.test.ts` 會擋。真的需要新顏色，就在 `tokens-shape.css` 加一個變數（設定頁的加在 `src/shell/components/settings/tokens.css`）。這樣使用者改一個變數就能換整套顏色：
 
 ```css
 :root[data-theme='dark'] { --accent: #B8F0FF; }

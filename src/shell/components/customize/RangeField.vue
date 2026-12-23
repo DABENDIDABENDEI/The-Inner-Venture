@@ -16,6 +16,6 @@ defineProps<{ label: string; min: number; max: number; step?: number; unit?: str
   .rf { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; }
   .top { display: flex; justify-content: space-between; }
   .val { opacity: 0.8; }
-  input { width: 100%; height: 20px; accent-color: #C8D7FF; }
+  input { width: 100%; height: 20px; }
 }
 </style>

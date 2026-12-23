@@ -62,15 +62,15 @@ async function paste(): Promise<void> {
 
 <style scoped>
 @layer components {
-  .fields { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+  .fields { display: flex; flex-direction: column; gap: 12px; padding: 14px var(--row-pad); }
   .pick { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--glass-border); background: var(--ghost-bg); color: inherit; }
   .lbl { flex: 1; text-align: left; font-size: 13px; opacity: 0.85; }
   .val { font-size: 14px; }
   .ep, .key { position: relative; }
   .link { position: absolute; top: -2px; right: 4px; display: flex; align-items: center; gap: 4px; font-size: 12px; color: inherit; opacity: 0.85; }
   .hint { margin: -6px 8px 0; font-size: 11px; opacity: 0.75; }
-  .hint[data-state='ok'] { color: #9EE2C0; opacity: 1; }
-  .hint[data-state='error'] { color: #FFB4C6; opacity: 1; }
+  .hint[data-state='ok'] { color: var(--ok); opacity: 1; }
+  .hint[data-state='error'] { color: var(--danger); opacity: 1; }
   .key :deep(input) { padding-right: 46px; }
   .eye { position: absolute; right: 6px; bottom: 4px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: inherit; opacity: 0.8; }
 }

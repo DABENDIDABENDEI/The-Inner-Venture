@@ -1,0 +1,47 @@
+/* 設定頁的顏色變數。套組的設定頁顏色在 src/shell/packs/app.css。 */
+@layer components {
+  /* 只替設定頁的控制項和卡片定色，沿用外殼的桌布。 */
+  :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) {
+    --settings-surface: rgb(250 250 255 / 95%);
+    --settings-border: rgb(255 255 255 / 78%);
+    --settings-text: #2e3053;
+    --settings-muted: #60627c;
+    --settings-primary: #6956b1;
+    --settings-shadow: 0 6px 22px rgb(27 24 83 / 10%);
+    --settings-ok: #13764f;
+    --settings-danger: #ae3153;
+    --settings-tint: #eeeaff;
+    --row-pad: clamp(14px, 3vw, 24px);
+    --hairline: #56558624;
+    --pill-bg: #6d5ab8;
+    --pill-text: #fff;
+    --pill-glow: none;
+    --ghost-bg: #6564b012;
+    --glass-border: #746ca340;
+    --ghost-border: var(--glass-border);
+    --text-faint: var(--settings-muted);
+    --accent: var(--settings-primary);
+    --settings-switch: #999cb7;
+    --settings-switch-on: #7964c9;
+    --settings-knob: #fff;
+    --banner-ink: #fff;
+    --banner-shade: #37367e;
+    --banner-veil: linear-gradient(90deg, #38367da8, #43397f66 41%, transparent 62%);
+    --wash-prompts: #d3aff74d;
+    --wash-worldbook: #90c9ff55;
+  }
+  [data-theme='dark'] :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) {
+    --settings-surface: rgb(31 38 74 / 94%);
+    --settings-border: #bfbaf740;
+    --settings-text: #f0eeff;
+    --settings-muted: #c3c4e1;
+    --settings-primary: #c6b5ff;
+    --settings-danger: #ffb4c6;
+    --settings-ok: #9ee2c0;
+    --pill-bg: #c6b5ff;
+    --pill-text: #272048;
+    --hairline: #bec6ef29;
+    --glass-border: #c4bffc50;
+    --ghost-bg: #a2b6fe1c;
+  }
+}

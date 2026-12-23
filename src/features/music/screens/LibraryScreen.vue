@@ -59,20 +59,19 @@ const soon = (): void => showToast(t('music.soon'))
 @layer features {
   .col { height: 100%; display: flex; flex-direction: column; }
   .panel {
-    flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 10px 10px 92px;
+    flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 14px;
     border: 1px solid var(--glass-border); border-radius: 0 26px 26px 26px; background: var(--panel-bg);
-    box-shadow: 0 0 10px var(--hairline); display: flex; flex-direction: column; gap: 0;
+    box-shadow: 0 0 10px var(--hairline); display: flex; flex-direction: column; gap: 6px;
   }
-  .panel::-webkit-scrollbar { display: none; }
+  .panel > [data-part="list-row"] { flex: none; }
   .new {
     margin-top: 6px; height: 32px; flex: none; border: 1px dashed var(--ghost-border); border-radius: 16px;
     display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: inherit; opacity: 0.85;
   }
-  .mini { position: absolute; left: 20px; right: 20px; bottom: calc(16px + var(--safe-bottom)); z-index: 3; }
-  @container phone (max-height: 560px) {
+  .mini { margin-top: var(--space-3); }
+  @container phone (max-height: 680px) {
     .col { overflow-y: auto; overscroll-behavior: contain; }
     .panel { overflow: visible; flex: none; }
-    .mini { position: relative; inset: auto; margin-top: 4px; }
   }
 }
 </style>

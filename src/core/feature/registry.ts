@@ -23,7 +23,8 @@ export function getFeature(id: string): FeatureManifest | undefined {
 }
 
 export function isEnabled(id: string): boolean {
-  return !!getFeature(id) && enabledState[id] !== false
+  const feature = getFeature(id)
+  return !!feature && (!!feature.alwaysOn || enabledState[id] !== false)
 }
 
 /** 依賴沒開時回傳缺少的功能 id；空陣列代表可以用。 */
@@ -36,6 +37,7 @@ export function isUsable(id: string): boolean {
 }
 
 export function setEnabled(id: string, on: boolean): void {
+  if (getFeature(id)?.alwaysOn) return
   enabledState[id] = on
   writeSetting('features.enabled', { ...enabledState })
 }

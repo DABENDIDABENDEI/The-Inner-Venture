@@ -38,7 +38,7 @@ const k = (n: number): string => (n >= 1000 ? `${Math.round(n / 1024)}K` : Strin
 
 <style scoped>
 @layer components {
-  .params { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; }
+  .params { display: flex; flex-direction: column; gap: 12px; padding: 14px var(--row-pad); }
   .p { display: flex; align-items: center; gap: 14px; }
   .p > :first-child { flex: 1; min-width: 0; }
   .p[data-state='off'] > :first-child { opacity: 0.45; }

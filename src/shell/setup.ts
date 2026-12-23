@@ -1,9 +1,14 @@
 // 外殼啟動：載入語言、主題、功能註冊表。
+import './packs/cookie.css'
+import './packs/blob.css'
+import './packs/ink.css'
+import './packs/app.css'
 import { registerMessages, restoreLocale } from '@/core/i18n'
 import { restoreTheme } from '@/core/theme'
 import { installFeatures } from '@/core/feature'
 import { platform } from '@/core/platform'
 import { FEATURES } from '@/features/registry'
+import { upgradeWide } from './layout/layoutStore'
 import { mountUserCss } from './customize/userCss'
 import zhCN from './locales/zh-CN.json'
 import zhTW from './locales/zh-TW.json'
@@ -15,5 +20,6 @@ export async function setupShell(): Promise<void> {
   restoreTheme()
   mountUserCss()
   await installFeatures(FEATURES)
+  upgradeWide()
   void platform.requestPersistentStorage()
 }

@@ -52,5 +52,13 @@ const seeds = computed(() => {
 @layer features {
   .ends { display: flex; gap: 8px; }
   .col { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; }
+  /* 電腦：左邊是兩個人和他說的話，右邊是計時和控制。 */
+  @container phone (min-width: 1000px) {
+    .col { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 40px; }
+    .col > :deep(.bar) { grid-area: 1 / 1; }
+    .col > :deep(.peek) { grid-area: 2 / 1 / 4 / 2; }
+    .col > :deep(.wrap) { grid-area: 1 / 2 / 3 / 3; max-height: 420px; --d: min(400px, 92cqw, 92cqh); }
+    .col > :deep(.dock) { grid-area: 3 / 2; margin-top: 26px; }
+  }
 }
 </style>

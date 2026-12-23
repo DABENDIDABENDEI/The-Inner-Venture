@@ -57,6 +57,8 @@ export interface FeatureManifest {
   icon: string
   locales?: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>>
   requires?: string[]
+  /** 固定開著、不能關。給管理其他功能的應用商城用，關掉就沒有地方再打開了。 */
+  alwaysOn?: boolean
   screens?: Record<string, LazyComponent>
   homeIcon?: { screen: string }
   widgets?: WidgetDef[]

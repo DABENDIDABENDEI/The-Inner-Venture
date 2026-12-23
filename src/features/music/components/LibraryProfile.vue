@@ -25,7 +25,7 @@ const { t } = useI18n()
   .pf { position: relative; overflow: hidden; height: 92px; flex: none; display: flex; align-items: flex-end; }
   .clock {
     position: absolute; left: -4px; top: -14px; font-size: 72px; font-weight: var(--weight-thin); line-height: 1; letter-spacing: -2px;
-    color: rgba(200, 215, 255, 0.32); filter: blur(3px); transform: skewX(-6deg); text-shadow: none; pointer-events: none;
+    color: var(--digits); filter: blur(3px); transform: skewX(-6deg); text-shadow: none; pointer-events: none;
   }
   .motto { position: absolute; left: 16px; top: 12px; font-size: 13px; letter-spacing: 2px; color: var(--text-faint); }
   .disc { position: absolute; right: 14px; top: 14px; }

@@ -40,12 +40,13 @@ const C = 2 * Math.PI * 45
 <style scoped>
 @layer features {
   .w { display: flex; align-items: center; gap: 18px; }
-  .ring { position: relative; width: 124px; height: 124px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring { position: relative; width: 124px; height: 124px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: var(--ring-fill, none); color: var(--ring-text, inherit); }
+  .ring::before { content: ''; position: absolute; z-index: 1; top: -13%; left: 50%; width: 46%; aspect-ratio: 5 / 3; translate: -50% 0; background: var(--ring-top, none) center / contain no-repeat; }
   .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
   .track { stroke: var(--track); stroke-width: 1.2; }
-  .glow { stroke: #FFFFFF; stroke-width: 3; opacity: 0.5; filter: blur(2px); }
-  .arc { stroke: #FFFFFF; stroke-width: 1.2; }
-  .time { position: relative; font-size: 28px; font-weight: var(--weight-thin); line-height: 1.1; text-shadow: 0 0 14px rgba(255, 255, 255, 0.6); }
+  .glow { stroke: var(--ring-line, rgb(var(--ink-rgb))); stroke-width: 3; opacity: 0.5; filter: blur(2px); }
+  .arc { stroke: var(--ring-line, rgb(var(--ink-rgb))); stroke-width: 1.2; }
+  .time { position: relative; font-size: 28px; font-weight: var(--weight-thin); line-height: 1.1; text-shadow: var(--text-glow-soft); }
   .unit { position: relative; font-size: 13px; opacity: 0.85; }
   .side { flex: 1; min-width: 0; }
   .title { font-size: 16px; letter-spacing: 2px; }
@@ -55,15 +56,16 @@ const C = 2 * Math.PI * 45
   .pill { background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); }
   .ghost { border: 1px solid var(--ghost-border); background: var(--ghost-bg); }
   .mini { display: none; }
-  .w[data-size='2x2'] { height: var(--square-height, 168px); flex-direction: column; justify-content: center; gap: 8px; }
-  .w[data-size='2x2'] .ring { width: auto; height: auto; flex: 1; min-height: 0; aspect-ratio: 1; }
+  /* 圓環取寬和高（扣掉按鈕）比較小的那個，卡片瘦高時才不會超出去。 */
+  .w[data-size='2x2'] { container-type: size; height: var(--square-height, 168px); flex-direction: column; justify-content: center; gap: 8px; }
+  .w[data-size='2x2'] .ring { width: min(100cqw, 100cqh - 42px); height: auto; aspect-ratio: 1; }
   .w[data-size='2x2'] .time { font-size: 22px; }
   .w[data-size='2x2'] .unit, .w[data-size='2x2'] .txt, .w[data-size='2x2'] .ghost { display: none; }
   .w[data-size='2x2'] .side { flex: none; width: 100%; }
   .w[data-size='2x2'] .btns { margin-top: 0; }
   .w[data-size='2x2'] .pill { height: 34px; }
   .w[data-size='4x1'] .ring, .w[data-size='4x1'] .ghost { display: none; }
-  .w[data-size='4x1'] .mini { display: block; font-size: 26px; font-weight: var(--weight-thin); text-shadow: 0 0 14px rgba(255, 255, 255, 0.6); }
+  .w[data-size='4x1'] .mini { display: block; font-size: 26px; font-weight: var(--weight-thin); text-shadow: var(--text-glow-soft); }
   .w[data-size='4x1'] { gap: 14px; }
   .w[data-size='4x1'] .side { display: flex; align-items: center; gap: 10px; }
   .w[data-size='4x1'] .txt { flex: 1; min-width: 0; }
@@ -82,6 +84,14 @@ const C = 2 * Math.PI * 45
     .w { gap: 6px; }
     .time { font-size: 19px; }
     .btns { flex-wrap: wrap; }
+  }
+  /* 電腦側邊欄：圓環小一點，按鈕才放得下。 */
+  @container side-column (max-width: 300px) {
+    .w { gap: 14px; }
+    .ring { width: 98px; height: 98px; }
+    .time { font-size: 23px; }
+    .title { font-size: 14px; letter-spacing: 1px; }
+    .pill, .ghost { height: 34px; font-size: 12px; }
   }
 }
 </style>

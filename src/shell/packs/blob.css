@@ -1,0 +1,163 @@
+/* 細線色塊：米白紙、低彩度色塊、細黑線和小葉子。 */
+@layer tokens {
+  [data-look='blob'],
+  [data-look='blob'] [data-screen][data-feature] {
+    --pack-paper: #FAF6F1;
+    --text: #3D3835;
+    --text-soft: #544D49;
+    --text-faint: #6E6661;
+    --text-shadow: none;
+    --text-glow: none;
+    --text-glow-soft: none;
+    --label-shadow: none;
+    --accent-glow: none;
+    --glass-bg: #EFE8DF;
+    --glass-border: transparent;
+    --glass-shadow: none;
+    --glass-blur: none;
+    --icon-bg: #EFE8DF;
+    --icon-shadow: none;
+    --pill-bg: #3D3835;
+    --pill-text: #FAF6F1;
+    --pill-glow: none;
+    --track: rgb(61 56 53 / 26%);
+    --bubble-border: transparent;
+    --bubble-glow: none;
+    --play-glow: none;
+    --dot-glow: none;
+    --radius-card: 40px 34px 44px 32px;
+    --radius-panel: 34px 40px 32px 42px;
+    --radius-icon: 20px;
+    --radius-dock: 34px 38px 32px 40px;
+    --font-latin: 'Jost';
+    --font-serif: 'Cormorant Garamond', 'Songti SC', serif;
+    --font-ui: var(--font-latin), var(--font-cjk);
+    --weight-thin: 300;
+    --weight-light: 400;
+    /* 內頁用的顏色。 */
+    --glass-solid: #FBF8F4;
+    --panel-bg: #F3EDE5;
+    --row-bg: #EFE8DF;
+    --row-border: rgb(61 56 53 / 16%);
+    --stick-bg: #EDE3D8;
+    --round-btn-bg: #EFE8DF;
+    --scrim: rgb(50 45 42 / 36%);
+    --hairline: rgb(61 56 53 / 20%);
+    --ghost-border: rgb(61 56 53 / 38%);
+    --accent: #A9523D;
+    --accent-soft: #EFC2B4;
+    --danger: #A33A2C;
+    --ok: #4A6B4A;
+    --badge-bg: #B4604A;
+    --badge-text: #FFFDFA;
+    --badge-glow: none;
+    --bubble-bg: #EFE8DF;
+    --bubble-user-bg: #B9D0CE;
+    --bubble-user-text: #2B3B3A;
+    --switch-on: #7C9384;
+    --switch-dot: #FFFDFA;
+    --ink-rgb: 61 56 53;
+    --line-rgb: 61 56 53;
+    --halo-rgb: 250 246 241;
+    --well-rgb: 250 246 241;
+    --rose-rgb: 180 96 74;
+    --rose-soft-rgb: 190 112 92;
+    --lemon-rgb: 138 106 24;
+    --mint-rgb: 78 124 122;
+    --lilac-rgb: 128 98 142;
+    --pack-ink: #3D3835;
+    --pack-pill: #3D3835;
+    --pack-pill-text: #FAF6F1;
+    --ghost-bg: #FFFDFA;
+    --field-border: rgb(var(--ink-rgb) / 20%);
+    --unread-bg: #FBF8F4;
+    --ring-glow: rgb(var(--halo-rgb) / 35%);
+    --arc-from: #B9D0CE;
+    --arc-to: #B4604A;
+    --control: #7C9384;
+    --shadow-rgb: 50 45 42;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --space-cover: radial-gradient(circle at 20% 30%, #F2CDC2 0, transparent 50%), radial-gradient(circle at 78% 70%, #B9D0CE 0, transparent 55%);
+    --pack-soft: #6E6661;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-weight: 400;
+  }
+  [data-theme='dark'] [data-look='blob'],
+  [data-theme='dark'] [data-look='blob'] [data-screen][data-feature] {
+    --pack-paper: #2D302D;
+    --text: #F3ECE2;
+    --text-soft: #DDD5CA;
+    --text-faint: #BDB5AA;
+    --track: rgb(243 236 226 / 35%);
+    --glass-bg: #3D413C;
+    --art-plate: #F3ECE2;
+    /* 內頁用的顏色。 */
+    --glass-solid: #373B37;
+    --panel-bg: #373B37;
+    --row-bg: #3D413C;
+    --row-border: rgb(243 236 226 / 15%);
+    --stick-bg: #474C46;
+    --round-btn-bg: #474C46;
+    --scrim: rgb(16 18 16 / 58%);
+    --hairline: rgb(243 236 226 / 18%);
+    --ghost-border: rgb(243 236 226 / 38%);
+    --accent: #EBAF9C;
+    --accent-soft: rgb(224 154 132 / 28%);
+    --danger: #F0A897;
+    --ok: #B7D0B0;
+    --badge-bg: #E09A84;
+    --badge-text: #2B1F1B;
+    --badge-glow: none;
+    --bubble-bg: #3D413C;
+    --bubble-user-bg: #A9C4C1;
+    --bubble-user-text: #22302F;
+    --switch-on: #9DB3A3;
+    --switch-dot: #2D302D;
+    --ink-rgb: 243 236 226;
+    --line-rgb: 243 236 226;
+    --halo-rgb: 45 48 45;
+    --well-rgb: 45 48 45;
+    --rose-rgb: 224 154 132;
+    --rose-soft-rgb: 235 180 164;
+    --lemon-rgb: 235 205 125;
+    --mint-rgb: 160 196 193;
+    --lilac-rgb: 200 176 210;
+    --pack-ink: #F3ECE2;
+    --pack-pill: #F3ECE2;
+    --pack-pill-text: #2D302D;
+    --pill-bg: #F3ECE2;
+    --pill-text: #2D302D;
+    --ghost-bg: rgb(243 236 226 / 8%);
+    --unread-bg: #4A4F49;
+    --arc-from: #A9C4C1;
+    --arc-to: #E09A84;
+    --control: #9DB3A3;
+    --shadow-rgb: 14 16 14;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --icon-bg: #474C46;
+    --pack-soft: #BDB5AA;
+  }
+  [data-pack='blob'][data-feature] {
+    --pill-bg: #3D3835; --pill-text: #FAF6F1; --ghost-bg: transparent; --hairline: rgb(61 56 53 / 25%); --accent: #B4604A; --accent-soft: #EFC2B4; --bubble-bg: #FAF6F1; --glass-bg: #E3DED6; --text: #3D3835; --track: rgb(61 56 53 / 26%); --ghost-border: currentColor; --ring-line: #3D3835; color: var(--text);
+  }
+  [data-pack='blob'][data-feature='photo-wall'] { --glass-bg: #D3D7C5; }
+  [data-pack='blob'][data-feature='notes'] { --glass-bg: #F2CDC2; }
+  [data-pack='blob'][data-feature='calendar'] { --glass-bg: #EDE3D8; }
+  [data-pack='blob'][data-feature='sms'] { --glass-bg: #B9D0CE; }
+  [data-pack='blob'][data-feature='music'] { --glass-bg: #F2CDC2; }
+  [data-pack='blob'][data-feature='games'] { --glass-bg: #F3D98B; }
+  [data-pack='blob'][data-feature='pomodoro'] { --glass-bg: #D3D7C5; --ring-fill: #F3ECE2; }
+}
+@layer components {
+  /* 色塊外面套一圈沒對齊的細線。 */
+  [data-pack='blob'][data-feature]::after {
+    content: ''; position: absolute; z-index: 1; inset: -5px -4px -3px 3px; pointer-events: none;
+    border: 1px solid var(--pack-line, #3D3835); border-radius: 40px 34px 42px 30px / 34px 42px 34px 32px; opacity: 0.55;
+  }
+  [data-theme='dark'] [data-pack='blob'][data-feature] { --pack-line: #F3ECE2; }
+}

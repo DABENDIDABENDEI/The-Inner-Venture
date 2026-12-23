@@ -56,5 +56,20 @@ function goBack(): void {
   }
   @container phone (max-width: 359px) { .screen { padding-inline: 12px; } }
   .scroll::-webkit-scrollbar { display: none; }
+  .screen[data-feature] { font-weight: var(--weight-regular); }
+  .screen[data-feature] :deep(:is(a, button, input, textarea):focus-visible) {
+    outline: 2px solid var(--accent); outline-offset: -3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .screen[data-feature] .scroll { scrollbar-width: auto; }
+    .screen[data-feature] .scroll::-webkit-scrollbar { display: block; }
+    .screen[data-feature] :deep(:is(a:hover > [data-part='glass-card'], button[data-part='glass-card']:hover, a:hover > [data-part='list-row'])) {
+      border-color: var(--text);
+    }
+    .screen[data-feature] :deep(:is([data-part='button'], [data-part='switch'], [data-part='help-button'], [role='tab']):enabled:hover),
+    .screen[data-feature] :deep(a[data-part='button']:hover) {
+      outline: 2px solid var(--text-soft); outline-offset: -2px;
+    }
+  }
 }
 </style>

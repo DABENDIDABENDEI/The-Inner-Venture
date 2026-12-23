@@ -16,9 +16,8 @@ withDefaults(defineProps<{ variant?: 'pill' | 'ghost' | 'round'; size?: 'sm' | '
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     font-weight: var(--weight-regular); white-space: nowrap; border-radius: var(--radius-pill);
-    transition: transform 0.12s ease, opacity 0.12s ease;
   }
-  .btn:active { transform: scale(0.97); }
+  .btn:active { opacity: 0.78; }
   .btn:disabled { opacity: 0.5; pointer-events: none; }
   .block { width: 100%; }
   .sm { height: 34px; padding: 0 16px; font-size: 12px; }
@@ -31,7 +30,7 @@ withDefaults(defineProps<{ variant?: 'pill' | 'ghost' | 'round'; size?: 'sm' | '
     border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: 0 0 10px var(--hairline);
   }
   @media (hover: hover) {
-    .btn:hover { opacity: 0.9; }
+    .btn:not(:active):hover { opacity: 0.96; }
   }
 }
 </style>

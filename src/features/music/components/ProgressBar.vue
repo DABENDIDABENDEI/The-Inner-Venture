@@ -64,8 +64,8 @@ function onKey(e: KeyboardEvent): void {
   .track { position: relative; flex: 1; height: 32px; display: flex; align-items: center; cursor: pointer; touch-action: pan-y pinch-zoom; }
   .track::before { content: ""; position: absolute; inset: -6px 0; }
   .rail { width: 100%; height: 3px; border-radius: 2px; background: var(--track); }
-  .fill { transform-origin: left; transform: scaleX(var(--ratio)); height: 100%; border-radius: 2px; background: var(--text); box-shadow: 0 0 8px rgba(190, 205, 255, 0.8); }
-  .thumb { left: calc(var(--ratio) * 100%); position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 10px #BFD0FF; }
+  .fill { transform-origin: left; transform: scaleX(var(--ratio)); height: 100%; border-radius: 2px; background: var(--text); box-shadow: 0 0 8px rgb(var(--halo-rgb) / 0.8); }
+  .thumb { left: calc(var(--ratio) * 100%); position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--text); box-shadow: var(--play-glow, 0 0 10px rgb(var(--halo-rgb))); }
   .thin .rail { height: 1px; }
   .thin .fill { box-shadow: none; }
   .thin .thumb { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }

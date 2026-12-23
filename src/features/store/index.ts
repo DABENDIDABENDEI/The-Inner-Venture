@@ -4,6 +4,7 @@ export default defineFeature({
   id: 'store',
   name: 'store.name',
   icon: 'bag',
+  alwaysOn: true,
   locales: {
     'zh-CN': () => import('./locales/zh-CN.json'),
     'zh-TW': () => import('./locales/zh-TW.json'),

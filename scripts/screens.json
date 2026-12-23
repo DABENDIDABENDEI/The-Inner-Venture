@@ -33,10 +33,6 @@
     "hash": "/settings/storage"
   },
   {
-    "name": "features",
-    "hash": "/settings/features"
-  },
-  {
     "name": "gallery",
     "hash": "/dev/gallery"
   },
@@ -138,8 +134,16 @@
     "hash": "/app/worldbook/home"
   },
   {
+    "name": "worldbook-edit",
+    "hash": "/app/worldbook/edit?id=b1"
+  },
+  {
     "name": "worldbook-book",
     "hash": "/app/worldbook/book?id=b1"
+  },
+  {
+    "name": "prompts-preview",
+    "hash": "/app/prompts/preview"
   },
   {
     "name": "prompts",

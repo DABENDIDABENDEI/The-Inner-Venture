@@ -1,0 +1,165 @@
+/* 手寫線稿：白紙、一筆畫的黑線、連筆手寫的英文，只點一點淡黃。夜間是黑紙白線。 */
+/* 手寫字的小寫很矮，放大一些才和旁邊的中文一樣高。 */
+@font-face {
+  font-family: 'Sacramento Ink'; font-display: swap; size-adjust: 128%;
+  src: url('@fontsource/sacramento/files/sacramento-latin-400-normal.woff2') format('woff2');
+}
+@layer tokens {
+  [data-look='ink'],
+  [data-look='ink'] [data-screen][data-feature] {
+    --pack-paper: #FDFCF9;
+    --text: #25211F;
+    --text-soft: #45403D;
+    --text-faint: #69635F;
+    --text-shadow: none;
+    --text-glow: none;
+    --text-glow-soft: none;
+    --label-shadow: none;
+    --accent-glow: none;
+    --glass-bg: #FFFFFF;
+    --glass-border: rgb(37 33 31 / 62%);
+    --glass-shadow: none;
+    --glass-blur: none;
+    --icon-bg: #FFFFFF;
+    --icon-shadow: none;
+    --pill-bg: #25211F;
+    --pill-text: #FDFCF9;
+    --pill-glow: none;
+    --track: rgb(37 33 31 / 24%);
+    --bubble-border: rgb(37 33 31 / 62%);
+    --bubble-glow: none;
+    --play-glow: none;
+    --dot-glow: none;
+    --radius-card: 26px 30px 24px 32px / 30px 24px 32px 26px;
+    --radius-panel: 28px 24px 30px 26px / 24px 30px 26px 28px;
+    --radius-icon: 20px;
+    --radius-dock: 30px 36px 28px 38px / 36px 28px 38px 30px;
+    --font-latin: 'Jost';
+    --font-serif: 'Sacramento Ink', var(--font-cjk);
+    --font-ui: var(--font-latin), var(--font-cjk);
+    --weight-thin: 300;
+    --weight-light: 400;
+    /* 內頁用的顏色。 */
+    --glass-solid: #FFFFFF;
+    --panel-bg: #FFFFFF;
+    --row-bg: #FFFFFF;
+    --row-border: rgb(37 33 31 / 38%);
+    --stick-bg: #F6F3EC;
+    --round-btn-bg: #FFFFFF;
+    --scrim: rgb(37 33 31 / 34%);
+    --hairline: rgb(37 33 31 / 18%);
+    --ghost-border: rgb(37 33 31 / 50%);
+    --accent: #80620C;
+    --accent-soft: #FAEBAE;
+    --danger: #A8352A;
+    --ok: #3F6B4C;
+    --badge-bg: #F0CF55;
+    --badge-text: #25211F;
+    --badge-glow: none;
+    --bubble-bg: #FFFFFF;
+    --bubble-user-bg: #FAEBAE;
+    --bubble-user-text: #25211F;
+    --switch-on: #25211F;
+    --switch-dot: #F0CF55;
+    --ink-rgb: 37 33 31;
+    --line-rgb: 37 33 31;
+    --halo-rgb: 253 252 249;
+    --well-rgb: 253 252 249;
+    --rose-rgb: 196 108 92;
+    --rose-soft-rgb: 206 132 116;
+    --lemon-rgb: 128 98 12;
+    --mint-rgb: 84 128 124;
+    --lilac-rgb: 128 104 150;
+    --pack-ink: #25211F;
+    --pack-pill: #25211F;
+    --pack-pill-text: #FDFCF9;
+    --ghost-bg: #FFFFFF;
+    --field-border: rgb(var(--ink-rgb) / 20%);
+    --unread-bg: #FDF7DE;
+    --ring-glow: rgb(var(--halo-rgb) / 35%);
+    --arc-from: #F0CF55;
+    --arc-to: #25211F;
+    --control: #25211F;
+    --shadow-rgb: 37 33 31;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --space-cover: url('./art/ink-decor/swash.svg') 78% 60% / 220px no-repeat, linear-gradient(#FAEBAE, #FAEBAE);
+    --pack-soft: #69635F;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-weight: 400;
+  }
+  [data-theme='dark'] [data-look='ink'],
+  [data-theme='dark'] [data-look='ink'] [data-screen][data-feature] {
+    --pack-paper: #1E1D20;
+    --text: #F4F1EA;
+    --text-soft: #DDD9D0;
+    --text-faint: #B5B0A7;
+    --track: rgb(244 241 234 / 32%);
+    --glass-bg: #28272B;
+    --glass-border: rgb(244 241 234 / 55%);
+    --bubble-border: rgb(244 241 234 / 45%);
+    --space-cover: linear-gradient(#4A4327, #4A4327);
+    /* 別套的彩色圖墊一塊紙；線稿自己反白，不用墊（見最下面）。 */
+    --art-plate: #F4F1EA;
+    /* 內頁用的顏色。 */
+    --glass-solid: #28272B;
+    --panel-bg: #28272B;
+    --row-bg: #28272B;
+    --row-border: rgb(244 241 234 / 34%);
+    --stick-bg: #333237;
+    --round-btn-bg: #28272B;
+    --scrim: rgb(8 8 10 / 62%);
+    --hairline: rgb(244 241 234 / 18%);
+    --ghost-border: rgb(244 241 234 / 48%);
+    --accent: #F0CF55;
+    --accent-soft: rgb(240 207 85 / 24%);
+    --danger: #F2A596;
+    --ok: #AFD3B6;
+    --badge-bg: #F0CF55;
+    --badge-text: #25211F;
+    --badge-glow: none;
+    --bubble-bg: #28272B;
+    --bubble-user-bg: #F0CF55;
+    --bubble-user-text: #25211F;
+    --switch-on: #F0CF55;
+    --switch-dot: #25211F;
+    --ink-rgb: 244 241 234;
+    --line-rgb: 244 241 234;
+    --halo-rgb: 30 29 32;
+    --well-rgb: 30 29 32;
+    --rose-rgb: 226 150 134;
+    --rose-soft-rgb: 232 172 158;
+    --lemon-rgb: 240 207 85;
+    --mint-rgb: 150 196 190;
+    --lilac-rgb: 192 172 214;
+    --pack-ink: #F0CF55;
+    --pack-pill: #F4F1EA;
+    --pack-pill-text: #1E1D20;
+    --pill-bg: #F4F1EA;
+    --pill-text: #1E1D20;
+    --ghost-bg: rgb(244 241 234 / 7%);
+    --unread-bg: #38352A;
+    --arc-from: #F0CF55;
+    --arc-to: #F4F1EA;
+    --control: #F0CF55;
+    --shadow-rgb: 8 8 10;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --icon-bg: #28272B;
+    --pack-soft: #B5B0A7;
+  }
+  /* 手寫字的尾巴長，隨筆的行距要大一點。 */
+  [data-pack='ink'][data-feature='notes'] { --quote-line: 1.4; --quote-tail: 0.3em; }
+  [data-surface='home'] [data-pack='ink'][data-feature='notes'][data-size='2x2'] { --quote-size: 18px; }
+  [data-pack='ink'][data-feature] { --glass-border: rgb(var(--ink-rgb) / 88%); --ghost-bg: transparent; --ghost-border: currentColor; --ring-line: rgb(var(--ink-rgb)); color: var(--text); }
+}
+@layer components {
+  [data-look='ink'] .serif { font-style: normal; }
+  [data-look='ink'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
+  /* 夜間把線稿反白（黑線變白線，黃色留著，濾鏡在 PackFilters.vue）。只在自己的黑紙上；放在別套的淺色墊子上時不用。 */
+  [data-theme='dark'] [data-look='ink'] img[data-art-set='ink'] { --art-plate: none; filter: url(#ink-night); }
+  [data-theme='dark'] [data-look='ink'] :has(> img[data-art-set='ink']) { --art-plate: none; }
+}

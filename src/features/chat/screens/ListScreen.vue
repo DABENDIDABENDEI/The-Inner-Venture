@@ -25,7 +25,7 @@ const list = computed(() => (data.value ?? []).filter((x) => !q.value.trim() || 
       <div class="list">
         <RouterLink v-for="th in list" :key="th.contact.id" :to="featureRoute('chat', 'room', { id: th.contact.id })" class="link">
           <ListRow :title="th.contact.name" :subtitle="th.last" :state="th.unread ? 'highlight' : 'normal'">
-            <template #lead><AvatarBlob :seed="th.contact.seed" :size="48" /></template>
+            <template #lead><AvatarBlob :seed="th.contact.seed" :asset-id="th.contact.avatarId" :size="48" /></template>
             <template #trail>
               <span class="trail">
                 <span class="time">{{ th.time }}</span>
@@ -49,11 +49,10 @@ const list = computed(() => (data.value ?? []).filter((x) => !q.value.trim() || 
     border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
   }
   .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; outline: none; }
-  .search input::placeholder { color: var(--text-faint); }
-  .list { display: flex; flex-direction: column; gap: 10px; }
+  .list { display: flex; flex-direction: column; gap: var(--space-3); }
   .link { color: inherit; text-decoration: none; }
   .trail { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-  .time { font-size: 11px; opacity: 0.7; }
+  .time { font-size: 12px; opacity: 0.9; }
   .tags { display: flex; align-items: center; gap: 6px; min-height: 18px; }
   .pin { color: var(--accent); }
 }

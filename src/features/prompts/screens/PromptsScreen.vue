@@ -2,8 +2,8 @@
 // 提示詞：上面選預設組，下面是這一組的區塊（排順序、開關、點開編輯），最下面看組好的樣子和大概多長。
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { loadRepo, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock, BottomSheet, GlassButton, GlassCard, SegmentTabs, TextField, showToast } from '@/ui'
+import { featureRoute, isUsable, loadRepo, useRepoQuery } from '@/core/feature'
+import { AppScreen, AsyncBlock, BottomSheet, GlassButton, GlassCard, SegmentTabs, TextField, showToast, useDraft } from '@/ui'
 import BlockRow from '../components/BlockRow.vue'
 import type { PromptsRepo } from '../data/repo'
 import type { PromptBlock, PromptPreset } from '../types'
@@ -21,6 +21,7 @@ const tabs = computed(() => (data.value?.presets ?? []).map((p) => ({ id: p.id, 
 const preview = computed(() => assemble(preset.value?.blocks ?? []))
 const editing = ref(false)
 const form = reactive<PromptBlock>({ id: '', title: '', role: 'system', text: '', on: true })
+const { dirty, mark } = useDraft(() => form)
 
 async function update(blocks: PromptBlock[]): Promise<void> {
   if (!preset.value) return
@@ -30,6 +31,7 @@ async function update(blocks: PromptBlock[]): Promise<void> {
 }
 function open(b: PromptBlock): void {
   Object.assign(form, b)
+  mark()
   editing.value = true
 }
 async function saveBlock(): Promise<void> {
@@ -50,12 +52,13 @@ async function saveBlock(): Promise<void> {
           @toggle="(on) => update(preset!.blocks.map((x) => (x.id === b.id ? { ...x, on } : x)))"
         />
       </div>
-      <GlassCard radius="card" pad="14px 16px" class="pv">
+      <GlassCard radius="card" pad="14px var(--card-inset)" class="pv">
         <div class="pv-head"><span>{{ t('prompts.preview') }}</span><span>{{ t('prompts.tokens', { n: estimateTokens(preview) }) }}</span></div>
         <pre>{{ preview }}</pre>
+        <RouterLink v-if="isUsable('chat')" class="inspect" :to="featureRoute('prompts', 'preview')">{{ t('prompts.inspect') }}</RouterLink>
       </GlassCard>
     </AsyncBlock>
-    <BottomSheet v-model:open="editing" :title="form.title">
+    <BottomSheet v-model:open="editing" :title="form.title" :dirty="dirty" @save="saveBlock">
       <div class="form">
         <TextField v-model="form.title" :label="t('prompts.fields.title')" />
         <TextField v-model="form.text" multiline :rows="6" :label="t('prompts.fields.text')" />
@@ -70,8 +73,10 @@ async function saveBlock(): Promise<void> {
 
 <style scoped>
 @layer features {
-  .list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .list { margin-top: 14px; display: flex; flex-direction: column; gap: var(--space-3); }
   .pv { margin: 16px 0 24px; }
+  .inspect { display: inline-flex; align-items: center; min-height: 42px; margin-top: 12px; padding: 0 18px; border-radius: var(--radius-pill); background: var(--pill-bg); color: var(--pill-text); font-size: 14px; text-shadow: none; text-decoration: none; }
+  .inspect:hover { outline: 2px solid currentColor; }
   .pv-head { display: flex; justify-content: space-between; font-size: 11.5px; letter-spacing: 1px; opacity: 0.8; margin-bottom: 8px; }
   pre { margin: 0; max-height: 180px; overflow: auto; white-space: pre-wrap; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; line-height: 1.6; opacity: 0.85; }
   .form { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }

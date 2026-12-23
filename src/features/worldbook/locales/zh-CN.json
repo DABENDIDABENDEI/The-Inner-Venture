@@ -2,6 +2,31 @@
   "name": "世界书",
   "title": "世界书",
   "whisper": "the world you two live in",
+  "newBook": "新建世界书",
+  "manage": "编辑世界书",
+  "removeBook": "删除世界书",
+  "removeHint": "将删除「{name}」和它的全部条目，角色卡不会受影响。",
+  "bookName": "书名",
+  "note": "简介（选填）",
+  "scope": "使用范围",
+  "global": "全部对话",
+  "characters": "指定角色",
+  "chats": "指定对话",
+  "globalHint": "开启这本书后，所有对话都能使用，包括群聊。",
+  "unavailable": "暂不可用",
+  "restricted": "只对勾选的角色或对话生效。都不勾选时，这本书不会用于任何对话。",
+  "cover": "封面预览",
+  "needName": "请填写书名",
+  "needImage": "请选择封面图片，或改用自动封面",
+  "chooseImage": "选择图片",
+  "modes": { "auto": "自动", "character": "跟随角色", "builtin": "内置封面", "image": "自选图片" },
+  "designs": { "rain": "雨城", "story": "星光书", "moon": "月亮猫" },
+  "hints": {
+    "auto": "只绑定一位角色时，封面跟随头像。多人或没有头像时，显示内置封面。",
+    "character": "跟随下方选定的角色。头像不可用时，显示内置封面。",
+    "builtin": "固定使用选中的插画，不随角色变化。",
+    "image": "使用自己的图片。更换角色头像不会影响这张封面。"
+  },
   "count": "{n} 个条目",
   "bookOn": "使用「{name}」",
   "entryOn": "使用条目「{name}」",
@@ -11,11 +36,43 @@
   "removeEntry": "删除",
   "untitled": "没有标题",
   "alwaysTag": "常驻",
-  "alwaysHint": "不用提到关键字，也会一直带进聊天",
+  "alwaysHint": "无需关键字即可触发，仍受概率和冷却限制",
   "keysPh": "聊天提到这些字时会带入，用逗号分开",
-  "fields": { "title": "标题", "keys": "关键字", "content": "内容", "always": "常驻" },
+  "fields": {
+    "title": "标题", "keys": "关键字", "content": "内容", "always": "常驻",
+    "position": "插入位置", "depth": "插入深度", "scanDepth": "扫描深度", "role": "插入身份",
+    "priority": "优先级", "probability": "触发概率", "recursive": "递归扫描", "cooldown": "冷却回合", "duration": "持续回合"
+  },
+  "positions": {
+    "prompt": "提示词指定位置",
+    "beforeCard": "角色卡之前",
+    "afterCard": "角色卡之后",
+    "beforeChat": "聊天记录之前",
+    "depth": "指定聊天深度"
+  },
+  "positionHints": {
+    "prompt": "放在提示词里为世界书预留的位置。",
+    "beforeCard": "放在角色卡设定的前面。",
+    "afterCard": "放在角色卡设定的后面。",
+    "beforeChat": "放在全部聊天记录的前面。",
+    "depth": "插进聊天记录中间，按深度决定离最新消息多远。"
+  },
+  "depthHint": "从最新消息往回数。0 在最新一条之后，1 在最新一条之前。",
+  "advanced": "进阶设置",
+  "roles": { "system": "系统", "user": "用户", "assistant": "助手" },
+  "advHints": {
+    "role": "这段内容以谁的身份放进对话。",
+    "scanDepth": "在最近几条消息里找关键字，每条消息单独比对。",
+    "priority": "数字越大越先排入。",
+    "probability": "满足触发条件后，实际带入的概率。",
+    "duration": "命中后额外沿用的回合数，结束后才开始冷却。",
+    "cooldown": "持续结束后，要隔几回合才能再次触发。",
+    "recursive": "允许其他已触发条目的内容触发本条。"
+  },
+  "less": "减少{name}",
+  "more": "增加{name}",
   "help": {
     "intro": "你们世界里的设定和规则。",
-    "tips": "一本书里有很多条目\n聊天提到条目的关键字时，会自动带入那条设定\n「常驻」的条目一直都会带入"
+    "tips": "点书架右上角的加号新建一本书\n点进书里，可编辑封面、使用范围和条目\n在条目里选择插入位置，可展开进阶设置调整触发条件\n点组装预览，试写一句话即可查看实际顺序"
   }
 }

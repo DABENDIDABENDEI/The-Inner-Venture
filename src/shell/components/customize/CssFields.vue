@@ -2,6 +2,7 @@
 // 「CSS」分頁：只作用在這一項的 CSS 屬性，和幾個可以一鍵插入的範例。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
+import { ExpandEditor } from '@/ui'
 const props = defineProps<{ css: string; kind: string }>()
 const emit = defineEmits<{ set: [css: string] }>()
 const { t } = useI18n()
@@ -18,10 +19,10 @@ function insert(v: string): void {
 </script>
 
 <template>
-  <label class="ta">
-    <span>{{ t('shell.edit.cssLabel', { kind }) }}</span>
-    <textarea v-model.lazy="text" spellcheck="false" placeholder="border: 2px dashed #FFC6DD;&#10;transform: rotate(-4deg);" data-part="code" />
-  </label>
+  <div class="ta">
+    <div class="top"><label for="item-css">{{ t('shell.edit.cssLabel', { kind }) }}</label><ExpandEditor v-model="text" code lazy :title="t('shell.edit.cssLabel', { kind })" /></div>
+    <textarea id="item-css" v-model.lazy="text" spellcheck="false" placeholder="border: 2px dashed #FFC6DD;&#10;transform: rotate(-4deg);" data-part="code" />
+  </div>
   <div class="chips">
     <span class="lbl">{{ t('shell.edit.cssInsert') }}</span>
     <button v-for="c in CHIPS" :key="c.k" type="button" class="chip" @click="insert(c.v)">{{ t(`shell.edit.cssChips.${c.k}`) }}</button>
@@ -32,9 +33,10 @@ function insert(v: string): void {
 <style scoped>
 @layer components {
   .ta { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
   textarea {
-    height: 130px; padding: 12px 14px; resize: none; border: 1px solid var(--ghost-border); border-radius: 18px; background: rgba(6, 10, 32, 0.45);
-    color: #E8F1F2; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; line-height: 1.6; outline: none;
+    height: 130px; padding: 12px 14px; resize: none; border: 1px solid var(--ghost-border); border-radius: 18px; background: var(--code-bg);
+    color: var(--code-text); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; line-height: 1.6; outline: none;
   }
   textarea:focus-visible { border-color: var(--accent); }
   .chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

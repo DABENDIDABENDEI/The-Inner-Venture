@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// 主畫面：三頁左右滑、Dock。長按桌面、App 或組件 800 毫秒進入編輯模式，編輯時可以拖動換位置。
+// 主畫面：三頁左右滑、Dock。寬畫面用的是另一個主畫面（WideHomeScreen）。長按桌面、App 或組件 800 毫秒進入編輯模式，編輯時可以拖動換位置。
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '@/core/i18n'
 import ClockHeader from '../components/ClockHeader.vue'
 import HomeGrid from '../components/HomeGrid.vue'
 import AppDock from '../components/AppDock.vue'
+import PageArrows from '../components/PageArrows.vue'
 import PageDots from '../components/PageDots.vue'
 import EditBar from '../components/EditBar.vue'
 import AddItemSheet from '../components/add/AddItemSheet.vue'
@@ -15,14 +16,17 @@ import { resolveItems } from '../composables/useHomeItems'
 import { usePager } from '../composables/usePager'
 import { inSafeCorner } from '../composables/useSafeModeGesture'
 import { useLongPress } from '../composables/useLongPress'
+import { useHomeMouse } from '../composables/useHomeMouse'
 import { useHomeDrag } from '../composables/useHomeDrag'
 import { useFitPages } from '../composables/useFitPages'
 import { usePageSpill } from '../composables/usePageSpill'
 import { resizing } from '../composables/useWidgetResize'
 import { closeCustom, editState, enterEdit, exitEdit, openCustom, selectedKey } from '../customize/editMode'
-import { desk } from '../customize/store'
+import { desk, itemStyles } from '../customize/store'
+import { usePack } from '../packs/usePack'
 
 const { t } = useI18n()
+const { deskPack, paper } = usePack()
 const homeEl = ref<HTMLElement | null>(null)
 const pagerEl = ref<HTMLElement | null>(null)
 const { active, onScroll, goTo } = usePager(pagerEl, MAIN_PAGE_INDEX, 'home')
@@ -46,21 +50,30 @@ function startPress(e: PointerEvent) {
   press.onPointerdown(e)
 }
 const adding = ref(false)
+const mouse = useHomeMouse({
+  home: homeEl, pager: pagerEl, active, goTo, count: () => pages.value.length,
+  blocked: () => !!drag.draggingKey.value || resizing.value || adding.value || editState.value === 'custom',
+  editing: () => editing.value, enterEdit,
+})
+function onContextmenu(e: MouseEvent) {
+  press.onContextmenu(e)
+  mouse.onContextmenu(e)
+}
 const sheetOpen = computed({ get: () => editState.value === 'custom', set: (v: boolean) => { if (!v) closeCustom() } })
 const current = computed(() => {
   const k = selectedKey.value
   const found = k ? [...pages.value.flatMap((p) => p.items), ...dock.value].find((i) => i.key === k) : undefined
   if (!found) return null
-  return found.kind === 'app' ? { name: t(found.label), icon: found.icon } : { name: t(found.feature.name), icon: found.feature.icon }
+  return found.kind === 'app' ? { name: itemStyles[found.key]?.name || t(found.label), icon: found.icon } : { name: t(found.feature.name), icon: found.feature.icon }
 })
 const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap': `${desk.gap}px`, '--icon-size': 'var(--requested-icon)', '--requested-icon': `${desk.iconSize}px` }))
 </script>
 
 <template>
   <div
-    ref="homeEl" data-screen="home" class="home" :class="{ nolabels: !desk.labels, dragging: !!drag.draggingKey.value }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
+    ref="homeEl" data-screen="home" data-surface="home" :data-look="deskPack" :data-paper="paper" class="home" :class="{ nolabels: !desk.labels, dragging: !!drag.draggingKey.value }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
     @pointerdown="startPress" @dragstart.prevent
-    @click.capture="press.onClickCapture" @contextmenu="press.onContextmenu"
+    @click.capture="press.onClickCapture" @contextmenu="onContextmenu"
   >
     <EditBar v-if="editing" @add="adding = true" @done="exitEdit" />
     <div ref="pagerEl" class="pager" data-swipeable @scroll.passive="onScroll">
@@ -72,10 +85,11 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
         />
       </section>
     </div>
+    <PageArrows :count="pages.length" :active="active" @pick="goTo($event, false)" />
     <footer class="foot">
       <div v-if="editState === 'edit'" class="hint">{{ t(drag.draggingKey.value ? 'shell.edit.dragHint' : 'shell.edit.hint') }}</div>
-      <PageDots :count="pages.length" :active="active" />
-      <AppDock v-if="desk.dock" :items="dock" />
+      <PageDots :count="pages.length" :active="active" @pick="goTo($event, false)" />
+      <AppDock v-if="desk.dock" :items="dock" :editing="editing" :selected="selectedKey" @pick="openCustom" />
     </footer>
     <AddItemSheet v-model:open="adding" :page-id="layout.pages[active]?.id ?? 'main'" />
     <CustomizeSheet v-if="selectedKey && current" v-model:open="sheetOpen" :item-key="selectedKey" :name="current.name" :icon="current.icon" />
@@ -89,11 +103,9 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
   .home[data-state='editing'] .page :deep([data-home-key]) { touch-action: none; }
   /* 拖動中：格子裡留一個淡淡的空位，手指上的是影子（見 useHomeDrag）。 */
   .home .pager :deep([data-dragging]) { animation: none; opacity: 0.25; }
-  /* 拖動中先停止晃動：每個圖示都是毛玻璃，一起轉動很吃效能，手機上會卡。 */
-  .home.dragging .pager :deep([data-home-key]) { animation-play-state: paused; }
   .home > :deep([data-ghost]) {
     position: absolute; z-index: 40; left: 0; top: 0; margin: 0; animation: none; rotate: none; scale: 1.08; pointer-events: none;
-    will-change: translate; filter: drop-shadow(0 8px 18px rgba(10, 16, 48, 0.35));
+    will-change: translate; filter: drop-shadow(0 8px 18px rgb(var(--shadow-rgb) / 0.35));
   }
   /* 影子每一幀都在動，毛玻璃要一直重算背景，很吃效能；拿掉以後看起來幾乎一樣。 */
   .home > :deep([data-ghost]) * { backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -105,34 +117,59 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
     padding: max(12px, var(--screen-top) + 16px - var(--safe-top)) 20px 12px;
   }
 
+  @container phone (min-height: 481px) {
+    .grid, .page > header { max-width: 760px; margin-inline: auto; }
+    .foot :deep(.dock) { width: min(100%, 520px); align-self: center; }
+  }
   .grid { margin-top: 18px; }
   @container desktop-pages (min-height: 625px) {
-    .grid:not(.tight) { margin-top: clamp(18px, 10cqh - 44px, 28px); row-gap: clamp(14px, 20cqh - 110px, 34px); }
+    .grid:not(.tight) { margin-top: clamp(18px, 10cqh - 44px, 28px); row-gap: calc(clamp(14px, 20cqh - 110px, 34px) + var(--row-extra, 0px)); }
   }
   .grid.tight { margin-top: 14px; }
   .foot { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 0 20px calc(max(var(--safe-bottom), 8px) + 14px); }
-  .hint { align-self: center; height: 32px; padding: 0 16px; border-radius: 16px; background: rgba(232, 241, 242, 0.14); border: 1px solid var(--ghost-border); font-size: 11.5px; line-height: 30px; }
+  .hint { align-self: center; height: 32px; padding: 0 16px; border-radius: 16px; background: rgb(var(--ink-rgb) / 0.14); border: 1px solid var(--ghost-border); font-size: 11.5px; line-height: 30px; }
   .nolabels :deep([data-part='app-label']) { display: none; }
+  /* 電腦上比較窄的視窗：一頁置中、不拉寬，兩旁放上下頁箭頭；手機完全不顯示、不佔高度。 */
+  @media (hover: hover) and (pointer: fine) {
+    @container phone (min-width: 600px) and (min-height: 481px) {
+      .grid, .page > header { max-width: 460px; }
+      .foot :deep(.dock) { width: min(100%, 460px); }
+      .home > :deep(.flip) {
+        display: grid; position: absolute; z-index: 30; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 22px;
+        color: var(--text); background: rgb(var(--ink-rgb) / 0.1); border: 1px solid var(--ghost-border);
+        opacity: 0.55; cursor: pointer;
+      }
+      .home > :deep(.flip.prev) { left: calc((100% - 460px) / 2 - 58px); }
+      .home > :deep(.flip.next) { right: calc((100% - 460px) / 2 - 58px); }
+      .home > :deep(.flip:hover) { opacity: 1; background: rgb(var(--ink-rgb) / 0.2); }
+      .home > :deep(.flip:disabled) { opacity: 0; pointer-events: none; }
+      .home.dragging > :deep(.flip) { pointer-events: none; }
+    }
+  }
+  /* 編輯時的滑鼠指標：可以拖的東西是抓手，拖動中整個主畫面都是握拳。 */
+  .home[data-state='editing']:not(.dragging) .page :deep([data-home-key]) { cursor: grab; }
+  .home[data-state='editing'] .page :deep(.minus) { cursor: pointer; }
+  .home.dragging, .home.dragging :deep(*) { cursor: grabbing; }
   /* The pager's content box excludes the safe area, dots and dock. */
   @container phone (max-height: 740px) {
     .foot { gap: 8px; padding-bottom: max(10px, var(--safe-bottom)); }
     .foot :deep(.dock) { height: 62px; }
   }
   @container desktop-pages (max-height: 740px) {
-    .page { padding-block: clamp(8px, 12cqh - 34px, 48px) 8px; --widget-pad: 10px 14px; }
-    .grid, .grid.tight { margin-top: clamp(8px, 3cqh - 6px, 14px); row-gap: clamp(8px, 3cqh - 6px, 14px); }
+    .page { padding-block: clamp(8px, 12cqh - 34px, 48px) 8px; --widget-pad: 14px 16px; }
+    .grid, .grid.tight { margin-top: clamp(8px, 3cqh - 6px, 14px); row-gap: calc(clamp(8px, 3cqh - 6px, 14px) + var(--row-extra, 0px)); }
   }
   @container desktop-pages (max-height: 570px) {
     .page {
       --icon-size: min(var(--requested-icon), clamp(44px, 14cqh - 20px, 56px));
-      --widget-pad: 8px 12px;
+      --widget-pad: 11px 14px;
       --square-height: clamp(116px, 38cqh - 44px, 168px);
     }
     .grid { margin-top: 10px; }
   }
   @container desktop-pages (max-height: 470px) {
     .page { padding-inline: 14px; --widget-pad: 6px 10px; }
-    .grid, .grid.tight { row-gap: 7px; margin-top: 6px; }
+    .grid, .grid.tight { row-gap: calc(7px + var(--row-extra, 0px)); margin-top: 6px; }
   }
   /* 組件「自動」大小：頁面越矮縮得越多；單獨選了大小的組件不受影響（見 WidgetSlot）。 */
   @container desktop-pages (max-height: 700px) { .page { --widget-zoom: 0.94; } }
@@ -140,6 +177,7 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
   @container desktop-pages (max-height: 500px) { .page { --widget-zoom: 0.85; } }
   /* 量版面時（usePageSpill）先不算編輯列的空間。 */
   .home[data-state='editing']:not([data-measuring]) .page { padding-top: 57px; }
+  .home[data-measuring] .hint { display: none; }
   /* 放不下時收緊時鐘（見 useFitPages）。 */
   .page[data-fit] :deep([data-part='tagline']) { display: none; }
   .page[data-fit] :deep([data-part='clock']) { font-size: 52px; }

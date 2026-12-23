@@ -1,6 +1,8 @@
 {
   "common": {
     "loading": "加载中…",
+    "clearImage": "移除图片",
+    "badImage": "无法读取，请选用 12 MB 以内的 JPG、PNG 或 WebP 图片。",
     "retry": "重试",
     "empty": "这里还什么都没有",
     "error": "出了点问题",
@@ -8,6 +10,12 @@
     "confirm": "确定",
     "cancel": "取消",
     "save": "保存",
+    "done": "完成",
+    "expand": "展开编辑",
+    "unsaved": "还没保存",
+    "unsavedHint": "要保存刚才的修改吗？",
+    "discard": "不保存",
+    "keepEditing": "继续编辑",
     "back": "返回",
     "more": "更多",
     "search": "搜索",

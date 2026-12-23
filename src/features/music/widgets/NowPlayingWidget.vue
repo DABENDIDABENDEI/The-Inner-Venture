@@ -35,7 +35,7 @@ const big = computed(() => (props.size === '4x2' || !props.size ? 54 : 44))
   .sub { font-size: 12px; opacity: 0.8; }
   .pg { margin-top: 14px; }
   .ctl { margin-top: 8px; }
-  .ctl :deep(.play) { box-shadow: 0 0 18px rgba(190, 205, 255, 0.45); }
+  .ctl :deep(.play) { box-shadow: none; }
   .quote { margin-top: 8px; text-align: center; font-size: 15px; line-height: 1.6; opacity: 0.8; white-space: pre-line; }
   .w[data-size='2x2'] { height: var(--square-height, 168px); display: flex; flex-direction: column; }
   .w[data-size='2x2'] .big { font-size: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -54,6 +54,13 @@ const big = computed(() => (props.size === '4x2' || !props.size ? 54 : 44))
   @container desktop-pages (max-height: 490px) {
     .big { font-size: 21px; }
     .quote { white-space: normal; font-size: 13px; }
+  }
+  /* 電腦側邊欄：只留歌名、進度和按鈕。 */
+  @container side-column (max-width: 300px) {
+    .big { font-size: 21px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pg { margin-top: 8px; }
+    .ctl { gap: 26px; }
+    .quote { display: none; }
   }
 }
 </style>

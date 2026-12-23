@@ -37,7 +37,7 @@ const tips = computed(() => t(`${props.helpKey}.tips`).split('\n').filter(Boolea
 @layer components {
   .q {
     flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid var(--glass-border); background: var(--ghost-bg); font-size: 12px; line-height: 1; letter-spacing: 0; opacity: 0.85;
+    border: 1px solid var(--ghost-border); background: var(--ghost-bg); font-size: 12px; line-height: 1; letter-spacing: 0; opacity: 0.85;
     position: relative;
   }
   /* 圖示小，但點擊範圍保持 36px。 */

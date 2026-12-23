@@ -36,7 +36,7 @@ const { t } = useI18n()
   .play {
     flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     background: var(--pill-bg); color: var(--pill-text); text-shadow: none;
-    box-shadow: 0 0 0 6px rgba(200, 215, 255, 0.12), 0 0 22px rgba(160, 185, 255, 0.7);
+    box-shadow: 0 0 0 6px rgb(var(--line-rgb) / 0.12), 0 0 22px rgb(var(--halo-rgb) / 0.7);
     transition: transform 0.12s ease;
   }
   .play:active { transform: scale(0.95); }

@@ -30,7 +30,7 @@ function reset(): void {
 
 <style scoped>
 @layer components {
-  .row { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font-size: 12.5px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 12.5px; }
   .reset { align-self: flex-start; height: 34px; padding: 0 14px; border: 1px dashed var(--ghost-border); border-radius: 17px; font-size: 12px; color: inherit; opacity: 0.85; }
 }
 </style>

@@ -1,6 +1,6 @@
 // 商城的「應用」清單：從外殼的功能註冊表讀，不 import 其他功能。
 import { computed } from 'vue'
-import { getFeature, installed, isEnabled, missingRequirements, setEnabled } from '@/core/feature'
+import { getFeature, installed, isEnabled, isLinkOn, missingRequirements, setEnabled, setLinkOn } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 
 export interface CatalogApp {
@@ -12,6 +12,8 @@ export interface CatalogApp {
   screens: number
   widgets: number
   needs: string[]
+  /** 和其他 App 的連動，可以個別開關。 */
+  links: { id: string; label: string; on: boolean }[]
 }
 
 export function useCatalog() {
@@ -26,9 +28,9 @@ export function useCatalog() {
       id, name: t(f.name), icon: f.icon, blurb: blurbOf(id), on: isEnabled(id),
       screens: Object.keys(f.screens ?? {}).length, widgets: (f.widgets ?? []).length,
       needs: missingRequirements(id).map(nameOf),
+      links: (f.links ?? []).map((l) => ({ id: l.id, label: t(l.label), on: isLinkOn(id, l.id) })),
     }
   }
-  const apps = computed(() => installed.value.filter((f) => f.id !== 'store').map((f) => toApp(f.id)!))
-  const setOn = (id: string, on: boolean): void => { if (id !== 'store') setEnabled(id, on) }
-  return { apps, toApp, setOn }
+  const apps = computed(() => installed.value.filter((f) => !f.alwaysOn).map((f) => toApp(f.id)!))
+  return { apps, toApp, setOn: setEnabled, setLink: setLinkOn }
 }

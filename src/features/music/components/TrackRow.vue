@@ -31,15 +31,11 @@ const { t } = useI18n()
   .eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--accent); box-shadow: var(--accent-glow); transform-origin: bottom; }
   .eq i:nth-child(1) { transform: scaleY(0.5); }
   .eq i:nth-child(3) { transform: scaleY(0.7); }
-  .live i { animation: eq 0.9s ease-in-out infinite alternate; }
-  .live i:nth-child(2) { animation-delay: -0.3s; }
-  .live i:nth-child(3) { animation-delay: -0.6s; }
+  .live i { background: var(--text); }
   .txt { min-width: 0; display: flex; flex-direction: column; }
   .name { font-size: 14px; font-weight: var(--weight-regular); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  [data-state='current'] .name { color: var(--accent); text-shadow: 0 0 8px rgba(255, 198, 221, 0.6); }
+  [data-state='current'] .name { color: var(--accent); text-shadow: 0 0 8px rgb(var(--rose-soft-rgb) / 0.6); }
   .meta { font-size: 10.5px; opacity: 0.7; }
   .narrow { width: 32px; }
-  @keyframes eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
-  @media (prefers-reduced-motion: reduce) { .live i { animation: none; } }
 }
 </style>

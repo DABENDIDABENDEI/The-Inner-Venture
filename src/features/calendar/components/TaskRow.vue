@@ -26,9 +26,9 @@ const { t } = useI18n()
 
 <style scoped>
 @layer features {
-  .row { min-height: 52px; padding: 0 12px; border-radius: 18px; display: flex; align-items: center; gap: 12px; background: var(--row-bg); border: 1px solid var(--row-border); }
-  .check { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.8); display: flex; align-items: center; justify-content: center; }
-  .row[data-state='done'] .check { background: var(--accent); border-color: var(--accent); color: var(--pill-text); box-shadow: 0 0 8px rgba(255, 198, 221, 0.7); }
+  .row { min-height: 52px; padding: 6px var(--card-inset); border-radius: 18px; display: flex; align-items: center; gap: 12px; background: var(--row-bg); border: 1px solid var(--row-border); }
+  .check { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 1.5px solid rgb(var(--ink-rgb) / 0.8); display: flex; align-items: center; justify-content: center; }
+  .row[data-state='done'] .check { background: var(--accent); border-color: var(--accent); color: var(--pill-text); box-shadow: 0 0 8px rgb(var(--rose-soft-rgb) / 0.7); }
   .name { flex: 1; min-width: 0; font-size: 14px; }
   .row[data-state='done'] .name { opacity: 0.75; text-decoration: line-through; }
   .dur { font-size: 12px; opacity: 0.75; }

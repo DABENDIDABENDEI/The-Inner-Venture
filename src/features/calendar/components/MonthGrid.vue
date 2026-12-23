@@ -56,13 +56,13 @@ function label(c: Extract<MonthCell, { kind: 'day' }>): string {
   .grid { margin-top: 4px; --cell-h: clamp(34px, 6.4cqh - 4px, 48px); }
   .legend { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 10px; font-size: 10.5px; line-height: 1.4; opacity: 0.9; }
   .item { display: flex; align-items: center; gap: 4px; }
-  .sw { width: 9px; height: 9px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.4); }
-  .sw[data-phase='period'] { background: rgba(255, 143, 184, 0.34); border-color: rgba(255, 198, 221, 0.75); }
-  .sw[data-phase='predict'] { background: rgba(255, 143, 184, 0.1); border: 1px dashed rgba(255, 198, 221, 0.75); }
-  .sw[data-phase='fertile'] { background: rgba(168, 224, 236, 0.26); border-color: rgba(168, 224, 236, 0.6); }
-  .sw[data-phase='ovu'] { background: rgba(242, 230, 160, 0.42); border-color: rgba(255, 245, 200, 0.9); }
-  .sw[data-phase='luteal'] { background: rgba(198, 166, 232, 0.24); border-color: rgba(214, 190, 240, 0.5); }
-  .dot { width: 6px; height: 6px; margin: 2px; border-radius: 50%; background: #FF8FB8; box-shadow: 0 0 5px rgba(255, 143, 184, 0.9); }
-  .dot.late { background: #F2E6A0; box-shadow: 0 0 5px rgba(242, 230, 160, 0.9); }
+  .sw { width: 9px; height: 9px; border-radius: 3px; background: rgb(var(--ink-rgb) / 0.12); border: 1px solid rgb(var(--ink-rgb) / 0.4); }
+  .sw[data-phase='period'] { background: rgb(var(--rose-rgb) / 0.34); border-color: rgb(var(--rose-soft-rgb) / 0.75); }
+  .sw[data-phase='predict'] { background: rgb(var(--rose-rgb) / 0.1); border: 1px dashed rgb(var(--rose-soft-rgb) / 0.75); }
+  .sw[data-phase='fertile'] { background: rgb(var(--mint-rgb) / 0.26); border-color: rgb(var(--mint-rgb) / 0.6); }
+  .sw[data-phase='ovu'] { background: rgb(var(--lemon-rgb) / 0.42); border-color: rgb(var(--lemon-rgb) / 0.9); }
+  .sw[data-phase='luteal'] { background: rgb(var(--lilac-rgb) / 0.24); border-color: rgb(var(--lilac-rgb) / 0.5); }
+  .dot { width: 6px; height: 6px; margin: 2px; border-radius: 50%; background: rgb(var(--rose-rgb)); box-shadow: 0 0 5px rgb(var(--rose-rgb) / 0.9); }
+  .dot.late { background: rgb(var(--lemon-rgb)); box-shadow: 0 0 5px rgb(var(--lemon-rgb) / 0.9); }
 }
 </style>

@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { setThemeMode, themeMode, type ThemeMode } from '@/core/theme'
 import { Icon, ModalDialog, TextField, showToast } from '@/ui'
+import PackPicker from '../../packs/PackPicker.vue'
 import PanelHead from './PanelHead.vue'
 import { applyTheme, removeTheme, saveCurrentAsTheme, savedThemes, snapshotNow } from '../../customize/themes'
 import { decodeTheme, encodeTheme } from '../../customize/themeCode'
@@ -46,6 +47,9 @@ function importCode(): void {
 </script>
 
 <template>
+  <PanelHead :title="t('shell.packs.title')" whisper="home sets" />
+  <PackPicker />
+  <p class="note">{{ t('shell.packs.note') }}</p>
   <PanelHead :title="t('shell.studio.tabs.theme')" whisper="themes" />
   <div class="cards">
     <button v-for="b in BUILTIN" :key="b.v" type="button" class="card" :aria-pressed="themeMode === b.v" :data-state="themeMode === b.v ? 'on' : 'off'" @click="setThemeMode(b.v)">
@@ -71,11 +75,12 @@ function importCode(): void {
 
 <style scoped>
 @layer components {
+  .note { font-size: 11.5px; line-height: 1.6; opacity: 0.8; }
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: inherit; }
-  .sw { width: 100%; height: 120px; border-radius: 18px; border: 1px solid var(--glass-border); box-shadow: 0 0 8px rgba(160, 185, 255, 0.35); }
-  .custom { background: linear-gradient(180deg, #8A7DB4 0%, #C9A7D6 60%, #F3C9D4 100%); }
-  .card[data-state='on'] .sw { box-shadow: 0 0 0 2px var(--glass-solid), 0 0 0 3.5px var(--text), 0 0 16px rgba(160, 185, 255, 0.7); }
+  .sw { width: 100%; height: 120px; border-radius: 18px; border: 1px solid var(--glass-border); box-shadow: 0 0 8px rgb(var(--halo-rgb) / 0.35); }
+  .custom { background: var(--swatch-mine); }
+  .card[data-state='on'] .sw { box-shadow: 0 0 0 2px var(--glass-solid), 0 0 0 3.5px var(--text), 0 0 16px rgb(var(--halo-rgb) / 0.7); }
   .apply { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; font-size: 12px; }
   .x { position: absolute; right: -6px; top: -6px; width: 24px; height: 24px; border-radius: 50%; background: var(--glass-solid); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; color: inherit; }
   .wide { height: 40px; border: 1px dashed var(--ghost-border); border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: inherit; }

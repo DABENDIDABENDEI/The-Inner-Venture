@@ -3,7 +3,7 @@
 import { reactive, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { loadRepo, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock, AvatarBlob, BottomSheet, GlassButton, GlassCard, Icon, TextField, showToast } from '@/ui'
+import { AppScreen, AsyncBlock, AvatarBlob, BottomSheet, GlassButton, GlassCard, Icon, TextField, showToast, useDraft } from '@/ui'
 import type { PersonaRepo } from '../data/repo'
 import type { Persona } from '../types'
 
@@ -11,10 +11,12 @@ const { t } = useI18n()
 const { data, loading, error, reload } = useRepoQuery('persona', (r: PersonaRepo) => r.list())
 const editing = ref(false)
 const form = reactive<Omit<Persona, 'id'> & { id?: string }>({ name: '', seed: 0, nickname: '', bio: '' })
+const { dirty, mark } = useDraft(() => form)
 const repo = (): Promise<PersonaRepo> => loadRepo<PersonaRepo>('persona')
 
 function open(p?: Persona): void {
   Object.assign(form, p ?? { id: undefined, name: '', seed: Math.floor(Math.random() * 6), nickname: '', bio: '' })
+  mark()
   editing.value = true
 }
 async function save(): Promise<void> {
@@ -55,7 +57,7 @@ async function use(id: string): Promise<void> {
         </GlassCard>
       </div>
     </AsyncBlock>
-    <BottomSheet v-model:open="editing" :title="form.id ? t('persona.edit') : t('persona.new')">
+    <BottomSheet v-model:open="editing" :title="form.id ? t('persona.edit') : t('persona.new')" :dirty="dirty" @save="save">
       <div class="form">
         <button type="button" class="ava" :aria-label="t('persona.changeColor')" @click="form.seed = (form.seed + 1) % 6"><AvatarBlob :seed="form.seed" :size="64" shape="round" /></button>
         <TextField v-model="form.name" :label="t('persona.fields.name')" />
@@ -72,15 +74,15 @@ async function use(id: string): Promise<void> {
 <style scoped>
 @layer features {
   .lead { font-size: 17px; opacity: 0.85; margin-bottom: 14px; }
-  .list { display: flex; flex-direction: column; gap: 12px; }
+  .list { display: flex; flex-direction: column; gap: var(--space-4); }
   .card { display: flex; flex-direction: column; gap: 10px; }
   .card[data-state='active'] { --glass-border: var(--accent); }
   .head { display: flex; align-items: center; gap: 12px; }
   .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .name { font-size: 16px; font-weight: var(--weight-regular); letter-spacing: 1px; }
-  .nick { font-size: 11px; opacity: 0.75; }
-  .now { height: 24px; padding: 0 10px; border-radius: 12px; background: var(--accent-soft); font-size: 11px; line-height: 24px; }
-  .bio { font-size: 12.5px; line-height: 1.7; opacity: 0.85; }
+  .nick { font-size: 12px; opacity: 0.92; }
+  .now { flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--accent-soft); font-size: 11px; line-height: 24px; }
+  .bio { font-size: 14px; line-height: 1.7; opacity: 0.94; }
   .btns { display: flex; gap: 8px; justify-content: flex-end; }
   .form { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
   .ava { align-self: center; border-radius: 50%; }

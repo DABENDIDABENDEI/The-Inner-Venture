@@ -4,6 +4,8 @@ import { computed, defineAsyncComponent, ref } from 'vue'
 import { type FeatureManifest, type WidgetDef, type WidgetSize } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { ErrorState, GlassButton, Icon, LoadingState, type IconName } from '@/ui'
+import PackDecor from '../../packs/PackDecor.vue'
+import { deskPack } from '../../customize/store'
 import SegPick from '../customize/SegPick.vue'
 import { sizesOf } from '../../composables/useHomeItems'
 
@@ -25,8 +27,9 @@ const Comp = defineAsyncComponent({ loader: props.widget.component, loadingCompo
       <span class="name">{{ name }}<small v-if="count" class="count">{{ t('shell.edit.onDesk', { n: count }) }}</small></span>
       <SegPick v-if="sizes.length > 1" v-model="size" :options="options" :label="t('shell.edit.pickSize', { name })" />
     </header>
-    <div class="prev" aria-hidden="true">
-      <div class="slot" :class="`s-${size}`">
+    <div class="prev" :data-look="deskPack" aria-hidden="true">
+      <div class="slot" :class="`s-${size}`" :data-pack="deskPack" :data-feature="feature.id">
+        <PackDecor :pack="deskPack" :feature="feature.id" />
         <Comp :size="size" inert />
       </div>
     </div>
@@ -43,6 +46,7 @@ const Comp = defineAsyncComponent({ loader: props.widget.component, loadingCompo
   .name { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .count { margin-left: 6px; font-size: 11px; opacity: 0.7; }
   .prev { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; pointer-events: none; --widget-pad: 10px 14px; }
+  .slot { position: relative; z-index: 0; margin-block: 10px; }
   .s-2x2 { grid-column: span 2; }
   .s-4x1, .s-4x2, .s-4x4 { grid-column: 1 / -1; }
 }

@@ -6,13 +6,38 @@
   "down": "把「{name}」往下移",
   "blockOn": "使用「{name}」",
   "roles": { "system": "系统", "user": "用户", "assistant": "回复" },
-  "preview": "组好的样子",
+  "preview": "预设内容",
+  "inspect": "组装预览",
+  "inspectTitle": "提示词组装预览",
+  "conversation": "对话",
+  "test": "试写下一条消息（选填）",
+  "testHint": "仅在这里试算，不会发送或改变聊天记录。",
+  "order": "消息顺序",
+  "total": "共 {count} 条 · 约 {tokens} tokens",
+  "hits": "世界书命中 {n} 条",
+  "missed": "未插入的条目（{n}）",
+  "noChat": "没有可预览的对话",
+  "notUsed": "「{name}」已关闭、没有启用的条目或不适用于这段对话。",
+  "simulated": "按现有记录和当前设置试算下一次回复。每条用户消息算一回合，同一回合的概率结果固定。",
+  "depth": "深度 {n}",
+  "clamped": "深度 {n}，记录不足，实际为 {actual}",
+  "reasons": {
+    "always": "常驻",
+    "keyword": "命中「{key}」",
+    "recursive": "由「{source}」中的「{key}」触发",
+    "duration": "持续生效，含本回合还剩 {count} 回合",
+    "cooldown": "冷却中，含本回合还剩 {count} 回合",
+    "probability": "未通过 {chance}% 的概率判定",
+    "unmatched": "最近 {scan} 条消息未命中关键字",
+    "noSlot": "当前预设未启用世界书占位符",
+    "empty": "没有内容"
+  },
   "tokens": "约 {n} tokens",
   "saved": "已保存",
   "varsHint": "可以用 {'{{'}char{'}}'}、{'{{'}user{'}}'}、{'{{'}worldbook{'}}'} 这些变量，聊天时会换成真的内容。",
   "fields": { "title": "名称", "text": "内容" },
   "help": {
     "intro": "调整他说话的方式（进阶）。",
-    "tips": "一组提示词由好几段组成，可以开关、排顺序\n下方可以看组好的样子和长度\n不懂的话不用改，用默认就好"
+    "tips": "一组提示词由好几段组成，可以开关、排顺序\n点组装预览，选择对话，查看实际顺序和世界书的触发原因\n不懂的话不用改，用默认就好"
   }
 }

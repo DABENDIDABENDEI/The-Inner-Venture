@@ -71,12 +71,12 @@ onMounted(() => load())
   .from { display: flex; align-items: center; gap: 10px; font-size: 12px; opacity: 0.85; }
   .board { margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .slots { display: flex; gap: 10px; }
-  .slot { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; border: 1px solid var(--glass-border); background: var(--ghost-bg); }
+  .slot { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; border: 1px solid var(--field-border, var(--glass-border)); background: var(--ghost-bg); }
   .slot[data-state='hit'] { background: var(--accent-soft); box-shadow: 0 0 14px var(--accent-soft); }
   .ok { font-size: 20px; }
   .no { font-size: 12px; opacity: 0.8; }
   .form { width: 100%; display: flex; gap: 8px; }
-  .in { flex: 1; min-width: 0; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--glass-border); background: var(--ghost-bg); color: inherit; font: inherit; font-size: 15px; outline: none; }
+  .in { flex: 1; min-width: 0; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--field-border, var(--glass-border)); background: var(--ghost-bg); color: inherit; font: inherit; font-size: 15px; outline: none; }
   .in:focus-visible { border-color: var(--accent); }
   .row { width: 100%; display: flex; justify-content: center; }
 }

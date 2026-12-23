@@ -34,7 +34,8 @@ function pick(id: string): void {
     min-height: 48px; padding: 8px 14px; border-radius: 16px; display: flex; align-items: center; gap: 10px; text-align: left; color: inherit;
     border: 1px solid var(--ghost-border); background: var(--ghost-bg);
   }
-  .opt[data-state='on'] { border-color: var(--glass-border); background: rgba(255, 255, 255, 0.16); }
+  .opt[data-state='on'] { border-color: var(--glass-border); background: var(--pill-bg); color: var(--pill-text); }
+  .opt:hover { border-color: var(--accent); }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .label { font-size: 14px; }
   .sub { font-size: 11.5px; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

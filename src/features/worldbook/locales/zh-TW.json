@@ -2,6 +2,40 @@
   "name": "世界書",
   "title": "世界書",
   "whisper": "the world you two live in",
+  "newBook": "新建世界書",
+  "manage": "編輯世界書",
+  "removeBook": "刪除世界書",
+  "removeHint": "將刪除「{name}」和它的全部條目，角色卡不會受影響。",
+  "bookName": "書名",
+  "note": "簡介（選填）",
+  "scope": "使用範圍",
+  "global": "全部對話",
+  "characters": "指定角色",
+  "chats": "指定對話",
+  "globalHint": "開啟這本書後，所有對話都能使用，包括群聊。",
+  "unavailable": "暫不可用",
+  "restricted": "只對選中且可用的物件生效。沒有選中時，任何對話都不會使用這本書。",
+  "cover": "封面預覽",
+  "needName": "請填寫書名",
+  "needImage": "請選擇封面圖片，或改用自動封面",
+  "chooseImage": "選擇圖片",
+  "modes": {
+    "auto": "自動",
+    "character": "跟隨角色",
+    "builtin": "內建封面",
+    "image": "自選圖片"
+  },
+  "designs": {
+    "rain": "雨城",
+    "story": "星光書",
+    "moon": "月亮貓"
+  },
+  "hints": {
+    "auto": "只綁定一位角色時，封面跟隨頭像。多人或沒有頭像時，顯示內建封面。",
+    "character": "跟隨下方選定的角色。頭像不可用時，顯示內建封面。",
+    "builtin": "固定使用選中的插畫，不隨角色變化。",
+    "image": "使用自己的圖片。更換角色頭像不會影響這張封面。"
+  },
   "count": "{n} 個條目",
   "bookOn": "使用「{name}」",
   "entryOn": "使用條目「{name}」",
@@ -11,16 +45,57 @@
   "removeEntry": "刪除",
   "untitled": "沒有標題",
   "alwaysTag": "常駐",
-  "alwaysHint": "不用提到關鍵字，也會一直帶進聊天",
+  "alwaysHint": "無需關鍵字即可觸發，仍受機率和冷卻限制",
   "keysPh": "聊天提到這些字時會帶入，用逗號分開",
   "fields": {
     "title": "標題",
     "keys": "關鍵字",
     "content": "內容",
-    "always": "常駐"
+    "always": "常駐",
+    "position": "插入位置",
+    "depth": "插入深度",
+    "scanDepth": "掃描深度",
+    "role": "插入身分",
+    "priority": "優先順序",
+    "probability": "觸發機率",
+    "recursive": "遞迴掃描",
+    "cooldown": "冷卻回合",
+    "duration": "持續回合"
   },
+  "positions": {
+    "prompt": "提示詞指定位置",
+    "beforeCard": "角色卡之前",
+    "afterCard": "角色卡之後",
+    "beforeChat": "聊天記錄之前",
+    "depth": "指定聊天深度"
+  },
+  "positionHints": {
+    "prompt": "放在提示詞裡為世界書預留的位置。",
+    "beforeCard": "放在角色卡設定的前面。",
+    "afterCard": "放在角色卡設定的後面。",
+    "beforeChat": "放在全部聊天記錄的前面。",
+    "depth": "插進聊天記錄中間，按深度決定離最新訊息多遠。"
+  },
+  "depthHint": "從最新訊息往回數。0 在最新一條之後，1 在最新一條之前。",
+  "advanced": "進階設定",
+  "roles": {
+    "system": "系統",
+    "user": "使用者",
+    "assistant": "助手"
+  },
+  "advHints": {
+    "role": "以哪個身分將這段內容放進對話。",
+    "scanDepth": "在最近幾則訊息裡找關鍵字，每則訊息單獨比對。",
+    "priority": "數字越大越先排入。",
+    "probability": "滿足觸發條件後，實際帶入的機率。",
+    "duration": "命中後額外沿用的回合數，結束後才開始冷卻。",
+    "cooldown": "持續結束後，要隔幾回合才能再次觸發。",
+    "recursive": "允許其他已觸發條目的內容觸發本條。"
+  },
+  "less": "減少{name}",
+  "more": "增加{name}",
   "help": {
     "intro": "你們世界裡的設定和規則。",
-    "tips": "一本書裡有很多條目\n聊天提到條目的關鍵字時，會自動帶入那條設定\n「常駐」的條目一直都會帶入"
+    "tips": "點書架右上角的加號新建一本書\n點進書裡，可編輯封面、使用範圍和條目\n在條目裡選擇插入位置，可展開進階設定調整觸發條件\n點組裝預覽，試寫一句話即可檢視實際順序"
   }
 }

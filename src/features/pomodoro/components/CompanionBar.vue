@@ -19,7 +19,7 @@ const { t } = useI18n()
 <style scoped>
 @layer features {
   .bar { margin-top: 12px; height: 60px; flex: none; display: flex; align-items: center; }
-  .av { position: relative; z-index: 1; width: 58px; height: 58px; flex: none; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.8); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08), 0 0 16px var(--glass-border); display: flex; align-items: center; justify-content: center; }
+  .av { position: relative; z-index: 1; width: 58px; height: 58px; flex: none; border-radius: 50%; border: 2px solid rgb(var(--ink-rgb) / 0.8); box-shadow: 0 0 0 4px rgb(var(--ink-rgb) / 0.08), 0 0 16px var(--glass-border); display: flex; align-items: center; justify-content: center; }
   .pill {
     flex: 1; min-width: 0; height: 40px; margin: 0 -14px; padding: 0 22px; border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 6px;
     border: 1px solid var(--glass-border); background: var(--glass-bg); font-size: 12.5px; white-space: nowrap;

@@ -1,6 +1,7 @@
 // 自訂外觀的狀態：每個 App／組件自己的設定、全局預設、桌面排版選項、進階 CSS。改了就存。
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { readSetting, writeSetting } from '@/core/storage'
+import { isPack, isScope, type PackId, type PackScope } from '../packs/packs'
 import type { ItemKind, ItemStyle } from './styleModel'
 
 export type Overrides = Record<string, Partial<ItemStyle>>
@@ -22,6 +23,14 @@ export const itemStyles = reactive<Overrides>(dropLegacySize(readSetting<Overrid
 const { size: _legacy, ...savedGlobal } = readSetting<Partial<ItemStyle> & { size?: unknown }>('home.global', {})
 export const globalStyle = reactive<Partial<ItemStyle>>(savedGlobal)
 export const desk = reactive<DeskOptions>({ cols: 4, iconSize: 56, gap: 12, dock: true, labels: true, ...readSetting('home.desk', {}) })
+const savedPack = readSetting<unknown>('home.pack', 'glass')
+export const homePack = ref<PackId>(isPack(savedPack) ? savedPack : 'glass')
+const savedScope = readSetting<unknown>('home.packScope', 'all')
+export const packScope = ref<PackScope>(isScope(savedScope) ? savedScope : 'all')
+/** 桌面和組件用哪一套（只換圖示時是玻璃）；桌面圖示一律用 homePack。 */
+export const deskPack = computed<PackId>(() => (packScope.value === 'icons' ? 'glass' : homePack.value))
+/** 桌面以外的頁面用哪一套。 */
+export const appPack = computed<PackId>(() => (packScope.value === 'all' ? homePack.value : 'glass'))
 export const wallpaper = reactive<WallpaperOptions>({ day: '', night: '', blur: 0, dim: 0, ...readSetting('home.wallpaper', {}) })
 export const userCss = ref<string>(readSetting('css.global', ''))
 export const userCssPrev = ref<string>(readSetting('css.global.prev', ''))
@@ -29,6 +38,8 @@ export const safeMode = ref<boolean>(readSetting('css.safe', false))
 
 watch(itemStyles, (v) => writeSetting('home.styles', v), { deep: true })
 watch(globalStyle, (v) => writeSetting('home.global', v), { deep: true })
+watch(homePack, (v) => writeSetting('home.pack', v))
+watch(packScope, (v) => writeSetting('home.packScope', v))
 watch(desk, (v) => writeSetting('home.desk', v), { deep: true })
 watch(wallpaper, (v) => writeSetting('home.wallpaper', v), { deep: true })
 watch(safeMode, (v) => writeSetting('css.safe', v))
@@ -44,14 +55,17 @@ export function setItemStyle(key: string, patch: Partial<ItemStyle>): void {
   itemStyles[key] = { ...(itemStyles[key] ?? {}), ...patch }
 }
 
+/** 外觀回到跟隨全局；自己取的名字留著。 */
 export function resetItem(key: string): void {
-  delete itemStyles[key]
+  const name = itemStyles[key]?.name
+  if (name) itemStyles[key] = { name }
+  else delete itemStyles[key]
 }
 
-/** 把這一項的樣子（不含圖片和 CSS）設成全局預設，並清掉其他項目同樣的欄位。 */
+/** 把這一項的樣子（不含名字、圖示、套組、圖片和 CSS）設成全局預設，並清掉其他項目同樣的欄位。 */
 export function applyToAll(key: string): void {
   const own = itemStyles[key] ?? {}
-  const { img: _img, src: _src, fit: _fit, imgOp: _op, css: _css, ...shared } = own
+  const { img: _img, src: _src, fit: _fit, imgOp: _op, css: _css, name: _name, art: _art, pack: _pack, ...shared } = own
   Object.assign(globalStyle, shared)
   for (const k of Object.keys(itemStyles)) {
     const rest: Partial<ItemStyle> = { ...itemStyles[k] }

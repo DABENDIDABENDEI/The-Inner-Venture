@@ -22,7 +22,7 @@ const { data } = useRepoQuery('games', (r: GamesRepo) => r.progress())
 
 <style scoped>
 @layer features {
-  .w { display: flex; align-items: center; gap: 12px; border-radius: 32px; }
+  .w { display: flex; align-items: center; gap: 12px; border-radius: var(--radius-panel); }
   .txt { flex: 1; min-width: 0; color: inherit; text-decoration: none; }
   .title { font-size: 14px; letter-spacing: 1px; }
   .sub { font-size: 11.5px; opacity: 0.8; }

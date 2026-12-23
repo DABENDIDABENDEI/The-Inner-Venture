@@ -9,8 +9,7 @@
     "soon": "即將推出"
   },
   "open": "開啟",
-  "get": "啟用",
-  "enabled": "已啟用，回桌面就能看到",
+  "needsFirst": "要先開啟：{deps}",
   "missing": "找不到這個應用",
   "wishLabel": "想要「{name}」",
   "whisper": "everything here is free, like love should be",
@@ -24,7 +23,8 @@
     "on": "啟用",
     "screens": "頁面",
     "widgets": "桌面組件",
-    "needs": "還需要先開"
+    "needs": "還需要先開",
+    "link": "連動"
   },
   "blurbs": {
     "default": "baby機裡的小工具",

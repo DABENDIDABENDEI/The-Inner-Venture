@@ -54,7 +54,7 @@ const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
   .d[data-strip='single'] { border-radius: 14px; }
   .d[data-state='today'] .n {
     width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: 0 0 16px rgba(255, 255, 255, 0.7); font-weight: var(--weight-regular);
+    background: var(--pill-bg); color: var(--pill-text); text-shadow: none; font-weight: var(--weight-regular);
   }
   .foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .fc { display: flex; align-items: center; gap: 8px; font-size: 12px; }
@@ -63,6 +63,9 @@ const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
     height: 34px; padding: 0 16px; border-radius: 17px; display: flex; align-items: center; flex: none;
     background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); font-size: 12px; font-weight: var(--weight-regular); text-decoration: none;
   }
+  /* 外面給的格子比內容高時（電腦版），日期平均撐開，不在下面留一大塊空白。 */
+  .w[data-size='4x4'] { display: flex; flex-direction: column; }
+  .w[data-size='4x4'] .days { flex: 1 0 auto; align-items: center; }
   .w[data-size='2x2'] { height: var(--square-height, 168px); display: flex; flex-direction: column; }
   .w[data-size='2x2'] .month { font-size: 20px; }
   .w[data-size='2x2'] .ym { display: none; }
@@ -91,6 +94,16 @@ const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
     .days { font-size: 12px; }
     .fc { font-size: 11px; gap: 3px; }
     .rec { padding-inline: 6px; }
+  }
+  /* 電腦側邊欄：小月曆，不放「記錄」按鈕。 */
+  @container side-column (max-width: 300px) {
+    .month { font-size: 22px; }
+    .ym { letter-spacing: 0.5px; }
+    .days { font-size: 13px; }
+    .d { height: 30px; }
+    .d[data-strip] { height: 24px; }
+    .d[data-state='today'] .n { width: 26px; height: 26px; }
+    .rec { display: none; }
   }
 }
 </style>

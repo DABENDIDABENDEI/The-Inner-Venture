@@ -14,6 +14,50 @@
     --space-4: 16px;
     --space-5: 20px;
     --space-6: 24px;
+    --card-inset: clamp(var(--space-4), 3vw, var(--space-5));
+
+    /* 內頁共用的色號（只寫 R G B，用的地方自己加透明度：rgb(var(--ink-rgb) / 20%)）。套組換掉這幾個，內頁就一起換。
+       ink 細線和邊框、line 藍白細線、halo 光暈、well 凹下去的深色底；其餘是經期、待辦、拉黑等有意思的顏色。 */
+    --ink-rgb: 255 255 255;
+    --line-rgb: 200 215 255;
+    --halo-rgb: 160 185 255;
+    --well-rgb: 10 14 40;
+    --rose-rgb: 255 143 184;
+    --rose-soft-rgb: 255 198 221;
+    --lemon-rgb: 242 230 160;
+    --mint-rgb: 168 224 236;
+    --lilac-rgb: 198 166 232;
+    --shadow-rgb: 10 16 48;
+    --ok: #9EE2C0;
+    --control: #C8D7FF;
+    --label-shadow: 0 1px 4px #274869;
+    --unread-bg: rgb(var(--ink-rgb) / 12%);
+    --vinyl-1: #0A0E28;
+    --vinyl-2: #151B3E;
+    --art-bg: #FFF6E8;
+    --digits: rgb(var(--line-rgb) / 24%);
+    /* 番茄鐘的倒數弧、空間的封面。 */
+    --ring-glow: var(--wallpaper-glow-2);
+    --arc-from: #FFE3EE;
+    --arc-to: #A8C0FF;
+    --space-cover: radial-gradient(circle at 25% 30%, rgb(255 230 240 / 90%), transparent 55%), radial-gradient(circle at 80% 70%, rgb(170 190 255 / 85%), transparent 60%);
+    /* 寫 CSS 的輸入框。 */
+    --code-bg: rgb(6 10 32 / 55%);
+    --code-text: #E8F1F2;
+    /* 短信「已拉黑」的深夜場景，不分日夜。 */
+    --blocked-bg: linear-gradient(180deg, #111116 0%, #1C1C24 50%, #2A2932 100%);
+    --blocked-panel: rgb(14 14 20 / 80%);
+    --blocked-text: #E8E6DC;
+    --blocked-rgb: 242 230 160;
+    /* 他的手機：他自己的桌布和字，不跟著使用者的主題。 */
+    --his-frame: rgb(20 26 50 / 85%);
+    --his-ink-rgb: 255 255 255;
+    --his-lock: radial-gradient(circle at 30% 20%, #8FA6F0 0, transparent 55%), radial-gradient(circle at 80% 85%, #F2A8C8 0, transparent 50%), linear-gradient(180deg, #24305E, #121833);
+    --his-home: radial-gradient(circle at 70% 25%, #C9D6FF 0, transparent 50%), linear-gradient(200deg, #3A4B8E, #161D3D);
+    /* 桌布上的星星、格線，和壓暗用的顏色。 */
+    --wallpaper-ink: #FFFFFF;
+    --wallpaper-dim: #050818;
+    --swatch-mine: linear-gradient(180deg, #8A7DB4 0%, #C9A7D6 60%, #F3C9D4 100%);
 
     --font-latin: 'Jost';
     --font-serif: 'Cormorant Garamond', 'Songti SC', serif;
@@ -27,7 +71,7 @@
     --tap-size: 44px;
     --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
     --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
-    /* 內頁頂端留白：有瀏海就讓開瀏海，瀏覽器分頁裡上方已有網址列，只留一點點。電腦版手機框另外設定。 */
+    /* 內頁頂端留白：有瀏海就讓開瀏海，瀏覽器分頁裡上方已有網址列，只留一點點。 */
     --screen-top: max(var(--safe-top), 10px);
   }
   [data-locale='zh-TW'] {
@@ -36,7 +80,7 @@
   /* 介面大小（設定 → 外觀）：整個畫面依比例縮放。 */
   [data-size='small'] { --ui-zoom: 0.88; }
   [data-size='large'] { --ui-zoom: 1.12; }
-  [data-glass='lite'] {
+  :root[data-glass='lite'] {
     --glass-blur: none;
   }
 }

@@ -36,7 +36,7 @@ const meta = (m: ChatMessage): string => (m.from === 'me' && m.state === 'read' 
       <GlassButton variant="round" :aria-label="t('chat.more')" @click="showToast(t('chat.soon'))"><Icon name="more" :stroke-width="2.8" /></GlassButton>
     </template>
     <template #top>
-      <div v-if="contact" class="who"><AvatarBlob :seed="contact.seed" :size="28" shape="round" /><span>{{ contact.status }}</span></div>
+      <div v-if="contact" class="who"><AvatarBlob :seed="contact.seed" :asset-id="contact.avatarId" :size="28" shape="round" /><span>{{ contact.status }}</span></div>
     </template>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <div ref="scroller" class="log" role="log" :aria-label="t('chat.log')">

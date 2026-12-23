@@ -28,7 +28,7 @@ const soon = (): void => showToast(t('music.soon'))
     <div v-else class="col">
       <div class="stage">
         <span class="ghost-time" aria-hidden="true">{{ mmss(pb.position.value) }}</span>
-        <CoverTile :cover="tr.cover" :size="216" shape="disc" :class="{ spin: pb.playing.value }" class="disc" />
+        <CoverTile :cover="tr.cover" :size="216" shape="disc" class="disc" />
       </div>
       <div class="meta">
         <div class="txt">
@@ -51,8 +51,7 @@ const soon = (): void => showToast(t('music.soon'))
 @layer features {
   .col { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; }
   .stage { position: relative; height: 216px; flex: none; display: flex; align-items: center; justify-content: center; }
-  .ghost-time { position: absolute; left: -10px; top: 18px; font-size: min(120px, 28cqw); font-weight: var(--weight-thin); line-height: 1; color: rgba(200, 215, 255, 0.18); filter: blur(4px); text-shadow: none; pointer-events: none; }
-  .spin :deep(.art) { animation: spin 20s linear infinite; }
+  .ghost-time { position: absolute; left: -10px; top: 18px; font-size: min(120px, 28cqw); font-weight: var(--weight-thin); line-height: 1; color: var(--digits); filter: blur(4px); text-shadow: none; pointer-events: none; }
   .meta { margin-top: 12px; display: flex; align-items: center; gap: 4px; flex: none; }
   .txt { flex: 1; min-width: 0; }
   .title { font-size: 21px; font-weight: var(--weight-regular); letter-spacing: 2px; line-height: 1.3; }
@@ -60,7 +59,12 @@ const soon = (): void => showToast(t('music.soon'))
   .ly { min-height: 110px; margin-top: 12px; }
   .pg { margin-top: 14px; flex: none; }
   .ctl { margin-top: 6px; flex: none; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spin :deep(.art) { animation: none; } }
+  /* 電腦：左邊唱片和控制，右邊整塊歌詞。 */
+  @container phone (min-width: 1000px) {
+    .col { display: grid; grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
+    .col > * { grid-column: 1; }
+    .stage { height: auto; min-height: 216px; }
+    .ly { grid-area: 1 / 2 / 5 / 3; margin: 0; }
+  }
 }
 </style>

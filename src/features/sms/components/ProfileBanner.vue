@@ -24,8 +24,8 @@ defineProps<{ motto: string; sub: string; avatarSeed: number; muted?: boolean }>
   .sub { font-size: 11.5px; line-height: 1.5; opacity: 0.85; }
   .ring {
     width: 60px; height: 60px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    background: rgba(200, 215, 255, 0.1); box-shadow: 0 0 0 1px var(--sms-line), 0 0 26px var(--sms-glow);
+    background: rgb(var(--line-rgb) / 0.1); box-shadow: 0 0 0 1px var(--sms-line), 0 0 26px var(--sms-glow);
   }
-  .inner { width: 50px; height: 50px; border-radius: 50%; background: rgba(10, 12, 30, 0.55); display: flex; align-items: center; justify-content: center; }
+  .inner { width: 50px; height: 50px; border-radius: 50%; background: rgb(var(--well-rgb) / 0.55); display: flex; align-items: center; justify-content: center; }
 }
 </style>

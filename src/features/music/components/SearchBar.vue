@@ -39,7 +39,6 @@ const { t } = useI18n()
     backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
   }
   input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; outline: none; text-shadow: inherit; }
-  input::placeholder { color: var(--text-faint); }
   input::-webkit-search-cancel-button { display: none; }
   .clear { width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center; opacity: 0.8; }
 }

@@ -20,13 +20,16 @@ function toggle(tone: number): void {
 function submit(): void {
   if (!text.value.trim()) return
   emit('publish', text.value.trim(), [...photos.value])
+  clear()
+}
+function clear(): void {
   text.value = ''
   photos.value = []
 }
 </script>
 
 <template>
-  <BottomSheet v-model:open="open" :title="t('space.compose')">
+  <BottomSheet v-model:open="open" :title="t('space.compose')" :dirty="!!text.trim() || photos.length > 0" :save-text="t('space.publish')" @save="submit" @discard="clear">
     <div class="form">
       <TextField v-model="text" multiline :rows="4" :label="t('space.compose')" :placeholder="t('space.placeholder')" />
       <span class="pick-label">{{ t('space.pickPhotos', { n: MAX }) }}</span>
@@ -52,7 +55,7 @@ function submit(): void {
   .opt[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: 1px; }
   .num {
     position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; line-height: 16px; text-align: center;
-    background: var(--accent); color: #fff;
+    background: var(--badge-bg); color: var(--badge-text);
   }
 }
 </style>

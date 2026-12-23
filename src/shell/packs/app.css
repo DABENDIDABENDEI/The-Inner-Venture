@@ -1,0 +1,25 @@
+/* 套組套到整個小手機時，桌面以外的部分。data-look 放在最外層（ShellRoot），顏色在各套組自己的 css。 */
+@layer tokens {
+  /* 玻璃的預覽放在其他套組裡面時，底要回到桌布。 */
+  [data-look='glass'] { --pack-paper: initial; --art-plate: rgb(255 246 232 / 94%); }
+}
+@layer components {
+  [data-look]:not([data-look='glass']) [data-part='phone'] :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) {
+    --settings-surface: var(--glass-solid);
+    --settings-border: var(--row-border);
+    --settings-text: var(--text);
+    --settings-muted: var(--pack-soft);
+    --settings-primary: var(--pack-ink);
+    --settings-shadow: none;
+    --settings-ok: var(--ok);
+    --settings-danger: var(--danger);
+    --settings-switch: rgb(var(--ink-rgb) / 32%);
+    --settings-switch-on: var(--switch-on);
+    --settings-tint: rgb(var(--ink-rgb) / 9%);
+    --hairline: rgb(var(--ink-rgb) / 14%);
+    --pill-bg: var(--pack-pill);
+    --pill-text: var(--pack-pill-text);
+    --ghost-bg: rgb(var(--ink-rgb) / 6%);
+    --glass-border: rgb(var(--ink-rgb) / 24%);
+  }
+}

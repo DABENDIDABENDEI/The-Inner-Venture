@@ -1,3 +1,4 @@
+import { collection, newId } from '@/core/storage'
 import type { CharacterRepo } from './repo'
 import type { CharCard } from '../types'
 
@@ -7,25 +8,28 @@ const cards: CharCard[] = [
   { id: 'c3', name: '暹罗', seed: 5, tagline: '一只会说话的猫', tags: ['猫', '傲娇'], personality: '高冷，偶尔撒娇，只在你难过的时候靠过来。', scenario: '它住在你家窗台上。', greeting: '喵。' },
 ]
 
+const db = collection('characters', cards, (c) => c.avatarId)
 const repo: CharacterRepo = {
-  async list() { return cards.map((c) => ({ ...c, tags: [...c.tags] })) },
+  list: db.list,
   async get(id) {
-    const c = cards.find((x) => x.id === id)
-    return c && { ...c, tags: [...c.tags] }
+    return (await db.list()).find((c) => c.id === id)
   },
-  async save(input) {
-    const old = input.id ? cards.find((x) => x.id === input.id) : undefined
-    if (old) {
-      Object.assign(old, input)
-      return { ...old }
-    }
-    const c: CharCard = { ...input, id: `c${Date.now()}` }
-    cards.unshift(c)
-    return { ...c }
+  save(input) {
+    return db.update((rows) => {
+      const card = { ...input, id: input.id || newId() }
+      if (input.id) {
+        const i = rows.findIndex((c) => c.id === input.id)
+        if (i < 0) throw new Error('Missing character')
+        rows[i] = card
+      } else rows.unshift(card)
+      return card
+    })
   },
-  async remove(id) {
-    const i = cards.findIndex((x) => x.id === id)
-    if (i >= 0) cards.splice(i, 1)
+  remove(id) {
+    return db.update((rows) => {
+      const i = rows.findIndex((c) => c.id === id)
+      if (i >= 0) rows.splice(i, 1)
+    })
   },
 }
 

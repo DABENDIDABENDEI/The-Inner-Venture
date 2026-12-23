@@ -30,9 +30,11 @@ const { unlocked, code, wrong, press, lock } = useUnlock()
   .lead { text-align: center; font-size: 15px; opacity: 0.75; margin-bottom: 12px; }
   .frame {
     height: 560px; border-radius: 36px; overflow: hidden; position: relative;
-    border: 6px solid rgba(20, 26, 50, 0.85); box-shadow: 0 0 0 1px var(--glass-border), 0 18px 40px rgba(20, 30, 70, 0.35);
-    background: radial-gradient(circle at 30% 20%, #8FA6F0 0, transparent 55%), radial-gradient(circle at 80% 85%, #F2A8C8 0, transparent 50%), linear-gradient(180deg, #24305E, #121833);
+    border: 6px solid var(--his-frame); box-shadow: 0 0 0 1px var(--glass-border), 0 18px 40px rgb(var(--shadow-rgb) / 0.3);
+    background: var(--his-lock);
   }
-  .frame[data-state='open'] { background: radial-gradient(circle at 70% 25%, #C9D6FF 0, transparent 50%), linear-gradient(200deg, #3A4B8E, #161D3D); }
+  .frame[data-state='open'] { background: var(--his-home); }
+  /* 電腦：維持手機的比例，放在中間。 */
+  @container phone (min-width: 700px) { .frame { width: 330px; height: clamp(390px, 100cqh - 132px, 640px); margin-inline: auto; } }
 }
 </style>

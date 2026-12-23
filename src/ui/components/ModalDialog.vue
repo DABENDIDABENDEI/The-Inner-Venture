@@ -5,11 +5,16 @@ import { useEscape } from '../composables/useEscape'
 import GlassButton from './GlassButton.vue'
 
 const open = defineModel<boolean>('open', { required: true })
-defineProps<{ title: string; message?: string; confirmText?: string; cancelText?: string; danger?: boolean }>()
-const emit = defineEmits<{ confirm: [] }>()
+defineProps<{ title: string; message?: string; confirmText?: string; cancelText?: string; danger?: boolean; extraText?: string }>()
+const emit = defineEmits<{ confirm: []; extra: [] }>()
 const { t } = useI18n()
 useEscape(open)
 
+// extraText：需要第三個選擇時（例如「不保存」），按鈕改成直排。
+function extra(): void {
+  emit('extra')
+  open.value = false
+}
 function confirm(): void {
   emit('confirm')
   open.value = false
@@ -25,8 +30,9 @@ function confirm(): void {
           <p v-if="message" class="msg">{{ message }}</p>
           <slot />
         </div>
-        <div class="actions">
+        <div class="actions" :class="{ stack: extraText }">
           <GlassButton variant="ghost" block @click="open = false">{{ cancelText ?? t('common.cancel') }}</GlassButton>
+          <GlassButton v-if="extraText" variant="ghost" block @click="extra">{{ extraText }}</GlassButton>
           <GlassButton :data-role="danger ? 'danger' : undefined" block @click="confirm">{{ confirmText ?? t('common.confirm') }}</GlassButton>
         </div>
       </section>
@@ -48,5 +54,6 @@ function confirm(): void {
   .title { max-height: 25%; overflow-y: auto; font-size: 16px; font-weight: var(--weight-regular); letter-spacing: 1px; }
   .msg { font-size: 13px; line-height: 1.6; opacity: 0.85; }
   .actions { flex: none; display: flex; gap: 10px; margin-top: 8px; }
+  .actions.stack { flex-direction: column-reverse; }
 }
 </style>

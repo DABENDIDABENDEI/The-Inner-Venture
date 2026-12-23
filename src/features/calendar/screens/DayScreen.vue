@@ -19,7 +19,12 @@ const tabs = computed(() => [
 
 <template>
   <AppScreen screen="calendar-day" feature="calendar" :title="t('calendar.day.title')">
-    <template #end><ThemeFlipButton /></template>
+    <template #end>
+      <div class="actions">
+        <GlassButton disabled variant="round" :aria-label="t('calendar.day.add')"><Icon name="plus" /></GlassButton>
+        <ThemeFlipButton />
+      </div>
+    </template>
     <AsyncBlock :loading="loading && !plan" :error="error" @retry="reload">
       <div v-if="plan" class="stack">
         <div class="date-row">
@@ -43,23 +48,20 @@ const tabs = computed(() => [
         </div>
       </div>
     </AsyncBlock>
-    <template #bottom>
-      <GlassButton class="fab" variant="pill" :aria-label="t('calendar.day.add')"><Icon name="plus" /></GlassButton>
-    </template>
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
-  .stack { display: flex; flex-direction: column; gap: 14px; padding-bottom: 80px; }
+  .actions { display: flex; align-items: center; gap: 8px; }
+  .stack { display: flex; flex-direction: column; gap: 14px; padding-bottom: var(--space-4); }
   .date-row { display: flex; align-items: flex-end; justify-content: space-between; }
   .date { font-size: 22px; font-weight: var(--weight-light); letter-spacing: 1px; }
   .sum { font-size: 12px; opacity: 0.85; }
   .wd { font-size: 20px; opacity: 0.9; }
   .progress { display: flex; align-items: center; gap: 10px; font-size: 11px; }
   .track { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
-  .fill { height: 100%; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px var(--accent); transition: width 0.3s ease; }
-  .list { display: flex; flex-direction: column; gap: 8px; }
-  .fab { position: absolute; right: 22px; bottom: calc(22px + var(--safe-bottom)); width: 56px; height: 56px; padding: 0; }
+  .fill { height: 100%; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .list { display: flex; flex-direction: column; gap: var(--space-3); }
 }
 </style>

@@ -40,11 +40,11 @@ const shown = computed(() => (props.preview ? props.post.comments.slice(-2) : []
 
 <style scoped>
 @layer features {
-  .post { display: flex; flex-direction: column; gap: 10px; }
+  .post { display: flex; flex-direction: column; gap: var(--space-3); }
   .head { display: flex; align-items: center; gap: 10px; }
-  .meta { display: flex; flex-direction: column; gap: 1px; }
+  .meta { display: flex; flex-direction: column; gap: 3px; }
   .name { font-size: 14px; font-weight: var(--weight-regular); letter-spacing: 1px; }
-  .time { font-size: 10.5px; opacity: 0.65; }
+  .time { font-size: 12px; opacity: 0.9; }
   .text { font-size: 14px; line-height: 1.75; white-space: pre-wrap; }
   .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .photos[data-count='1'] { grid-template-columns: 1fr 1fr; }
@@ -56,5 +56,6 @@ const shown = computed(() => (props.preview ? props.post.comments.slice(-2) : []
   .peek { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--row-bg); color: inherit; text-decoration: none; }
   .peek-line { font-size: 12px; line-height: 1.6; opacity: 0.9; }
   .peek-line b { font-weight: var(--weight-regular); color: var(--accent); }
+  @container phone (min-width: 1000px) { .photos { max-width: 520px; } }
 }
 </style>

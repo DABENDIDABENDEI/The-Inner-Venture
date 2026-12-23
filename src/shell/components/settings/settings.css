@@ -1,0 +1,49 @@
+@layer components {
+  .screen[data-screen^='settings'] { max-width: 760px; margin-inline: auto; font-weight: 400; }
+  .view:has(> [data-screen^='settings']) ~ .overlay-layer {
+    color: var(--settings-text); --glass-solid: var(--settings-surface); --glass-shadow: var(--settings-shadow);
+    --glass-blur: none; font-weight: 400; animation: none;
+  }
+  .view:has(> [data-screen^='settings']) ~ .overlay-layer [data-part='sheet'] {
+    animation: none;
+  }
+  .screen[data-screen='settings'] { max-width: 1060px; }
+  [data-screen^='settings'] > main.body {
+    container: settings / inline-size; padding: 4px 4px 18px; text-shadow: none;
+  }
+  [data-screen^='settings'] > main > [data-part='settings-group'] { margin-bottom: 18px; }
+  [data-screen^='settings'] [data-part='top-bar'] { gap: 16px; padding-inline: 4px; }
+  [data-screen^='settings'] [data-part='top-bar'] .mid { justify-content: space-between; }
+  [data-screen^='settings'] [data-part='top-bar'] .title { font-weight: 600; font-size: 21px; letter-spacing: 1px; }
+  [data-screen='settings'] [data-part='top-bar'] .title { font-size: 26px; }
+  [data-screen^='settings'] [data-part='top-bar'] .end:empty { display: none; }
+  [data-screen^='settings'] [data-part='top-bar'] button {
+    color: var(--settings-text); background: var(--settings-surface); box-shadow: var(--settings-shadow);
+    border: 1px solid var(--settings-border); width: 40px; height: 40px; opacity: 1;
+  }
+  [data-screen^='settings'] [data-part='help-button']::after { inset: -2px; }
+  [data-screen^='settings'] [data-part='help-button'] svg { width: 21px; height: 21px; }
+  [data-screen^='settings'] [data-part='switch'] { width: 48px; height: 28px; border: none; background: var(--settings-switch); }
+  [data-screen^='settings'] [data-part='switch'][data-state='on'] { background: var(--settings-switch-on); box-shadow: none; }
+  [data-screen^='settings'] [data-part='switch'] .knob { background: var(--settings-knob); }
+  [data-screen^='settings'] [data-part='switch']::after { content: ''; position: absolute; inset: -7px 0; }
+  [data-screen^='settings'] :is(button, .knob) { transition: none; }
+  [data-screen^='settings'] :is(a, button, summary):focus-visible { outline-offset: -3px; }
+  [data-screen^='settings'] input:focus-visible { outline: 2px solid var(--settings-primary); }
+  [data-screen^='settings'] input[type='range'] { --control: var(--settings-primary); --track: var(--settings-border); }
+  [data-screen^='settings'] [data-part] [data-state='ok'] { color: var(--settings-ok); }
+  [data-screen^='settings'] [data-part] [data-state='error'] { color: var(--settings-danger); }
+  @media (hover: hover) {
+    [data-screen^='settings'] :is([data-part='top-bar'] button, [data-part='switch'], button.pick, button.more):hover { outline: 2px solid var(--settings-primary); outline-offset: -2px; }
+  }
+  @container settings (min-width: 520px) and (max-width: 759px) {
+    [data-screen='settings'] .layout { max-width: 520px; margin-inline: auto; }
+  }
+  @container settings (max-width: 314px) {
+    [data-screen='settings'] [data-part='list-row']:has(.choices) .ic { display: none; }
+  }
+  @container phone (min-width: 800px) and (min-height: 660px) {
+    .screen[data-screen^='settings'] { padding-top: max(var(--screen-top), clamp(24px, 5cqh, 64px)); }
+    [data-screen^='settings'] > main.body { margin-top: 22px; }
+  }
+}

@@ -20,9 +20,12 @@ const note = computed(() => (tab.value === 'unread' ? t('sms.noteUnread') : bloc
 <template>
   <div class="sms" :data-state="blocked ? 'blocked' : 'normal'">
     <span v-if="blocked" class="night" aria-hidden="true" />
-    <AppScreen screen="sms-home" feature="sms" :title="t('sms.title')" :scroll="false" back-to="/">
+    <AppScreen screen="sms-home" class="inbox" feature="sms" :title="t('sms.title')" :scroll="false" back-to="/">
       <template #end>
-        <GlassButton variant="round" :aria-label="t('sms.more')"><Icon name="more" /></GlassButton>
+        <div class="actions">
+          <GlassButton disabled variant="round" :aria-label="t('sms.compose')"><Icon name="plus" /></GlassButton>
+          <GlassButton disabled variant="round" :aria-label="t('sms.more')"><Icon name="more" /></GlassButton>
+        </div>
       </template>
       <template #top>
         <ProfileBanner
@@ -33,11 +36,10 @@ const note = computed(() => (tab.value === 'unread' ? t('sms.noteUnread') : bloc
       </template>
       <AsyncBlock :loading="loading && !groups.length" :error="error" @retry="reload">
         <SmsPanel :groups="groups" :note="note" :blocked="blocked" :first="tab === 'all'" @open="open" @unblock="unblock">
-          <button v-if="tab === 'all' && unreadTotal" type="button" class="float" @click="tab = 'unread'">
+          <button v-if="tab === 'all' && unreadTotal" type="button" class="notice" @click="tab = 'unread'">
             <span class="n">{{ unreadTotal }}</span>{{ t('sms.floatUnread') }}
           </button>
-          <button v-if="tab === 'unread' && unreadTotal" type="button" class="float" @click="markAll">{{ t('sms.markAll') }}</button>
-          <button type="button" class="fab" :aria-label="t('sms.compose')"><Icon name="plus" /></button>
+          <button v-if="tab === 'unread' && unreadTotal" type="button" class="notice" @click="markAll">{{ t('sms.markAll') }}</button>
         </SmsPanel>
       </AsyncBlock>
     </AppScreen>
@@ -48,33 +50,44 @@ const note = computed(() => (tab.value === 'unread' ? t('sms.noteUnread') : bloc
 @layer features {
   .sms {
     position: relative; height: 100%;
-    --sms-line: var(--glass-border); --sms-glow: rgba(160, 185, 255, 0.45); --sms-glow-soft: rgba(120, 150, 255, 0.22);
-    --sms-panel: var(--panel-bg); --sms-stick: var(--stick-bg); --sms-ink: var(--text);
-    --sms-accent-line: rgba(255, 198, 221, 0.55); --sms-note-bg: rgba(255, 198, 221, 0.08); --sms-note-ink: #FFE3EE;
-    --sms-fab: var(--pill-bg); --sms-fab-ink: var(--pill-text);
+    --sms-glow-soft: var(--hairline);
+    --sms-ink: var(--text);
+    --sms-accent-line: rgb(var(--rose-soft-rgb) / 0.55); --sms-note-bg: rgb(var(--rose-soft-rgb) / 0.08); --sms-note-ink: var(--text);
+  }
+  .inbox { max-width: 960px; margin-inline: auto; }
+  .sms[data-state='normal'] .inbox {
+    --sms-line: var(--glass-border); --sms-panel: var(--panel-bg); --sms-stick: var(--stick-bg);
   }
   .sms[data-state='blocked'] {
-    --sms-line: rgba(242, 230, 160, 0.45); --sms-glow: rgba(242, 230, 160, 0.32); --sms-glow-soft: rgba(242, 230, 160, 0.14);
-    --sms-panel: rgba(14, 14, 20, 0.8); --sms-stick: rgba(14, 14, 20, 0.82); --sms-ink: #F2E6A0;
-    --sms-accent-line: rgba(242, 230, 160, 0.55); --sms-note-bg: rgba(242, 230, 160, 0.07); --sms-note-ink: #F2E6A0;
-    --sms-fab: rgba(242, 230, 160, 0.14); --sms-fab-ink: #F2E6A0; color: #E8E6DC;
+    --sms-panel: var(--blocked-panel); --sms-stick: var(--blocked-panel);
   }
-  .night { position: absolute; inset: 0; background: linear-gradient(180deg, #111116 0%, #1C1C24 50%, #2A2932 100%); }
+  /* 深夜場景不分日夜、不分套組，都是深色底配淺色字。 */
+  .sms[data-state='blocked'] .inbox {
+    --lemon-rgb: var(--blocked-rgb); --ink-rgb: 255 255 255; --line-rgb: 255 255 255;
+    --text: var(--blocked-text); --text-faint: var(--blocked-text); --round-btn-bg: rgb(var(--ink-rgb) / 10%); --ghost-border: rgb(var(--ink-rgb) / 30%); --row-bg: transparent; --ghost-bg: transparent;
+    --sms-line: rgb(var(--lemon-rgb) / 0.45); --sms-glow-soft: rgb(var(--lemon-rgb) / 0.14); --sms-ink: rgb(var(--lemon-rgb));
+    --sms-accent-line: rgb(var(--lemon-rgb) / 0.55); --sms-note-bg: rgb(var(--lemon-rgb) / 0.07); --sms-note-ink: rgb(var(--lemon-rgb));
+    color: var(--text);
+  }
+  .night { position: absolute; inset: 0; background: var(--blocked-bg); }
   .sms :deep(.body) { display: flex; flex-direction: column; margin-top: 0; }
   @container phone (max-height: 450px) { .sms :deep(.banner) { height: 62px; margin-top: 0; } }
+  .actions { display: flex; align-items: center; gap: 8px; }
   .tabs { margin-top: 14px; }
-  .float {
-    position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); height: 40px; padding: 0 16px 0 12px;
-    border: 1px solid rgba(255, 198, 221, 0.7); border-radius: 20px; display: flex; align-items: center; gap: 8px; white-space: nowrap;
-    background: linear-gradient(140deg, rgba(255, 143, 184, 0.32), rgba(120, 90, 160, 0.38)); color: #FFF3F8; font-size: 12.5px; font-weight: var(--weight-regular);
-    box-shadow: 0 0 1px rgba(255, 220, 235, 0.9), 0 0 12px rgba(255, 143, 184, 0.55), 0 0 28px rgba(255, 143, 184, 0.25);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  .notice {
+    align-self: center; flex: none; display: flex; align-items: center; gap: 8px;
+    margin: 8px 12px 12px; padding: 0 16px; min-height: 40px; border-radius: var(--radius-pill);
+    border: 1px solid var(--sms-accent-line); background: var(--sms-note-bg); font-size: 13px;
   }
+  @media (hover: hover) { .notice:hover { background: var(--accent-soft); } }
   .n { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--badge-bg); color: var(--badge-text); font-size: 11px; line-height: 20px; text-shadow: none; }
-  .fab {
-    position: absolute; z-index: 3; right: 14px; bottom: 14px; width: 56px; height: 56px; border-radius: 50%;
-    border: 1px solid var(--sms-line); background: var(--sms-fab); color: var(--sms-fab-ink); display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.06), 0 0 18px var(--sms-glow);
+  /* 電腦：左邊是自己和分頁，右邊整塊都是訊息。 */
+  @container phone (min-width: 1000px) {
+    .inbox { max-width: 1120px; display: grid; grid-template: auto auto minmax(0, 1fr) / 264px minmax(0, 1fr); column-gap: 24px; }
+    .inbox > :deep([data-part='top-bar']) { grid-column: 1 / -1; }
+    .inbox > :deep(.body) { grid-area: 2 / 2 / 4 / 3; margin-top: 12px; }
+    .inbox > :deep(.banner) { grid-area: 2 / 1; height: auto; min-height: 64px; margin-top: 12px; }
+    .tabs { grid-area: 3 / 1; }
   }
 }
 </style>

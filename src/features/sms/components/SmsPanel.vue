@@ -32,22 +32,29 @@ function dayLabel(g: DayGroup): string {
 <style scoped>
 @layer features {
   .panel {
-    position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden; border-radius: 26px;
+    position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; border-radius: 26px;
     border: 1px solid var(--sms-line); background: var(--sms-panel);
-    box-shadow: inset 0 0 22px rgba(170, 190, 255, 0.1), 0 0 10px var(--sms-glow), 0 0 26px var(--sms-glow-soft);
-    backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
   }
   .first { border-top-left-radius: 0; }
-  .scroll { height: 100%; overflow-y: auto; scrollbar-width: none; padding: 0 10px 92px; }
+  .scroll { min-height: 0; flex: 1; overflow-y: auto; padding: 0 10px 12px; }
+  @container phone (max-height: 480px) {
+    .panel { overflow-y: auto; padding-inline: 10px; }
+    .scroll { display: contents; }
+    .panel > :deep(*) { flex-shrink: 0; }
+  }
   .note {
     margin: 12px 4px 2px; padding: 10px 12px; border-radius: 16px; display: flex; gap: 10px; align-items: flex-start;
     border: 1px dashed var(--sms-accent-line); background: var(--sms-note-bg); color: var(--sms-note-ink); font-size: 11.5px; line-height: 1.6;
   }
   .day {
     position: sticky; top: 0; z-index: 1; margin: 0 -10px; padding: 14px 20px 6px; display: flex; align-items: baseline; gap: 8px;
-    background: var(--sms-stick); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: var(--sms-stick);
   }
+  .day:not(:first-child) { margin-top: 10px; }
   .date { font-size: 17px; font-weight: var(--weight-regular); letter-spacing: 1px; }
   .dname { font-size: 11px; opacity: 0.65; }
+  @container phone (min-width: 1000px) { .first { border-top-left-radius: 26px; } }
 }
 </style>

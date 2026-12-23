@@ -6,8 +6,11 @@
   "new": "新角色卡",
   "remove": "刪除這張卡",
   "removeConfirm": "確定要刪除「{name}」嗎？",
+  "removeHint": "綁定的世界書和條目會保留。跟隨此角色的封面將恢復為內建插畫。",
   "changeColor": "點頭像換顏色",
+  "avatar": "頭像圖片",
   "needName": "先給他取個名字",
+  "saveFailed": "儲存失敗了，請再試一次",
   "tagsPh": "用逗號分開，例如：溫柔、夜貓子",
   "fields": {
     "name": "名字",

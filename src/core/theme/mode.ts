@@ -8,6 +8,7 @@ export type UiSize = 'small' | 'medium' | 'large'
 
 export const themeMode = ref<ThemeMode>('auto')
 export const resolvedTheme = ref<'light' | 'dark'>('light')
+export const glassLevel = ref<GlassLevel>('full')
 export const uiSize = ref<UiSize>('medium')
 
 const media = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null
@@ -25,6 +26,7 @@ export function setThemeMode(mode: ThemeMode): void {
 }
 
 export function setGlassLevel(level: GlassLevel): void {
+  glassLevel.value = level
   document.documentElement.dataset.glass = level
   writeSetting('glass', level)
 }

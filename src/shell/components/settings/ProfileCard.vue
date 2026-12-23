@@ -1,54 +1,77 @@
 <script setup lang="ts">
-// 設置最上面：目前用哪一組 API 配置（名字、提供者、模型、網址）。點一下編輯；有兩組以上時右邊有「切換」。
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { endpointHost, profiles, providerInfo, type ApiProfile } from '@/core/ai'
-import { Icon } from '@/ui'
+import { activeProfile as profile, endpointHost, profiles, providerInfo, setActiveProfile } from '@/core/ai'
+import { Icon, showToast } from '@/ui'
+import { useNewProfile } from '../../composables/useNewProfile'
+import ChoiceSheet from './ChoiceSheet.vue'
 
-const props = defineProps<{ profile?: ApiProfile }>()
-defineEmits<{ switch: [] }>()
 const { t } = useI18n()
-const to = computed(() => (props.profile ? { name: 'settings-api-edit', params: { id: props.profile.id } } : { name: 'settings-api' }))
+const add = useNewProfile()
+const picking = ref(false)
+const options = computed(() => profiles.map(p => ({ id: p.id, label: p.name || t('shell.api.untitled'), sub: p.model })))
+const current = computed({
+  get: () => profile.value?.id ?? '',
+  set: (id: string) => {
+    setActiveProfile(id)
+    showToast(t('shell.settings.switched'))
+  },
+})
 </script>
 
 <template>
-  <section class="card" data-part="settings-profile">
-    <RouterLink :to="to" class="main">
-      <span class="ic" aria-hidden="true"><Icon name="sparkle" :size="24" /></span>
-      <span class="text">
-        <span class="kicker">{{ t('shell.settings.current') }}</span>
-        <template v-if="profile">
-          <span class="name"><span class="n">{{ profile.name }}</span><span class="tag">{{ providerInfo(profile.provider).name || t('shell.api.custom') }}</span></span>
-          <span class="meta">{{ profile.model || t('shell.api.noModel') }} · {{ endpointHost(profile.endpoint) || t('shell.api.noEndpoint') }}</span>
-        </template>
-        <template v-else>
-          <span class="name">{{ t('shell.settings.noProfile') }}</span>
-          <span class="meta">{{ t('shell.api.setupHint') }}</span>
-        </template>
-      </span>
-    </RouterLink>
-    <button v-if="profiles.length > 1" type="button" class="switch" @click="$emit('switch')">{{ t('shell.settings.switch') }}</button>
+  <section class="profile" data-part="settings-profile" :aria-label="t('shell.settings.apiProfiles')">
+    <template v-if="profile">
+      <RouterLink class="edit" :to="{ name: 'settings-api-edit', params: { id: profile.id } }">
+        <span class="label">{{ t('shell.settings.apiProfiles') }} · {{ t('shell.settings.inUse') }}</span>
+        <h2><span>{{ profile.name || t('shell.api.untitled') }}</span><Icon name="edit" :size="17" /></h2>
+        <span class="meta">{{ providerInfo(profile.provider).name || t('shell.api.custom') }} · {{ profile.model || t('shell.api.noModel') }}</span>
+        <span class="meta">{{ profile.apiKey && profile.model && profile.endpoint ? endpointHost(profile.endpoint) : t('shell.settings.incomplete') }}</span>
+      </RouterLink>
+      <div class="actions">
+        <RouterLink :to="{ name: 'settings-api' }" class="cta">{{ t('shell.settings.manage') }}<Icon name="forward" :size="15" /></RouterLink>
+        <button v-if="profiles.length > 1" type="button" class="cta" @click="picking = true">{{ t('shell.settings.switch') }}</button>
+      </div>
+      <ChoiceSheet v-model:open="picking" v-model="current" :title="t('shell.settings.switchTitle')" :options="options" />
+    </template>
+    <template v-else>
+      <h2>{{ t('shell.settings.apiProfiles') }}</h2>
+      <p>{{ t('shell.settings.setup') }}</p>
+      <button type="button" class="cta" @click="add"><Icon name="plus" :size="16" />{{ t('shell.api.add') }}</button>
+    </template>
   </section>
 </template>
 
 <style scoped>
 @layer components {
-  .card {
-    display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 16px; border-radius: 24px;
-    border: 1px solid var(--glass-border); background: color-mix(in srgb, var(--glass-bg) 55%, #1e427059); box-shadow: var(--glass-shadow);
-    backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  .profile {
+    display: flex; flex-direction: column; justify-content: center; align-items: start;
+    min-height: clamp(160px, 44cqi, 226px); padding: clamp(16px, 5cqi, 28px);
+    color: var(--banner-ink); text-shadow: 0 1px 4px var(--banner-shade); border-radius: var(--radius-card);
+    box-shadow: var(--settings-shadow); border: 1px solid var(--settings-border);
+    background: var(--banner-veil), url('./art/moon.webp') 64% center / cover;
   }
-  .ic {
-    width: 48px; height: 48px; flex: none; border-radius: 15px; display: flex; align-items: center; justify-content: center;
-    background: rgba(150, 222, 190, 0.24); border: 1px solid rgba(150, 222, 190, 0.5); color: rgb(150, 222, 190); text-shadow: none;
+  .edit { display: grid; width: 56%; grid-template-columns: minmax(0, 1fr); color: inherit; text-decoration: none; gap: 2px; }
+  .label, .meta, h2 span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .label, .meta { font-size: 13px; }
+  h2 { display: flex; align-items: center; gap: 8px; font-size: clamp(22px, 6cqi, 30px); line-height: 1.4; font-weight: 600; }
+  .edit h2 { font-size: 21px; }
+  .edit svg { flex: none; }
+  p { margin: 5px 0 20px; font-size: clamp(12px, 3.4cqi, 15px); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 17px;
+    border-radius: var(--radius-pill); background: var(--banner-ink); color: var(--banner-shade);
+    text-decoration: none; text-shadow: none; font-weight: 600; font-size: 14px;
   }
-  .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .kicker { font-size: 11px; opacity: 0.75; }
-  .main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
-  .name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 17px; line-height: 1.35; }
-  .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tag { flex: none; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 10.5px; line-height: 20px; border: 1px solid var(--ghost-border); }
-  .meta { font-size: 11.5px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .switch { flex: none; height: 34px; padding: 0 16px; border-radius: 17px; border: 1px solid var(--ghost-border); background: var(--ghost-bg); font-size: 13px; }
+  @media (hover: hover) {
+    .cta:hover { background: var(--settings-tint); }
+    .edit:hover h2 { text-decoration: underline; }
+  }
+  @container (max-width: 355px) {
+    .profile { padding: 14px; background-position: center, 57% center; }
+    p { max-width: 58%; }
+    .cta { padding: 0 11px; font-size: 13px; }
+  }
 }
 </style>

@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { Icon, showToast } from '@/ui'
 import RangeField from './RangeField.vue'
+import ArtPicker from './ArtPicker.vue'
 import SegPick from './SegPick.vue'
 import { shrinkImage } from '../../customize/images'
 import type { ItemStyle } from '../../customize/styleModel'
@@ -15,7 +16,8 @@ const busy = ref(false)
 const src = computed({ get: () => props.value.src, set: (v: ItemStyle['src']) => emit('set', { src: v }) })
 const fit = computed({ get: () => props.value.fit, set: (v: ItemStyle['fit']) => emit('set', { fit: v }) })
 const imgOp = computed({ get: () => props.value.imgOp, set: (v: number) => emit('set', { imgOp: v }) })
-const srcs = computed(() => [{ v: 'line' as const, label: t('shell.edit.srcLine') }, { v: 'img' as const, label: t('shell.edit.srcImg') }])
+const art = computed({ get: () => props.value.art, set: (v: string) => emit('set', { art: v, src: 'line' }) })
+const srcs = computed(() => [{ v: 'line' as const, label: t(props.widget ? 'shell.edit.srcNone' : 'shell.edit.srcArt') }, { v: 'img' as const, label: t('shell.edit.srcImg') }])
 const fits = computed(() => [{ v: 'cover' as const, label: t('shell.edit.fitCover') }, { v: 'center' as const, label: t('shell.edit.fitCenter') }])
 
 async function onFile(e: Event): Promise<void> {
@@ -34,14 +36,17 @@ async function onFile(e: Event): Promise<void> {
 
 <template>
   <div class="row"><span>{{ t('shell.edit.src') }}</span><SegPick v-model="src" :options="srcs" :label="t('shell.edit.src')" /></div>
-  <label class="drop" data-part="upload">
-    <Icon name="upload" :size="22" />
-    <span>{{ busy ? t('common.loading') : value.img ? t('shell.edit.uploaded') : t('shell.edit.upload') }}</span>
-    <span class="hint">{{ t('shell.edit.uploadHint') }}</span>
-    <input type="file" accept="image/*" class="file" @change="onFile">
-  </label>
-  <div v-if="!widget" class="row"><span>{{ t('shell.edit.fit') }}</span><SegPick v-model="fit" :options="fits" :label="t('shell.edit.fit')" /></div>
-  <RangeField v-model="imgOp" :label="t('shell.edit.imgOp')" :min="10" :max="100" :step="5" unit="%" />
+  <ArtPicker v-if="!widget && src === 'line'" v-model="art" />
+  <template v-else-if="src === 'img'">
+    <label class="drop" data-part="upload">
+      <Icon name="upload" :size="22" />
+      <span>{{ busy ? t('common.loading') : value.img ? t('shell.edit.uploaded') : t('shell.edit.upload') }}</span>
+      <span class="hint">{{ t('shell.edit.uploadHint') }}</span>
+      <input type="file" accept="image/*" class="file" @change="onFile">
+    </label>
+    <div v-if="!widget" class="row"><span>{{ t('shell.edit.fit') }}</span><SegPick v-model="fit" :options="fits" :label="t('shell.edit.fit')" /></div>
+    <RangeField v-model="imgOp" :label="t('shell.edit.imgOp')" :min="10" :max="100" :step="5" unit="%" />
+  </template>
 </template>
 
 <style scoped>

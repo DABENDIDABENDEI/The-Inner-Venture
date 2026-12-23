@@ -2,10 +2,11 @@
 // API 配置清單：點左邊切換目前用的，點右邊的箭頭編輯；最下面新建一組。
 import { useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
-import { activeProfile, createProfile, endpointHost, profiles, providerInfo, setActiveProfile } from '@/core/ai'
+import { activeProfile, endpointHost, profiles, providerInfo, setActiveProfile } from '@/core/ai'
 import { AppScreen, Icon, showToast } from '@/ui'
 import SettingsGroup from '../components/SettingsGroup.vue'
 import SettingsRow from '../components/settings/SettingsRow.vue'
+import { useNewProfile } from '../composables/useNewProfile'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -15,10 +16,7 @@ function use(id: string): void {
   setActiveProfile(id)
   showToast(t('shell.settings.switched'))
 }
-function add(): void {
-  const p = createProfile(t('shell.api.newName', { n: profiles.length + 1 }))
-  void router.push({ name: 'settings-api-edit', params: { id: p.id } })
-}
+const add = useNewProfile()
 const edit = (id: string) => router.push({ name: 'settings-api-edit', params: { id } })
 </script>
 
@@ -49,14 +47,14 @@ const edit = (id: string) => router.push({ name: 'settings-api-edit', params: { 
 @layer components {
   .profile { position: relative; display: flex; align-items: center; }
   .profile + .profile::before, .profile + .row::before { content: ''; position: absolute; top: 0; left: 50px; right: 0; border-top: 1px solid var(--hairline); }
-  .pick { flex: 1; min-width: 0; padding: 12px 0 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; }
+  .pick { flex: 1; min-width: 0; padding: 12px 0 12px var(--row-pad); display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; }
   .radio { flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--glass-border); }
   .radio[data-state='on'] { background: var(--pill-bg); color: var(--pill-text); border-color: transparent; }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; }
   .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tag { flex: none; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 10.5px; line-height: 20px; border: 1px solid var(--ghost-border); }
-  .meta { font-size: 11.5px; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .more { flex: none; width: 48px; height: 56px; display: flex; align-items: center; justify-content: center; color: inherit; opacity: 0.7; }
+  .meta { font-size: 13px; color: var(--settings-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .more { flex: none; width: calc(18px + 2 * var(--row-pad)); height: 56px; display: flex; align-items: center; justify-content: center; color: inherit; opacity: 0.7; }
 }
 </style>

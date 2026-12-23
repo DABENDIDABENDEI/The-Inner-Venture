@@ -8,7 +8,7 @@ const base = process.argv[2] ?? 'http://127.0.0.1:3000/'
 const routes = new Set(JSON.parse(readFileSync('scripts/screens.json', 'utf8')).map(s => s.hash))
 const sizes = [
   [320, 568], [360, 800], [375, 667], [390, 844], [393, 852], [414, 896],
-  [430, 932], [768, 1024], [1024, 768], [1280, 720], [1920, 1080], [667, 320],
+  [430, 932], [768, 1024], [1024, 768], [1220, 523], [1280, 481], [1280, 720], [1920, 1080], [667, 320],
 ]
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
@@ -47,12 +47,38 @@ function inspect() {
     if (el.matches('[data-screen],main,.col,[aria-modal=true]') && el.scrollHeight > el.clientHeight + 3 && !/scroll|auto/.test(s.overflowY)) errors.push(el.className + ' height')
     if (el.matches(fixed) && (rect.bottom > phone.bottom + 1.5 || rect.top < phone.top - 1.5)) errors.push(el.className + ' bounds')
   }
+  // 靠在框線上的開關不會造成 overflow，需要直接量可見控制項與外框的距離。
+  for (const el of document.querySelectorAll('[role=switch], [data-screen=store] .open, [data-screen=music-library] .row[data-state=active] .ib svg')) {
+    const rect = el.getBoundingClientRect()
+    const card = el.closest('[data-part=glass-card], [data-part=settings-group], [data-part=sheet]')
+      ?? el.closest('[data-part=list-row], [role=tabpanel]')
+    if (!rect.width || !card) continue
+    const frame = card.getBoundingClientRect()
+    const gap = frame.right - rect.right
+    const scale = frame.width / card.offsetWidth
+    if (gap < 14 * scale) errors.push(`${card.dataset.part || card.className} right inset ${gap}px`)
+    const cover = card.querySelector('.spine')
+    if (cover && Math.abs(cover.getBoundingClientRect().left - frame.left - gap) > 1) {
+      errors.push('uneven book cover and switch insets')
+    }
+    if (screen.dataset.screen === 'worldbook-book' && !document.querySelector('[aria-modal=true]')) {
+      const visible = screen.querySelector('main').getBoundingClientRect()
+      const y = rect.top + rect.height / 2
+      if (y >= visible.top && y < visible.bottom && !el.contains(document.elementFromPoint(rect.left + rect.width / 2, y))) {
+        errors.push('worldbook entry switch covered')
+      }
+    }
+  }
+  for (const cover of document.querySelectorAll('[data-screen=music-library] .row [data-part=cover]')) {
+    if (cover.closest('.row').clientHeight < cover.offsetHeight) errors.push('music row squeezed below cover height')
+  }
   return errors
 }
 
 // Safari's expanded toolbars leave much less height than the physical screen.
 // Check every page, including the ones outside the horizontal viewport.
 async function checkDesktop(width, height) {
+  if (width >= 760 && height >= 481) return checkWide(width, height)
   await page.waitForSelector('[data-page=left] .days', { state: 'attached' })
   await page.waitForSelector('[data-page=right] [role=slider]', { state: 'attached' })
   await page.evaluate(() => document.fonts.ready)
@@ -66,6 +92,32 @@ async function checkDesktop(width, height) {
   for (const result of overflow) {
     if (result.excess > 0 || result.clipped) failures.push({ width, height, ...result })
   }
+}
+
+// 寬畫面：側邊欄加右邊的格子。可以往下捲，但組件不能互相重疊、內容不能超出自己的卡片。
+async function checkWide(width, height) {
+  await page.waitForSelector('[data-page=side] .days')
+  await page.waitForSelector('[data-page=side] [role=slider]')
+  await page.waitForSelector('[data-page=wide] [data-part=glass-card]')
+  const errors = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('[data-part=home-board] > *, [data-page=side] > *')]
+    const out = []
+    const side = document.querySelector('[data-part=side-bar]').getBoundingClientRect()
+    for (const [i, el] of cards.entries()) {
+      const a = el.getBoundingClientRect()
+      const card = el.querySelector('[data-part=glass-card]')
+      const label = el.querySelector('[data-part=app-label]')
+      if (label && label.getBoundingClientRect().bottom > a.bottom + 1) out.push(el.dataset.homeKey + ' label overflows')
+      if (card && (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1 || card.getBoundingClientRect().bottom > a.bottom + 1)) out.push(el.dataset.homeKey + ' overflows')
+      if (el.closest('[data-page=wide]') && a.left < side.right) out.push(el.dataset.homeKey + ' under side bar')
+      for (const other of cards.slice(i + 1)) {
+        const b = other.getBoundingClientRect()
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push('widgets overlap')
+      }
+    }
+    return out
+  })
+  if (errors.length) failures.push({ width, height, errors })
 }
 
 async function desktop() {
@@ -106,7 +158,7 @@ async function dialogs() {
     ['persona/home', '.end button'], ['photo-wall/home', 'button.card'],
     ['notes/edit?id=n1', '.end button'], ['character/edit?id=c1', '.end button'],
     ['prompts/home', 'button.main'], ['space/home', 'button.compose'],
-    ['worldbook/book?id=b1', '.fab'], ['pomodoro/home', '.dock button:last-child'],
+    ['worldbook/book?id=b1', '.end button'], ['pomodoro/home', '.dock button:last-child'],
     ['music/player?together=1', null],
   ]) {
     await go('/app/' + route)
@@ -221,6 +273,13 @@ try {
     for (const route of routes) {
       await go(route)
       await sweep(route)
+      // 「一起聽」會自動開啟彈窗，先關閉，避免返回手勢守衛攔下下一次切頁。
+      if (route === '/app/music/player?together=1') {
+        await modal.waitFor()
+        await page.keyboard.press('Escape')
+        await modal.waitFor({ state: 'detached' })
+        assert.equal(await page.locator('.view[inert]').count(), 0)
+      }
     }
     await page.locator('.unlock').click()
     for (const digit of '0520') await page.locator('.keys').getByText(digit, { exact: true }).click()

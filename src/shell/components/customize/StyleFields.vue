@@ -42,6 +42,6 @@ const fills = computed(() => [{ v: 'grad' as const, label: t('shell.edit.fillGra
   .sws { display: flex; flex-direction: column; gap: 8px; }
   .foot { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding-top: 4px; border-top: 1px solid var(--hairline); font-size: 12.5px; }
   .pair { display: flex; align-items: center; gap: 8px; }
-  .cb { width: 20px; height: 20px; accent-color: #C8D7FF; }
+  .cb { width: 20px; height: 20px; accent-color: var(--control); }
 }
 </style>

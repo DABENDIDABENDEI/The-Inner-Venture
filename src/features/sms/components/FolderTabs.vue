@@ -33,7 +33,7 @@ const TABS: { id: SmsTab; icon: IconName }[] = [
     display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px;
     border: 1px solid var(--ghost-border); background: var(--round-btn-bg); opacity: 0.88;
   }
-  .tab[data-tab='blocked'][data-state='off'] { border-color: rgba(232, 180, 180, 0.45); color: #E8B4B4; }
+  .tab[data-tab='blocked'][data-state='off'] { color: var(--danger); }
   .tab[data-state='on'] {
     flex-basis: 104px; height: 46px; margin-bottom: -1px; border-radius: 20px 20px 0 0; border-bottom: 0; opacity: 1;
     border-color: var(--sms-line); background: var(--sms-panel); box-shadow: 0 -6px 14px var(--sms-glow-soft);
@@ -42,6 +42,12 @@ const TABS: { id: SmsTab; icon: IconName }[] = [
   .badge {
     position: absolute; right: -4px; top: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
     background: var(--badge-bg); color: var(--badge-text); font-size: 10.5px; line-height: 18px; text-shadow: none; box-shadow: var(--badge-glow);
+  }
+  @container phone (min-width: 1000px) {
+    .tabs { height: auto; flex-direction: column; align-items: stretch; gap: 6px; }
+    .tab, .tab[data-state='on'] { flex: none; height: 44px; margin: 0; padding: 0 16px; justify-content: flex-start; gap: 10px; border: 1px solid transparent; border-radius: 16px; background: none; box-shadow: none; font-size: 13.5px; }
+    .tab[data-state='on'] { border-color: var(--sms-line); background: var(--sms-panel); }
+    .badge { position: static; margin-left: auto; }
   }
 }
 </style>

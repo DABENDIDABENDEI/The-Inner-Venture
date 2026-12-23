@@ -8,7 +8,7 @@ import { globalStyle } from '../../customize/store'
 import { baseStyle, type ItemStyle } from '../../customize/styleModel'
 
 const { t } = useI18n()
-const value = computed<ItemStyle>(() => ({ ...baseStyle('app'), ...globalStyle }))
+const value = computed<ItemStyle>(() => ({ ...baseStyle(), ...globalStyle }))
 function set(patch: Partial<ItemStyle>): void {
   Object.assign(globalStyle, patch)
 }

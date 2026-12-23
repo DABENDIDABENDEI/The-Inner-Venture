@@ -32,7 +32,7 @@ const OP = [1, 0.7, 0.5, 0.35]
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent 100%);
     mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent 100%);
   }
-  p { line-height: 1.55; transition: font-size 0.3s ease, opacity 0.3s ease; }
-  .cur { font-weight: var(--weight-regular); color: #FFFFFF; letter-spacing: 2px; text-shadow: 0 0 14px rgba(190, 205, 255, 0.8), 0 0 28px rgba(255, 198, 221, 0.4); }
+  p { line-height: 1.55; }
+  .cur { font-weight: var(--weight-regular); color: var(--text); letter-spacing: 2px; text-shadow: var(--text-glow-soft); }
 }
 </style>

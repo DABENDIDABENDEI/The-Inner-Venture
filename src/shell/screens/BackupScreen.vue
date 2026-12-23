@@ -52,7 +52,7 @@ function onFile(e: Event): void {
 
 <style scoped>
 @layer components {
-  .pad { padding: 12px 14px 14px; }
+  .pad { padding: 12px var(--row-pad) 14px; }
   .file { display: none; }
 }
 </style>

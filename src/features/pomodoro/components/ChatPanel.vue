@@ -56,7 +56,6 @@ function submit(): void {
   .msgs { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; }
   .form { display: flex; gap: 8px; }
   .input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--glass-border); background: var(--ghost-bg); outline: none; font-size: 14px; }
-  .input::placeholder { color: var(--text-faint); }
   .send { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--pill-bg); color: var(--pill-text); display: flex; align-items: center; justify-content: center; }
 }
 </style>

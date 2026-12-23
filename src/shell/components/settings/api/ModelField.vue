@@ -52,14 +52,14 @@ async function pull(): Promise<void> {
 
 <style scoped>
 @layer components {
-  .model { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+  .model { display: flex; flex-direction: column; gap: 10px; padding: 14px var(--row-pad); }
   .btns { display: flex; gap: 8px; }
   .chip { flex: 1; height: 36px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 18px; border: 1px solid var(--ghost-border); background: var(--ghost-bg); color: inherit; font-size: 12.5px; }
   .chip:disabled { opacity: 0.5; }
   .spin { animation: spin 0.9s linear infinite; }
   @keyframes spin { to { rotate: 360deg; } }
   .hint { margin: 0 8px; font-size: 11px; }
-  .hint[data-state='ok'] { color: #9EE2C0; }
-  .hint[data-state='error'] { color: #FFB4C6; }
+  .hint[data-state='ok'] { color: var(--ok); }
+  .hint[data-state='error'] { color: var(--danger); }
 }
 </style>

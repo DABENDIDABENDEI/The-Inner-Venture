@@ -47,6 +47,6 @@ const ICONS: Record<GameId, IconName> = { guess: 'bulb', draw: 'edit', truth: 'h
   .meta { margin-top: auto; font-size: 11px; opacity: 0.85; }
   .soon { margin-top: auto; align-self: flex-start; height: 22px; padding: 0 10px; border-radius: 11px; border: 1px dashed var(--ghost-border); font-size: 10.5px; line-height: 20px; }
   .bar { height: 3px; border-radius: 2px; background: var(--track); overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--text); box-shadow: 0 0 8px rgba(190, 205, 255, 0.8); }
+  .bar i { display: block; height: 100%; background: var(--text); box-shadow: 0 0 8px rgb(var(--halo-rgb) / 0.8); }
 }
 </style>

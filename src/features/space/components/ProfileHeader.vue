@@ -30,10 +30,10 @@ const { t } = useI18n()
   .hero { margin-bottom: 10px; }
   .cover {
     height: 64px; border-radius: 18px; border: 1px solid var(--glass-border);
-    background: radial-gradient(circle at 25% 30%, rgba(255, 230, 240, 0.9), transparent 55%), radial-gradient(circle at 80% 70%, rgba(170, 190, 255, 0.85), transparent 60%), var(--glass-bg);
+    background: var(--space-cover), var(--glass-bg);
   }
   .me { display: flex; align-items: flex-start; gap: 10px; margin-top: -24px; padding-inline: 12px; }
-  .ava { flex: none; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; }
+  .ava { flex: none; border: 2px solid rgb(var(--ink-rgb) / 0.85); border-radius: 50%; }
   .who { flex: 1; min-width: 0; padding-top: 26px; }
   .name { font-size: 15px; letter-spacing: 1px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sign { font-size: 13.5px; line-height: 1.3; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

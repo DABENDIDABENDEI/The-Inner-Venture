@@ -8,10 +8,13 @@ import { missingRequirements, getFeature, type FeatureManifest, type WidgetDef, 
 import { useI18n } from '@/core/i18n'
 import { GlassCard, Icon, LoadingState, ErrorState } from '@/ui'
 import { useItemLook } from '../composables/useItemLook'
+import PackDecor from '../packs/PackDecor.vue'
 import { useWidgetResize } from '../composables/useWidgetResize'
 
 const props = defineProps<{
-  feature: FeatureManifest; widget: WidgetDef; size: WidgetSize; sizes: WidgetSize[]; itemKey: string; editing?: boolean; selected?: boolean; index?: number
+  feature: FeatureManifest; widget: WidgetDef; size: WidgetSize; sizes: WidgetSize[]; itemKey: string; editing?: boolean; selected?: boolean
+  /** 放在側邊欄：組件用 @container side-column 換成窄的排法。 */
+  narrow?: boolean
 }>()
 defineEmits<{ pick: []; remove: [] }>()
 const { t } = useI18n()
@@ -25,10 +28,11 @@ const resize = useWidgetResize(() => props.itemKey, () => props.sizes, () => pro
 
 <template>
   <div
-    data-part="widget" :data-feature="feature.id" :data-widget="widget.id" :data-home-key="itemKey" class="slot"
-    :class="[`s-${size}`, { custom: look.custom, wig: editing && !selected && !resize.active.value, odd: (index ?? 0) % 2, nolabel: !look.label }]" :data-size="size"
+    data-part="widget" :data-feature="feature.id" :data-widget="widget.id" :data-home-key="itemKey" :data-pack="look.pack" :data-look="look.ownLook" class="slot"
+    :class="[`s-${size}`, { custom: look.custom, nolabel: !look.label, narrow }]" :data-size="size"
     :data-state="selected ? 'selected' : editing ? 'editing' : undefined" :style="look.vars"
   >
+    <PackDecor :pack="look.pack" :feature="feature.id" />
     <div class="body">
       <GlassCard v-if="missing.length" class="off">{{ t('common.requiresMissing', { deps: missingNames }) }}</GlassCard>
       <Comp v-else :size="size" :inert="editing || undefined" />
@@ -49,7 +53,8 @@ const resize = useWidgetResize(() => props.itemKey, () => props.sizes, () => pro
 
 <style scoped>
 @layer components {
-  .slot { position: relative; min-width: 0; }
+  .slot { position: relative; z-index: 0; min-width: 0; }
+  .narrow { container: side-column / inline-size; }
   .body { zoom: var(--widget-zoom, 1); }
   .s-2x2 { grid-column: span 2; }
   .s-4x1, .s-4x2, .s-4x4 { grid-column: 1 / -1; }
@@ -58,26 +63,21 @@ const resize = useWidgetResize(() => props.itemKey, () => props.sizes, () => pro
     --glass-bw: var(--it-bw); --glass-border: var(--it-bc); --glass-bg: var(--it-bg); --glass-shadow: var(--it-shadow);
     --radius-panel: var(--it-radius); --radius-card: var(--it-radius); color: var(--it-color);
   }
-  .cover { position: absolute; inset: 0; z-index: 2; border-radius: var(--it-radius, var(--radius-panel)); }
-  [data-state='selected'] .cover { outline: 1.5px dashed rgba(232, 241, 242, 0.85); outline-offset: 5px; }
+  .cover { cursor: grab; position: absolute; inset: 0; z-index: 2; border-radius: var(--it-radius, var(--radius-panel)); }
+  [data-state='selected'] .cover { outline: 1.5px dashed rgb(var(--ink-rgb) / 0.85); outline-offset: 5px; }
   .dot { position: absolute; z-index: 3; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: var(--accent-glow); }
   .minus {
     position: absolute; z-index: 3; left: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%;
-    background: var(--pill-bg); color: var(--pill-text); font-size: 16px; line-height: 1; text-shadow: none; box-shadow: 0 0 10px rgba(160, 185, 255, 0.8);
+    background: var(--pill-bg); color: var(--pill-text); font-size: 16px; line-height: 1; text-shadow: none; box-shadow: 0 0 10px rgb(var(--halo-rgb) / 0.8);
     display: flex; align-items: center; justify-content: center;
   }
   .resize {
-    position: absolute; z-index: 3; right: -8px; bottom: -8px; width: 26px; height: 26px; border-radius: 50%; touch-action: none;
-    background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: 0 0 10px rgba(160, 185, 255, 0.8);
+    position: absolute; z-index: 3; right: 1px; bottom: 1px; cursor: nwse-resize; width: 26px; height: 26px; border-radius: 50%; touch-action: none;
+    background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: 0 0 10px rgb(var(--halo-rgb) / 0.8);
     display: flex; align-items: center; justify-content: center;
   }
-  /* 把手很小，觸控範圍往外放大一圈。 */
-  .resize::after { content: ''; position: absolute; inset: -10px; }
+  /* 把手很小，在組件內保留 44px 的觸控範圍。 */
+  .resize::after { content: ''; position: absolute; inset: -18px 0 0 -18px; }
   .nolabel :deep([data-part='widget-label']) { display: none; }
-  .wig { animation: wig-a 0.6s ease-in-out infinite alternate; }
-  .wig.odd { animation-name: wig-b; }
-  @keyframes wig-a { from { rotate: -0.8deg; } to { rotate: 0.6deg; } }
-  @keyframes wig-b { from { rotate: 0.8deg; } to { rotate: -0.6deg; } }
-  @media (prefers-reduced-motion: reduce) { .wig, .wig.odd { animation: none; } }
 }
 </style>

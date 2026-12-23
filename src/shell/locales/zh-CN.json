@@ -4,11 +4,14 @@
     "home": {
       "taglineDay": "half asleep, half awake",
       "taglineNight": "dreaming under the water",
-      "dock": "常用"
+      "dock": "常用",
+      "page": "第 {n} 页",
+      "prev": "上一页",
+      "next": "下一页"
     },
     "lock": {
       "label": "锁屏",
-      "hint": "上滑解锁"
+      "hint": "点击或上滑解锁"
     },
     "settings": {
       "title": "设置",
@@ -23,31 +26,27 @@
         "large": "大"
       },
       "lock": "锁屏",
-      "lockHint": "打开 baby机 时先显示锁屏，上滑解锁",
+      "lockHint": "打开时先显示锁屏",
       "glassLite": "简化玻璃",
-      "glassLiteHint": "关掉模糊效果，旧手机会顺一些",
-      "fillWindow": "电脑版填满窗口",
-      "fillWindowHint": "宽屏时不显示手机外框",
+      "glassLiteHint": "关闭背景模糊，减少卡顿",
       "language": "界面语言",
-      "featureList": "功能管理",
-      "featureCount": "已安装 {n} 个功能",
       "developer": "进阶设置",
       "mockMode": "假数据模式",
-      "mockModeHint": "打开时整个 App 都用假数据，方便改界面",
+      "mockModeHint": "用示例数据预览各个应用",
       "gallery": "组件展示",
       "help": {
         "intro": "调整 baby机 本身：API、锁屏、显示和资料。",
-        "tips": "最上面可以切换正在用的 API 配置\n「界面大小」选小、中、大，框框和文字一起变\n换桌布、主题、图标，请打开桌面上的「美化」"
+        "tips": "新建 API 配置后，填写端点、密钥和模型，再测试连接。\n点选界面大小或语言即可生效。\n桌布、主题和图标在桌面的「美化」里调整。"
       },
       "sections": {
         "ai": "AI 与对话",
-        "phone": "手机功能",
+        "phone": "系统功能",
         "display": "显示与语言",
-        "data": "资料",
-        "advanced": "进阶"
+        "data": "数据管理",
+        "advanced": "开发者工具"
       },
       "current": "目前使用的配置",
-      "noProfile": "还没有配置",
+      "noProfile": "尚未设置 API",
       "switch": "切换",
       "switchTitle": "切换 API 配置",
       "switched": "已切换配置",
@@ -56,7 +55,10 @@
       "inUse": "使用中",
       "storage": "储存空间",
       "storageUsed": "已用 {size}",
-      "backup": "备份与还原"
+      "backup": "备份与还原",
+      "manage": "管理配置",
+      "setup": "填写端点、密钥和模型",
+      "incomplete": "配置未完成"
     },
     "api": {
       "help": {
@@ -129,7 +131,7 @@
       "secretsHint": "换自己的手机时才打开，备份文件别传给别人",
       "download": "下载备份文件",
       "exported": "备份文件已下载",
-      "scope": "目前会备份设置、桌面排版、美化和 API 配置。各 App 的内容（聊天、随笔、照片……）存进资料库后也会一起备份。",
+      "scope": "目前会备份设置、桌面排版、美化和 API 配置。不包含角色卡、世界书、图片等应用内容。",
       "restore": "还原",
       "pick": "从备份文件还原",
       "restoreNote": "备份里没有密钥时，同一组配置会沿用这台手机原本的密钥。",
@@ -145,7 +147,7 @@
       "usage": "用量",
       "of": "共 {quota} 可用",
       "detail": "设置明细",
-      "detailNote": "设置共 {total}。照片、聊天这些内容之后存进资料库，会算在上面的用量里。",
+      "detailNote": "设置共 {total}。角色卡、世界书和图片另存于本机，不计入设置大小。",
       "groups": {
         "layout": "桌面排版",
         "beautify": "美化",
@@ -159,9 +161,9 @@
       "resetLayoutBody": "桌面上的图标、组件和页面会回到默认的样子。",
       "layoutDone": "桌面已重设",
       "wipe": "删除这台设备上的所有资料",
-      "wipeNote": "删除前会再确认两次。建议先到「备份与还原」下载一份备份。",
+      "wipeNote": "删除前会再确认两次。设置备份不包含角色卡、世界书和图片。",
       "wipeTitle": "删除所有资料？",
-      "wipeBody": "设置、桌面、美化、API 配置和密钥都会删掉，回到第一次打开的样子。",
+      "wipeBody": "角色卡、世界书、图片、设置、桌面、美化、API 配置和密钥都会删掉，回到第一次打开的样子。",
       "next": "继续",
       "wipeTitle2": "真的要删除吗？",
       "wipeBody2": "删了就找不回来。"
@@ -171,13 +173,6 @@
       "minutes": "{n} 分钟前",
       "hours": "{n} 小时前",
       "days": "{n} 天前"
-    },
-    "features": {
-      "title": "功能管理",
-      "installed": "已安装的功能",
-      "note": "关掉的功能会从主屏幕和聊天里消失，资料不会被删除。",
-      "requires": "需要：{deps}",
-      "link": "连动"
     },
     "gallery": {
       "title": "组件展示",
@@ -230,6 +225,9 @@
       "customize": "自定义 {name} 的外观",
       "remove": "从桌面移除 {name}",
       "resize": "拖动调整 {name} 的尺寸",
+      "toSide": "移到侧边栏",
+      "toBoard": "移到右边",
+      "sideEmpty": "把组件或 App 拖到这里",
       "addTitle": "新增组件",
       "nothingToAdd": "没有可以加的东西了",
       "onDesk": "桌面上有 {n} 个",
@@ -251,7 +249,6 @@
         "css": "CSS"
       },
       "closePanel": "关闭自定义面板",
-      "previewNote": "{kind}的外观会即时更新。没调过的地方跟随「桌面美化」的全局设置。",
       "bw": "边框粗细",
       "glow": "发光强度",
       "alpha": "底色浓度",
@@ -294,7 +291,14 @@
       },
       "cssNote": "写坏了也不怕：按「跟随全局」就会清掉这个{kind}的自定义。",
       "followGlobal": "跟随全局",
-      "applyAll": "套用到全部"
+      "applyAll": "套用到全部",
+      "srcArt": "选图标",
+      "srcNone": "不用图片",
+      "artAuto": "跟随套组",
+      "artPick": "图标 {n}",
+      "artLine": "线条图标 {n}",
+      "name": "名字",
+      "nameHint": "用原本的名字"
     },
     "studio": {
       "title": "桌面美化",
@@ -349,6 +353,37 @@
       "help": {
         "intro": "把桌面变成你喜欢的样子。",
         "tips": "左右滑动切换桌布、主题、样式、排版\n改完会立刻生效\n在桌面长按也能进入编辑，拖动图标换位置，拖组件右下角改尺寸"
+      }
+    },
+    "packs": {
+      "title": "套组",
+      "names": {
+        "glass": "发光玻璃",
+        "cookie": "果酱饼干",
+        "blob": "细线色块",
+        "ink": "手写线稿",
+        "animals": "小动物"
+      },
+      "short": {
+        "glass": "玻璃",
+        "cookie": "饼干",
+        "blob": "色块",
+        "ink": "线稿"
+      },
+      "lines": {
+        "glass": "深色玻璃、发光外框",
+        "cookie": "奶油底、会笑的小图标",
+        "blob": "米白纸、细线条、小叶子",
+        "ink": "白纸黑线、连笔字、小星星"
+      },
+      "note": "换一整套图标、组件、页面颜色和字体，排版不变。单个图标和组件还可以在首页编辑时自己换。",
+      "auto": "跟随首页",
+      "widget": "组件风格",
+      "scope": {
+        "title": "套用到",
+        "all": "整个小手机",
+        "home": "只换桌面",
+        "icons": "只换图标"
       }
     }
   }

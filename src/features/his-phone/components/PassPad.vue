@@ -38,10 +38,12 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del']
   @container phone (max-width: 359px) { .keys { column-gap: 12px; } }
   .key {
     width: 64px; height: 64px; border-radius: 50%; font-size: 24px; font-weight: var(--weight-thin); color: inherit;
-    border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--his-ink-rgb) / 0.35); background: rgb(var(--his-ink-rgb) / 0.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
+  /* 電腦視窗矮的時候，手機跟著變矮，按鍵也小一點。 */
+  @container phone (min-width: 700px) and (max-height: 700px) { .keys { gap: 8px 26px; } .key { height: 40px; border-radius: 20px; font-size: 20px; } }
   .key.ghost { border-color: transparent; background: none; }
-  .key:active { background: rgba(255, 255, 255, 0.3); }
+  .key:active { background: rgb(var(--his-ink-rgb) / 0.3); }
   @keyframes shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
 }
 </style>

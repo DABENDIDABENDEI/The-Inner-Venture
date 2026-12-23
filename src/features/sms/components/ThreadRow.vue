@@ -36,28 +36,31 @@ const state = computed(() => (props.thread.blocked ? 'blocked' : props.thread.un
 <style scoped>
 @layer features {
   .row {
-    margin-top: 4px; min-height: 66px; padding: 0 12px 0 10px; border-radius: 18px; display: flex; align-items: center; gap: 8px;
+    margin-top: 10px; min-height: 72px; padding: 0 var(--card-inset); border-radius: 18px; display: flex; align-items: center; gap: 8px;
     background: var(--row-bg); border: 1px solid var(--row-border);
   }
-  .row[data-state='unread'] { background: rgba(232, 241, 242, 0.12); border-color: rgba(255, 198, 221, 0.45); box-shadow: inset 3px 0 0 var(--badge-bg), 0 0 14px rgba(255, 143, 184, 0.18); }
-  .row[data-state='blocked'] { background: rgba(242, 230, 160, 0.04); border: 1px dashed rgba(242, 230, 160, 0.3); }
+  .row[data-state='unread'] { background: var(--unread-bg); border-color: rgb(var(--rose-soft-rgb) / 0.45); box-shadow: inset 3px 0 0 var(--badge-bg), 0 0 14px rgb(var(--rose-rgb) / 0.18); }
+  .row[data-state='blocked'] { background: rgb(var(--lemon-rgb) / 0.04); border: 1px dashed rgb(var(--lemon-rgb) / 0.3); }
   .hit { flex: 1; min-width: 0; min-height: 64px; display: flex; align-items: center; gap: 12px; text-align: left; }
+  @media (hover: hover) {
+    .row:has(.hit:enabled:hover) { border-color: var(--text); }
+  }
   .hit:disabled { cursor: default; }
   .av { position: relative; flex: none; }
   .badge {
     position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
-    border: 1.5px solid #18224E; background: var(--badge-bg); color: var(--badge-text); font-size: 11px; line-height: 17px;
-    text-align: center; text-shadow: none; box-shadow: 0 0 10px rgba(255, 143, 184, 0.85);
+    border: 1.5px solid var(--glass-solid); background: var(--badge-bg); color: var(--badge-text); font-size: 11px; line-height: 17px;
+    text-align: center; text-shadow: none; box-shadow: 0 0 10px rgb(var(--rose-rgb) / 0.85);
   }
-  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .name { font-size: 15px; font-weight: var(--weight-regular); line-height: 1.4; }
-  .pv { font-size: 12px; line-height: 1.45; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row[data-state='unread'] .pv { color: var(--accent); opacity: 1; }
-  .row[data-state='blocked'] .pv { opacity: 0.5; text-decoration: line-through; text-decoration-color: rgba(242, 230, 160, 0.4); }
+  .pv { font-size: 12px; line-height: 1.45; opacity: 0.94; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row[data-state='unread'] .pv { opacity: 1; }
+  .row[data-state='blocked'] .pv { opacity: 0.5; text-decoration: line-through; text-decoration-color: rgb(var(--lemon-rgb) / 0.4); }
   .side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .time { font-size: 12px; opacity: 0.65; }
   .row[data-state='unread'] .time { color: var(--accent); opacity: 1; }
-  .row[data-state='blocked'] .time { color: #F2E6A0; opacity: 0.7; }
-  .unblock { height: 26px; padding: 0 10px; border: 1px solid rgba(242, 230, 160, 0.6); border-radius: 13px; background: rgba(242, 230, 160, 0.1); color: #F2E6A0; font-size: 11px; }
+  .row[data-state='blocked'] .time { color: rgb(var(--lemon-rgb)); opacity: 0.7; }
+  .unblock { height: 26px; padding: 0 10px; border: 1px solid rgb(var(--lemon-rgb) / 0.6); border-radius: 13px; background: rgb(var(--lemon-rgb) / 0.1); color: rgb(var(--lemon-rgb)); font-size: 11px; }
 }
 </style>

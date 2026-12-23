@@ -37,9 +37,9 @@ const meta = computed(() => {
   .row[data-state='current'] { margin-left: -12px; padding-left: 10px; border-left: 2px solid var(--accent); }
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; color: inherit; }
   .title { font-size: 14.5px; font-weight: var(--weight-regular); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .hit { color: var(--accent); text-shadow: 0 0 8px rgba(255, 198, 221, 0.6); }
+  .hit { color: var(--accent); text-shadow: 0 0 8px rgb(var(--rose-soft-rgb) / 0.6); }
   .meta { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; font-size: 11px; opacity: 0.75; }
-  .tag { flex: none; height: 16px; padding: 0 5px; border: 1px solid rgba(255, 198, 221, 0.6); border-radius: 5px; font-size: 9.5px; line-height: 15px; color: var(--accent); }
+  .tag { flex: none; height: 16px; padding: 0 5px; border: 1px solid rgb(var(--rose-soft-rgb) / 0.6); border-radius: 5px; font-size: 9.5px; line-height: 15px; color: var(--accent); }
   .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .narrow { width: 28px; }
 }

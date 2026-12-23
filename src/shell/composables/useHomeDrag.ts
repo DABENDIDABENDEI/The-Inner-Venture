@@ -4,7 +4,8 @@
 // （空位的樣子由 HomeGrid 依 draggingKey 標上 data-dragging）。
 // 這樣影子不會被頁面裁掉，也不會因為格子重排而亂跳。
 import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
-import { addPage, itemKey, layout } from '../layout/layoutStore'
+import { activePages, addPage, flipPages, itemKey, surface } from '../layout/layoutStore'
+import { autoScroll, fitGhost, makeGhost, placeGhost, type Ghosted } from './homeGhost'
 
 const START_PX = 6
 const EDGE_PX = 28
@@ -13,21 +14,13 @@ const ITEM = '.page [data-home-key]'
 /** 換位後其他格子滑到新位置的時間；滑完前不判斷手指下是哪一格，免得在滑動中的格子上連續換位。 */
 const SLIDE_MS = 200
 const SETTLE_MS = 220
-/** 頁面上設定的尺寸變數；影子不在頁面裡，要從原本那一格抄過去才會一樣大。 */
-const COPY_VARS = ['--icon-size', '--requested-icon', '--widget-zoom', '--widget-pad', '--square-height']
 
-interface Drag {
-  key: string
+interface Drag extends Ghosted {
   id: number
   sx: number
   sy: number
-  x: number
-  y: number
-  grabX: number
-  grabY: number
   started: boolean
   lastTarget: string | null
-  ghost: HTMLElement | null
   /** 掛在手指一開始按到的元素上的監聽；放開或取消時一起拿掉。 */
   touch: AbortController
   /** 開始拖之前在哪一頁、第幾格：拖動被取消時放回去。 */
@@ -36,8 +29,6 @@ interface Drag {
   /** 一幀只更新一次（手指移動事件很密，每個都處理會卡）。 */
   frame: number
   settleUntil: number
-  /** 影子所在的主畫面在螢幕上的位置和縮放；開始拖時量一次就好。 */
-  box: { left: number; top: number; z: number } | null
 }
 
 interface Ctx {
@@ -52,7 +43,7 @@ interface Ctx {
 }
 
 function pageIndexOf(key: string): number {
-  return layout.pages.findIndex((p) => p.items.some((it) => itemKey(it) === key))
+  return activePages().findIndex((p) => p.items.some((it) => itemKey(it) === key))
 }
 
 /**
@@ -61,9 +52,9 @@ function pageIndexOf(key: string): number {
  */
 export function moveItem(key: string, pageIndex: number, target: string | null): void {
   const from = pageIndexOf(key)
-  const to = layout.pages[pageIndex]
+  const to = activePages()[pageIndex]
   if (from < 0 || !to) return
-  const src = layout.pages[from].items
+  const src = activePages()[from].items
   const oldAt = src.findIndex((it) => itemKey(it) === key)
   const forward = from === pageIndex && target !== null && to.items.findIndex((it) => itemKey(it) === target) > oldAt
   const [item] = src.splice(oldAt, 1)
@@ -71,51 +62,15 @@ export function moveItem(key: string, pageIndex: number, target: string | null):
   to.items.splice(at < 0 ? to.items.length : at + (forward ? 1 : 0), 0, item)
 }
 
-/** 格子裡目前代表這一項的元素（換頁、長按進入編輯時元素會換成新的）。 */
-function slotOf(c: Ctx, key: string): HTMLElement | null {
-  return c.pager.value?.querySelector<HTMLElement>(`[data-home-key="${CSS.escape(key)}"]`) ?? null
-}
-
-function makeGhost(c: Ctx, d: Drag): void {
-  const slot = slotOf(c, d.key)
-  const host = c.pager.value?.parentElement
-  if (!slot || !host) return
-  const ghost = slot.cloneNode(true) as HTMLElement
-  const css = getComputedStyle(slot)
-  for (const v of COPY_VARS) {
-    const value = css.getPropertyValue(v)
-    if (value) ghost.style.setProperty(v, value)
-  }
-  ghost.removeAttribute('data-home-key')
-  ghost.removeAttribute('data-dragging')
-  ghost.dataset.ghost = 'true'
-  ghost.setAttribute('aria-hidden', 'true')
-  ghost.inert = true
-  ghost.style.width = `${slot.offsetWidth}px`
-  ghost.style.height = `${slot.offsetHeight}px`
-  host.append(ghost)
-  // 主畫面可能被「介面大小」縮放，所以要把螢幕座標換回主畫面自己的座標。
-  const box = host.getBoundingClientRect()
-  d.box = { left: box.left, top: box.top, z: host.offsetWidth ? box.width / host.offsetWidth : 1 }
-  d.ghost = ghost
-  placeGhost(d)
-}
-
-/** 影子跟著手指：只改 translate，不觸發重新排版（用 translate 不用 transform，才不會被放大的 scale 一起放大位移）。 */
-function placeGhost(d: Drag): void {
-  if (!d.ghost || !d.box) return
-  const { left, top, z } = d.box
-  d.ghost.style.translate = `${(d.x - d.grabX - left) / z}px ${(d.y - d.grabY - top) / z}px`
-}
-
 /** 換位：先記下每一格的位置，換完以後讓它們從舊位置滑到新位置，而不是瞬間跳過去。 */
 function moveWithSlide(d: Drag, pageIndex: number, target: string | null): void {
   d.settleUntil = performance.now() + SETTLE_MS
-  const page = document.querySelector(`.page[data-page="${layout.pages[pageIndex]?.id}"]`)
+  const page = document.querySelector(`.page[data-page="${activePages()[pageIndex]?.id}"]`)
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const before = new Map<string, DOMRect>()
   if (page && !reduce) for (const el of page.querySelectorAll<HTMLElement>('[data-home-key]')) before.set(el.dataset.homeKey ?? '', el.getBoundingClientRect())
   moveItem(d.key, pageIndex, target)
+  fitGhost(d, page)
   if (!before.size) return
   void nextTick(() => {
     const z = d.box?.z ?? 1
@@ -136,10 +91,12 @@ function overTail(d: Drag): number {
   const page = document.elementFromPoint(d.x, d.y)?.closest<HTMLElement>('.page')
   const items = page?.querySelectorAll<HTMLElement>('[data-home-key]')
   const last = items?.[items.length - 1]
+  // 整區都空了（例如側邊欄的東西都搬走）：放哪裡都算。
+  if (page && !last) return activePages().findIndex((p) => p.id === page.dataset.page)
   if (!page || !last || last.dataset.homeKey === d.key) return -1
   const r = last.getBoundingClientRect()
   const after = d.y > r.bottom || (d.y > r.top && d.x > r.right)
-  return after ? layout.pages.findIndex((p) => p.id === page.dataset.page) : -1
+  return after ? activePages().findIndex((p) => p.id === page.dataset.page) : -1
 }
 
 function hover(d: Drag): void {
@@ -163,19 +120,22 @@ function clearEdge(c: Ctx): void {
 }
 
 function edge(c: Ctx, d: Drag): void {
-  const box = c.pager.value?.getBoundingClientRect()
+  // 寬畫面的範圍包含側邊欄，左右邊緣要看裡面那個可以翻頁的區域。
+  const box = (c.pager.value?.querySelector('[data-swipeable]') ?? c.pager.value)?.getBoundingClientRect()
   if (!box) return
+  if (surface.value === 'wide' && d.x < box.left) return clearEdge(c)
+  const pages = flipPages()
   const dir = d.x < box.left + EDGE_PX ? -1 : d.x > box.right - EDGE_PX ? 1 : 0
   const next = c.active.value + dir
   // 最後一頁再往右：那一頁除了自己還有別的東西，就加一頁新的（空白頁不再往右加）。
-  const canAdd = dir === 1 && next === layout.pages.length && layout.pages[c.active.value]?.items.some((it) => itemKey(it) !== d.key)
-  if (!dir || next < 0 || (next >= layout.pages.length && !canAdd)) return clearEdge(c)
+  const canAdd = dir === 1 && next === pages.length && pages[c.active.value]?.items.some((it) => itemKey(it) !== d.key)
+  if (!dir || next < 0 || (next >= pages.length && !canAdd)) return clearEdge(c)
   if (c.edgeTimer) return
   c.edgeTimer = window.setTimeout(() => {
     c.edgeTimer = 0
     if (c.drag !== d) return
-    if (next >= layout.pages.length) addPage()
-    moveItem(d.key, next, null)
+    if (next >= flipPages().length) addPage()
+    moveItem(d.key, activePages().indexOf(flipPages()[next]), null)
     d.lastTarget = null
     void nextTick(() => c.goTo(next))
   }, EDGE_WAIT_MS)
@@ -188,7 +148,7 @@ function start(c: Ctx, e: PointerEvent): void {
   const key = el.dataset.homeKey
   const fromPage = pageIndexOf(key)
   if (fromPage < 0) return
-  const fromIndex = layout.pages[fromPage].items.findIndex((it) => itemKey(it) === key)
+  const fromIndex = activePages()[fromPage].items.findIndex((it) => itemKey(it) === key)
   const r = el.getBoundingClientRect()
   // 長按進入編輯時圖示會重新產生，原本按到的元素就離開畫面了，它的觸控事件不會再傳到 window。
   // 所以直接在它身上擋捲動，不然瀏覽器會把這次觸控當成滑頁面，拖到一半被取消。
@@ -219,7 +179,7 @@ function move(c: Ctx, e: PointerEvent): void {
     d.started = true
     c.pager.value?.setPointerCapture?.(d.id)
     c.draggingKey.value = d.key
-    makeGhost(c, d)
+    makeGhost(c.pager.value, d)
   }
   if (!d.frame) d.frame = requestAnimationFrame(() => step(c, d))
 }
@@ -228,18 +188,23 @@ function step(c: Ctx, d: Drag): void {
   d.frame = 0
   if (c.drag !== d) return
   placeGhost(d)
-  if (performance.now() >= d.settleUntil) hover(d)
   edge(c, d)
+  // 停在上下邊緣時清單會自己捲，手指不動也要繼續更新。
+  if (surface.value === 'wide' && autoScroll(d)) d.frame = requestAnimationFrame(() => step(c, d))
+  if (performance.now() >= d.settleUntil) return hover(d)
+  // 還在滑動：滑完再判斷一次，手指停住不動也會落到正確的位置。
+  if (!d.frame) d.frame = requestAnimationFrame(() => step(c, d))
 }
 
 /** 拖動被取消（不是手指放開）：放回原本的頁和位置。 */
 function restore(c: Ctx, d: Drag): void {
   const from = pageIndexOf(d.key)
   if (from < 0) return
-  const src = layout.pages[from].items
+  const src = activePages()[from].items
   const [item] = src.splice(src.findIndex((it) => itemKey(it) === d.key), 1)
-  layout.pages[d.fromPage].items.splice(d.fromIndex, 0, item)
-  c.goTo(d.fromPage, false)
+  activePages()[d.fromPage].items.splice(d.fromIndex, 0, item)
+  const back = flipPages().indexOf(activePages()[d.fromPage])
+  if (back >= 0) c.goTo(back, false)
 }
 
 function end(c: Ctx, e?: PointerEvent): void {

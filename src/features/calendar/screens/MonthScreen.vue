@@ -26,15 +26,17 @@ const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.nam
       </div>
     </div>
     <AsyncBlock :loading="loading && !cells.length" :error="error" @retry="reload">
-      <GlassCard class="month" pad="10px 12px 10px" :aria-label="t('calendar.month.monthOf', { name: ownerName, month: ym.month })">
-        <MonthGrid v-model:selected="selected" :cells="cells" :month="ym.month" :owner="owner" />
-      </GlassCard>
-      <GlassCard v-if="selectedDay" class="day" radius="card" pad="12px 14px">
-        <DayDetail
-          :record="selectedDay" :year="ym.year" :month="ym.month" :owner="owner" :is-today="isToday" :is-future="isFuture"
-          @toggle-period="togglePeriod"
-        />
-      </GlassCard>
+      <div class="split">
+        <GlassCard class="month" pad="10px 12px 10px" :aria-label="t('calendar.month.monthOf', { name: ownerName, month: ym.month })">
+          <MonthGrid v-model:selected="selected" :cells="cells" :month="ym.month" :owner="owner" />
+        </GlassCard>
+        <GlassCard v-if="selectedDay" class="day" radius="card" pad="12px 14px">
+          <DayDetail
+            :record="selectedDay" :year="ym.year" :month="ym.month" :owner="owner" :is-today="isToday" :is-future="isFuture"
+            @toggle-period="togglePeriod"
+          />
+        </GlassCard>
+      </div>
     </AsyncBlock>
   </AppScreen>
 </template>
@@ -48,5 +50,10 @@ const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.nam
   .ym { font-size: 16px; font-weight: var(--weight-regular); letter-spacing: 0.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .month { margin-top: 8px; }
   .day { margin-top: 8px; margin-bottom: 4px; }
+  /* 電腦：左右分欄，不要上下疊。 */
+  @container phone (min-width: 1000px) {
+    .split { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .month, .day { margin: 0; --widget-pad: 18px; }
+  }
 }
 </style>

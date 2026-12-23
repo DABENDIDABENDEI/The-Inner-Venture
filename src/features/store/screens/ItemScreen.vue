@@ -10,7 +10,7 @@ import { useCatalog } from '../composables/useCatalog'
 
 const { t } = useI18n()
 const route = useRoute()
-const { toApp, setOn } = useCatalog()
+const { toApp, setOn, setLink } = useCatalog()
 const app = computed(() => toApp(String(route.query.id ?? '')))
 const on = computed({ get: () => !!app.value?.on, set: (v: boolean) => app.value && setOn(app.value.id, v) })
 </script>
@@ -25,11 +25,15 @@ const on = computed({ get: () => !!app.value?.on, set: (v: boolean) => app.value
         <span class="blurb">{{ app.blurb }}</span>
         <RouterLink v-if="app.on" :to="featureRoute(app.id)" class="open">{{ t('store.open') }}</RouterLink>
       </div>
-      <GlassCard radius="card" pad="4px 16px" class="info">
+      <GlassCard radius="card" pad="6px var(--card-inset)" class="info">
         <div class="line"><span>{{ t('store.info.on') }}</span><ToggleSwitch v-model="on" :label="app.name" /></div>
         <div class="line"><span>{{ t('store.info.screens') }}</span><span class="val">{{ app.screens }}</span></div>
         <div class="line"><span>{{ t('store.info.widgets') }}</span><span class="val">{{ app.widgets }}</span></div>
         <div v-if="app.needs.length" class="line"><span>{{ t('store.info.needs') }}</span><span class="val">{{ app.needs.join('、') }}</span></div>
+        <div v-for="link in app.links" :key="link.id" class="line">
+          <span>{{ t('store.info.link') }} · {{ link.label }}</span>
+          <ToggleSwitch :model-value="link.on" :label="link.label" :disabled="!app.on" @update:model-value="setLink(app.id, link.id, $event)" />
+        </div>
       </GlassCard>
       <p class="note">{{ t('store.offNote') }}</p>
     </template>

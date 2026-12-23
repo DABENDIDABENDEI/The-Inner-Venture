@@ -27,8 +27,8 @@ const { t } = useI18n()
 @layer features {
   .hero { display: flex; gap: 16px; align-items: center; flex: none; }
   .cv { position: relative; flex: none; }
-  .big { border-radius: 28px; box-shadow: 0 0 0 6px rgba(200, 215, 255, 0.08), 0 0 18px rgba(160, 185, 255, 0.6), 0 0 40px rgba(120, 150, 255, 0.3); }
-  .heart { position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(14, 20, 51, 0.6); display: flex; align-items: center; justify-content: center; }
+  .big { border-radius: 28px; box-shadow: 0 0 0 6px rgb(var(--line-rgb) / 0.08), 0 0 18px rgb(var(--halo-rgb) / 0.6), 0 0 40px rgb(var(--halo-rgb) / 0.3); }
+  .heart { position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgb(var(--well-rgb) / 0.6); display: flex; align-items: center; justify-content: center; }
   .fill { fill: var(--accent); stroke: var(--accent); }
   .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .kicker { font-size: 11px; letter-spacing: 2px; opacity: 0.7; }

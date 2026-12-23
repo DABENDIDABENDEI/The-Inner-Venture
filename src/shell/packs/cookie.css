@@ -1,0 +1,197 @@
+/* 果醬餅乾：奶油底、平塗色塊、手寫圓字。data-look 放在主畫面、單獨換風格的組件和各種預覽上。 */
+@layer tokens {
+  [data-look='cookie'],
+  [data-look='cookie'] [data-screen][data-feature] {
+    --pack-paper: #FFFBF3;
+    --text: #3A4A97;
+    --text-soft: #4C5A9E;
+    --text-faint: #6570A6;
+    --text-shadow: none;
+    --text-glow: none;
+    --text-glow-soft: none;
+    --label-shadow: none;
+    --accent-glow: none;
+    --glass-bg: #FCE8D0;
+    --glass-border: transparent;
+    --glass-shadow: none;
+    --glass-blur: none;
+    --icon-bg: #FCE8D0;
+    --icon-shadow: none;
+    --pill-bg: #F2B441;
+    --pill-text: #3C3F63;
+    --pill-glow: none;
+    --track: rgb(60 63 99 / 26%);
+    --bubble-border: transparent;
+    --bubble-glow: none;
+    --play-glow: none;
+    --dot-glow: none;
+    --radius-card: 30px;
+    --radius-panel: 30px;
+    --radius-icon: 20px;
+    --radius-dock: 30px;
+    --font-latin: 'Mali';
+    --font-serif: 'Mali', var(--font-cjk);
+    --font-ui: 'Mali', var(--font-cjk);
+    --weight-thin: 500;
+    --weight-light: 500;
+    --weight-regular: 500;
+    /* 內頁用的顏色。 */
+    --glass-solid: #FFF6E9;
+    --panel-bg: #FDEFDD;
+    --row-bg: #FCE8D0;
+    --row-border: rgb(60 63 99 / 14%);
+    --stick-bg: #FCE3CB;
+    --round-btn-bg: #FCE8D0;
+    --scrim: rgb(60 50 60 / 38%);
+    --hairline: rgb(60 63 99 / 18%);
+    --ghost-border: rgb(60 63 99 / 38%);
+    --accent: #C2532A;
+    --accent-soft: #F6C9AE;
+    --danger: #B5372A;
+    --ok: #3F6B34;
+    --badge-bg: #C94F2C;
+    --badge-text: #FFFDF8;
+    --badge-glow: none;
+    --bubble-bg: #FCE8D0;
+    --bubble-user-bg: #BFD0EE;
+    --bubble-user-text: #2F3F86;
+    --switch-on: #F2B441;
+    --switch-dot: #FFFDF8;
+    --ink-rgb: 60 63 99;
+    --line-rgb: 60 63 99;
+    --halo-rgb: 255 251 243;
+    --well-rgb: 255 251 243;
+    --rose-rgb: 201 79 44;
+    --rose-soft-rgb: 217 105 63;
+    --lemon-rgb: 150 108 14;
+    --mint-rgb: 66 98 168;
+    --lilac-rgb: 122 84 150;
+    --pack-ink: #3A4A97;
+    --pack-pill: #F2B441;
+    --pack-pill-text: #3C3F63;
+    --ghost-bg: #FFFDF8;
+    --field-border: rgb(var(--ink-rgb) / 20%);
+    --unread-bg: #FFF6E9;
+    --ring-glow: rgb(var(--halo-rgb) / 35%);
+    --arc-from: #F2B441;
+    --arc-to: #D9693F;
+    --control: #F2B441;
+    --shadow-rgb: 60 50 60;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --space-cover: radial-gradient(circle at 20% 30%, #F2B441 0, transparent 45%), radial-gradient(circle at 78% 70%, #93ACDB 0, transparent 55%);
+    --settings-knob: #FFFDF8;
+    --pack-soft: #5C67A0;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-weight: 500;
+  }
+  /* 夜間：可可色的底；圖示墊一塊餅乾，深藍的圖才看得清楚。 */
+  [data-theme='dark'] [data-look='cookie'],
+  [data-theme='dark'] [data-look='cookie'] [data-screen][data-feature] {
+    --pack-paper: #352B33;
+    --text: #FFF1DC;
+    --text-soft: #F0DCC2;
+    --text-faint: #D3BFA9;
+    --track: rgb(255 241 220 / 35%);
+    --glass-bg: #4A3C46;
+    --art-plate: #FFEFD9;
+    /* 內頁用的顏色。 */
+    --glass-solid: #41343D;
+    --panel-bg: #41343D;
+    --row-bg: #4A3C46;
+    --row-border: rgb(255 241 220 / 14%);
+    --stick-bg: #54444F;
+    --round-btn-bg: #54444F;
+    --scrim: rgb(20 14 18 / 58%);
+    --hairline: rgb(255 241 220 / 16%);
+    --ghost-border: rgb(255 241 220 / 38%);
+    --accent: #F5AA85;
+    --accent-soft: rgb(242 160 123 / 28%);
+    --danger: #FFB09C;
+    --ok: #BBD9A4;
+    --badge-bg: #E9835C;
+    --badge-text: #2E2027;
+    --badge-glow: none;
+    --bubble-bg: #4A3C46;
+    --bubble-user-bg: #93ACDB;
+    --bubble-user-text: #1F2B5E;
+    --switch-on: #F2B441;
+    --switch-dot: #3C3F63;
+    --ink-rgb: 255 241 220;
+    --line-rgb: 255 241 220;
+    --halo-rgb: 53 43 51;
+    --well-rgb: 53 43 51;
+    --rose-rgb: 233 131 92;
+    --rose-soft-rgb: 242 176 146;
+    --lemon-rgb: 242 200 110;
+    --mint-rgb: 147 172 219;
+    --lilac-rgb: 196 168 220;
+    --pack-ink: #FFE0A8;
+    --pack-pill: #F2B441;
+    --pack-pill-text: #3C3F63;
+    --pill-bg: #F2B441;
+    --pill-text: #3C3F63;
+    --ghost-bg: rgb(255 241 220 / 8%);
+    --unread-bg: #5A4954;
+    --arc-from: #F2B441;
+    --arc-to: #E9835C;
+    --control: #F2B441;
+    --shadow-rgb: 14 10 12;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --icon-bg: #54444F;
+    --pack-soft: #D3BFA9;
+  }
+
+  /* 每種組件自己的顏色；白天夜間一樣。 */
+  [data-pack='cookie'][data-feature] { --ghost-bg: transparent; --hairline: rgb(60 63 99 / 18%); --accent: #D9693F; --accent-soft: #F6C9AE; --bubble-bg: #FFFDF8; --glass-bg: #FCE3CB; --text: #4B2C33; --track: rgb(60 63 99 / 26%); --ghost-border: currentColor; color: var(--text); }
+  [data-pack='cookie'][data-feature='photo-wall'] { --glass-bg: #4459B0; --text: #FFFDF8; }
+  [data-pack='cookie'][data-feature='notes'] { --glass-bg: #EFA27A; --hairline: transparent; }
+  [data-surface='home'] [data-pack='cookie'][data-feature='notes'][data-size='2x2'] { --quote-size: 18px; }
+  [data-pack='cookie'][data-feature='calendar'] { --glass-bg: #FCE8D0; --text: #34458F; }
+  [data-pack='cookie'][data-feature='sms'] { --glass-bg: #BFD0EE; --text: #2F3F86; }
+  [data-pack='cookie'][data-feature='music'] { --glass-bg: #D8E3C5; --text: #37502F; }
+  [data-pack='cookie'][data-feature='games'] { --glass-bg: #93ACDB; --text: #22306B; }
+  [data-pack='cookie'][data-feature='pomodoro'] {
+    --ring-fill: #C94F2C; --ring-text: #FFFDF8; --ring-line: #FFD98A; --track: rgb(255 253 248 / 35%);
+    --ring-top: url('./art/cookie-decor/leaf.svg');
+  }
+
+  /* 其他套組的桌面上單獨換回玻璃的組件：底色要夠深，白字才看得清楚。 */
+  [data-look]:not([data-look='glass']) [data-look='glass'] {
+    --ghost-bg: rgb(255 255 255 / 10%);
+    --row-bg: rgb(56 72 128 / 95%);
+    --text: #FFFFFF;
+    --text-shadow: none;
+    --text-glow-soft: none;
+    --glass-shadow: 0 0 10px rgb(68 89 176 / 45%);
+    --accent: #FFC6DD;
+    --accent-soft: rgb(255 198 221 / 30%);
+    --pill-bg: rgb(255 255 255 / 90%);
+    --pill-text: #3B4A86;
+    --ghost-border: rgb(255 255 255 / 55%);
+    --hairline: rgb(255 255 255 / 25%);
+    --track: rgb(255 255 255 / 35%);
+    --bubble-bg: rgb(255 255 255 / 18%);
+    --bubble-border: rgb(255 255 255 / 60%);
+    --font-latin: 'Jost';
+    --font-serif: 'Cormorant Garamond', 'Songti SC', serif;
+    --font-ui: var(--font-latin), var(--font-cjk);
+    color: var(--text);
+    font-family: var(--font-ui);
+  }
+}
+@layer components {
+  [data-screen='home'][data-paper] { background: var(--pack-paper); }
+  [data-look='cookie'] .serif { font-style: normal; }
+  [data-look='cookie'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
+  /* 隨筆是咬了一口的餅乾。 */
+  [data-pack='cookie'][data-feature='notes'] [data-part='glass-card'] {
+    mask: radial-gradient(circle at calc(100% - 4px) calc(100% - 22px), transparent 15px, #000 15.5px),
+      radial-gradient(circle at calc(100% - 20px) calc(100% - 2px), transparent 13px, #000 13.5px);
+    mask-composite: intersect;
+  }
+}

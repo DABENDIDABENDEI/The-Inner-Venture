@@ -57,10 +57,10 @@ export function backupFileName(now = new Date()): string {
 /** 設定依用途分組，儲存空間頁顯示明細用。 */
 export type SizeGroup = 'layout' | 'beautify' | 'api' | 'features' | 'other'
 export function sizeGroup(key: string): SizeGroup {
-  if (key === 'home.layout' || key === 'home.desk') return 'layout'
+  if (key === 'home.layout' || key === 'home.wide' || key === 'home.desk') return 'layout'
   if (key.startsWith('api.')) return 'api'
   if (key.startsWith('features.')) return 'features'
-  if (/^(home\.(styles|global|wallpaper)|css\.|theme|themes\.|glass)/.test(key)) return 'beautify'
+  if (/^(home\.(styles|global|wallpaper|pack)|css\.|theme|themes\.|glass)/.test(key)) return 'beautify'
   return 'other'
 }
 

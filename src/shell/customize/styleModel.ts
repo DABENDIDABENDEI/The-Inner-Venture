@@ -1,4 +1,6 @@
 // App 圖示和組件的外觀設定（編輯模式的「自訂外觀」）。純函式：算出要套在元素上的 CSS 變數。
+import type { PackId } from '../packs/packs'
+
 export type ItemKind = 'app' | 'widget'
 
 export interface ItemStyle {
@@ -16,19 +18,28 @@ export interface ItemStyle {
   fit: 'cover' | 'center'
   imgOp: number
   css: string
+  /** 自己取的名字；空的就用 App 原本的名字。 */
+  name: string
+  /** 換上的圖示（見 packs 的 ArtId）；空的就跟著套組。 */
+  art: string
+  /** 組件單獨用哪一套；沒有就跟著首頁。 */
+  pack?: PackId
 }
+
+/** 會變成 CSS 變數的欄位；只改名字、圖示或套組時不該動到顏色和邊框。 */
+const LOOK_KEYS = ['bw', 'bc', 'glow', 'alpha', 'radius', 'tint', 'icon', 'fill'] as const
 
 export const SWATCHES = {
   bc: ['#C8D7FF', '#FFFFFF', '#FFC6DD', '#A8E6F0', '#F2D28C'],
-  tint: ['#FFFFFF', '#8FA6F0', '#FFC6DD', '#A8E6F0', '#121A3E'],
+  tint: ['#28376C', '#FFFFFF', '#8FA6F0', '#FFC6DD', '#A8E6F0', '#121A3E'],
   icon: ['#E8F1F2', '#C8D7FF', '#FFC6DD', '#F2D28C', '#121A3E'],
 } as const
 
-export function baseStyle(kind: ItemKind): ItemStyle {
-  const w = kind === 'widget'
+/** 和主題預設的卡片（平面底色、發光外框）一致（tokens 的 data-screen='home'），只改一項時其他部分才不會變樣。 */
+export function baseStyle(): ItemStyle {
   return {
-    bw: 1, bc: '#C8D7FF', glow: w ? 10 : 8, alpha: w ? 10 : 12, radius: w ? 26 : 20, tint: '#FFFFFF', icon: '#E8F1F2',
-    label: true, fill: 'grad', src: 'line', img: '', fit: 'cover', imgOp: 100, css: '',
+    bw: 1, bc: '#C8D7FF', glow: 10, alpha: 52, radius: 18, tint: '#28376C', icon: '#E8F1F2',
+    label: true, fill: 'solid', src: 'line', img: '', fit: 'cover', imgOp: 100, css: '', name: '', art: '',
   }
 }
 
@@ -39,16 +50,16 @@ export function hexA(hex: string, a: number): string {
 }
 
 /** 只回傳使用者改過的部分對應的 CSS 變數；沒改過的地方交給主題預設。 */
-export function styleVars(own: Partial<ItemStyle>, kind: ItemKind): Record<string, string> {
-  if (!Object.keys(own).length) return {}
-  const s = { ...baseStyle(kind), ...own }
+export function styleVars(own: Partial<ItemStyle>): Record<string, string> {
+  if (!LOOK_KEYS.some((k) => own[k] !== undefined)) return {}
+  const s = { ...baseStyle(), ...own }
   const a = s.alpha / 100
   return {
     '--it-bw': `${s.bw}px`,
     '--it-bc': hexA(s.bc, 0.6),
     '--it-radius': `${s.radius}px`,
     '--it-bg': s.fill === 'solid' ? hexA(s.tint, a) : `linear-gradient(145deg, ${hexA(s.tint, a * 1.6)}, ${hexA(s.tint, a * 0.45)})`,
-    '--it-shadow': `inset 0 0 14px rgba(170, 190, 255, 0.12), inset 0 -2px 6px rgba(255, 255, 255, 0.06), 0 0 1px ${hexA(s.bc, 0.9)}, 0 0 ${s.glow}px ${hexA(s.bc, 0.6)}, 0 0 ${Math.round(s.glow * 2.6)}px ${hexA(s.bc, 0.28)}`,
+    '--it-shadow': s.glow <= 0 ? 'none' : `0 0 1px ${hexA(s.bc, 0.9)}, 0 0 ${s.glow}px ${hexA(s.bc, 0.6)}, 0 0 ${Math.round(s.glow * 2.6)}px ${hexA(s.bc, 0.28)}`,
     '--it-color': s.icon,
   }
 }

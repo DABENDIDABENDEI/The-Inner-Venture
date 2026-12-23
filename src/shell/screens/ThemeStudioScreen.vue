@@ -42,7 +42,7 @@ function save(): void {
           <Icon :name="tab.icon" :size="15" /><span>{{ t(`shell.studio.tabs.${tab.v}`) }}</span>
         </button>
       </div>
-      <div ref="track" class="track" data-swipeable :style="{ borderRadius: radius }" @scroll.passive="onScroll">
+      <div ref="track" class="track" data-swipeable :style="{ '--track-radius': radius }" @scroll.passive="onScroll">
         <section v-for="(P, i) in PANELS" :key="TABS[i].v" class="panel" role="tabpanel" :aria-label="t(`shell.studio.tabs.${TABS[i].v}`)">
           <component :is="P" />
         </section>
@@ -64,7 +64,7 @@ function save(): void {
   .tab[data-state='on'] { height: 44px; margin-bottom: -1px; border-radius: 18px 18px 0 0; border-color: var(--glass-border); border-bottom: 0; background: var(--panel-bg); box-shadow: 0 -6px 14px var(--hairline); font-size: 12.5px; font-weight: var(--weight-regular); opacity: 1; }
   .track {
     flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
-    border: 1px solid var(--glass-border); background: var(--panel-bg); box-shadow: 0 0 10px var(--hairline);
+    border: 1px solid var(--glass-border); border-radius: var(--track-radius); background: var(--panel-bg); box-shadow: 0 0 10px var(--hairline);
   }
   .track::-webkit-scrollbar { display: none; }
   @container phone (max-height: 520px) { .col :deep(.hero), .dots { display: none; } .tabs { margin-top: 0; } }
@@ -72,7 +72,18 @@ function save(): void {
   .panel > :deep(*) { flex-shrink: 0; }
   .panel { min-width: 0; flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none; padding: 16px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
   .dots { margin-top: 10px; display: flex; justify-content: center; gap: 6px; }
-  .dots span { width: 6px; height: 6px; border-radius: 3px; background: rgba(220, 230, 255, 0.3); }
-  .dots .on { background: var(--text); box-shadow: 0 0 6px #BFD0FF; }
+  .dots span { width: 6px; height: 6px; border-radius: 3px; background: rgb(var(--line-rgb) / 0.3); }
+  .dots .on { background: var(--text); box-shadow: var(--dot-glow, 0 0 6px var(--text)); }
+  /* 電腦：左邊是預覽和直排分頁，右邊整塊都是設定。 */
+  @container phone (min-width: 1000px) {
+    .col { display: grid; grid-template: auto minmax(0, 1fr) / 280px minmax(0, 1fr); gap: 14px 24px; }
+    .col :deep(.hero) { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; height: 196px; margin-top: 0; }
+    .tabs { margin: 0; height: auto; align-content: start; grid-template-columns: 1fr; gap: 6px; overflow-y: auto; scrollbar-width: none; }
+    .tab, .tab[data-state='on'] { height: 42px; margin: 0; padding: 0 16px; justify-content: flex-start; gap: 10px; border: 1px solid transparent; border-radius: 16px; background: none; box-shadow: none; font-size: 13.5px; }
+    .tab[data-state='on'] { border-color: var(--glass-border); background: var(--panel-bg); }
+    .track { grid-area: 1 / 2 / 3 / 3; border-radius: 26px; }
+    .panel { padding: 22px 28px 28px; gap: 18px; }
+    .dots { display: none; }
+  }
 }
 </style>

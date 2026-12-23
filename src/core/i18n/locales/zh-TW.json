@@ -1,6 +1,8 @@
 {
   "common": {
     "loading": "載入中…",
+    "clearImage": "移除圖片",
+    "badImage": "無法讀取，請選用 12 MB 以內的 JPG、PNG 或 WebP 圖片。",
     "retry": "重試",
     "empty": "這裡還什麼都沒有",
     "error": "出了點問題",
@@ -8,6 +10,12 @@
     "confirm": "確定",
     "cancel": "取消",
     "save": "儲存",
+    "done": "完成",
+    "expand": "展開編輯",
+    "unsaved": "還沒儲存",
+    "unsavedHint": "要儲存剛才的修改嗎？",
+    "discard": "不儲存",
+    "keepEditing": "繼續編輯",
     "back": "返回",
     "more": "更多",
     "search": "搜尋",

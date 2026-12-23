@@ -1,11 +1,13 @@
+import { listCharacters, resolveIdentity } from '@/core/identity'
 import type { ChatRepo } from './repo'
 import type { ChatContact, ChatMessage } from '../types'
 
+// 綁定角色卡用 characterId 明確指定，不靠名字猜；讀書會是群組，不綁。
 const CONTACTS: ChatContact[] = [
-  { id: 'him', name: '他', seed: 4, status: '在线', pinned: true },
-  { id: 'lin', name: '小林', seed: 1, status: '2 小时前在线' },
+  { id: 'him', name: '他', seed: 4, status: '在线', pinned: true, characterId: 'c1' },
+  { id: 'lin', name: '小林', seed: 1, status: '2 小时前在线', characterId: 'c2' },
   { id: 'club', name: '读书会', seed: 2, status: '5 位成员' },
-  { id: 'cat', name: '暹罗', seed: 5, status: '昨天在线' },
+  { id: 'cat', name: '暹罗', seed: 5, status: '昨天在线', characterId: 'c3' },
 ]
 const m = (id: string, from: 'me' | 'them', text: string, time: string, day: string): ChatMessage => ({ id, from, text, time, day, state: from === 'me' ? 'read' : undefined })
 const LOGS: Record<string, ChatMessage[]> = {
@@ -29,15 +31,19 @@ const now = (): string => {
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
 const repo: ChatRepo = {
+  // 名字、顏色、頭像只在讀出時照角色卡換上，不寫回 CONTACTS。
   async listThreads() {
+    const chars = await listCharacters()
     return CONTACTS.map((c) => {
       const last = LOGS[c.id].at(-1)
-      return { contact: { ...c }, last: last?.text ?? '', time: last?.time ?? '', unread: unread[c.id] ?? 0 }
+      return { contact: resolveIdentity({ ...c }, chars), last: last?.text ?? '', time: last?.time ?? '', unread: unread[c.id] ?? 0 }
     })
   },
   async getThread(id) {
     const contact = CONTACTS.find((c) => c.id === id)
-    return contact && { contact: { ...contact }, messages: LOGS[id].map((x) => ({ ...x })) }
+    if (!contact) return undefined
+    const chars = await listCharacters()
+    return { contact: resolveIdentity({ ...contact }, chars), messages: LOGS[id].map((x) => ({ ...x })) }
   },
   async send(id, text) {
     const msg = m(`s${Date.now()}`, 'me', text, now(), '今天')

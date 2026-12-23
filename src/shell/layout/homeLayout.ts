@@ -66,5 +66,25 @@ export const DEFAULT_DOCK: HomeItem[] = [
   { kind: 'app', feature: 'his-phone' },
 ]
 
+/** 寬畫面（電腦）的兩區：右邊的大區域（'wide'）和側邊欄（'side'）。App 和組件都可以放在任一邊；和手機的排版分開存。 */
+export const DEFAULT_WIDE: HomePage[] = [
+  {
+    id: 'wide', header: 'small-clock', items: [
+      ...DEFAULT_DOCK,
+      ...DEFAULT_PAGES[1].items.filter((it) => it.kind !== 'widget' && !(it.kind === 'app' && it.feature === 'music')),
+      { kind: 'widget', feature: 'notes', widget: 'latest', size: '4x2' },
+      { kind: 'widget', feature: 'photo-wall', widget: 'grid' },
+      { kind: 'widget', feature: 'pomodoro', widget: 'timer', size: '2x2' },
+    ],
+  },
+  {
+    id: 'side', header: 'small-clock', items: [
+      { kind: 'widget', feature: 'calendar', widget: 'month' },
+      { kind: 'widget', feature: 'music', widget: 'now-playing' },
+    ],
+  },
+]
+
 export const MAIN_PAGE_INDEX = 1
-export const BUILTIN_PAGES = ['left', 'main', 'right']
+/** 空了也留著的頁；'wide'、'side' 是寬畫面的第一頁和側邊欄。 */
+export const BUILTIN_PAGES = ['left', 'main', 'right', 'wide', 'side']

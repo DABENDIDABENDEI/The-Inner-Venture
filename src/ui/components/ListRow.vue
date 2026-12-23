@@ -19,17 +19,17 @@ withDefaults(defineProps<{ title: string; subtitle?: string; state?: 'normal' | 
 <style scoped>
 @layer components {
   .row {
-    width: 100%; min-height: 62px; padding: 8px 12px 8px 10px; border-radius: 18px;
+    width: 100%; min-height: 70px; padding: 11px var(--card-inset); border-radius: 18px;
     display: flex; align-items: center; gap: 12px; text-align: left;
     background: var(--row-bg); border: 1px solid var(--row-border);
   }
-  .highlight { background: rgba(232, 241, 242, 0.12); border-color: rgba(255, 198, 221, 0.45); box-shadow: inset 3px 0 0 var(--badge-bg), 0 0 14px rgba(255, 143, 184, 0.18); }
+  .highlight { border-color: var(--accent); box-shadow: inset 3px 0 var(--badge-bg); }
   .muted { opacity: 0.7; }
   .lead { position: relative; flex: none; display: flex; }
-  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .title { font-size: 15px; font-weight: var(--weight-regular); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sub { font-size: 12px; line-height: 1.45; opacity: 0.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .highlight .sub { color: var(--accent); opacity: 1; }
+  .sub { font-size: 13px; line-height: 1.5; opacity: 0.92; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .highlight .sub { opacity: 1; }
   .trail { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 12px; }
 }
 </style>

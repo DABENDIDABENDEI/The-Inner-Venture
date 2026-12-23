@@ -38,13 +38,14 @@ const asking = ref(false)
 
 <style scoped>
 @layer features {
-  .lock { height: 100%; display: flex; flex-direction: column; align-items: center; padding: 34px 18px 22px; gap: 18px; color: #fff; }
-  .clock { display: flex; flex-direction: column; align-items: center; text-shadow: 0 0 12px rgba(190, 210, 255, 0.7); }
+  .lock { height: 100%; display: flex; flex-direction: column; align-items: center; padding: 34px 18px 22px; gap: 18px; color: rgb(var(--his-ink-rgb)); }
+  .clock { display: flex; flex-direction: column; align-items: center; text-shadow: 0 0 12px rgb(var(--his-ink-rgb) / 0.55); }
   .date { font-size: 13px; letter-spacing: 2px; opacity: 0.9; }
   .time { font-size: 72px; font-weight: var(--weight-thin); line-height: 1.05; letter-spacing: 2px; }
+  @container phone (min-width: 700px) and (max-height: 700px) { .lock { padding: 18px 18px 14px; gap: 8px; } .time { font-size: 46px; } }
   .notice {
     width: 100%; display: flex; gap: 10px; padding: 12px; border-radius: 18px;
-    background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.3); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgb(var(--his-ink-rgb) / 0.16); border: 1px solid rgb(var(--his-ink-rgb) / 0.3); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   }
   .n-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .n-head { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.85; }
@@ -52,7 +53,7 @@ const asking = ref(false)
   .n-text { font-size: 13.5px; }
   .unlock {
     margin-top: auto; height: 40px; padding: 0 28px; border-radius: 20px; font-size: 13px; letter-spacing: 3px; color: inherit;
-    background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgb(var(--his-ink-rgb) / 0.18); border: 1px solid rgb(var(--his-ink-rgb) / 0.4);
   }
   .hint { font-size: 11px; opacity: 0.75; margin-top: auto; }
 }

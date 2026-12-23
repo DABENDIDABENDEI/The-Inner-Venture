@@ -46,4 +46,25 @@
     --bubble-user-bg: rgba(232, 241, 242, 0.88);
     --bubble-user-text: #121A3E;
   }
+  [data-theme='dark'] [data-screen][data-feature] {
+    --glass-bg: linear-gradient(135deg, rgb(54 72 136 / 69%), rgb(28 39 89 / 66%));
+    --glass-border: rgb(193 211 255 / 32%);
+    --glass-shadow: inset 0 1px rgb(216 230 255 / 8%), 0 3px 10px rgb(9 14 50 / 16%);
+    --row-bg: rgb(29 41 91 / 56%);
+    --row-border: rgb(198 215 255 / 25%);
+    --panel-bg: rgb(25 34 79 / 72%);
+    --stick-bg: rgb(32 44 96 / 97%);
+    --bubble-bg: rgb(39 54 108 / 75%);
+    --bubble-border: rgb(184 205 255 / 34%);
+    --round-btn-bg: rgb(94 115 189 / 23%);
+    --switch-on: #cfbcf5;
+    --switch-dot: #302d60;
+  }
+  [data-theme='dark'] [data-look='glass'] {
+    --row-bg: rgb(29 41 91 / 56%);
+    --row-border: rgb(198 215 255 / 25%);
+    --glass-border: rgb(200 215 255 / 55%);
+    --glass-shadow: 0 0 1px rgb(220 230 255 / 90%), 0 0 10px rgb(160 185 255 / 55%), 0 0 28px rgb(120 150 255 / 30%);
+    --icon-shadow: 0 0 8px rgb(160 185 255 / 55%), 0 0 20px rgb(120 150 255 / 25%);
+  }
 }
