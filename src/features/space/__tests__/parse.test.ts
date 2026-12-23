@@ -19,7 +19,7 @@ describe('整理 AI 寫的路人', () => {
     expect(out).toMatchObject({ likes: 99, lookers: ['丙'] })
     expect(parseCrowd('{"likes":"多"}')).toEqual({ lines: [], likes: 0, lookers: [] })
   })
-  it('【圖】分出來變成明信片', () => {
+  it('【圖】分出來當成照片', () => {
     expect(splitScenes('今天風很大\n【图】海邊的旗子\n[圖]：一杯茶')).toEqual({ text: '今天風很大', scenes: ['海邊的旗子', '一杯茶'] })
     expect(splitScenes('只有字')).toEqual({ text: '只有字', scenes: [] })
   })

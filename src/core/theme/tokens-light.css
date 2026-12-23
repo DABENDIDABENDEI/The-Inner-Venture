@@ -43,6 +43,10 @@
     --badge-glow: 0 0 10px rgba(255, 143, 184, 0.8);
     --round-btn-bg: rgba(255, 255, 255, 0.12);
     --panel-bg: rgba(255, 255, 255, 0.14);
+    /* 長時間讀的頁面：實心的底，桌布不透出來。 */
+    --read-bg: rgb(58 77 126);
+    --tint-fill: 20%;
+    --lemon-under: rgb(74 78 104);
     --row-bg: rgba(255, 255, 255, 0.06);
     --row-border: rgba(255, 255, 255, 0.22);
     --stick-bg: rgba(96, 128, 180, 0.55);

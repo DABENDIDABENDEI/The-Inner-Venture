@@ -43,7 +43,9 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--wallpaper`、`--wallpaper-beam` | 背景 |
 | `--ink-rgb`、`--line-rgb`、`--halo-rgb`、`--well-rgb`、`--shadow-rgb` | 共用色號：墨色（字和細線）、邊線、光暈、凹下去的底、陰影 |
 | `--rose-rgb`、`--rose-soft-rgb`、`--lemon-rgb`、`--mint-rgb`、`--lilac-rgb` | 共用色號：日曆標記、提示等小面積的顏色 |
-| `--paper-*-rgb` | 空間的彩色底、明信片、路人頭像：當成內容看，亮色暗色都一樣（粉彩底配 `--paper-ink-rgb` 深色字） |
+| `--read-bg` | 長時間讀的頁面（空間）的底，要實心，桌布才不會從字後面透出來 |
+| `--paper-*-rgb` | 空間的彩色底、小插圖、路人頭像用的四個粉彩色 |
+| `--tint-fill`、`--lemon-under` | 粉彩色大面積鋪底時的濃度（深色主題要淡，才不會刺眼）；黃色墊在下面的底色，直接鋪在藍底上會變灰 |
 | `--ok`、`--danger`、`--control`、`--field-border`、`--unread-bg` | 成功、錯誤、滑桿、輸入框邊、未讀底色 |
 | `--code-bg`、`--code-text`、`--his-*`、`--blocked-*` | 寫 CSS 的框、他的手機、短信已拉黑的場景 |
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |
@@ -63,7 +65,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 2. 複製 `cookie.css` 改成 `<套組>.css`，並在 `setup.ts` 引入。最上面兩段是白天和夜間的整套變數，同時管桌面（`[data-look='<套組>']`）和 App 裡面（`[data-look='<套組>'] [data-screen][data-feature]`），把每個值換掉就好。下面的 `[data-pack='<套組>'][data-feature='…']` 是每種組件自己的顏色。
 3. 設定頁會自動跟著變（`app.css` 把這些變數對應過去），不用另外寫。
 4. `packs.ts` 的 `PACKS`、`ART_SETS` 加上名字，語言檔 `shell.packs` 補名稱；組件外的小裝飾寫在 `PackDecor.vue`。
-5. 圖是透明底、想要彩色底板時，在 `packs.ts` 的 `TONES` 填每張圖的顏色，色號在 `tile.css`。還沒放圖時的預設圖可以用變數換掉：頭像 `--avatar-1`～`--avatar-6`、音樂封面 `--cover-1`～`--cover-8`、照片牆和動態配圖 `--photo-1`～`--photo-6`（邊框 `--photo-border`）。變數裡用到的圖要小於 4 KB，打包時才會直接嵌進樣式檔；太大的圖會用相對路徑，從變數裡讀不到。
+5. 圖是透明底、想要彩色底板時，在 `packs.ts` 的 `TONES` 填每張圖的顏色，色號在 `tile.css`。還沒放圖時的預設圖可以用變數換掉：頭像 `--avatar-1`～`--avatar-6`、音樂封面 `--cover-1`～`--cover-8`、照片牆和空間封面 `--photo-1`～`--photo-6`（邊框 `--photo-border`）。變數裡用到的圖要小於 4 KB，打包時才會直接嵌進樣式檔；太大的圖會用相對路徑，從變數裡讀不到。
 
 ### 圖示的質感和透明度
 

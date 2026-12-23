@@ -18,10 +18,10 @@ export type Mood = (typeof MOODS)[number]
 export const PAPERS = ['rose', 'lemon', 'mint', 'lilac', 'night'] as const
 export type Paper = (typeof PAPERS)[number]
 
-/** 動態的內容。角色和路人沒有真的照片，用 scenes 寫畫面裡有什麼，畫成明信片。 */
+/** 動態的內容。角色和路人沒有真的照片，用 scenes 寫畫面裡有什麼，照文字配一張小插圖。 */
 export interface PostContent {
   text: string
-  /** 漸層圖（範例和舊資料）。 */
+  /** 舊資料的圖，只有編號。 */
   photos: number[]
   /** 你自己的照片。 */
   images?: string[]

@@ -22,10 +22,8 @@ const shown = computed(() => props.post.comments.slice(-2))
 <style scoped>
 @layer features {
   .peek { width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 2px 0 8px; text-align: start; }
-  .all { font-size: 13.5px; line-height: 1.7; opacity: 0.72; }
-  .line { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  b { margin-inline-end: 7px; font-weight: var(--weight-regular); color: var(--accent); }
-  .line[data-author='passer'] b { color: rgb(var(--mint-rgb)); }
-  .line[data-author='me'] b { color: inherit; opacity: 0.8; }
+  .all { font-size: 13px; line-height: 1.7; color: var(--text-faint); }
+  .line { font-size: 14px; line-height: 1.65; color: var(--text-soft); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  b { margin-inline-end: 8px; font-weight: var(--weight-medium); color: var(--text); }
 }
 </style>

@@ -26,7 +26,7 @@ export const HOMES: StoredHome[] = [{
 
 const CLASSIC: StoredPost[] = [
   {
-    id: 'p1', author: 'him', characterId, text: '下班路上的天空，颜色很像你上次说的那首歌。', photos: [1, 3], time: '18:42', likes: 12, liked: true, place: '天桥上',
+    id: 'p1', author: 'him', characterId, text: '下班路上的天空，颜色很像你上次说的那首歌。', photos: [], scenes: ['天桥上看出去的傍晚，云压得很低', '同一片天空，晚了三分钟，路灯刚亮'], time: '18:42', likes: 12, liked: true, place: '天桥上',
     likers: [npc('n6'), npc('n2')],
     comments: [
       { id: 'c1', author: 'me', personaId, text: '是《雾里》吗！', time: '18:50' },
@@ -43,7 +43,7 @@ const CLASSIC: StoredPost[] = [
     ],
   },
   { id: 'p3', author: 'him', characterId, text: '买了你喜欢的那家布丁，冰箱第二层。', photos: [], scenes: ['冰箱第二层，两个布丁并排，便利贴上写着「左边是你的」'], time: '周三 21:07', likes: 8, liked: false, comments: [] },
-  { id: 'p4', author: 'me', personaId, text: '雨天、热可可、一首循环了一下午的歌。', photos: [0, 2, 4], time: '周一 16:30', likes: 21, liked: true, mood: 'joy', place: '窗边', comments: [] },
+  { id: 'p4', author: 'me', personaId, text: '雨天、热可可、一首循环了一下午的歌。', photos: [], scenes: ['雨打在窗上，外面的树糊成一片', '一杯还在冒热气的可可'], time: '周一 16:30', likes: 21, liked: true, mood: 'joy', place: '窗边', comments: [] },
 ]
 const SQUARE: StoredPost[] = [
   {

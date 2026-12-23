@@ -3,22 +3,21 @@
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 
-const props = defineProps<{ text: string; name?: string; clamp?: boolean }>()
+const props = defineProps<{ text: string; clamp?: boolean }>()
 const { t } = useI18n()
 const open = ref(false)
 const long = computed(() => props.clamp && (props.text.length > 130 || props.text.split('\n').length > 6))
 </script>
 
 <template>
-  <div class="text"><p :class="{ cut: long && !open }"><b v-if="name">{{ name }}</b>{{ text }}</p><button v-if="long" type="button" :aria-expanded="open" @click="open = !open">{{ t(open ? 'space.fold' : 'space.unfold') }}</button></div>
+  <div class="text"><p :class="{ cut: long && !open }">{{ text }}</p><button v-if="long" type="button" :aria-expanded="open" @click="open = !open">{{ t(open ? 'space.fold' : 'space.unfold') }}</button></div>
 </template>
 
 <style scoped>
 @layer features {
-  .text { font-size: 15.5px; line-height: 1.72; }
+  .text { font-size: 16px; line-height: 1.7; }
   p { white-space: pre-wrap; overflow-wrap: anywhere; }
   .cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
-  b { margin-inline-end: 8px; font-weight: var(--weight-regular); color: var(--accent); }
   button { min-height: 32px; font-size: 13.5px; opacity: 0.75; }
   button:hover { opacity: 1; }
 }

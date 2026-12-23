@@ -1,5 +1,10 @@
 /* 套組套到整個小手機時，桌面以外的部分。data-look 放在最外層（ShellRoot），顏色在各套組自己的 css。 */
 @layer tokens {
+  /* 平塗的套組本來就是實心的底；亮色的紙上彩色要濃一點才看得出來。 */
+  [data-look]:not([data-look='glass']) { --tint-fill: 45%; --lemon-under: transparent; }
+  [data-look]:not([data-look='glass']),
+  [data-look]:not([data-look='glass']) [data-screen][data-feature] { --read-bg: var(--panel-bg); }
+  [data-theme='dark'] [data-look]:not([data-look='glass']) { --tint-fill: 20%; }
   /* 玻璃的預覽放在其他套組裡面時，底要回到桌布。 */
   [data-look='glass'] { --pack-paper: initial; --art-plate: rgb(255 246 232 / 94%); }
 }

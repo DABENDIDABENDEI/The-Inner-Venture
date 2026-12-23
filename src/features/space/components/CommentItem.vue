@@ -30,11 +30,9 @@ const { t } = useI18n()
   .c { display: flex; gap: 12px; margin-inline: -8px; padding: 6px 8px 0; border-radius: 16px; }
   .c[data-state='on'] { background: rgb(var(--ink-rgb) / 0.08); }
   .body { flex: 1; min-width: 0; }
-  .name { font-size: 13px; line-height: 1.4; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .c[data-author='him'] .name { color: var(--accent); opacity: 1; }
-  .c[data-author='passer'] .name { color: rgb(var(--mint-rgb)); opacity: 1; }
+  .name { font-size: 13px; font-weight: var(--weight-medium); line-height: 1.4; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .c-text { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
-  .to { margin-inline-end: 6px; color: rgb(var(--mint-rgb)); }
+  .to { margin-inline-end: 6px; color: var(--accent); }
   .under { display: flex; align-items: center; gap: 8px; font-size: 12px; }
   .under span { opacity: 0.7; }
   .under button { min-width: 44px; min-height: 32px; padding: 0 8px; opacity: 0.85; }

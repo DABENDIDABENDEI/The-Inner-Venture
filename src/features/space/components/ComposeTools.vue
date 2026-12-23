@@ -82,7 +82,7 @@ function attach(card: ShareCard): void {
   .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .opt { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 13px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); font-size: 13.5px; }
   .opt[aria-pressed='true'] { background: var(--pill-bg); color: var(--pill-text); text-shadow: none; }
-  .swatch { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--ghost-border); overflow: hidden; }
+  .swatch { --tint-fill: 62%; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--ghost-border); overflow: hidden; }
   .swatch[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: 2px; }
   .note { font-size: 12.5px; opacity: 0.8; }
   .cards { max-height: 210px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }

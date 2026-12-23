@@ -27,7 +27,7 @@
     --lemon-rgb: 242 230 160;
     --mint-rgb: 168 224 236;
     --lilac-rgb: 198 166 232;
-    /* 彩色底（空間的大字動態、明信片、路人頭像）：不管主題深淺都是柔和的粉彩配深色字，跟照片一樣當成內容看。 */
+    /* 內容的四個粉彩色（空間的彩色底、小插圖、路人頭像）。大面積鋪底時用 --tint-fill 的濃度，才不會刺眼。 */
     --paper-base-rgb: 255 255 255;
     --paper-ink-rgb: 38 44 84;
     --paper-rose-rgb: 255 186 209;
@@ -47,7 +47,7 @@
     --ring-glow: var(--wallpaper-glow-2);
     --arc-from: #FFE3EE;
     --arc-to: #A8C0FF;
-    --space-cover: radial-gradient(circle at 25% 30%, rgb(255 230 240 / 90%), transparent 55%), radial-gradient(circle at 80% 70%, rgb(170 190 255 / 85%), transparent 60%);
+    --space-cover: linear-gradient(160deg, rgb(190 184 240 / 62%), rgb(150 172 236 / 28%));
     /* 寫 CSS 的輸入框。 */
     --code-bg: rgb(6 10 32 / 55%);
     --code-text: #E8F1F2;
@@ -73,6 +73,7 @@
     --weight-thin: 200;
     --weight-light: 300;
     --weight-regular: 400;
+    --weight-medium: 500;
 
     --phone-width: 390px;
     --tap-size: 44px;

@@ -13,7 +13,7 @@ const props = defineProps<{ posts: SpacePost[] }>()
 const { t } = useI18n()
 const tiles = computed(() => props.posts.map((post) => {
   const media = mediaOf(post)
-  // 格子小，明信片的字放不下，只留顏色。
+  // 格子小，說明字放不下，只留圖。
   return { post, first: media[0], many: media.length > 1, paper: post.paper ?? PAPERS[hashOf(post.id) % PAPERS.length] }
 }))
 </script>

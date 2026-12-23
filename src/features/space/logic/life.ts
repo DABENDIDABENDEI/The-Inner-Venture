@@ -116,7 +116,7 @@ export async function answer(postId: string, commentId: string): Promise<void> {
   if (card) await hisTurn(postId, card, said)
 }
 
-/** 存一則角色的動態：文字裡的【圖】畫成明信片，喜歡慢慢變多。 */
+/** 存一則角色的動態：文字裡的【圖】配一張小插圖，喜歡慢慢變多。 */
 export async function addHisPost(characterId: string, raw: string): Promise<void> {
   const { text, scenes } = splitScenes(raw)
   if (!text && !scenes.length) return

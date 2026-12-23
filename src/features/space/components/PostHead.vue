@@ -26,14 +26,14 @@ const { t } = useI18n()
   .head { min-width: 0; display: flex; align-items: flex-start; }
   .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-top: 1px; }
   .top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .name { font-size: 15px; line-height: 1.45; letter-spacing: 0.3px; }
-  .mood { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--accent); }
-  .sub { font-size: 12.5px; line-height: 1.5; opacity: 0.78; }
+  .name { font-size: 15px; font-weight: var(--weight-medium); line-height: 1.45; letter-spacing: 0.3px; }
+  .mood { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text-faint); }
+  .sub { font-size: 12.5px; line-height: 1.5; color: var(--text-faint); }
   .name, .sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sub :deep(svg) { display: inline-block; margin-inline-end: 4px; vertical-align: -1px; }
-  .topic { margin-inline-start: 8px; color: rgb(var(--mint-rgb)); }
-  .more { flex: none; width: 44px; height: 44px; margin: -2px -12px -6px 0; display: grid; place-items: center; opacity: 0.9; }
+  .topic { margin-inline-start: 8px; }
+  .more { flex: none; width: 44px; height: 44px; margin: -2px -12px -6px 0; display: grid; place-items: center; color: var(--text-faint); }
   .more :deep(svg) { transform: rotate(90deg); stroke-width: 2.6; }
-  .more:hover { opacity: 1; }
+  .more:hover { color: inherit; }
 }
 </style>

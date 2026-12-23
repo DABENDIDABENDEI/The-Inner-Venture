@@ -48,7 +48,7 @@ export function parseSquare(raw: string): SquarePost[] {
 }
 
 const SCENE = /[【[](?:图|圖|photo)[】\]][:：\s]*(.+)/gi
-/** 角色的動態可以另外寫【圖】畫面裡有什麼，分出來畫成明信片。 */
+/** 角色的動態可以另外寫【圖】畫面裡有什麼，分出來配一張小插圖。 */
 export function splitScenes(raw: string): { text: string; scenes: string[] } {
   const scenes: string[] = []
   const text = raw.replace(SCENE, (_, what: string) => { scenes.push(what.trim().slice(0, 60)); return '' })

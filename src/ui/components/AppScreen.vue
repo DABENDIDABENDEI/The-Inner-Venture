@@ -6,7 +6,7 @@ import { useI18n } from '@/core/i18n'
 import { topLayer } from '../composables/useEscape'
 import TopBar from './TopBar.vue'
 
-// bleed：內容貼到螢幕兩邊和底部（動態這種要滿版看的），左右留白由內容自己決定。
+// bleed：內容貼到螢幕兩邊和底部（動態這種要滿版看的），左右留白由內容自己決定；手機上整頁換成實心的底（--read-bg）。
 // help：說明文字在語言檔裡的位置（{ intro, tips }）。不給時用「功能 id.help」，有這個 key 才顯示「?」。
 const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; scroll?: boolean; backTo?: string; help?: string; bleed?: boolean }>(), { scroll: true })
 const emit = defineEmits<{ back: [] }>()
@@ -58,6 +58,8 @@ function goBack(): void {
   }
   @container phone (max-width: 359px) { .screen { --edge: 12px; } }
   .bleed { margin-inline: calc(var(--edge) * -1); }
+  /* 手機上標題、分頁和內容是同一張紙，中間沒有分界。 */
+  @container phone (max-width: 699px) { .screen:has(> .bleed) { background: var(--read-bg); text-shadow: none; } }
   .bleed:last-child { margin-bottom: calc(var(--foot) * -1); padding-bottom: var(--foot); }
   .scroll::-webkit-scrollbar { display: none; }
   .screen[data-feature] { font-weight: var(--weight-regular); }

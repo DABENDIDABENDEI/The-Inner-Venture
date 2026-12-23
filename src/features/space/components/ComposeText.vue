@@ -28,7 +28,7 @@ watch([text, box, () => props.paper], () => { void nextTick(fit) }, { immediate:
 @layer features {
   .on { border-radius: 20px; }
   textarea { display: block; width: 100%; min-height: 96px; padding: 4px 2px; border: 0; outline: none; resize: none; overflow: hidden; background: none; font: inherit; font-size: 17px; line-height: 1.7; color: inherit; text-shadow: none; }
-  .on textarea { min-height: 0; text-align: center; font-size: inherit; line-height: inherit; }
+  .on textarea { min-height: 0; font-size: inherit; line-height: inherit; }
   textarea::placeholder { color: inherit; opacity: 0.6; }
 }
 </style>
