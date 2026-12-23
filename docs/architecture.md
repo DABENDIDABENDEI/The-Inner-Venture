@@ -164,6 +164,15 @@ node scripts/desktop-check.mjs http://localhost:5199/
 
 電腦和平板用另一個主畫面（`WideHomeScreen.vue`）：左邊側邊欄放常看的組件（預設日曆、音樂），右邊放 App 和其他組件，可以左右翻頁。`HomeHost.vue` 依尺寸切換，寬 760px 以上而且高 481px 以上才用（`layout/surface.ts`），只看尺寸，不分裝置。
 
+主畫面不是由路由畫的：`ShellRoot` 在第一次到主畫面後就一直留著 `HomeHost`，開 App 時只加 `visibility: hidden`，排版、捲動位置和組件資料都還在，回來才不會跳。所以主畫面和組件不能靠 `onMounted` 更新：組件用 `useRepoQuery` 拿資料，回到主畫面時會自動在背後重讀；要知道主畫面有沒有露出來看 `homeShown`。
+
+手機主畫面怎麼排進一屏由 `layout/fitPlan.ts` 計算，`useFitPages.ts` 只負責量和寫。兩條規則，違反了 iPhone 上整個桌面會每一幀跳動：
+
+- 只能量、只能監看**不會被排版結果改變**的尺寸（看不見的 `.probe` 時鐘、各組件自己的大小、頁面的 `--gap`），不可以「改樣式 → 量 → 改回去」。
+- 進出編輯模式不能改變版面：編輯列和提示都浮在上面，不推開內容。
+
+改到主畫面時跑 `node scripts/mobile-check.mjs <dev 網址> --stable`，它會逐幀檢查回桌面、進出編輯時有沒有東西移動。
+
 - 寬畫面的排版存在 `home.wide`，有兩區：`wide`（右邊）和 `side`（側邊欄），App 和組件都可以放在任一邊。它和手機的 `home.layout` 分開；新增、刪除、拖動、改尺寸都經過 `activePages()`，只動目前畫面上的那一份。同一個鍵的外觀設定兩邊共用。
 - 翻頁用 `flipPages()`（不含側邊欄），第一頁是 `wide`，其他是 `p3`、`p4`…。自動加頁、擠頁、離開編輯時拿掉空白頁都和手機共用同一套。視窗太小、一頁放不下時，那一頁自己往下捲。
 - 編輯時可以直接拖過去，也可以點開後按「移到側邊欄／移到右邊」（`switchArea`）。

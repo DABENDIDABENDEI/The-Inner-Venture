@@ -5,6 +5,6 @@ export {
   setEnabled, isLinkOn, setLinkOn,
 } from './registry'
 export { mockMode, setMockMode, loadRepo } from './dataMode'
-export { useRepoQuery } from './useRepoQuery'
+export { useRepoQuery, refreshKey } from './useRepoQuery'
 export { featureRoute } from './links'
 export type * from './types'

@@ -1,63 +1,65 @@
-// 桌面排版重算：改間距會觸發 ResizeObserver 再算一次，所以同樣的畫面再算幾次都不能動，不然圖示會一直上下跳。
+// 桌面怎麼排進一屏：算法，以及「重算不會動到自己」。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fitPage } from '../composables/useFitPages'
+import { planPage, type PageSizes } from '../layout/fitPlan'
 
-// jsdom 沒有版面，這裡照主頁的樣子算：三列、原本列距 11、列高共 300，頁面內容從 100 開始、底部內距 8。
-let pageHeight = 0
-let page: HTMLElement
-let grid: HTMLElement
-const extra = () => parseFloat(grid.style.getPropertyValue('--row-extra')) || 0
-const bottom = () => 100 + 300 + 2 * (11 + extra())
+const sizes = (over: Partial<PageSizes> = {}): PageSizes =>
+  ({ room: 515, headers: [120, 75, 47], headGap: 10, rows: [148, 81, 81], gap: 11, spread: true, ...over })
 
-beforeEach(() => {
-  pageHeight = 600
-  page = document.createElement('section')
-  page.innerHTML = '<div class="grid"><a data-part="app-icon"></a></div>'
-  grid = page.firstElementChild as HTMLElement
-  const rect = (b: () => number) => () => ({ bottom: b(), height: b() }) as DOMRect
-  page.getBoundingClientRect = rect(() => pageHeight)
-  grid.getBoundingClientRect = rect(bottom)
-  Object.defineProperties(page, {
-    offsetHeight: { get: () => pageHeight }, clientHeight: { get: () => pageHeight },
-    scrollHeight: { get: () => Math.max(pageHeight, bottom() + 8 - (page.dataset.fit ? 40 : 0)) },
+describe('planPage', () => {
+  it('有空位時分給各列，列距最多到 28', () => {
+    expect(planPage(sizes())).toEqual({ level: '', extra: 17, fits: true })
+    expect(planPage(sizes({ room: 482 }))).toEqual({ level: '', extra: 10, fits: true })
   })
-  vi.stubGlobal('getComputedStyle', (el: HTMLElement) => el === grid
-    ? { rowGap: `${11 + extra()}px`, gridTemplateRows: '140px 80px 80px' } : { paddingBottom: '8px' })
+  it('只有組件的頁不分', () => expect(planPage(sizes({ spread: false })).extra).toBe(0))
+  it('放不下時依序收緊時鐘，再放不下就說放不下', () => {
+    expect(planPage(sizes({ room: 440 }))).toMatchObject({ level: 'tight', fits: true })
+    expect(planPage(sizes({ room: 395 }))).toMatchObject({ level: 'tighter', fits: true })
+    expect(planPage(sizes({ room: 380 }))).toEqual({ level: 'tighter', extra: 0, fits: false })
+  })
+  it('空白頁', () => expect(planPage(sizes({ rows: [], headers: [38] }))).toEqual({ level: '', extra: 0, fits: true }))
 })
-afterEach(() => vi.unstubAllGlobals())
 
-describe('桌面排版重算', () => {
-  it('空位夠時列距補到 28', () => {
-    fitPage(page)
-    expect(extra()).toBe(17)
+describe('fitPage', () => {
+  let page: HTMLElement
+  let grid: HTMLElement
+  let height = 0
+  beforeEach(() => {
+    height = 531
+    page = document.createElement('section')
+    page.innerHTML = '<div class="probe"><header></header><header></header><header></header></div><header></header><div class="grid"><a data-part="app-icon"></a></div>'
+    grid = page.querySelector('.grid')!
+    Object.defineProperty(page, 'clientHeight', { get: () => height })
+    page.querySelectorAll('.probe > header').forEach((h, i) => Object.defineProperty(h, 'offsetHeight', { value: [120, 75, 47][i] }))
+    // 看得到的大時鐘和格子的高度會隨結果改變，讀了就會自己觸發自己。
+    const trap = (el: Element, key: string) => Object.defineProperty(el, key, { get: () => { throw new Error(`不能讀 ${key}`) } })
+    for (const el of [page.querySelector(':scope > header')!, grid]) for (const key of ['offsetHeight', 'clientHeight', 'scrollHeight', 'getBoundingClientRect']) trap(el, key)
+    trap(page, 'scrollHeight')
+    vi.stubGlobal('getComputedStyle', (el: HTMLElement) => el === grid
+      ? { marginTop: '10px', gridTemplateRows: '148px 81px 81px', get rowGap() { throw new Error('不能讀 rowGap') } }
+      : { paddingTop: '8px', paddingBottom: '8px', rowGap: '11px', getPropertyValue: () => '' })
   })
-  it('畫面沒變時再算一次，不碰任何樣式', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('只讀不受結果影響的尺寸，重算時什麼都不寫', async () => {
     fitPage(page)
-    const set = vi.spyOn(grid.style, 'setProperty')
-    const remove = vi.spyOn(grid.style, 'removeProperty')
+    expect(grid.style.getPropertyValue('--row-extra')).toBe('17px')
+    const seen = vi.fn()
+    const watcher = new MutationObserver(seen)
+    watcher.observe(page, { attributes: true, subtree: true })
     for (let i = 0; i < 3; i++) fitPage(page)
-    expect(set).not.toHaveBeenCalled()
-    expect(remove).not.toHaveBeenCalled()
-    expect(extra()).toBe(17)
+    await Promise.resolve()
+    expect(seen).not.toHaveBeenCalled()
   })
-  it('頁面變矮就把加的列距收回來，變高再補上', () => {
+  it('變矮再變高會回到原樣', () => {
     fitPage(page)
-    pageHeight = 450
+    height = 400
     fitPage(page)
-    expect(extra()).toBe(10)
-    pageHeight = 425
+    expect(page.dataset.fit).toBe('tighter')
+    expect(grid.style.getPropertyValue('--row-extra')).toBe('')
+    height = 531
     fitPage(page)
-    expect(extra()).toBe(0)
-    expect(page.dataset.fit).toBe('tight')
-    pageHeight = 600
-    fitPage(page)
-    expect(extra()).toBe(17)
     expect(page.dataset.fit).toBeUndefined()
-  })
-  it('圖示都搬走以後不留下多的列距', () => {
-    fitPage(page)
-    grid.replaceChildren()
-    fitPage(page)
-    expect(extra()).toBe(0)
+    expect(grid.style.getPropertyValue('--row-extra')).toBe('17px')
   })
 })

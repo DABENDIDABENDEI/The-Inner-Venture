@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import PhoneFrame from './components/PhoneFrame.vue'
 import WallpaperLayer from './components/WallpaperLayer.vue'
 import LockScreen from './components/LockScreen.vue'
+import HomeHost from './screens/HomeHost.vue'
 import PackFilters from './packs/PackFilters.vue'
 import { appPack } from './customize/store'
 import { locked } from './composables/useLock'
 import { ToastHost, showToast } from '@/ui'
 import { useI18n } from '@/core/i18n'
+import { homeShown } from './composables/useHomeShown'
 import { useSafeModeGesture } from './composables/useSafeModeGesture'
 import { useViewport } from './composables/useViewport'
 import { useSwipeBack } from './composables/useSwipeBack'
@@ -16,6 +20,13 @@ useViewport()
 useSwipeBack()
 useOverscrollGuard()
 const { t } = useI18n()
+const route = useRoute()
+/** 去過主畫面以後就一直留著它。 */
+const homeReady = ref(false)
+watch(() => route.name === 'home', (on) => {
+  homeShown.value = on
+  if (on) homeReady.value = true
+}, { immediate: true })
 useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studio.safeOff')))
 </script>
 
@@ -25,6 +36,7 @@ useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studi
     <WallpaperLayer />
     <div class="view" :inert="locked || undefined">
       <RouterView />
+      <HomeHost v-if="homeReady" />
     </div>
     <LockScreen v-if="locked" />
     <ToastHost />

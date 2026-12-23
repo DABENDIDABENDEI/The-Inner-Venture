@@ -17,6 +17,7 @@ import { usePack } from '../packs/usePack'
 import { flipPages, pruneEmptyPages, removeItem, switchArea, wide } from '../layout/layoutStore'
 import { resolveItems } from '../composables/useHomeItems'
 import { useHomeDrag } from '../composables/useHomeDrag'
+import { homeShown } from '../composables/useHomeShown'
 import { useHomeMouse } from '../composables/useHomeMouse'
 import { useLongPress } from '../composables/useLongPress'
 import { usePager } from '../composables/usePager'
@@ -36,6 +37,7 @@ const sideList = computed(() => resolveItems(wide.pages.find((p) => p.id === 'si
 const pageId = computed(() => pages.value[active.value]?.page.id ?? 'wide')
 const editing = computed(() => editState.value !== 'home')
 const adding = ref(false)
+watch(homeShown, (on) => { if (!on) adding.value = false })
 const press = useLongPress(() => enterEdit(), 800)
 const drag = useHomeDrag(editing, stageEl, active, goTo)
 const busy = () => !!drag.draggingKey.value || resizing.value
@@ -79,7 +81,7 @@ onBeforeUnmount(() => { if (editState.value === 'custom') closeCustom() })
       <SideBar
         class="side" :items="sideList" :editing="editing" :selected="selectedKey" :dragging="drag.draggingKey.value" @pick="openCustom" @remove="removeItem"
       />
-      <main class="main">
+      <div class="main" role="main">
         <EditBar v-if="editing" @add="adding = true" @done="exitEdit" />
         <div ref="pagerEl" class="pager" data-swipeable @scroll.passive="onScroll">
           <section v-for="{ page, items } in pages" :key="page.id" class="page" :data-page="page.id" data-drag-scroll>
@@ -101,7 +103,7 @@ onBeforeUnmount(() => { if (editState.value === 'custom') closeCustom() })
         </div>
         <PageArrows :count="pages.length" :active="active" @pick="goTo($event, false)" />
         <PageDots v-if="pages.length > 1" class="dots" :count="pages.length" :active="active" @pick="goTo($event, false)" />
-      </main>
+      </div>
     </div>
     <AddItemSheet v-model:open="adding" :page-id="pageId" />
     <CustomizeSheet v-if="current" v-model:open="sheetOpen" :item-key="current.key" :name="current.name" :icon="current.icon" @switch-area="switchArea(current.key, pageId)" />
@@ -111,7 +113,7 @@ onBeforeUnmount(() => { if (editState.value === 'custom') closeCustom() })
 <style scoped>
 @layer components {
   .home {
-    position: relative; height: 100%; text-shadow: var(--text-shadow); -webkit-touch-callout: none;
+    position: relative; height: 100%; text-shadow: var(--text-shadow); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
     /* 側邊欄、右邊、畫面邊緣和組件之間都隔同樣的距離。 */
     --space: 24px;
   }
@@ -166,7 +168,6 @@ onBeforeUnmount(() => { if (editState.value === 'custom') closeCustom() })
     .main > :deep(.flip:hover) { opacity: 1; background: var(--hairline); }
     .main > :deep(.flip:disabled) { opacity: 0; pointer-events: none; }
   }
-  .home[data-state='editing'] { user-select: none; }
   .home[data-state='editing'] .page { --top: 64px; }
   .home[data-state='editing'] .page :deep([data-home-key]) { touch-action: none; cursor: grab; }
   .home[data-state='editing'] .page :deep(.minus) { cursor: pointer; }

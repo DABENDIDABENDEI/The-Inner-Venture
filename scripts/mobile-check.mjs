@@ -265,8 +265,55 @@ async function gestures() {
   console.log('Gesture, safe area and keyboard simulation passed')
 }
 
+// 桌面不能自己跳：從 App 回來的第一幀就要和離開前一樣，進出編輯時每個圖示和組件都不動。
+async function stable() {
+  await go('/')
+  await resize(390, 641)
+  await page.waitForSelector('[data-page=left] .days', { state: 'attached' })
+  await page.waitForSelector('[data-page=main] .cell')
+  await page.waitForSelector('[data-page=right] [role=slider]', { state: 'attached' })
+  await pause(300)
+  const moved = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms))
+    const spots = () => Object.fromEntries([...document.querySelectorAll('.pager [data-home-key], [data-part=dock]')].map(el => {
+      const r = el.getBoundingClientRect()
+      return [el.dataset.homeKey ?? 'dock', `top ${Math.round(r.top)}, height ${Math.round(r.height)}, photos ${el.querySelectorAll('.cell').length}`]
+    }))
+    const watch = async (name, frames) => {
+      for (let i = 0; i < frames; i++) {
+        await new Promise(r => requestAnimationFrame(r))
+        const now = spots()
+        const key = Object.keys(before).find(k => before[k] !== now[k])
+        if (key) return out.push(`${name}, frame ${i}: ${key} ${before[key]} -> ${now[key]}`)
+      }
+    }
+    const out = []
+    const before = spots()
+    if (getComputedStyle(document.querySelector('[data-page=main] [data-part=app-label]')).userSelect !== 'none') out.push('home text selectable')
+    document.querySelector('[data-page=main] [data-app="app:persona"]').click()
+    await wait(500)
+    document.querySelector('[data-back]').click()
+    await watch('back from app', 30)
+    await wait(300)
+    const icon = document.querySelector('[data-page=main] [data-part=app-icon]')
+    const { x, y } = icon.getBoundingClientRect()
+    const press = type => icon.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, isPrimary: true, clientX: x + 20, clientY: y + 20 }))
+    press('pointerdown')
+    await wait(850)
+    press('pointerup')
+    if (!document.querySelector('[data-part=edit-bar]')) out.push('edit mode did not open')
+    await watch('enter edit', 30)
+    document.querySelector('[data-part=edit-bar] .done')?.click()
+    await watch('leave edit', 30)
+    return out
+  })
+  assert.deepEqual(moved, [])
+  console.log('Home stays still')
+}
+
 try {
   if (process.argv.includes('--desktop')) await desktop()
+  else if (process.argv.includes('--stable')) await stable()
   else if (process.argv.includes('--gestures')) await gestures()
   else if (process.argv.includes('--dialogs')) await dialogs()
   else {

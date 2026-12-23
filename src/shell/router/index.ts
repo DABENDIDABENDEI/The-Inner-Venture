@@ -1,12 +1,12 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import HomeHost from '../screens/HomeHost.vue'
 import FeatureScreenHost from '../screens/FeatureScreenHost.vue'
 
 export const router = createRouter({
   // hash 模式：PWA 和原生 App 都不需要伺服器改寫網址；#safe 是安全模式，先保留。
   history: createWebHashHistory(),
   routes: [
-    { path: '/', name: 'home', component: HomeHost },
+    // 主畫面由 ShellRoot 一直留著，這裡不用再畫東西。
+    { path: '/', name: 'home', component: { render: () => null } },
     { path: '/app/:feature/:screen?', name: 'feature', component: FeatureScreenHost },
     { path: '/settings', name: 'settings', component: () => import('../screens/SettingsScreen.vue') },
     { path: '/beautify', name: 'theme-studio', component: () => import('../screens/ThemeStudioScreen.vue') },

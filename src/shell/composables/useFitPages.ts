@@ -1,78 +1,72 @@
-// 主畫面每一頁都要一屏放下、不垂直捲動。放不下時依序收緊頂部時鐘：
-// tight＝藏起英文小字、時鐘變小；tighter＝再藏起日期。高的手機維持原本的大時鐘。放得下還有剩時，把空位分到各列之間。
+// 主畫面每一頁都要一屏放下、不垂直捲動（怎麼排見 layout/fitPlan）。
 //
-// 這裡改間距會改變格子高度，又會觸發 ResizeObserver 再算一次。為了不要一直互相觸發（iPhone 上圖示每一幀上下跳）：
-// 1. 重算時不先拿掉已經加的間距，而是從量到的數字扣掉它；結果一樣就什麼都不寫。
-// 2. 尺寸和上次算完時一樣，就是自己改出來的，不再算。
+// 規則：這裡只量「不會被排版結果影響」的尺寸，量完只寫一次。絕對不要改了樣式再量、量完又改回去，
+// 也不要監看會被結果改變的元素；那樣會自己觸發自己，iPhone 上整個桌面會每一幀跳來跳去。
+// 會隨結果改變的有：頁面上看得到的大時鐘、格子的高度和 row-gap。所以：
+// - 大時鐘三種樣子的高度從 .probe 裡看不見的三份量；
+// - 列距讀頁面上的 row-gap（和格子用同一個 --gap，但不含 --row-extra）；
+// - 只監看外框、.probe、小時鐘和每個圖示、組件自己。
 import { nextTick, onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
+import { planPage, type PagePlan } from '../layout/fitPlan'
 
-const LEVELS = ['tight', 'tighter'] as const
-
-/** 空位夠時列距補到這麼多；再多就太散了，剩下的留在頁面底部。 */
-const ROOMY_GAP = 28
-
-const overflows = (page: HTMLElement) => page.scrollHeight > page.clientHeight + 1
-
-/** 這一頁每個列距可以多加多少。applied 是現在已經加上去的，要從量到的數字扣掉。 */
-function roomFor(page: HTMLElement, grid: HTMLElement, applied: number): number {
-  if (!grid.querySelector('[data-part=app-icon]')) return 0
-  const rows = getComputedStyle(grid)
-  const gaps = rows.gridTemplateRows.split(' ').length - 1
-  if (gaps <= 0) return 0
-  const box = page.getBoundingClientRect()
-  const scale = page.offsetHeight ? box.height / page.offsetHeight : 1
-  const below = (box.bottom - grid.getBoundingClientRect().bottom) / scale - parseFloat(getComputedStyle(page).paddingBottom)
-  const spare = below + applied * gaps
-  const gap = (parseFloat(rows.rowGap) || 0) - applied
-  return Math.max(0, Math.floor(Math.min(ROOMY_GAP - gap, spare / gaps)))
+const px = (v: string) => parseFloat(v) || 0
+const gridOf = (page: HTMLElement) => page.querySelector<HTMLElement>(':scope > .grid')
+function headersOf(page: HTMLElement): HTMLElement[] {
+  const probes = page.querySelectorAll<HTMLElement>(':scope > .probe > header')
+  return [...(probes.length ? probes : page.querySelectorAll<HTMLElement>(':scope > header'))]
 }
 
-/** 頁面底部還有空位時，把它分到組件和圖示之間，不要上面擠成一團、下面空一大塊。只有組件的頁維持原本的間距。 */
-function spreadRows(page: HTMLElement): void {
-  const grid = page.querySelector<HTMLElement>(':scope > .grid')
-  if (!grid) return
-  const applied = parseFloat(grid.style.getPropertyValue('--row-extra')) || 0
-  const extra = roomFor(page, grid, applied)
-  if (extra === applied) return
-  if (extra) grid.style.setProperty('--row-extra', `${extra}px`)
-  else grid.style.removeProperty('--row-extra')
+/** 只讀不寫：這一頁現在應該怎麼排。不是手機主畫面的頁回傳 null。 */
+export function readPlan(page: HTMLElement): PagePlan | null {
+  const grid = gridOf(page)
+  if (!grid || !page.clientHeight) return null
+  const pageCss = getComputedStyle(page)
+  const gridCss = getComputedStyle(grid)
+  return planPage({
+    room: page.clientHeight - px(pageCss.paddingTop) - px(pageCss.paddingBottom),
+    headers: headersOf(page).map((h) => h.offsetHeight),
+    headGap: px(gridCss.marginTop),
+    rows: grid.childElementCount ? gridCss.gridTemplateRows.split(' ').map(px).filter((h) => h > 0) : [],
+    gap: px(pageCss.rowGap),
+    // 只有組件的頁維持原本的間距；橫放的手機有跨列的組件，列高會跟著列距變，也不分。
+    spread: pageCss.getPropertyValue('--spread').trim() !== '0' && !!grid.querySelector('[data-part=app-icon]'),
+  })
 }
 
 export function fitPage(page: HTMLElement): void {
-  if (page.dataset.fit) delete page.dataset.fit
-  spreadRows(page)
-  if (!overflows(page)) return
-  for (const level of LEVELS) {
-    page.dataset.fit = level
-    if (!overflows(page)) break
+  const plan = readPlan(page)
+  if (!plan) return
+  if ((page.dataset.fit ?? '') !== plan.level) {
+    if (plan.level) page.dataset.fit = plan.level
+    else delete page.dataset.fit
   }
-  spreadRows(page)
+  const grid = gridOf(page)!
+  const extra = plan.extra ? `${plan.extra}px` : ''
+  if (grid.style.getPropertyValue('--row-extra') === extra) return
+  if (extra) grid.style.setProperty('--row-extra', extra)
+  else grid.style.removeProperty('--row-extra')
 }
 
 export function useFitPages(root: Ref<HTMLElement | null>, deps: () => unknown) {
   let ro: ResizeObserver | undefined
-  let settled = ''
-  const grids = () => [...(root.value?.querySelectorAll<HTMLElement>('.page > .grid') ?? [])]
-  const shape = () => [root.value?.clientWidth, root.value?.clientHeight, ...grids().map((g) => g.offsetHeight)].join()
-  function fit(): void {
-    for (const page of root.value?.querySelectorAll<HTMLElement>('.page') ?? []) fitPage(page)
-    settled = shape()
-  }
+  let frame = 0
+  const pages = () => [...(root.value?.querySelectorAll<HTMLElement>('.page') ?? [])]
+  const fit = () => pages().forEach(fitPage)
   function observe(): void {
     ro?.disconnect()
     if (!root.value || typeof ResizeObserver === 'undefined') return
-    ro = new ResizeObserver(() => { if (shape() !== settled) fit() })
+    ro = new ResizeObserver(fit)
     ro.observe(root.value)
-    // 組件是非同步載入的，載入後高度才確定。
-    for (const grid of grids()) ro.observe(grid)
+    for (const page of pages()) for (const el of [...headersOf(page), ...(gridOf(page)?.children ?? [])]) ro.observe(el)
   }
-  onMounted(() => {
+  function start(): void {
     observe()
     fit()
-  })
-  watch(deps, () => nextTick(() => {
-    observe()
-    fit()
-  }), { deep: true })
-  onBeforeUnmount(() => ro?.disconnect())
+    // iPhone 有時晚一幀才套用 container query 的樣式，下一幀再核對一次；一樣就什麼都不寫。
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(fit) })
+  }
+  onMounted(start)
+  watch(deps, () => nextTick(start), { deep: true })
+  onBeforeUnmount(() => { ro?.disconnect(); cancelAnimationFrame(frame) })
 }

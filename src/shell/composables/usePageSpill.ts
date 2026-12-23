@@ -1,9 +1,9 @@
 // 編輯模式下某一頁放不下（組件拉大、拖進來、新增）時，把超出去的那一個擠到下一頁最前面；
 // 最後一頁也放不下就自動加一頁。手指還按著（拖動、拉尺寸）時先不擠，放開以後才整理，東西才不會在手指底下亂跑。
-// 量的時候用一般狀態的版面（不算編輯模式頂部多出來的空間），免得一進編輯就把東西擠走。
+// 編輯模式和平常的版面一樣高，所以直接讀就好，不用為了量而改樣式（原因見 useFitPages）。
 import { nextTick, onBeforeUnmount, watch, type Ref } from 'vue'
-import { flipPages, pushToNextPage } from '../layout/layoutStore'
-import { fitPage } from './useFitPages'
+import { flipPages, pushToNextPage, surface } from '../layout/layoutStore'
+import { readPlan } from './useFitPages'
 
 const MAX_STEPS = 40
 
@@ -13,27 +13,28 @@ function lowest(items: HTMLElement[]): HTMLElement {
   return items.reduce((low, el) => (bottom(el) >= bottom(low) - 2 ? el : low))
 }
 
+/** 手機的頁看算出來的結果；寬畫面的頁會自己往下捲，看內容有沒有超出去。 */
+function tooTall(page: HTMLElement): boolean {
+  const plan = readPlan(page)
+  return plan ? !plan.fits : page.scrollHeight > page.clientHeight + 1
+}
+
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+
 /** 找出第一個放不下的頁，把超出去的東西擠到下一頁。有擠就回傳 true。 */
 export function spillOnce(home: HTMLElement): boolean {
-  home.dataset.measuring = 'true'
-  try {
-    const pages = [...home.querySelectorAll<HTMLElement>('.pager > .page')]
-    for (const [i, page] of pages.entries()) {
-      fitPage(page)
-      if (page.scrollHeight <= page.clientHeight + 1) continue
-      const shown = [...page.querySelectorAll<HTMLElement>('[data-home-key]')]
-      // 只剩一個還放不下（例如很矮的螢幕上的大日曆）：擠過去也一樣，就不動了。
-      if (shown.length <= 1) continue
-      const last = lowest(shown).dataset.homeKey
-      if (!last || i >= flipPages().length) continue
-      pushToNextPage(last, i)
-      return true
-    }
-    return false
-  } finally {
-    delete home.dataset.measuring
-    for (const page of home.querySelectorAll<HTMLElement>('.pager > .page')) fitPage(page)
+  const pages = [...home.querySelectorAll<HTMLElement>('.pager > .page')]
+  for (const [i, page] of pages.entries()) {
+    if (!tooTall(page)) continue
+    const shown = [...page.querySelectorAll<HTMLElement>('[data-home-key]')]
+    // 只剩一個還放不下（例如很矮的螢幕上的大日曆）：擠過去也一樣，就不動了。
+    if (shown.length <= 1) continue
+    const last = lowest(shown).dataset.homeKey
+    if (!last || i >= flipPages().length) continue
+    pushToNextPage(last, i)
+    return true
   }
+  return false
 }
 
 export function usePageSpill(home: Ref<HTMLElement | null>, editing: Ref<boolean>, busy: () => boolean) {
@@ -42,7 +43,12 @@ export function usePageSpill(home: Ref<HTMLElement | null>, editing: Ref<boolean
     if (running || !home.value) return
     running = true
     try {
-      for (let step = 0; step < MAX_STEPS && home.value && spillOnce(home.value); step++) await nextTick()
+      // 搬走就存進排版了，所以手機上等版面穩定下來再判斷，不要被還沒套用完的樣式騙到。寬畫面的列高是固定的，不用等。
+      if (surface.value === 'phone') {
+        await nextFrame()
+        await nextFrame()
+      }
+      for (let step = 0; step < MAX_STEPS && home.value && editing.value && !busy() && spillOnce(home.value); step++) await nextTick()
     } finally {
       running = false
     }

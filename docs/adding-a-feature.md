@@ -117,6 +117,8 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 
 預設排版在 `src/shell/layout/homeLayout.ts`。使用者在編輯模式改過的排版會覆蓋預設值；新功能也可以從編輯模式的「＋」加進桌面。
 
+主畫面會一直留著，組件只掛載一次。資料用 `useRepoQuery` 拿，回到主畫面時會自動重讀；不要只在 `onMounted` 或 setup 裡算一次「今天」這類會變的東西。
+
 ## 6. 截圖和檢查
 
 1. 在 `scripts/screens.json` 加上畫面網址。

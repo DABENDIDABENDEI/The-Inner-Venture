@@ -71,7 +71,7 @@ const roles = computed(() => (['system', 'user', 'assistant'] as const).map((id)
   .advanced { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--hairline); container-type: inline-size; }
   .toggle {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px;
-    font-size: 13px; letter-spacing: 1px; cursor: pointer; list-style: none; user-select: none; border-radius: 12px;
+    font-size: 13px; letter-spacing: 1px; cursor: pointer; list-style: none; -webkit-user-select: none; user-select: none; border-radius: 12px;
   }
   .toggle::-webkit-details-marker { display: none; }
   .toggle:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; }

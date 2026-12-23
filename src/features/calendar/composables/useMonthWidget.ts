@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRepoQuery } from '@/core/feature'
 import { currentLocale } from '@/core/i18n'
 import type { CalendarRepo } from '../data/repo'
@@ -7,13 +7,19 @@ import { stripPosition } from '../logic/forecastStrip'
 
 /** 主畫面日曆小組件：這個月、今天、經期預測。weekCells 是今天那一週（4x2 用），weekday 是今天星期幾（2x2 用）。 */
 export function useMonthWidget() {
-  const today = new Date()
-  const year = today.getFullYear()
-  const month = today.getMonth() + 1
+  // 主畫面會一直留著，所以每次重讀都要重新看今天是哪一天。
+  const today = ref(new Date())
+  const year = computed(() => today.value.getFullYear())
+  const month = computed(() => today.value.getMonth() + 1)
   const { data, loading, error, reload } = useRepoQuery<CalendarRepo, Awaited<ReturnType<CalendarRepo['getMonth']>>>(
-    'calendar', (repo) => repo.getMonth('me', year, month),
+    'calendar', async (repo) => {
+      const now = new Date()
+      const found = await repo.getMonth('me', now.getFullYear(), now.getMonth() + 1)
+      today.value = now
+      return found
+    },
   )
-  const cells = computed(() => (data.value ? buildMonthCells(year, month, data.value.days, today) : []).map((c) => ({
+  const cells = computed(() => (data.value ? buildMonthCells(year.value, month.value, data.value.days, today.value) : []).map((c) => ({
     ...c, strip: c.kind === 'day' ? stripPosition(c.record.day, data.value?.forecast) : null,
   })))
   const weekCells = computed(() => {
@@ -21,8 +27,9 @@ export function useMonthWidget() {
     const row = Math.max(0, Math.floor(i / 7))
     return cells.value.slice(row * 7, row * 7 + 7)
   })
-  const weekday = computed(() => new Intl.DateTimeFormat(currentLocale(), { weekday: 'long' }).format(today))
-  const monthEn = new Intl.DateTimeFormat('en', { month: 'long' }).format(today)
-  const monthLocal = computed(() => new Intl.DateTimeFormat(currentLocale(), { month: 'long' }).format(today))
-  return { data, loading, error, reload, cells, weekCells, year, month, day: today.getDate(), weekday, monthEn, monthLocal }
+  const weekday = computed(() => new Intl.DateTimeFormat(currentLocale(), { weekday: 'long' }).format(today.value))
+  const monthEn = computed(() => new Intl.DateTimeFormat('en', { month: 'long' }).format(today.value))
+  const monthLocal = computed(() => new Intl.DateTimeFormat(currentLocale(), { month: 'long' }).format(today.value))
+  const day = computed(() => today.value.getDate())
+  return { data, loading, error, reload, cells, weekCells, year, month, day, weekday, monthEn, monthLocal }
 }

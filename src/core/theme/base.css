@@ -57,7 +57,7 @@
   [data-screen] :where(input, textarea, select, fieldset) { min-width: 0; max-width: 100%; }
   [data-screen] img { max-width: 100%; }
   [aria-modal=true] { overscroll-behavior: contain; }
-  [data-sheet-handle] { touch-action: pan-x pinch-zoom; user-select: none; }
+  [data-sheet-handle] { touch-action: pan-x pinch-zoom; -webkit-user-select: none; user-select: none; }
   [data-swipe-ready] { box-shadow: -4px 0 14px var(--accent); }
 }
 @layer features {
