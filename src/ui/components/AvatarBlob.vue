@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 頭像：沒有圖片時用一團夢幻漸層代替。
+// 頭像：沒有圖片時用一團夢幻漸層代替；套組可以用 --avatar-1～6 換掉。
 import { computed } from 'vue'
 import { useAssetUrl } from '@/core/assets'
 
@@ -16,7 +16,11 @@ const props = withDefaults(defineProps<{ seed?: number; src?: string; assetId?: 
   seed: 0, size: 46, shape: 'soft', muted: false,
 })
 const asset = useAssetUrl(() => props.assetId)
-const bg = computed(() => (props.src || asset.value ? `center / cover url("${props.src || asset.value}")` : GRADIENTS[props.seed % GRADIENTS.length]))
+const placeholder = computed(() => {
+  const i = props.seed % GRADIENTS.length
+  return `var(--avatar-${i + 1}, ${GRADIENTS[i]})`
+})
+const bg = computed(() => (props.src || asset.value ? `center / cover url("${props.src || asset.value}")` : placeholder.value))
 </script>
 
 <template>

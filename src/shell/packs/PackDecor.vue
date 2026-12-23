@@ -23,6 +23,13 @@ const DECOR: Partial<Record<PackId, Record<string, { art: string; at: string }[]
     music: [{ art: 'sparkle', at: 'sparkle' }],
     pomodoro: [{ art: 'sparkle', at: 'sparkle' }],
   },
+  plush: {
+    'photo-wall': [{ art: 'ears-oat', at: 'ears' }],
+    calendar: [{ art: 'peek', at: 'peek' }],
+    notes: [{ art: 'paws', at: 'paws' }],
+    music: [{ art: 'ears-blue', at: 'ears' }],
+    pomodoro: [{ art: 'ears-pink', at: 'ears' }],
+  },
 }
 const list = computed(() => DECOR[props.pack]?.[props.feature] ?? [])
 </script>
@@ -43,6 +50,10 @@ const list = computed(() => DECOR[props.pack]?.[props.feature] ?? [])
   /* 側邊欄會捲動，超出卡片上緣會被切掉，改坐在卡片裡面。 */
   @container side-column (min-width: 0) { .peek { top: auto; bottom: 0; } }
   .swash { z-index: 1; right: 22px; bottom: 12px; width: min(84px, 34%); }
+  /* 耳朵和卡片同色，下緣藏在卡片後面，像從卡片長出來。 */
+  .ears { z-index: -1; left: 50%; top: -21px; width: min(168px, 100% - 12px); translate: -50% 0; }
+  @container side-column (min-width: 0) { .ears { display: none; } }
+  .paws { z-index: 1; right: 18px; bottom: -7px; width: 66px; }
   .face { z-index: 1; right: 34px; bottom: 9px; width: 42px; }
   .ring { z-index: 1; top: -8px; width: 12px; }
   .ring.left { left: 26%; }

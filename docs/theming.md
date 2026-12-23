@@ -62,6 +62,11 @@ App 自己的樣式全部放在 CSS layer 裡：
 2. 複製 `cookie.css` 改成 `<套組>.css`，並在 `setup.ts` 引入。最上面兩段是白天和夜間的整套變數，同時管桌面（`[data-look='<套組>']`）和 App 裡面（`[data-look='<套組>'] [data-screen][data-feature]`），把每個值換掉就好。下面的 `[data-pack='<套組>'][data-feature='…']` 是每種組件自己的顏色。
 3. 設定頁會自動跟著變（`app.css` 把這些變數對應過去），不用另外寫。
 4. `packs.ts` 的 `PACKS`、`ART_SETS` 加上名字，語言檔 `shell.packs` 補名稱；組件外的小裝飾寫在 `PackDecor.vue`。
+5. 圖是透明底、想要彩色底板時，在 `packs.ts` 的 `TONES` 填每張圖的顏色，色號在 `tile.css`。還沒放圖時的預設圖可以用變數換掉：頭像 `--avatar-1`～`--avatar-6`、音樂封面 `--cover-1`～`--cover-8`、照片牆和動態配圖 `--photo-1`～`--photo-6`（邊框 `--photo-border`）。變數裡用到的圖要小於 4 KB，打包時才會直接嵌進樣式檔；太大的圖會用相對路徑，從變數裡讀不到。
+
+### 圖示的質感和透明度
+
+「樣式」分頁可以選圖示質感（跟隨套組、平面、水滴、霧面）和透明度，全部一起改或單獨改一個都行。值存在 `ItemStyle` 的 `mat`、`fade`，由 `tileAttrs()` 變成底板上的 `data-mat`、`data-tone` 和 `opacity`，樣子寫在 `src/shell/packs/tile.css`。要加新質感：`MATERIALS` 加名字、`tile.css` 加一段、語言檔 `shell.edit.mats` 補文字。
 
 選了哪一套存在 `home.pack`；每個項目自己的名字、圖示和組件風格存在 `home.styles`（`name`、`art`、`pack`）。圖都要是自己畫的或授權允許的。
 

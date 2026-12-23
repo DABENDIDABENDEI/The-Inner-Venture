@@ -1,4 +1,4 @@
-// 封面和頭像的漸層（設計稿裡的那幾種）。用編號挑，超出範圍就繞回來。
+// 封面和頭像的漸層（設計稿裡的那幾種）。用編號挑，超出範圍就繞回來。套組可以用 --cover-1～8 換掉。
 export const COVERS = [
   'radial-gradient(circle at 40% 75%, #FFD6E8 0, #7A8CE0 45%, #1B2550 100%)',
   'radial-gradient(circle at 30% 30%, #C9D6FF 0, #5C78D6 55%, #1E2A5C 100%)',
@@ -12,5 +12,5 @@ export const COVERS = [
 
 export function coverOf(n: number): string {
   const i = ((Math.trunc(n) % COVERS.length) + COVERS.length) % COVERS.length
-  return COVERS[i]
+  return `var(--cover-${i + 1}, ${COVERS[i]})`
 }

@@ -12,7 +12,7 @@ const chat: PomoChatLine[] = [
 const repo: PomodoroRepo = {
   async getSession() {
     return {
-      companion: { id: 'c_dog', name: '小狗', avatarSeed: 3 },
+      companion: { id: 'c_dog', name: '小狗', avatarSeed: 0 },
       self: { avatarSeed: 4 },
       togetherMinutes: 134,
       round: 2,

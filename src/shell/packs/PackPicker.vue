@@ -5,7 +5,7 @@ import { useI18n } from '@/core/i18n'
 import { Icon, type IconName } from '@/ui'
 import SegPick from '../components/customize/SegPick.vue'
 import { homePack, packScope } from '../customize/store'
-import { PACKS, PACK_SCOPES, artOf } from './packs'
+import { PACKS, PACK_SCOPES, artOf, artTone } from './packs'
 
 const { t } = useI18n()
 const scopes = computed(() => PACK_SCOPES.map((v) => ({ v, label: t(`shell.packs.scope.${v}`) })))
@@ -21,7 +21,7 @@ const SAMPLE: { key: string; icon: IconName }[] = [
       :data-state="homePack === p ? 'on' : 'off'" @click="homePack = p"
     >
       <span class="desk" :data-look="p" aria-hidden="true">
-        <span v-for="s in SAMPLE" :key="s.key" class="ic" :class="{ art: artOf(p, s.key) }">
+        <span v-for="s in SAMPLE" :key="s.key" class="ic" :class="{ art: artOf(p, s.key) }" :data-tone="artTone(artOf(p, s.key))">
           <img v-if="artOf(p, s.key)" :src="artOf(p, s.key)" :data-art-set="p" alt="">
           <Icon v-else :name="s.icon" :size="18" />
         </span>

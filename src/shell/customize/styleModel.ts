@@ -3,6 +3,11 @@ import type { PackId } from '../packs/packs'
 
 export type ItemKind = 'app' | 'widget'
 
+/** 平面、水滴、霧面。樣子寫在 packs/tile.css。 */
+export const MATERIALS = ['auto', 'flat', 'drop', 'frost'] as const
+export type Material = (typeof MATERIALS)[number]
+export const FADE_MAX = 80
+
 export interface ItemStyle {
   bw: number
   bc: string
@@ -18,6 +23,10 @@ export interface ItemStyle {
   fit: 'cover' | 'center'
   imgOp: number
   css: string
+  /** 圖示透明度：0 是實的，越大越透。 */
+  fade: number
+  /** 圖示底板的質感；auto 照套組。 */
+  mat: Material
   /** 自己取的名字；空的就用 App 原本的名字。 */
   name: string
   /** 換上的圖示（見 packs 的 ArtId）；空的就跟著套組。 */
@@ -39,7 +48,7 @@ export const SWATCHES = {
 export function baseStyle(): ItemStyle {
   return {
     bw: 1, bc: '#C8D7FF', glow: 10, alpha: 52, radius: 18, tint: '#28376C', icon: '#E8F1F2',
-    label: true, fill: 'solid', src: 'line', img: '', fit: 'cover', imgOp: 100, css: '', name: '', art: '',
+    label: true, fill: 'solid', src: 'line', img: '', fit: 'cover', imgOp: 100, css: '', name: '', art: '', fade: 0, mat: 'auto',
   }
 }
 
@@ -59,9 +68,17 @@ export function styleVars(own: Partial<ItemStyle>): Record<string, string> {
     '--it-bc': hexA(s.bc, 0.6),
     '--it-radius': `${s.radius}px`,
     '--it-bg': s.fill === 'solid' ? hexA(s.tint, a) : `linear-gradient(145deg, ${hexA(s.tint, a * 1.6)}, ${hexA(s.tint, a * 0.45)})`,
+    '--it-tint': hexA(s.tint, a),
     '--it-shadow': s.glow <= 0 ? 'none' : `0 0 1px ${hexA(s.bc, 0.9)}, 0 0 ${s.glow}px ${hexA(s.bc, 0.6)}, 0 0 ${Math.round(s.glow * 2.6)}px ${hexA(s.bc, 0.28)}`,
     '--it-color': s.icon,
   }
+}
+
+/** 圖示底板要掛的屬性：質感、底板顏色、是不是畫出來的圖，以及透明度。主題碼可能是別人給的，值都要檢查。 */
+export function tileAttrs(own: Partial<ItemStyle>, tone?: string, drawn = false): Record<string, unknown> {
+  const mat = own.mat && own.mat !== 'auto' && MATERIALS.includes(own.mat) ? own.mat : undefined
+  const fade = Math.max(0, Math.min(FADE_MAX, Number(own.fade) || 0))
+  return { 'data-mat': mat, 'data-tone': tone, 'data-drawn': drawn ? '' : undefined, style: fade ? { opacity: 1 - fade / 100 } : undefined }
 }
 
 /** 組件用圖片當底：圖片上蓋一層深色，透明度越低蓋得越深。 */

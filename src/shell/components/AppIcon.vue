@@ -19,7 +19,7 @@ const shown = computed(() => look.value.name || props.label)
   >
     <component
       :is="editing ? 'button' : 'span'" :type="editing ? 'button' : undefined" class="tile" data-part="item-box"
-      :class="{ custom: look.custom, art: look.art && !look.custom }" :style="look.vars" :aria-label="editing ? t('shell.edit.customize', { name: shown }) : undefined"
+      :class="{ custom: look.custom, art: look.art && !look.custom }" v-bind="look.tile" :style="look.vars" :aria-label="editing ? t('shell.edit.customize', { name: shown }) : undefined"
       @click="editing && $emit('pick')"
     >
       <img v-if="look.img" :src="look.img" alt="" class="img" :class="look.fit" :style="{ opacity: look.imgOp }">

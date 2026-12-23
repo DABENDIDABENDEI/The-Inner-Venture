@@ -18,8 +18,10 @@ const name = computed(() => look.value.name || t(props.app.label))
     :is="editing ? 'button' : 'RouterLink'" :to="editing ? undefined : app.to" :type="editing ? 'button' : undefined" class="item" data-part="dock-item" :data-app="app.key"
     :data-state="selected ? 'selected' : undefined" :aria-label="editing ? t('shell.edit.customize', { name }) : undefined" @click="editing && $emit('pick')"
   >
-    <span v-if="look.img || look.art" class="pic" :class="{ art: look.art }"><img :src="look.img || look.art" :data-art-set="look.artSet" alt="" draggable="false"></span>
-    <Icon v-else :name="look.line || (app.icon as IconName)" />
+    <span class="pic" :class="{ art: look.art }" v-bind="look.tile">
+      <img v-if="look.img || look.art" :src="look.img || look.art" :data-art-set="look.artSet" alt="" draggable="false">
+      <Icon v-else :name="look.line || (app.icon as IconName)" />
+    </span>
     <span class="name">{{ name }}</span>
   </component>
 </template>
@@ -30,7 +32,9 @@ const name = computed(() => look.value.name || t(props.app.label))
     min-width: 0; width: 64px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     color: inherit; text-decoration: none; text-shadow: inherit; font-size: 11px; font-weight: var(--weight-regular); line-height: 1.4;
   }
-  .pic { width: 34px; height: 34px; border-radius: 10px; overflow: hidden; }
+  .pic { width: 34px; height: 34px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; }
+  /* 線條圖示沒有底板時和文字靠近一點。 */
+  .pic:not([data-mat], :has(img)) { height: 24px; overflow: visible; }
   .pic.art { padding: 1px; background: var(--art-plate, none); }
   .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

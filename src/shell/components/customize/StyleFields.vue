@@ -1,13 +1,13 @@
 <script setup lang="ts">
-// 「樣式」分頁：邊框粗細、發光、底色濃度、圓角、三種顏色、底色樣式、顯示名稱。
+// 「樣式」分頁：圖示的質感和透明度、邊框粗細、發光、底色濃度、圓角、三種顏色、底色樣式、顯示名稱。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import RangeField from './RangeField.vue'
 import SwatchRow from './SwatchRow.vue'
 import SegPick from './SegPick.vue'
-import { SWATCHES, type ItemStyle } from '../../customize/styleModel'
+import { FADE_MAX, MATERIALS, SWATCHES, type ItemStyle } from '../../customize/styleModel'
 
-const props = defineProps<{ value: ItemStyle; hideLabel?: boolean }>()
+const props = defineProps<{ value: ItemStyle; hideLabel?: boolean; widget?: boolean }>()
 const emit = defineEmits<{ set: [patch: Partial<ItemStyle>] }>()
 const { t } = useI18n()
 function field<K extends keyof ItemStyle>(k: K) {
@@ -15,10 +15,16 @@ function field<K extends keyof ItemStyle>(k: K) {
 }
 const bw = field('bw'); const glow = field('glow'); const alpha = field('alpha'); const radius = field('radius')
 const bc = field('bc'); const tint = field('tint'); const icon = field('icon'); const fill = field('fill'); const label = field('label')
+const fade = field('fade'); const mat = field('mat')
+const mats = computed(() => MATERIALS.map((v) => ({ v, label: t(`shell.edit.mats.${v}`) })))
 const fills = computed(() => [{ v: 'grad' as const, label: t('shell.edit.fillGrad') }, { v: 'solid' as const, label: t('shell.edit.fillSolid') }])
 </script>
 
 <template>
+  <template v-if="!widget">
+    <div class="mat"><span>{{ t('shell.edit.mat') }}</span><SegPick v-model="mat" :options="mats" :label="t('shell.edit.mat')" block data-part="material" /></div>
+    <RangeField v-model="fade" :label="t('shell.edit.fade')" :min="0" :max="FADE_MAX" :step="5" unit="%" />
+  </template>
   <div class="grid">
     <RangeField v-model="bw" :label="t('shell.edit.bw')" :min="0" :max="4" :step="0.5" unit=" px" />
     <RangeField v-model="glow" :label="t('shell.edit.glow')" :min="0" :max="30" />
@@ -38,6 +44,7 @@ const fills = computed(() => [{ v: 'grad' as const, label: t('shell.edit.fillGra
 
 <style scoped>
 @layer components {
+  .mat { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
   .sws { display: flex; flex-direction: column; gap: 8px; }
   .foot { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding-top: 4px; border-top: 1px solid var(--hairline); font-size: 12.5px; }

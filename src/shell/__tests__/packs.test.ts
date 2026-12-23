@@ -22,7 +22,7 @@ describe('首頁套組', () => {
   it('每一套都畫了所有 App 的圖示', () => {
     const keys = allApps([]).map(itemKey)
     expect(keys.length).toBeGreaterThan(10)
-    for (const pack of ['cookie', 'blob', 'ink'] as const) expect(keys.filter((k) => !artOf(pack, k))).toEqual([])
+    for (const pack of ['cookie', 'blob', 'ink', 'plush'] as const) expect(keys.filter((k) => !artOf(pack, k))).toEqual([])
   })
   it('換套組就換圖示；單獨選的圖示優先', () => {
     const look = useItemLook(() => KEY)

@@ -37,7 +37,7 @@ const repo: MusicRepo = {
   },
   async getLyrics() { return LYRICS.map((l) => ({ ...l })) },
   async getTogether() {
-    return { partner: '他', partnerCover: 4, me: '波斯小猫猫', myCover: 7, minutes: 520, sessionSeconds: 204 }
+    return { partner: '他', partnerCover: 6, me: '波斯小猫猫', myCover: 7, minutes: 520, sessionSeconds: 204 }
   },
   async setFaved(trackId, on) {
     const x = TRACKS.find((tr) => tr.id === trackId)

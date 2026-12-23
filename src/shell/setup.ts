@@ -2,6 +2,8 @@
 import './packs/cookie.css'
 import './packs/blob.css'
 import './packs/ink.css'
+import './packs/plush.css'
+import './packs/tile.css'
 import './packs/app.css'
 import { registerMessages, restoreLocale } from '@/core/i18n'
 import { restoreTheme } from '@/core/theme'

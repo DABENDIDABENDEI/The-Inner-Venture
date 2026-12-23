@@ -28,7 +28,7 @@ const done = (page) => page.locator('[data-part=customize-sheet] .done').click()
 
 // 範圍：整個小手機 → 只換桌面 → 只換圖示，內頁和桌面底色要跟著進退。
 async function scopes(page) {
-  const card = () => page.evaluate(() => getComputedStyle(document.querySelector('[data-screen]')).getPropertyValue('--pill-bg').trim())
+  const card = () => page.evaluate(() => getComputedStyle(document.querySelector('[data-screen]')).getPropertyValue('--pill-bg').trim().toUpperCase())
   const pick = async (scope, app, home) => {
     await page.goto(`${base}#/beautify`)
     await page.locator('[role=tab]').nth(1).click()
@@ -99,7 +99,7 @@ try {
   await Promise.all([flow(390, 844, false), flow(1220, 700, true)])
   const bad = []
   for (const size of [[320, 568], [375, 667], [390, 844], [430, 932], [1220, 523], [1920, 1080]]) {
-    bad.push(...(await Promise.all(['glass', 'cookie', 'blob', 'ink'].map((p) => fits(p, ...size)))).flat())
+    bad.push(...(await Promise.all(['glass', 'cookie', 'blob', 'ink', 'plush'].map((p) => fits(p, ...size)))).flat())
   }
   assert.deepEqual(bad.filter((b) => !b.startsWith('glass')), [], `玻璃：${bad.filter((b) => b.startsWith('glass'))}`)
   console.log('Pack switching, icon, name, widget style, reload and layout passed')

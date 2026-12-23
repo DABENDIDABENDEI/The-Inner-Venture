@@ -41,7 +41,7 @@ describe('歌詞', () => {
 
 describe('封面', () => {
   it('編號超出範圍會繞回', () => {
-    expect(coverOf(COVERS.length)).toBe(COVERS[0])
-    expect(coverOf(-1)).toBe(COVERS[COVERS.length - 1])
+    expect(coverOf(COVERS.length)).toBe(`var(--cover-1, ${COVERS[0]})`)
+    expect(coverOf(-1)).toBe(`var(--cover-${COVERS.length}, ${COVERS[COVERS.length - 1]})`)
   })
 })

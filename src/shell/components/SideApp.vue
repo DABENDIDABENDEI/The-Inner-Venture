@@ -18,9 +18,10 @@ const name = computed(() => look.value.name || t(props.app.label))
     :is="editing ? 'div' : 'RouterLink'" :to="editing ? undefined : app.to" class="app" data-part="side-app" :data-app="app.key" :data-home-key="app.key"
     :data-state="selected ? 'selected' : editing ? 'editing' : undefined"
   >
-    <img v-if="look.img" :src="look.img" alt="" class="img" draggable="false">
-    <img v-else-if="look.art" :src="look.art" :data-art-set="look.artSet" alt="" class="img art" draggable="false">
-    <span v-else class="img line"><Icon :name="look.line || (app.icon as IconName)" :size="21" /></span>
+    <span class="img" :class="{ art: look.art }" v-bind="look.tile">
+      <img v-if="look.img || look.art" :src="look.img || look.art" :data-art-set="look.artSet" alt="" draggable="false">
+      <Icon v-else :name="look.line || (app.icon as IconName)" :size="21" />
+    </span>
     <span class="name">{{ name }}</span>
     <template v-if="editing">
       <button type="button" class="cover" :aria-label="t('shell.edit.customize', { name })" @click="$emit('pick')" />
@@ -35,9 +36,9 @@ const name = computed(() => look.value.name || t(props.app.label))
     position: relative; flex: none; height: 48px; padding: 0 12px; display: flex; align-items: center; gap: 12px; border-radius: 16px;
     color: inherit; text-decoration: none; font-size: 14px;
   }
-  .img { flex: none; width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
+  .img { flex: none; width: 34px; height: 34px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; }
+  .img img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .img.art { padding: 1px; background: var(--art-plate, none); }
-  .line { display: flex; align-items: center; justify-content: center; }
   .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cover { position: absolute; inset: 0; border-radius: inherit; cursor: grab; }
   .app[data-state='selected'] .cover { outline: 1.5px dashed currentColor; outline-offset: -2px; }

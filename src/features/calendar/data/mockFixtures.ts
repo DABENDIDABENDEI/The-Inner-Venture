@@ -3,7 +3,7 @@ import type { Mood, Owner, Phase, Task } from '../types'
 
 export const OWNERS: Owner[] = [
   { id: 'me', kind: 'self', name: '我', avatarSeed: 4 },
-  { id: 'c_dog', kind: 'char', name: '小狗', avatarSeed: 3 },
+  { id: 'c_dog', kind: 'char', name: '小狗', avatarSeed: 0 },
 ]
 
 export const MY_MOODS: Mood[] = ['tired', 'sad', 'calm', 'happy', 'calm', 'happy', 'love', 'excited', 'calm', 'tired', 'happy', 'angry', 'excited']

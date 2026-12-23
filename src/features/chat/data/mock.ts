@@ -4,10 +4,10 @@ import type { ChatContact, ChatMessage } from '../types'
 
 // 綁定角色卡用 characterId 明確指定，不靠名字猜；讀書會是群組，不綁。
 const CONTACTS: ChatContact[] = [
-  { id: 'him', name: '他', seed: 4, status: '在线', pinned: true, characterId: 'c1' },
-  { id: 'lin', name: '小林', seed: 1, status: '2 小时前在线', characterId: 'c2' },
+  { id: 'him', name: '他', seed: 1, status: '在线', pinned: true, characterId: 'c1' },
+  { id: 'lin', name: '小林', seed: 3, status: '2 小时前在线', characterId: 'c2' },
   { id: 'club', name: '读书会', seed: 2, status: '5 位成员' },
-  { id: 'cat', name: '暹罗', seed: 5, status: '昨天在线', characterId: 'c3' },
+  { id: 'cat', name: '暹罗', seed: 4, status: '昨天在线', characterId: 'c3' },
 ]
 const m = (id: string, from: 'me' | 'them', text: string, time: string, day: string): ChatMessage => ({ id, from, text, time, day, state: from === 'me' ? 'read' : undefined })
 const LOGS: Record<string, ChatMessage[]> = {

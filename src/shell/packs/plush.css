@@ -1,0 +1,191 @@
+/* 毛絨夾：抹茶底，小動物變成資料夾、泡泡和信封。圖示底板的顏色在 tile.css。 */
+@layer tokens {
+  [data-look='plush'],
+  [data-look='plush'] [data-screen][data-feature] {
+    --pack-paper: #F3F6EA;
+    --text: #3D5244;
+    --text-soft: #4C6153;
+    --text-faint: #5F7265;
+    --text-shadow: none;
+    --text-glow: none;
+    --text-glow-soft: none;
+    --label-shadow: none;
+    --accent-glow: none;
+    --glass-bg: #FFFDF6;
+    --glass-border: transparent;
+    --glass-shadow: none;
+    --glass-blur: none;
+    --icon-bg: #E3EFD9;
+    --icon-shadow: none;
+    --pill-bg: #4FB46B;
+    --pill-text: #10301B;
+    --pill-glow: none;
+    --track: rgb(61 82 68 / 24%);
+    --bubble-border: transparent;
+    --bubble-glow: none;
+    --play-glow: none;
+    --dot-glow: none;
+    --radius-card: 30px;
+    --radius-panel: 30px;
+    --radius-icon: 20px;
+    --radius-dock: 30px;
+    --font-latin: 'Mali';
+    --font-serif: 'Mali', var(--font-cjk);
+    --font-ui: 'Mali', var(--font-cjk);
+    --weight-thin: 500;
+    --weight-light: 500;
+    --weight-regular: 500;
+    /* 內頁用的顏色。 */
+    --glass-solid: #FFFDF6;
+    --panel-bg: #FFFDF6;
+    --row-bg: #FFFDF6;
+    --row-border: rgb(61 82 68 / 16%);
+    --stick-bg: #E3EFD9;
+    --round-btn-bg: #FFFDF6;
+    --scrim: rgb(40 56 46 / 38%);
+    --hairline: rgb(61 82 68 / 16%);
+    --ghost-border: rgb(61 82 68 / 34%);
+    --accent: #B4475F;
+    --accent-soft: #FAD6DC;
+    --danger: #B03A34;
+    --ok: #2F7A48;
+    --badge-bg: #EE7F92;
+    --badge-text: #3A1019;
+    --badge-glow: none;
+    --bubble-bg: #FFFDF6;
+    --bubble-user-bg: #A9E0B4;
+    --bubble-user-text: #1D3D28;
+    --switch-on: #4FB46B;
+    --switch-dot: #FFFDF8;
+    --ink-rgb: 61 82 68;
+    --line-rgb: 61 82 68;
+    --halo-rgb: 243 246 234;
+    --well-rgb: 243 246 234;
+    --rose-rgb: 214 96 118;
+    --rose-soft-rgb: 224 128 146;
+    --lemon-rgb: 140 104 20;
+    --mint-rgb: 52 128 158;
+    --lilac-rgb: 128 100 160;
+    --pack-ink: #2F7A48;
+    --pack-pill: #4FB46B;
+    --pack-pill-text: #10301B;
+    --ghost-bg: #FFFFFF;
+    --field-border: rgb(var(--ink-rgb) / 20%);
+    --unread-bg: #FFF3D6;
+    --ring-glow: rgb(var(--halo-rgb) / 35%);
+    --arc-from: #F6D06A;
+    --arc-to: #4FB46B;
+    --control: #4FB46B;
+    --shadow-rgb: 40 56 46;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --space-cover: url('./art/plush-decor/peek.svg') 82% 100% / 96px no-repeat, linear-gradient(#A9E0B4, #A9E0B4);
+    --settings-knob: #FFFDF8;
+    --pack-soft: #5F7265;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-weight: 500;
+  }
+  /* 夜間：深抹茶色的底。 */
+  [data-theme='dark'] [data-look='plush'],
+  [data-theme='dark'] [data-look='plush'] [data-screen][data-feature] {
+    --pack-paper: #222A25;
+    --text: #F1F5E8;
+    --text-soft: #D8E0D0;
+    --text-faint: #AFBBAB;
+    --track: rgb(241 245 232 / 30%);
+    --glass-bg: #303A33;
+    --art-plate: #F1F5E8;
+    /* 內頁用的顏色。 */
+    --glass-solid: #2C352F;
+    --panel-bg: #2C352F;
+    --row-bg: #303A33;
+    --row-border: rgb(241 245 232 / 14%);
+    --stick-bg: #3A463E;
+    --round-btn-bg: #3A463E;
+    --scrim: rgb(10 14 12 / 60%);
+    --hairline: rgb(241 245 232 / 16%);
+    --ghost-border: rgb(241 245 232 / 36%);
+    --accent: #F7A9B6;
+    --accent-soft: rgb(247 169 182 / 24%);
+    --danger: #FFABA0;
+    --ok: #A5DDB2;
+    --badge-bg: #EE7F92;
+    --badge-text: #3A1019;
+    --badge-glow: none;
+    --bubble-bg: #303A33;
+    --bubble-user-bg: #7FCB90;
+    --bubble-user-text: #12301C;
+    --switch-on: #6CC583;
+    --switch-dot: #FFFDF6;
+    --ink-rgb: 241 245 232;
+    --line-rgb: 241 245 232;
+    --halo-rgb: 34 42 37;
+    --well-rgb: 34 42 37;
+    --rose-rgb: 240 140 158;
+    --rose-soft-rgb: 244 170 184;
+    --lemon-rgb: 246 208 106;
+    --mint-rgb: 140 196 222;
+    --lilac-rgb: 196 174 222;
+    --pack-ink: #A5DDB2;
+    --pack-pill: #6CC583;
+    --pack-pill-text: #10301B;
+    --pill-bg: #6CC583;
+    --pill-text: #10301B;
+    --ghost-bg: rgb(241 245 232 / 8%);
+    --unread-bg: #454431;
+    --arc-from: #F6D06A;
+    --arc-to: #6CC583;
+    --control: #6CC583;
+    --shadow-rgb: 10 14 12;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --icon-bg: #3A463E;
+    --pack-soft: #AFBBAB;
+  }
+
+
+  /* 還沒放照片時的六張小風景：山丘、夕陽、月夜、海邊、花田、雲。 */
+  [data-look='plush'],
+  [data-pack='plush'] {
+    --photo-border: 2px solid #FFFDF6;
+    /* 還沒放圖的頭像和音樂封面：小狗、狐狸、小熊、小鹿、小貓、兔子；封面照預設的歌名畫。圖要小於 4 KB（見 docs/theming.md）。 */
+    --avatar-1: url('./art/plush-faces/avatar-dog.svg') center / cover;
+    --avatar-2: url('./art/plush-faces/avatar-fox.svg') center / cover;
+    --avatar-3: url('./art/plush-faces/avatar-bear.svg') center / cover;
+    --avatar-4: url('./art/plush-faces/avatar-deer.svg') center / cover;
+    --avatar-5: url('./art/plush-faces/avatar-cat.svg') center / cover;
+    --avatar-6: url('./art/plush-faces/avatar-bunny.svg') center / cover;
+    --cover-1: url('./art/plush-faces/cover-1.svg') center / cover;
+    --cover-2: url('./art/plush-faces/cover-2.svg') center / cover;
+    --cover-3: url('./art/plush-faces/cover-3.svg') center / cover;
+    --cover-4: url('./art/plush-faces/cover-4.svg') center / cover;
+    --cover-5: url('./art/plush-faces/cover-5.svg') center / cover;
+    --cover-6: url('./art/plush-faces/cover-6.svg') center / cover;
+    --cover-7: url('./art/plush-faces/cover-7.svg') center / cover;
+    --cover-8: url('./art/plush-faces/cover-8.svg') center / cover;
+    --photo-1: radial-gradient(circle at 24% 112%, #8CCB9A 42%, transparent 43%), radial-gradient(circle at 88% 116%, #B4DFBC 46%, transparent 47%), #D6EAF7;
+    --photo-2: linear-gradient(transparent 70%, #E79AA9 70%), radial-gradient(circle at 50% 70%, #FFF3D0 24%, transparent 25%), #F9CBCB;
+    --photo-3: radial-gradient(circle at 60% 28%, #7E9CC4 13%, transparent 14%), radial-gradient(circle at 48% 32%, #FCE9AE 17%, transparent 18%), radial-gradient(circle at 50% 126%, #5F7FA9 48%, transparent 49%), #7E9CC4;
+    --photo-4: linear-gradient(transparent 52%, #8FC3EC 52% 78%, #F6E2B5 78%), radial-gradient(circle at 74% 24%, #FFFDF6 13%, transparent 14%), #CFE6F8;
+    --photo-5: radial-gradient(circle at 28% 74%, #F4AAB9 9%, transparent 10%), radial-gradient(circle at 56% 86%, #FFFDF6 9%, transparent 10%), radial-gradient(circle at 78% 70%, #F4AAB9 9%, transparent 10%), linear-gradient(transparent 56%, #A6D8AF 56%), #FBE9B9;
+    --photo-6: radial-gradient(circle at 32% 58%, #FFFDF6 17%, transparent 18%), radial-gradient(circle at 54% 48%, #FFFDF6 21%, transparent 22%), radial-gradient(circle at 74% 60%, #FFFDF6 15%, transparent 16%), #BBD9F2;
+  }
+
+  /* 每種組件自己的顏色；白天夜間一樣。 */
+  [data-pack='plush'][data-feature] { --ghost-bg: transparent; --hairline: rgb(61 82 68 / 18%); --accent: #B4475F; --accent-soft: #FAD6DC; --bubble-bg: #FFFDF6; --glass-bg: #FFFDF6; --text: #34473B; --track: rgb(61 82 68 / 24%); --ghost-border: currentColor; --pill-bg: #34473B; --pill-text: #FFFDF6; color: var(--text); }
+  [data-pack='plush'][data-feature='photo-wall'] { --glass-bg: #E9DDC8; }
+  [data-pack='plush'][data-feature='notes'] { --glass-bg: #FAE3A0; --hairline: transparent; }
+  [data-surface='home'] [data-pack='plush'][data-feature='notes'][data-size='2x2'] { --quote-size: 18px; }
+  [data-pack='plush'][data-feature='calendar'] { --glass-bg: #FFFDF6; }
+  [data-pack='plush'][data-feature='sms'] { --glass-bg: #A9E0B4; }
+  [data-pack='plush'][data-feature='music'] { --glass-bg: #C3DEF8; }
+  [data-pack='plush'][data-feature='games'] { --glass-bg: #A9E0B4; }
+  [data-pack='plush'][data-feature='pomodoro'] { --glass-bg: #F9CFD6; --ring-fill: #FFFDF6; --ring-line: #BC5670; }
+}
+@layer components {
+  [data-look='plush'] .serif { font-style: normal; }
+  [data-look='plush'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
+}

@@ -160,6 +160,6 @@
   [data-look='ink'] .serif { font-style: normal; }
   [data-look='ink'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
   /* 夜間把線稿反白（黑線變白線，黃色留著，濾鏡在 PackFilters.vue）。只在自己的黑紙上；放在別套的淺色墊子上時不用。 */
-  [data-theme='dark'] [data-look='ink'] img[data-art-set='ink'] { --art-plate: none; filter: url(#ink-night); }
-  [data-theme='dark'] [data-look='ink'] :has(> img[data-art-set='ink']) { --art-plate: none; }
+  [data-theme='dark'] [data-look='ink'] img[data-art-set='ink'] { --art-plate: initial; filter: url(#ink-night); }
+  [data-theme='dark'] [data-look='ink'] :has(> img[data-art-set='ink']) { --art-plate: initial; }
 }

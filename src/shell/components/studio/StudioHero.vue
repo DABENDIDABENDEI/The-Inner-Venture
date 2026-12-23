@@ -4,10 +4,10 @@ import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { resolvedTheme } from '@/core/theme'
 import { useNow } from '../../composables/useNow'
-import { artOf } from '../../packs/packs'
+import { artOf, artTone } from '../../packs/packs'
 import { usePack } from '../../packs/usePack'
 import { desk, globalStyle, homePack, wallpaper } from '../../customize/store'
-import { styleVars } from '../../customize/styleModel'
+import { styleVars, tileAttrs } from '../../customize/styleModel'
 
 const APPS = ['worldbook', 'prompts', 'character', 'persona', 'store', 'games', 'music', 'beautify', 'settings', 'chat']
 const { deskPack, paper } = usePack()
@@ -15,6 +15,7 @@ const { t } = useI18n()
 const now = useNow()
 const time = computed(() => `${String(now.value.getHours()).padStart(2, '0')}:${String(now.value.getMinutes()).padStart(2, '0')}`)
 const vars = computed(() => styleVars({ ...globalStyle }))
+const arts = computed(() => APPS.map((id) => artOf(homePack.value, `app:${id}`)))
 const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night : wallpaper.day))
 const name = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.settings.themeDark' : 'shell.settings.themeLight'))
 </script>
@@ -29,8 +30,9 @@ const name = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.settings.t
     </div>
     <div class="icons" :style="{ gridTemplateColumns: `repeat(${desk.cols}, minmax(0, 1fr))` }">
       <span v-for="i in desk.cols * 2" :key="i" class="ic">
-        <img v-if="artOf(homePack, `app:${APPS[i - 1]}`)" :src="artOf(homePack, `app:${APPS[i - 1]}`)" :data-art-set="homePack" alt="" class="pic">
-        <span v-else class="tile" :style="vars" />
+        <span class="tile" :class="{ pic: arts[i - 1] && !Object.keys(vars).length }" v-bind="tileAttrs(globalStyle, artTone(arts[i - 1]), !!arts[i - 1])" :style="vars">
+          <img v-if="arts[i - 1]" :src="arts[i - 1]" :data-art-set="homePack" alt="">
+        </span>
         <span v-if="desk.labels" class="lbl" />
       </span>
     </div>
@@ -45,7 +47,6 @@ const name = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.settings.t
   }
   .paper { border-color: var(--ghost-border); background: var(--pack-paper); text-shadow: none; }
   .paper .beam { display: none; }
-  .pic { width: 100%; max-width: 32px; padding: 1px; border-radius: 9px; background: var(--art-plate, none); }
   .beam { position: absolute; left: 52%; top: -40%; width: 40px; height: 180%; transform: rotate(24deg); background: linear-gradient(180deg, var(--wallpaper-beam), transparent 85%); filter: blur(12px); opacity: 0.6; }
   .txt { position: relative; display: flex; flex-direction: column; }
   .kicker { font-size: 10px; letter-spacing: 2px; opacity: 0.8; }
@@ -57,6 +58,8 @@ const name = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.settings.t
     width: 100%; max-width: 30px; aspect-ratio: 1; border-radius: calc(var(--it-radius, var(--radius-icon)) * 0.5);
     border: var(--it-bw, 1px) solid var(--it-bc, var(--glass-border)); background: var(--it-bg, var(--icon-bg)); box-shadow: var(--it-shadow, var(--icon-shadow));
   }
+  .tile img { display: block; width: 100%; height: 100%; }
+  .tile.pic { border-color: transparent; background: var(--art-plate, none); box-shadow: none; }
   .lbl { width: 70%; height: 3px; border-radius: 2px; background: rgb(var(--ink-rgb) / 0.5); }
 }
 </style>

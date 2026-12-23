@@ -42,7 +42,7 @@ const rename = (e: Event): void => set({ name: (e.target as HTMLInputElement).va
       </div>
       <SegPick v-model="customTab" :options="tabs" :label="t('shell.edit.tabsLabel')" block />
       <div class="pv">
-        <span class="tile" :class="{ art: look.art && !look.custom }" :data-look="deskPack" :style="look.vars" aria-hidden="true">
+        <span class="tile" :class="{ art: look.art && !look.custom }" :data-look="deskPack" v-bind="look.tile" :style="look.vars" aria-hidden="true">
           <img v-if="look.img" :src="look.img" alt="" :class="look.fit" :style="{ opacity: look.imgOp }">
           <img v-else-if="look.art" :src="look.art" :data-art-set="look.artSet" alt="" class="drawn">
           <Icon v-else :name="look.line || (icon as IconName)" :size="26" />
@@ -53,7 +53,7 @@ const rename = (e: Event): void => set({ name: (e.target as HTMLInputElement).va
         <div v-else class="field"><span>{{ t('shell.packs.widget') }}</span><SegPick v-model="pack" :options="packs" :label="t('shell.packs.widget')" /></div>
       </div>
       <div class="body">
-        <StyleFields v-if="customTab === 'style'" :value="value" @set="set" />
+        <StyleFields v-if="customTab === 'style'" :value="value" :widget="kind === 'widget'" @set="set" />
         <IconFields v-else-if="customTab === 'icon'" :value="value" :widget="kind === 'widget'" @set="set" />
         <CssFields v-else :css="value.css" :kind="kindName" @set="(css) => set({ css })" />
       </div>

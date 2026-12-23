@@ -1,0 +1,55 @@
+/* 圖示的底板：顏色（data-tone）和質感（data-mat）。每一套套組都能用；沒選質感時照套組原本的樣子。
+   疊的順序：使用者選的底色 → 這張圖自己的底板色 → 套組的底色。 */
+@layer tokens {
+  :root {
+    --tone-green: #62C67A;
+    --tone-blue: #83BDF3;
+    --tone-oat: #CDBBA2;
+    --tone-pink: #F4AAB9;
+    --tone-yellow: #F6D06A;
+  }
+  [data-theme='dark'] {
+    --tone-green: #4C9F62;
+    --tone-blue: #6296C8;
+    --tone-oat: #A3937D;
+    --tone-pink: #CB8593;
+    --tone-yellow: #CDAA4E;
+  }
+}
+@layer features {
+  [data-tone='green'] { --plate: var(--tone-green); }
+  [data-tone='blue'] { --plate: var(--tone-blue); }
+  [data-tone='oat'] { --plate: var(--tone-oat); }
+  [data-tone='pink'] { --plate: var(--tone-pink); }
+  [data-tone='yellow'] { --plate: var(--tone-yellow); }
+  [data-tone] { background: var(--it-bg, var(--plate)); }
+
+  [data-mat] {
+    /* 沒有自己底板色的，混一點文字色進去，淺色套組上才看得出有一塊底板。 */
+    --mat: var(--it-tint, var(--plate, color-mix(in srgb, var(--row-bg) 90%, var(--text))));
+    border: 1px solid transparent;
+  }
+  /* 線條畫的圖（餅乾、色塊、線稿）在玻璃桌面上要墊淺色，才看得清楚。 */
+  [data-mat][data-drawn] { --mat: var(--it-tint, var(--plate, color-mix(in srgb, var(--art-plate, var(--icon-bg)) 90%, var(--text)))); }
+  /* 平面：一塊純色，沒有光也沒有影子。 */
+  [data-mat='flat'] { background: var(--mat); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* 水滴：半透明、上緣反光、下緣聚光，像一滴水。 */
+  [data-mat='drop'] {
+    border-color: rgb(255 255 255 / 55%);
+    background:
+      radial-gradient(58% 26% at 38% 11%, rgb(255 255 255 / 92%), rgb(255 255 255 / 0%)),
+      radial-gradient(80% 42% at 58% 104%, rgb(255 255 255 / 62%), rgb(255 255 255 / 0%)),
+      color-mix(in srgb, var(--mat) 74%, transparent);
+    box-shadow:
+      inset 0 2px 3px rgb(255 255 255 / 75%), inset 0 -3px 7px rgb(var(--shadow-rgb) / 24%),
+      inset 3px 0 5px rgb(255 255 255 / 22%), 0 5px 10px rgb(var(--shadow-rgb) / 24%);
+    backdrop-filter: blur(3px) saturate(160%); -webkit-backdrop-filter: blur(3px) saturate(160%);
+  }
+  /* 霧面：淡淡的一層，邊緣暈開，後面的桌布糊掉。 */
+  [data-mat='frost'] {
+    border-color: color-mix(in srgb, var(--mat) 70%, rgb(255 255 255 / 60%));
+    background: linear-gradient(rgb(255 255 255 / 26%), rgb(255 255 255 / 14%)), color-mix(in srgb, var(--mat) 62%, transparent);
+    box-shadow: inset 0 0 12px rgb(255 255 255 / 34%), 0 1px 6px rgb(var(--shadow-rgb) / 14%);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+}

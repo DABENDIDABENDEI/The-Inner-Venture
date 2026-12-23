@@ -1,8 +1,8 @@
 // 一個桌面項目的外觀：全局預設＋它自己的設定 → CSS 變數、名字、用哪一套、哪一個圖示、自訂圖片。
 import { computed } from 'vue'
 import { deskPack, homePack, itemStyles, kindOf, ownStyle } from '../customize/store'
-import { baseStyle, styleVars, widgetImageBg } from '../customize/styleModel'
-import { artOf, artSet, artUrl, isPack, lineIcon } from '../packs/packs'
+import { baseStyle, styleVars, tileAttrs, widgetImageBg } from '../customize/styleModel'
+import { artOf, artSet, artTone, artUrl, isPack, lineIcon } from '../packs/packs'
 
 export function useItemLook(key: () => string) {
   return computed(() => {
@@ -32,6 +32,8 @@ export function useItemLook(key: () => string) {
       line,
       art,
       artSet: artSet(art),
+      /** 圖示的底板（質感、顏色、透明度），用 v-bind 掛上去。 */
+      tile: kind === 'app' ? tileAttrs(own, artTone(art), !!art) : {},
       img: kind === 'app' ? img : '',
       fit: own.fit ?? 'cover',
       imgOp: (own.imgOp ?? 100) / 100,

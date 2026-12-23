@@ -2,8 +2,8 @@
 // 圖檔名稱：App 用功能 id（外殼的 App 用 settings、beautify），其他名字是可以自由換上去的小圖。
 import { ICON_NAMES, type IconName } from '@/ui'
 
-export type PackId = 'glass' | 'cookie' | 'blob' | 'ink'
-export const PACKS: PackId[] = ['glass', 'cookie', 'blob', 'ink']
+export type PackId = 'glass' | 'cookie' | 'blob' | 'ink' | 'plush'
+export const PACKS: PackId[] = ['glass', 'cookie', 'blob', 'ink', 'plush']
 export const isPack = (v: unknown): v is PackId => PACKS.includes(v as PackId)
 
 /** 套組套到哪裡：all 整個小手機、home 只有桌面、icons 只換圖示。 */
@@ -18,13 +18,24 @@ const urls = new Map(Object.entries(files).map(([path, url]) => [path.slice('./a
 export type ArtId = string
 
 /** 只有圖示、不是一整套的圖庫。 */
-export const ART_SETS = ['cookie', 'blob', 'ink', 'animals'] as const
-const MASCOTS: Partial<Record<PackId, ArtId>> = { cookie: 'cookie/biscuit', blob: 'blob-decor/mascot', ink: 'ink-decor/mascot' }
+export const ART_SETS = ['cookie', 'blob', 'ink', 'plush', 'animals'] as const
+const MASCOTS: Partial<Record<PackId, ArtId>> = { cookie: 'cookie/biscuit', blob: 'blob-decor/mascot', ink: 'ink-decor/mascot', plush: 'plush-decor/mascot' }
 
 export const artUrl = (id: ArtId): string => urls.get(id) ?? ''
 /** 這張圖是哪一組的（'ink/cat'、'ink-decor/peek' 都是 ink）；給套組的樣式認圖用，例如夜間反白。 */
 const sets = new Map([...urls].map(([id, url]) => [url, id.split(/[-/]/)[0]]))
 export const artSet = (url: string): string | undefined => sets.get(url)
+/** 圖後面底板的顏色（實際色號在 tile.css）；只有毛絨夾的圖有。 */
+export type Tone = 'green' | 'blue' | 'oat' | 'pink' | 'yellow'
+const TONES: Record<Tone, string[]> = {
+  green: ['chat', 'games', 'pomodoro', 'bubble-bunny'],
+  blue: ['sms', 'worldbook', 'music', 'beautify', 'folder-cat', 'bubble-seal', 'cloud-sleep'],
+  yellow: ['space', 'prompts', 'notes', 'settings'],
+  oat: ['his-phone', 'character', 'photo-wall', 'folder-dog', 'paw'],
+  pink: ['persona', 'store', 'calendar', 'folder-bunny'],
+}
+const tones = new Map(Object.entries(TONES).flatMap(([tone, names]) => names.map((n) => [urls.get(`plush/${n}`), tone as Tone] as const)))
+export const artTone = (url: string): Tone | undefined => tones.get(url)
 export const packArts = (pack: string): ArtId[] => [...urls.keys()].filter((k) => k.startsWith(`${pack}/`)).sort()
 /** 時鐘旁邊的小插圖。 */
 export const mascotOf = (pack: PackId): string => artUrl(MASCOTS[pack] ?? '')

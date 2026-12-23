@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baseStyle, hexA, sanitizeDecls, sanitizeSheet, styleVars } from '../customize/styleModel'
+import { baseStyle, hexA, sanitizeDecls, sanitizeSheet, styleVars, tileAttrs } from '../customize/styleModel'
 
 describe('styleModel', () => {
   it('hexA 轉成 rgba，壞掉的顏色當白色', () => {
@@ -23,6 +23,12 @@ describe('styleModel', () => {
     expect(styleVars({ glow: 0 })['--it-shadow']).toBe('none')
     expect(v['--it-bg']).toBe(hexA(baseStyle().tint, baseStyle().alpha / 100))
     expect(v['--it-bc']).toBe('rgba(200, 215, 255, 0.6)')
+  })
+  it('質感和透明度掛在圖示底板上，不會動到顏色邊框；怪的值不採用', () => {
+    expect(styleVars({ mat: 'drop', fade: 40 })).toEqual({})
+    expect(tileAttrs({ mat: 'drop', fade: 40 }, 'green', true)).toEqual({ 'data-mat': 'drop', 'data-tone': 'green', 'data-drawn': '', style: { opacity: 0.6 } })
+    expect(tileAttrs({ mat: 'auto', fade: 0 })).toEqual({})
+    expect(tileAttrs({ mat: 'x' as never, fade: 999 })).toEqual({ style: { opacity: expect.closeTo(0.2) } })
   })
   it('單項 CSS 不能跳出區塊或載入外部資源', () => {
     const out = sanitizeDecls('color: red; } body { display:none } @import "x"; background: url(http://x)')

@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { ICON_NAMES, Icon } from '@/ui'
-import { ART_SETS, artUrl, packArts } from '../../packs/packs'
+import { ART_SETS, artTone, artUrl, packArts } from '../../packs/packs'
 
 const model = defineModel<string>({ required: true })
 const { t } = useI18n()
@@ -16,7 +16,7 @@ const groups = computed(() => ART_SETS.map((id) => ({ id, arts: packArts(id) }))
     <h3>{{ t(`shell.packs.names.${g.id}`) }}</h3>
     <div class="arts">
       <button
-        v-for="(a, i) in g.arts" :key="a" type="button" class="art" :data-art="a" :aria-pressed="model === a"
+        v-for="(a, i) in g.arts" :key="a" type="button" class="art" :data-art="a" :data-tone="artTone(artUrl(a))" :aria-pressed="model === a"
         :aria-label="t('shell.edit.artPick', { n: i + 1 })" @click="model = a"
       >
         <img :src="artUrl(a)" alt="" draggable="false">
