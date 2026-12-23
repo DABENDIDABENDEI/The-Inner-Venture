@@ -10,6 +10,7 @@ import { restoreTheme } from '@/core/theme'
 import { installFeatures } from '@/core/feature'
 import { platform } from '@/core/platform'
 import { FEATURES } from '@/features/registry'
+import { tidyUndo } from './backup/useBackup'
 import { upgradeWide } from './layout/layoutStore'
 import { mountUserCss } from './customize/userCss'
 import zhCN from './locales/zh-CN.json'
@@ -24,4 +25,5 @@ export async function setupShell(): Promise<void> {
   await installFeatures(FEATURES)
   upgradeWide()
   void platform.requestPersistentStorage()
+  void tidyUndo().catch((err) => console.warn('[backup] tidy failed', err))
 }

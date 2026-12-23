@@ -13,8 +13,8 @@ export default defineFeature({
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
   tables: [
-    { name: 'chat_threads', version: 1, backup: 'small', sync: true },
-    { name: 'chat_messages', version: 1, backup: 'stream', sync: true },
+    { name: 'chat_threads', version: 1, backup: 'small', sync: true, count: 'chat.count.threads' },
+    { name: 'chat_messages', version: 1, backup: 'stream', sync: true, count: 'chat.count.messages' },
   ],
   chat,
   emits: ['chat:changed', 'chat:reply-finished'],

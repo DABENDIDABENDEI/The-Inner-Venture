@@ -63,7 +63,7 @@ export default defineFeature({
   - 例子：`features/space/chat.ts`、`features/music/chat.ts`。
 - `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
 
-每個資料表都**必須**寫 `backup` 和 `sync`，`tests/registry.test.ts` 會檢查。
+每個資料表都**必須**寫 `backup` 和 `sync`，`name` 要和 `collection()` 的名字一樣，這樣就會自動進備份；`tests/registry.test.ts` 會檢查有沒有漏掉的（見 [backup.md](backup.md)）。
 
 ## 3. 註冊
 

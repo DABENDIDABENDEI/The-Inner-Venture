@@ -12,7 +12,7 @@ export default defineFeature({
   screens: { home: () => import('./screens/PhoneScreen.vue'), app: () => import('./screens/PeekScreen.vue') },
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
-  tables: [{ name: 'his_phone', version: 1, backup: 'small', sync: true }],
+  tables: [{ name: 'his_phone_memos', version: 1, backup: 'small', sync: true }],
   ai: { slots: ['his-phone-refresh'] },
   chat,
 })

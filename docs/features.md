@@ -10,7 +10,7 @@
 
 | 功能 | id | 畫面 | 桌面組件 | 資料表 |
 | --- | --- | --- | --- | --- |
-| 日曆 | `calendar` | `home` 月曆、`day` 某一天 | `month` 4×4（可拉成 4×2 一週、2×2 今天） | calendar_days、calendar_tasks |
+| 日曆 | `calendar` | `home` 月曆、`day` 某一天 | `month` 4×4（可拉成 4×2 一週、2×2 今天） | calendar_marks |
 | 短信 | `sms` | `home` 列表、`thread` 對話 | `unread` 4×2（可拉成 2×2） | sms_threads、sms_messages |
 | 番茄鐘 | `pomodoro` | `home` 計時 | `timer` 4×2（可拉成 2×2、4×1） | pomodoro_sessions |
 | 音樂 | `music` | `home` 搜尋、`library` 音樂庫、`collection` 歌單、`player` 播放頁（`?together=1` 一起聽） | `now-playing` 4×2（可拉成 2×2、4×1） | music_tracks、music_collections |
@@ -24,7 +24,7 @@
 | 提示詞 | `prompts` | `home` 預設組、區塊編輯和排序，`preview` 組裝預覽（`?chat=對話`） | — | prompt_presets |
 | 應用商城 | `store` | `home` 推薦／應用／美化包／即將推出、`item` 應用詳情 | — | store_wishes |
 | 空間 | `space` | `home` 動態（`?tab=square` 廣場、`?tab=me` 我的）、`post` 單則動態和留言、`person` 角色或路人的主頁 | — | space_posts、space_homes、space_people |
-| 他的手機 | `his-phone` | `home` 鎖屏和他的桌面、`app?id=memo\|album\|chats\|browser` | — | his_phone |
+| 他的手機 | `his-phone` | `home` 鎖屏和他的桌面、`app?id=memo\|album\|chats\|browser` | — | his_phone_memos |
 
 外殼畫面（不是功能）：
 
@@ -36,7 +36,7 @@
 | API 配置清單（點圓圈切換目前用的，點箭頭編輯，可以新建） | `/settings/api` |
 | 編輯一組 API 配置：名稱、提供者、端點、密鑰（可從剪貼簿一次填入）、模型（可拉取清單）、測試連線、生成參數、建立副本、刪除 | `/settings/api/:id` |
 | 美化 App（桌布、主題與套組、樣式、排版、CSS；舊網址 `/settings/theme` 會轉過來） | `/beautify` |
-| 備份與還原：下載備份檔（預設不含 API 密鑰）、從備份檔還原（確認後整份換掉並重新載入） | `/settings/backup` |
+| 備份與還原：把全部內容、圖片和設定下載成一個檔案（預設不含 API 密鑰）；從檔案還原時先列出備份裡和現在各有多少，逐項選要換掉哪些；還原前自動留一份，7 天內可以退回 | `/settings/backup` |
 | 儲存空間：用量、各類設定的大小、重設桌面排版、刪除這台裝置上的所有資料（確認兩次） | `/settings/storage` |
 | 元件展示（開發用） | `/dev/gallery` |
 
@@ -75,4 +75,4 @@
 - 「一起聽」以外的功能連動（`links`）。
 - 套組「蠟筆小人」「墨與色塊」「樓下小屋」（草稿已畫，還沒做成套組）。
 - 美化包「夢核」和「秀氣版」（商城裡顯示「即將推出」）。
-- 備份與還原只包含設定（localStorage）；IndexedDB 裡的對話、角色卡、世界書等還沒放進去（見 [backup.md](backup.md)）。
+- 備份要自己下載，還沒有自動備份和雲端同步；短信、音樂、小遊戲、番茄鐘的內容還是範例，沒有東西可以備份（見 [backup.md](backup.md)）。

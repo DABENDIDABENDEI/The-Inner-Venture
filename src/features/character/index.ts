@@ -11,5 +11,5 @@ export default defineFeature({
   screens: { home: () => import('./screens/ListScreen.vue'), edit: () => import('./screens/EditScreen.vue') },
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
-  tables: [{ name: 'characters', version: 1, backup: 'small', sync: true }],
+  tables: [{ name: 'characters', version: 1, backup: 'small', sync: true, count: 'character.cardCount' }],
 })

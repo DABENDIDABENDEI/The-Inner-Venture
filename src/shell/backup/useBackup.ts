@@ -1,39 +1,83 @@
-// 匯出：把設定存成一個檔案下載。匯入：讀檔、檢查、等使用者確認後整份換掉並重新載入。
-import { ref, shallowRef } from 'vue'
+// 匯出：內容、圖片和設定存成一個檔案下載。
+// 還原：讀檔、給使用者看裡面有什麼、選好要換哪些，換完重新載入；換之前留一份現在的，可以退回。
+import { onMounted, reactive, ref, shallowRef } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { platform } from '@/core/platform'
-import { allSettings, readSetting, replaceAllSettings, writeSetting } from '@/core/storage'
+import { dropUndo, readSetting, replaceAllSettings, rollBack, undoAt, writeSetting } from '@/core/storage'
 import { showToast } from '@/ui'
-import { BackupError, backupFileName, buildBackup, parseBackup, restoreSettings, type BackupFile } from './backupFile'
+import { BackupError, backupFileName } from './backupFile'
+import { currentCounts, currentImages, openBackup, packBackup, type Counts, type OpenBackup } from './content'
+import { itemOf } from './summary'
 
+export const SETTINGS = 'settings'
 export const lastBackup = ref<number>(readSetting('backup.last', 0))
+const KEEP = 7 * 24 * 60 * 60_000
+
+/** 退回用的那一份留 7 天，過了就清掉，不佔空間。 */
+export async function tidyUndo(now = Date.now()): Promise<number> {
+  const at = await undoAt()
+  if (!at || now - at < KEEP) return at
+  await dropUndo()
+  return 0
+}
+
+type Busy = '' | 'pack' | 'read' | 'restore'
+/** 一次只做一件事；出錯時說清楚原因。不管哪一種錯，現在的資料都沒有動到。 */
+function useBusy() {
+  const { t } = useI18n()
+  const busy = ref<Busy>('')
+  async function during(what: Busy, fallback: string, run: () => Promise<void>): Promise<void> {
+    if (busy.value) return
+    busy.value = what
+    try { await run() } catch (err) {
+      console.warn('[backup]', err)
+      const full = err instanceof DOMException && err.name === 'QuotaExceededError'
+      showToast(t(`shell.backup.${err instanceof BackupError ? err.code : full ? 'full' : fallback}`), 'error')
+    } finally { busy.value = '' }
+  }
+  return { busy, during }
+}
 
 export function useBackup() {
   const { t } = useI18n()
-  const pending = shallowRef<BackupFile | null>(null)
+  const { busy, during } = useBusy()
+  const counts = shallowRef<Counts>({})
+  const images = shallowRef({ n: 0, bytes: 0 })
+  const undo = ref(0)
+  const pending = shallowRef<OpenBackup | null>(null)
+  const progress = reactive({ n: 0, all: 0 })
 
-  function exportFile(secrets: boolean): void {
-    const file = buildBackup(allSettings(), secrets)
-    platform.saveFile(backupFileName(), new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }))
-    lastBackup.value = file.createdAt
-    writeSetting('backup.last', file.createdAt)
+  async function look(): Promise<void> {
+    counts.value = await currentCounts()
+    images.value = await currentImages()
+    undo.value = await tidyUndo()
+  }
+  onMounted(() => { void look().catch((err) => console.warn('[backup] look failed', err)) })
+
+  const exportFile = (options: { secrets: boolean; images: boolean }): Promise<void> => during('pack', 'exportFailed', async () => {
+    Object.assign(progress, { n: 0, all: 0 })
+    const now = Date.now()
+    const file = await packBackup({ ...options, step: (n, all) => Object.assign(progress, { n, all }) }, now)
+    platform.saveFile(backupFileName(new Date(now)), file)
+    lastBackup.value = now
+    writeSetting('backup.last', now)
     showToast(t('shell.backup.exported'))
-  }
-
-  async function pick(f: File | undefined): Promise<void> {
-    if (!f) return
-    try {
-      pending.value = parseBackup(await f.text())
-    } catch (e) {
-      showToast(t(e instanceof BackupError && e.code === 'newer' ? 'shell.backup.newer' : 'shell.backup.invalid'))
-    }
-  }
-
-  function restore(): void {
-    if (!pending.value) return
-    replaceAllSettings(restoreSettings(allSettings(), pending.value))
+  })
+  const pick = (file: File | undefined): Promise<void> => during('read', 'invalid', async () => {
+    if (file) pending.value = await openBackup(file)
+  })
+  const restore = (picked: ReadonlySet<string>): Promise<void> => during('restore', 'failed', async () => {
+    await pending.value?.restore({ settings: picked.has(SETTINGS), table: (key) => picked.has(itemOf(key)) })
     location.reload()
-  }
-
-  return { pending, exportFile, pick, restore }
+  })
+  const goBack = (): Promise<void> => during('restore', 'failed', async () => {
+    replaceAllSettings(await rollBack())
+    location.reload()
+  })
+  const forget = (): Promise<void> => during('restore', 'failed', async () => {
+    await dropUndo()
+    undo.value = 0
+    showToast(t('shell.backup.dropped'))
+  })
+  return { counts, images, undo, pending, busy, progress, exportFile, pick, restore, goBack, forget }
 }

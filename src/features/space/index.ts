@@ -13,7 +13,7 @@ export default defineFeature({
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
   tables: [
-    { name: 'space_posts', version: 1, backup: 'small', sync: true },
+    { name: 'space_posts', version: 1, backup: 'small', sync: true, count: 'space.postCount' },
     { name: 'space_homes', version: 1, backup: 'small', sync: true },
     { name: 'space_people', version: 1, backup: 'small', sync: true },
   ],

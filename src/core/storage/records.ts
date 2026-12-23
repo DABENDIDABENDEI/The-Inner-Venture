@@ -1,9 +1,9 @@
 // 資料和圖片在同一筆交易提交。每張圖片按使用它的集合計數，避免清掉其他功能還在用的圖片。
-interface StoredImage { blob: Blob; refs: number }
+export interface StoredImage { blob: Blob; refs: number }
 const staged = new Map<string, Blob>()
 let connection: Promise<IDBDatabase> | undefined
 
-function openDb(): Promise<IDBDatabase> {
+export function openDb(): Promise<IDBDatabase> {
   return connection ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open('baby-content', 1)
     req.onupgradeneeded = () => req.result.createObjectStore('records')
@@ -17,7 +17,7 @@ function openDb(): Promise<IDBDatabase> {
   }).catch((err) => { connection = undefined; throw err })
 }
 
-async function read<T>(key: string): Promise<T | undefined> {
+export async function read<T>(key: string): Promise<T | undefined> {
   const db = await openDb()
   return new Promise((resolve, reject) => {
     const req = db.transaction('records').objectStore('records').get(key)
