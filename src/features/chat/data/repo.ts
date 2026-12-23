@@ -1,10 +1,26 @@
-import type { ChatContact, ChatMessage, ChatThread } from '../types'
+import type { ChatContact, ChatMessage, ChatThread, ContactPatch, NewMessage } from '../types'
 
+export interface ThreadDetail { contact: ChatContact; messages: ChatMessage[] }
+
+/** 每次寫入後都會發 chat:changed，開著的畫面自己重讀。 */
 export interface ChatRepo {
+  /** 置頂在前，其他照最後一則的時間。 */
   listThreads(): Promise<ChatThread[]>
-  getThread(id: string): Promise<{ contact: ChatContact; messages: ChatMessage[] } | undefined>
-  send(id: string, text: string): Promise<ChatMessage>
-  /** 等他回覆（真實版會叫 AI；假資料版從幾句話裡挑一句）。 */
-  awaitReply(id: string): Promise<ChatMessage>
+  getThread(id: string): Promise<ThreadDetail | undefined>
+  /** 和這位角色最近的一段對話。 */
+  latestWith(characterId: string): Promise<ThreadDetail | undefined>
+  /** 開一段新對話，開場白當作他說的第一句。 */
+  create(input: { characterId: string; greeting?: string }): Promise<string>
+  update(id: string, patch: ContactPatch): Promise<void>
+  remove(id: string): Promise<void>
+  /** 刪掉和這位角色的所有對話。 */
+  removeWith(characterId: string): Promise<void>
+  clear(id: string): Promise<void>
+  /** replace：同時拿掉的舊訊息（重新生成用）；unread：不在畫面上時要加的未讀數。 */
+  add(id: string, messages: NewMessage[], options?: { replace?: string[]; unread?: number }): Promise<ChatMessage[]>
+  /** 還沒開始聊時換一句開場白。 */
+  setGreeting(id: string, greeting: string): Promise<void>
+  editMessage(id: string, messageId: string, text: string): Promise<void>
+  removeMessages(id: string, messageIds: string[]): Promise<void>
   markRead(id: string): Promise<void>
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { splitTags } from '../composables/useCardEditor'
+import { splitTags } from '../logic/card'
 
 describe('標籤', () => {
   it('逗號、頓號、空白都能分開，去掉空的', () => {

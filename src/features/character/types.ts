@@ -6,7 +6,19 @@ export interface CharCard {
   avatarId?: string
   tagline: string
   tags: string[]
+  /** 完整設定：外貌、經歷、和你的關係。內容裡可以寫 {{char}}、{{user}}。 */
+  description: string
   personality: string
   scenario: string
   greeting: string
+  /** 其他開場白，開新對話時挑一句。 */
+  greetings: string[]
+  /** 說話方式的示例。 */
+  examples: string
+  /** 只給這張卡用的系統提示，和放在聊天記錄後面的最後指示。 */
+  systemPrompt: string
+  finalPrompt: string
+  creator: string
+  creatorNotes: string
 }
+export type CardInput = Omit<CharCard, 'id'> & { id?: string }

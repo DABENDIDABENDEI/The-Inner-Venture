@@ -1,30 +1,87 @@
-// 聊天室：載入對話、送出、等他回覆（顯示「正在輸入」）、捲到最下面。
-import { nextTick, onMounted, ref, shallowRef, type Ref } from 'vue'
-import { loadRepo } from '@/core/feature'
+// 聊天室：載入對話、訊息有變動就重讀、送出後請他回覆、捲到最下面。
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch, type Ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { on } from '@/core/events'
+import { featureRoute, loadRepo } from '@/core/feature'
+import { useI18n } from '@/core/i18n'
+import { showToast } from '@/ui'
 import type { ChatRepo } from '../data/repo'
-import type { ChatContact, ChatMessage } from '../types'
+import { greetingsOf } from '../logic/cards'
+import { failures, live, type Live, reply, stop, viewing } from '../logic/engine'
+import type { ChatContact, ChatMessage, NewMessage } from '../types'
 
-export function useChatRoom(id: string, scroller: Ref<HTMLElement | null>) {
-  const contact = shallowRef<ChatContact>()
-  const messages = ref<ChatMessage[]>([])
-  const loading = ref(true)
-  const error = ref<unknown>(null)
-  const typing = ref(false)
-  const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
-
+/** 捲動：原本就在底部附近才跟著往下，正在往上翻時不打擾。 */
+function useStick(scroller: Ref<HTMLElement | null>) {
   async function toBottom(): Promise<void> {
     await nextTick()
     scroller.value?.scrollTo({ top: scroller.value.scrollHeight })
+  }
+  async function keep(change: () => Promise<unknown>): Promise<void> {
+    const el = scroller.value
+    const stick = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 120
+    await change()
+    if (stick) await toBottom()
+  }
+  return { toBottom, keep }
+}
+
+const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
+
+/** 從角色卡過來（?with=角色）：接著最近那段聊，沒聊過就開新的。 */
+async function openWith(characterId: string): Promise<string> {
+  const r = await repo()
+  const found = await r.latestWith(characterId)
+  return found?.contact.id ?? r.create({ characterId, greeting: (await greetingsOf(characterId))[0] })
+}
+
+function useRoomId(): () => Promise<string> {
+  const { query } = useRoute()
+  const router = useRouter()
+  return async () => {
+    if (query.id || !query.with) return String(query.id ?? '')
+    const id = await openWith(String(query.with))
+    await router.replace(featureRoute('chat', 'room', { id }))
+    return id
+  }
+}
+/** 改資料；失敗時提示，回傳有沒有成功。 */
+function useAct() {
+  const { t } = useI18n()
+  return async (run: (r: ChatRepo) => Promise<unknown>): Promise<boolean> => {
+    try { await run(await repo()); return true } catch { showToast(t('common.error'), 'error'); return false }
+  }
+}
+/** 正在寫的回覆，複製一份，才能比對變化。 */
+function liveCopy(id: string): Live | undefined {
+  const now = live[id]
+  return now && { bubbles: [...now.bubbles], replacing: [...now.replacing] }
+}
+
+export function useChatRoom(scroller: Ref<HTMLElement | null>) {
+  const act = useAct()
+  const locate = useRoomId()
+  const { toBottom, keep } = useStick(scroller)
+  const id = ref('')
+  const contact = shallowRef<ChatContact>()
+  const messages = shallowRef<ChatMessage[]>([])
+  const loading = ref(true)
+  const error = ref<unknown>(null)
+  /** 他正在寫的；undefined＝沒有在回覆。存好重讀完才收掉，畫面不會閃。 */
+  const writing = shallowRef<Live>()
+
+  async function refresh(): Promise<void> {
+    const data = await (await repo()).getThread(id.value)
+    contact.value = data?.contact
+    messages.value = data?.messages ?? []
   }
   async function load(): Promise<void> {
     loading.value = true
     error.value = null
     try {
-      const r = await repo()
-      const data = await r.getThread(id)
-      contact.value = data?.contact
-      messages.value = data?.messages ?? []
-      await r.markRead(id)
+      id.value ||= await locate()
+      await refresh()
+      viewing.value = id.value
+      await (await repo()).markRead(id.value)
     } catch (err) {
       error.value = err
     } finally {
@@ -32,20 +89,24 @@ export function useChatRoom(id: string, scroller: Ref<HTMLElement | null>) {
       await toBottom()
     }
   }
-  async function send(text: string): Promise<void> {
-    const body = text.trim()
-    if (!body) return
-    const r = await repo()
-    messages.value.push(await r.send(id, body))
-    await toBottom()
-    typing.value = true
-    try {
-      messages.value.push(await r.awaitReply(id))
-    } finally {
-      typing.value = false
-      await toBottom()
-    }
+  async function send(msg: Omit<NewMessage, 'from'>): Promise<boolean> {
+    if (!await act((r) => r.add(id.value, [{ from: 'me', state: 'sent', ...msg }]))) return false
+    void toBottom()
+    void reply(id.value)
+    return true
   }
+  const quiet = (): Promise<void> => refresh().catch(() => {})
+  const off = on('chat:changed', ({ chatId }) => { if (chatId === id.value && !loading.value) void keep(quiet) })
+  watch(() => liveCopy(id.value), (now) => keep(async () => {
+    if (!now) await quiet()
+    writing.value = liveCopy(id.value)
+  }), { immediate: true })
   onMounted(load)
-  return { contact, messages, loading, error, typing, reload: load, send }
+  onUnmounted(() => { off(); if (viewing.value === id.value) viewing.value = '' })
+
+  // 重新生成時先藏起舊的那幾句。
+  const shown = computed(() => messages.value.filter((m) => !writing.value?.replacing.includes(m.id)))
+  const again = (redo = false): Promise<void> => reply(id.value, redo)
+  const failure = computed(() => failures[id.value])
+  return { id, contact, messages: shown, loading, error, writing, failure, reload: load, act, send, again, stop: () => stop(id.value) }
 }

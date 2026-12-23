@@ -26,5 +26,23 @@
     "themeNight": "切换夜晚",
     "help": "{name}是做什么的",
     "gotIt": "知道了"
+  },
+  "prompt": {
+    "fallback": "{'{{'}char_card{'}}'}\n\n{'{{'}worldbook{'}}'}\n\n{'{{'}persona{'}}'}\n\n请始终以 {'{{'}char{'}}'} 的身份和 {'{{'}user{'}}'} 聊天，像传讯息一样自然。",
+    "labels": {
+      "name": "名字：",
+      "tagline": "简介：",
+      "description": "设定：",
+      "personality": "性格：",
+      "scenario": "场景：",
+      "bio": "关于："
+    },
+    "examples": "以下是 {char} 说话方式的示例，只参考语气，不是真的发生过：",
+    "memory": "你记得的事：",
+    "life": "你知道的 {user} 的近况，自然地用上就好，不用每次都提：",
+    "now": "现在是 {now}。",
+    "image": "[传来一张图片]",
+    "abilities": "除了说话，你还可以做下面这些事。想做的时候，在回复最后另起一行写上标记；平常不需要用，也不要向对方解释标记。",
+    "goOn": "（{user} 还没有说话。请 {char} 主动开口，或接着刚才的话说下去。）"
   }
 }

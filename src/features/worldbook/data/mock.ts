@@ -2,7 +2,8 @@ import { entrySettings } from '@/core/prompt'
 import { collection, newId } from '@/core/storage'
 import { isUsable } from '@/core/feature'
 import { listCharacters, listChats } from '@/core/identity'
-import { eligibleEntries, normalizeDetails } from '../books'
+import { eligibleEntries, linkOf, newBook, normalizeDetails, setLinked } from '../books'
+import { fromCardBook, toCardBook } from '../logic/cardBook'
 import type { WorldbookRepo } from './repo'
 import type { WorldBook, WorldEntry } from '../types'
 
@@ -54,7 +55,28 @@ const repo: WorldbookRepo = {
     if (!isUsable('worldbook')) return []
     const chat = (await listChats()).find((c) => c.id === chatId)
     if (!chat) return []
+    return repo.entriesFor(chat)
+  },
+  async entriesFor(chat) {
     return eligibleEntries(await db.list(), chat, await listCharacters())
+  },
+  async linksOf(characterId) {
+    return (await db.list()).map((b) => linkOf(b, characterId))
+  },
+  setLinked(bookId, characterId, on) {
+    return db.update((rows) => setLinked(find(rows, bookId), characterId, on))
+  },
+  createFor(characterId, name, book) {
+    const details = normalizeDetails({ ...newBook(), name: book?.name || name, note: book?.description ?? '', binding: { kind: 'characters', ids: [characterId] } })
+    const entries = book ? fromCardBook(book).map((e) => ({ ...e, id: newId() })) : []
+    return db.update((rows) => {
+      const id = newId()
+      rows.unshift({ ...details, id, on: true, entries })
+      return id
+    })
+  },
+  async exportFor(characterId) {
+    return toCardBook((await db.list()).filter((b) => b.binding.kind === 'characters' && b.binding.ids.includes(characterId)))
   },
   setBookOn(id, on) {
     return db.update((rows) => { find(rows, id).on = on })

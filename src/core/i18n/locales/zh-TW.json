@@ -26,5 +26,23 @@
     "themeNight": "切換夜晚",
     "help": "{name}是做什麼的",
     "gotIt": "知道了"
+  },
+  "prompt": {
+    "fallback": "{'{{'}char_card{'}}'}\n\n{'{{'}worldbook{'}}'}\n\n{'{{'}persona{'}}'}\n\n請始終以 {'{{'}char{'}}'} 的身份和 {'{{'}user{'}}'} 聊天，像傳訊息一樣自然。",
+    "labels": {
+      "name": "名字：",
+      "tagline": "簡介：",
+      "description": "設定：",
+      "personality": "性格：",
+      "scenario": "場景：",
+      "bio": "關於："
+    },
+    "examples": "以下是 {char} 說話方式的範例，只參考語氣，不是真的發生過：",
+    "memory": "你記得的事：",
+    "life": "你知道的 {user} 的近況，自然地用上就好，不用每次都提：",
+    "now": "現在是 {now}。",
+    "image": "[傳來一張圖片]",
+    "abilities": "除了說話，你還可以做下面這些事。想做的時候，在回覆最後另起一行寫上標記；平常不需要用，也不要向對方解釋標記。",
+    "goOn": "（{user} 還沒有說話。請 {char} 主動開口，或接著剛才的話說下去。）"
   }
 }

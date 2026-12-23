@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assemblePrompt, entrySettings, type EntryRule, type PromptContext } from '../index'
+import { assemblePrompt, entrySettings, estimateTokens, fillNames, fitLines, type EntryRule, type PromptContext } from '../index'
 
 function entry(id: string, patch: Partial<EntryRule> = {}): EntryRule {
   return { id, title: id, content: id, keys: [], always: true, on: true, ...patch }
@@ -101,5 +101,30 @@ describe('selection', () => {
     ctx.history[1].role = 'assistant'
     const reasons = [1, 3, 4, 5].map((n) => assemblePrompt({ ...ctx, history: ctx.history.slice(0, n) }).decisions[0].reason)
     expect(reasons).toEqual(['keyword', 'duration', 'cooldown', 'keyword'])
+  })
+})
+
+describe('佔位和自動補上', () => {
+  const full = (blocks: PromptContext['blocks']): PromptContext => {
+    const ctx = data([])
+    return { ...ctx, blocks, variables: { ...ctx.variables, memory: 'memory', card_system: 'rule', card_final: 'final' } }
+  }
+  const block = (text: string, on = true) => ({ title: 't', role: 'system' as const, text, on })
+  it('預設組沒寫到的自動補在該在的位置', () => {
+    expect(order(full([block('hi')]))).toEqual(['rule', 'hi', 'memory', 'first', 'second', 'third', 'final'])
+  })
+  it('寫了但關掉的不補，寫在聊天記錄後面的就放後面', () => {
+    expect(order(full([block('{{memory}}', false), block('{{card_system}}'), block('{{history}}'), block('{{card_final}} now')])))
+      .toEqual(['rule', 'first', 'second', 'third', 'final now'])
+  })
+  it('太長時先丟最舊的聊天記錄，設定和最新一則留著', () => {
+    const { lines } = assemblePrompt(full([block('hi')]))
+    const { lines: kept, dropped } = fitLines(lines, 1)
+    expect(dropped).toBe(2)
+    expect(kept.map((l) => l.content)).toEqual(['rule', 'hi', 'memory', 'third', 'final'])
+  })
+  it('換名字、估算長度', () => {
+    expect(fillNames('{{ Char }}和<USER>', { char: 'A', user: '$&' })).toBe('A和$&')
+    expect(estimateTokens('你好abcd')).toBe(3)
   })
 })

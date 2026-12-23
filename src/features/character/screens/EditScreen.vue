@@ -1,18 +1,29 @@
 <script setup lang="ts">
-// 編輯角色卡：頭像（可上傳圖片；沒圖時點一下換漸層顏色）、名字、一句話、標籤、性格、場景、開場白。
-import { ref } from 'vue'
+// 編輯角色卡：左邊頭像和捷徑，右邊分成人設、對話、世界書、進階四頁。
+import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AvatarBlob, GlassButton, GlassCard, Icon, ModalDialog, TextField, UnsavedDialog, showToast } from '@/ui'
-import ImagePicker from '@/ui/components/ImagePicker.vue'
+import { estimateTokens } from '@/core/prompt'
+import { AppScreen, GlassButton, GlassCard, Icon, ModalDialog, SegmentTabs, UnsavedDialog, showToast } from '@/ui'
+import CardTop from '../components/CardTop.vue'
+import DraftSheet from '../components/DraftSheet.vue'
+import TabBooks from '../components/TabBooks.vue'
+import TabMore from '../components/TabMore.vue'
+import TabPersona from '../components/TabPersona.vue'
+import TabTalk from '../components/TabTalk.vue'
 import { useCardEditor } from '../composables/useCardEditor'
+import { promptText } from '../logic/card'
 
 const { t } = useI18n()
-const { isNew, form, loaded, saving, save, remove, loadError, asking, discard } = useCardEditor()
-async function onRemove(): Promise<void> {
-  try { await remove() } catch { showToast(t('common.error'), 'error') }
-}
+const { id, isNew, form, card, loaded, saving, save, remove, chats, fill, loadError, asking, discard } = useCardEditor()
+const tab = ref('persona')
+const tabs = ['persona', 'talk', 'books', 'more'].map((x) => ({ id: x, label: t(`character.tabs.${x}`) }))
+const tokens = computed(() => estimateTokens(promptText(card.value)))
 const busy = ref(false)
+const drafting = ref(false)
 const confirming = ref(false)
+async function onRemove(withChats = false): Promise<void> {
+  try { await remove(withChats) } catch { showToast(t('common.error'), 'error') }
+}
 async function onSave(): Promise<void> {
   const r = await save()
   if (r === 'needName') showToast(t('character.needName'))
@@ -27,46 +38,43 @@ async function onSave(): Promise<void> {
     </template>
     <p v-if="loadError" role="alert">{{ t('common.error') }}</p>
     <div v-else class="split">
-      <div v-if="loaded" class="top">
-        <button
-          type="button" class="ava" :disabled="!!form.avatarId" :aria-label="t('character.changeColor')"
-          @click="form.seed = (form.seed + 1) % 6"
-        >
-          <AvatarBlob :seed="form.seed" :asset-id="form.avatarId" :size="88" shape="round" />
-        </button>
-        <span v-if="!form.avatarId" class="hint">{{ t('character.changeColor') }}</span>
-        <ImagePicker v-model:busy="busy" v-model="form.avatarId" :label="t('character.avatar')" />
+      <CardTop v-if="loaded" :id="id" v-model:busy="busy" :form="form" />
+      <div v-if="loaded" class="form">
+        <SegmentTabs v-model="tab" :items="tabs" :label="t('character.title')" />
+        <GlassCard radius="card" pad="16px 18px" class="fields">
+          <TabPersona v-if="tab === 'persona'" :form="form" />
+          <TabTalk v-else-if="tab === 'talk'" :form="form" />
+          <TabBooks v-else-if="tab === 'books'" :id="id" :name="form.name" />
+          <TabMore v-else :form="form" :card="card" />
+        </GlassCard>
+        <div class="foot">
+          <span>{{ t('character.tokens', { n: tokens }) }}</span>
+          <GlassButton variant="ghost" size="sm" @click="drafting = true"><Icon name="sparkle" :size="16" />{{ t('character.draft.title') }}</GlassButton>
+        </div>
       </div>
-      <GlassCard v-if="loaded" radius="card" pad="16px 18px" class="form">
-        <TextField v-model="form.name" :label="t('character.fields.name')" />
-        <TextField v-model="form.tagline" :label="t('character.fields.tagline')" />
-        <TextField v-model="form.tags" :label="t('character.fields.tags')" :placeholder="t('character.tagsPh')" />
-        <TextField v-model="form.personality" multiline :rows="3" :label="t('character.fields.personality')" />
-        <TextField v-model="form.scenario" multiline :rows="2" :label="t('character.fields.scenario')" />
-        <TextField v-model="form.greeting" multiline :rows="2" :label="t('character.fields.greeting')" />
-      </GlassCard>
       <GlassButton block size="lg" class="save" :disabled="!loaded || busy || saving" @click="onSave">{{ t('common.save') }}</GlassButton>
     </div>
-    <ModalDialog v-model:open="confirming" :title="t('character.removeConfirm', { name: form.name })" :message="t('character.removeHint')" danger @confirm="onRemove" />
+    <DraftSheet v-model:open="drafting" :card="card" @draft="fill" />
+    <ModalDialog
+      v-model:open="confirming" :title="t('character.removeConfirm', { name: form.name })" :message="t('character.removeHint')" danger
+      :confirm-text="t('character.removeCard')" :extra-text="chats ? t('character.removeChats', { n: chats }) : undefined" @confirm="onRemove()" @extra="onRemove(true)"
+    />
     <UnsavedDialog v-model:open="asking" @save="onSave" @discard="discard" />
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
-  .top { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .ava:disabled { cursor: default; }
-  .ava { border-radius: 50%; box-shadow: 0 0 0 4px rgb(var(--line-rgb) / 0.12), 0 0 18px rgb(var(--halo-rgb) / 0.6); }
-  .hint { font-size: 11px; opacity: 0.7; }
-  .form { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .form { margin-top: 16px; }
+  .fields { margin-top: 12px; display: flex; flex-direction: column; gap: 14px; }
+  .foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--text-soft); }
   .save { margin: 16px 0 24px; }
-  /* 電腦：左邊頭像和保存固定，右邊兩欄填資料。 */
+  /* 電腦：左邊頭像和保存固定，右邊填資料。 */
   @container phone (min-width: 1000px) {
-    .split { display: grid; grid-template: auto 1fr / 220px minmax(0, 1fr); gap: 0 28px; align-items: start; }
-    .top { position: sticky; top: 0; padding-top: 12px; }
-    .save { grid-area: 2 / 1; position: sticky; top: 190px; }
-    .form { grid-area: 1 / 2 / 3 / 3; margin: 0 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
-    .form > :deep(:nth-child(n + 3)) { grid-column: 1 / -1; }
+    .split { display: grid; grid-template: auto 1fr / 240px minmax(0, 1fr); gap: 0 28px; align-items: start; }
+    .split > :first-child { position: sticky; top: 0; padding-top: 12px; }
+    .save { grid-area: 2 / 1; }
+    .form { grid-area: 1 / 2 / 3 / 3; margin: 0 0 20px; }
   }
 }
 </style>

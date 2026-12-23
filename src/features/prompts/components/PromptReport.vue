@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { assemblePrompt, type Decision, type PromptContext } from '@/core/prompt'
+import { assemblePrompt, estimateTokens, type Decision, type PromptContext } from '@/core/prompt'
 import { useI18n } from '@/core/i18n'
 import { GlassCard } from '@/ui'
-import { estimateTokens } from '../logic/blocks'
 
 const props = defineProps<{ context: PromptContext; draft: string }>()
 const { t } = useI18n()
@@ -56,7 +55,7 @@ function location(d: Decision) {
       <h2>{{ t('prompts.order') }}</h2>
       <article v-for="(line, i) in report.lines" :key="i" :data-index="i" :tabindex="line.decision ? -1 : undefined" :data-entry="line.decision?.entry.id" :data-role="line.role">
         <div class="row">
-          <b>{{ i + 1 }} · {{ t('prompts.roles.' + line.role) }}<template v-if="line.block"> · {{ line.block }}</template></b>
+          <b>{{ i + 1 }} · {{ t('prompts.roles.' + line.role) }}<template v-if="line.block"> · {{ line.block }}</template><template v-else-if="line.slot"> · {{ t('prompts.auto', { name: t('prompts.vars.' + line.slot) }) }}</template></b>
           <span>{{ t('prompts.tokens', { n: estimateTokens(line.content) }) }}</span>
         </div>
         <template v-if="line.decision">

@@ -14,4 +14,6 @@ export interface Platform {
   }
   vibrate(ms?: number): void
   requestPersistentStorage(): Promise<boolean>
+  /** 把檔案交給使用者（網頁版是下載）。 */
+  saveFile(name: string, blob: Blob): void
 }

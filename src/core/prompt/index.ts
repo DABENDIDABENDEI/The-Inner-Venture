@@ -1,4 +1,7 @@
 export { entrySettings } from './settings'
 export { assemblePrompt } from './assemble'
-export { loadPromptContext, previewTarget } from './context'
+export { loadPromptContext, contextFor, previewTarget, historyLine, type PromptThread, type PromptCard } from './context'
+export { askReply, askOnce, speakAs, budgetedLines } from './send'
+export { estimateTokens, fitLines } from './tokens'
+export { fillNames, SLOTS } from './slots'
 export type * from './types'

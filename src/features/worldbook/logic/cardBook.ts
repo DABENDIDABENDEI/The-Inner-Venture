@@ -1,0 +1,64 @@
+// SillyTavern 角色卡內嵌的 character_book 和這裡的條目互轉。
+// 對方有、這裡沒有的（次要關鍵字、群組、正則）不帶入；數字格式不對時用預設值。
+import { entrySettings, type EntrySettings, type Position, type Role } from '@/core/prompt'
+import type { WorldBook, WorldEntry } from '../types'
+
+export interface StEntry {
+  keys?: string[]; content?: string; comment?: string; name?: string; enabled?: boolean; constant?: boolean
+  insertion_order?: number; position?: string | number
+  extensions?: {
+    position?: number; depth?: number; role?: number | null; probability?: number; useProbability?: boolean
+    scan_depth?: number | null; exclude_recursion?: boolean; sticky?: number | null; cooldown?: number | null
+  }
+}
+export interface StBook { name?: string; description?: string; scan_depth?: number; recursive_scanning?: boolean; entries?: StEntry[] | Record<string, StEntry> }
+
+const ROLES: Role[] = ['system', 'user', 'assistant']
+
+function positionOf(e: StEntry): Position {
+  const raw = e.extensions?.position ?? e.position
+  if (raw === 4 || raw === 'at_depth') return 'depth'
+  if (raw === 1 || raw === 'after_char') return 'afterCard'
+  // 作者筆記、對話範例前後這裡沒有對應的位置，放在聊天記錄之前最接近。
+  if (typeof raw === 'number' && raw >= 2) return 'beforeChat'
+  return 'beforeCard'
+}
+
+/** 對方的順序數字越小越前面，這裡是照清單順序，所以先排好。 */
+export function fromCardBook(book: StBook): Omit<WorldEntry, 'id'>[] {
+  const list = Array.isArray(book.entries) ? book.entries : Object.values(book.entries ?? {})
+  return list.map((e, i) => ({ e, i }))
+    .sort((a, b) => (a.e.insertion_order ?? 100) - (b.e.insertion_order ?? 100) || a.i - b.i)
+    .map(({ e }) => {
+      const x = e.extensions ?? {}
+      const keys = (Array.isArray(e.keys) ? e.keys : []).map((k) => String(k).trim()).filter(Boolean)
+      const settings: EntrySettings = entrySettings({
+        position: positionOf(e), role: ROLES[x.role ?? 0], depth: x.depth, scanDepth: x.scan_depth ?? book.scan_depth,
+        probability: x.useProbability === false ? 100 : x.probability, recursive: !!book.recursive_scanning && !x.exclude_recursion,
+        duration: x.sticky ?? 0, cooldown: x.cooldown ?? 0,
+      })
+      return { title: String(e.comment || e.name || keys[0] || ''), keys, content: String(e.content ?? ''), on: e.enabled !== false, always: !!e.constant, ...settings }
+    })
+}
+
+const POSITIONS: Record<Position, number> = { beforeCard: 0, afterCard: 1, prompt: 0, beforeChat: 2, depth: 4 }
+
+function toEntry(entry: WorldEntry, i: number): StEntry & { id: number } {
+  const s = entrySettings(entry)
+  return {
+    id: i, keys: [...entry.keys], content: entry.content, comment: entry.title, name: entry.title, enabled: entry.on, constant: entry.always,
+    insertion_order: (i + 1) * 10, position: s.position === 'afterCard' ? 'after_char' : 'before_char',
+    extensions: {
+      position: POSITIONS[s.position], depth: s.depth, role: ROLES.indexOf(s.role), probability: s.probability, useProbability: true,
+      scan_depth: s.scanDepth, exclude_recursion: !s.recursive, sticky: s.duration, cooldown: s.cooldown,
+    },
+  }
+}
+
+/** 好幾本合成一本。關掉的書也帶上，但裡面的條目標成停用。 */
+export function toCardBook(books: WorldBook[]): StBook | undefined {
+  const entries = books.flatMap((b) => b.entries.map((e) => ({ ...e, on: e.on && b.on })))
+  if (!entries.length) return
+  const sorted = entries.map((e, i) => ({ e, i })).sort((a, b) => entrySettings(b.e).priority - entrySettings(a.e).priority || a.i - b.i)
+  return { name: books.map((b) => b.name).join('、'), description: books[0].note, recursive_scanning: entries.some((e) => e.recursive), entries: sorted.map(({ e }, i) => toEntry(e, i)) }
+}

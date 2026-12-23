@@ -1,34 +1,54 @@
 <script setup lang="ts">
 // 對話列表：置頂的他、其他聊天，未讀數字。
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
+import { on } from '@/core/events'
 import { useI18n } from '@/core/i18n'
-import { featureRoute, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock, AvatarBlob, CountBadge, GlassButton, Icon, ListRow, showToast } from '@/ui'
+import { featureRoute, loadRepo, useRepoQuery } from '@/core/feature'
+import { AppScreen, AsyncBlock, AvatarBlob, CountBadge, GlassButton, EmptyState, Icon, ListRow } from '@/ui'
+import NewChatSheet from '../components/NewChatSheet.vue'
 import type { ChatRepo } from '../data/repo'
+import { listTime } from '../logic/bubbles'
+import { live } from '../logic/engine'
+import type { ChatThread } from '../types'
 
 const { t } = useI18n()
 const { data, loading, error, reload } = useRepoQuery('chat', (r: ChatRepo) => r.listThreads())
 const q = ref('')
-const list = computed(() => (data.value ?? []).filter((x) => !q.value.trim() || x.contact.name.includes(q.value.trim()) || x.last.includes(q.value.trim())))
+const creating = ref(false)
+const words = computed(() => ({ today: t('chat.today'), yesterday: t('chat.yesterday') }))
+const list = computed(() => {
+  const word = q.value.trim().toLowerCase()
+  return (data.value ?? []).filter((x) => !word || `${x.contact.name}\n${x.last?.text ?? ''}`.toLowerCase().includes(word))
+})
+function preview({ contact, last }: ChatThread): string {
+  if (live[contact.id]) return t('chat.typingNow')
+  return [last?.image ? t('chat.image') : '', last?.text].filter(Boolean).join(' ') || t('chat.noMessages')
+}
+const when = ({ last }: ChatThread): string => (last ? listTime(last.at, words.value) : '')
+// 他在別的畫面回覆時，列表也跟著更新。
+onUnmounted(on('chat:changed', async () => {
+  try { data.value = await (await loadRepo<ChatRepo>('chat')).listThreads() } catch { /* 下次打開會再讀 */ }
+}))
 </script>
 
 <template>
   <AppScreen screen="chat-list" feature="chat" :title="t('chat.title')" back-to="/">
     <template #end>
-      <GlassButton variant="round" :aria-label="t('chat.new')" @click="showToast(t('chat.soon'))"><Icon name="plus" /></GlassButton>
+      <GlassButton variant="round" :aria-label="t('chat.new')" @click="creating = true"><Icon name="plus" /></GlassButton>
     </template>
     <label class="search">
       <Icon name="search" :size="18" />
       <input v-model="q" type="search" :placeholder="t('chat.search')" :aria-label="t('chat.search')">
     </label>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
+      <EmptyState v-if="!list.length" :text="q ? undefined : t('chat.none')" />
       <div class="list">
         <RouterLink v-for="th in list" :key="th.contact.id" :to="featureRoute('chat', 'room', { id: th.contact.id })" class="link">
-          <ListRow :title="th.contact.name" :subtitle="th.last" :state="th.unread ? 'highlight' : 'normal'">
+          <ListRow :title="th.contact.name" :subtitle="preview(th)" :state="th.unread ? 'highlight' : 'normal'">
             <template #lead><AvatarBlob :seed="th.contact.seed" :asset-id="th.contact.avatarId" :size="48" /></template>
             <template #trail>
               <span class="trail">
-                <span class="time">{{ th.time }}</span>
+                <span class="time">{{ when(th) }}</span>
                 <span class="tags">
                   <Icon v-if="th.contact.pinned" name="star" :size="12" class="pin" />
                   <CountBadge :count="th.unread" :label="t('chat.unread', { n: th.unread })" />
@@ -39,6 +59,7 @@ const list = computed(() => (data.value ?? []).filter((x) => !q.value.trim() || 
         </RouterLink>
       </div>
     </AsyncBlock>
+    <NewChatSheet v-model:open="creating" />
   </AppScreen>
 </template>
 

@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { chat } from './chat'
 
 export default defineFeature({
   id: 'chat',
@@ -8,12 +9,14 @@ export default defineFeature({
     'zh-CN': () => import('./locales/zh-CN.json'),
     'zh-TW': () => import('./locales/zh-TW.json'),
   },
-  screens: { home: () => import('./screens/ListScreen.vue'), room: () => import('./screens/RoomScreen.vue') },
+  screens: { home: () => import('./screens/ListScreen.vue'), room: () => import('./screens/RoomScreen.vue'), settings: () => import('./screens/SettingsScreen.vue') },
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
   tables: [
     { name: 'chat_threads', version: 1, backup: 'small', sync: true },
     { name: 'chat_messages', version: 1, backup: 'stream', sync: true },
   ],
+  chat,
+  emits: ['chat:changed', 'chat:reply-finished'],
   ai: { slots: ['chat-reply', 'chat-summary'] },
 })

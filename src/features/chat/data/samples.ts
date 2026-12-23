@@ -1,0 +1,39 @@
+// 範例對話，讓第一次打開時有東西看。綁定角色卡用 characterId 明確指定，不靠名字猜；讀書會是群組，不綁。
+import type { ChatContact, ChatMessage } from '../types'
+
+export const CONTACTS: ChatContact[] = [
+  { id: 'him', name: '他', seed: 1, status: '在线', pinned: true, characterId: 'c1' },
+  { id: 'lin', name: '小林', seed: 3, status: '2 小时前在线', characterId: 'c2' },
+  { id: 'club', name: '读书会', seed: 2, status: '5 位成员' },
+  { id: 'cat', name: '暹罗', seed: 4, status: '昨天在线', characterId: 'c3' },
+]
+
+/** 最後一則是 21:43，還沒到這個時間就整批往前移一天，才不會出現未來的訊息。 */
+function clock(now = new Date()) {
+  const late = now.getHours() * 60 + now.getMinutes() >= 21 * 60 + 43
+  return (daysAgo: number, time: string): number => {
+    const [h, min] = time.split(':').map(Number)
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo - (late ? 0 : 1), h, min).getTime()
+  }
+}
+const at = clock()
+const m = (id: string, from: 'me' | 'them', text: string, daysAgo: number, time: string): ChatMessage =>
+  ({ id, from, text, at: at(daysAgo, time), ...(from === 'me' ? { state: 'read' as const } : {}) })
+
+export const LOGS: Record<string, ChatMessage[]> = {
+  him: [
+    m('h1', 'them', '今天下雨了，记得带伞。', 1, '08:12'),
+    m('h2', 'me', '带了！你送的那把蓝色的。', 1, '08:20'),
+    m('h3', 'them', '到家了吗？记得吃饭。', 0, '21:40'),
+    m('h4', 'me', '到啦，刚吃完面', 0, '21:42'),
+    m('h5', 'them', '那就好。今晚要不要一起听歌？', 0, '21:43'),
+  ],
+  lin: [m('l1', 'them', '周末的剧本我写好了，传给你看', 0, '20:15')],
+  club: [m('c1', 'them', '明晚八点线上见', 0, '18:02')],
+  cat: [m('k1', 'them', '喵。', 1, '23:10')],
+}
+export const UNREAD: Record<string, number> = { him: 1, lin: 1, club: 3, cat: 0 }
+
+/** 還沒設定 API 時的示範回覆。 */
+const REPLIES = ['嗯嗯，我在听。', '好呀，那我们一起。', '你今天辛苦了。', '哈哈，你真可爱。', '等我一下，马上回来。', '想你了。']
+export const sampleReply = (n: number): string => REPLIES[n % REPLIES.length]

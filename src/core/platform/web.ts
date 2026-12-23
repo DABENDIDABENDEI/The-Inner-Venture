@@ -19,5 +19,13 @@ export function createWebPlatform(): Platform {
       if (!navigator.storage?.persist) return false
       return navigator.storage.persist()
     },
+    saveFile(name, blob) {
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = name
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    },
   }
 }

@@ -42,11 +42,28 @@ export interface LinkDef {
   defaultOn: boolean
 }
 
+/** 哪一段對話要資料。群聊或沒綁角色卡的對話沒有 characterId。 */
+export interface ChatLinkContext { chatId: string; characterId?: string; charName: string }
+
+/** 分享到聊天的一張小卡。title／note 給人看，text 給 AI 看。 */
+export interface ShareCard {
+  title: string
+  note?: string
+  /** 封面漸層編號或圖片網址 */
+  seed?: number
+  src?: string
+  text: string
+  link?: { feature: string; screen?: string; query?: Record<string, string> }
+}
+
+/** 功能和聊天的關聯。每一項都可以在聊天設定裡，按對話各自開關。label／guide 是語言檔 key。 */
 export interface ChatExtension {
-  plusMenu?: { id: string; label: string; screen: string }[]
-  cards?: { type: string; component: LazyComponent }[]
-  promptFragments?: { section: string; build: (ctx: unknown) => string | Promise<string> }[]
-  replyTags?: { tag: string; parse: (raw: string) => unknown; hideFromChat?: boolean; hideFromVoice?: boolean }[]
+  /** 他會知道的事：組提示詞時放進「近況」。回傳空字串就不放。 */
+  knows?: { id: string; label: string; defaultOn: boolean; build: (ctx: ChatLinkContext) => Promise<string> }[]
+  /** 「＋」裡可以挑來分享的東西。 */
+  shares?: { id: string; label: string; icon: string; list: (ctx: ChatLinkContext) => Promise<ShareCard[]> }[]
+  /** 他能做的事：他在回覆裡寫 <tag>內容</tag>，就會執行並從氣泡裡拿掉。 */
+  actions?: { tag: string; label: string; guide: string; defaultOn: boolean; run: (text: string, ctx: ChatLinkContext) => Promise<void> }[]
 }
 
 export interface FeatureManifest {

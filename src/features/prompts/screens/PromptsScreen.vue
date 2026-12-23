@@ -1,50 +1,43 @@
 <script setup lang="ts">
-// 提示詞：上面選預設組，下面是這一組的區塊（排順序、開關、點開編輯），最下面看組好的樣子和大概多長。
-import { computed, reactive, ref } from 'vue'
+// 提示詞：上面選預設組，下面是這一組的區塊（排順序、開關、點開編輯、新增），最下面看組好的樣子和大概多長。
+import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { featureRoute, isUsable, loadRepo, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock, BottomSheet, GlassButton, GlassCard, SegmentTabs, TextField, showToast, useDraft } from '@/ui'
+import { featureRoute, isUsable } from '@/core/feature'
+import { AppScreen, AsyncBlock, GlassButton, GlassCard, Icon, ModalDialog, SegmentTabs, TextField } from '@/ui'
 import BlockRow from '../components/BlockRow.vue'
-import type { PromptsRepo } from '../data/repo'
-import type { PromptBlock, PromptPreset } from '../types'
+import BlockSheet from '../components/BlockSheet.vue'
+import { useBlockForm, usePresets } from '../composables/usePresets'
 import { assemble, estimateTokens, move } from '../logic/blocks'
 
 const { t } = useI18n()
-const { data, loading, error, reload } = useRepoQuery('prompts', (r: PromptsRepo) => r.list())
-const repo = (): Promise<PromptsRepo> => loadRepo<PromptsRepo>('prompts')
-const active = computed({
-  get: () => data.value?.activeId ?? '',
-  set: async (id: string) => { await (await repo()).setActive(id); await reload() },
-})
-const preset = computed(() => data.value?.presets.find((p) => p.id === active.value))
+const { data, loading, error, reload, preset, active, update, savePreset, copy, remove } = usePresets()
+const { editing, form, dirty, open, save: saveBlock, remove: removeBlock } = useBlockForm(() => preset.value?.blocks ?? [], update)
 const tabs = computed(() => (data.value?.presets ?? []).map((p) => ({ id: p.id, label: p.name })))
 const preview = computed(() => assemble(preset.value?.blocks ?? []))
-const editing = ref(false)
-const form = reactive<PromptBlock>({ id: '', title: '', role: 'system', text: '', on: true })
-const { dirty, mark } = useDraft(() => form)
-
-async function update(blocks: PromptBlock[]): Promise<void> {
-  if (!preset.value) return
-  const next: PromptPreset = { ...preset.value, blocks }
-  await (await repo()).savePreset(next)
-  await reload()
+const removing = ref(false)
+const renaming = ref(false)
+const name = ref('')
+function rename(): void {
+  name.value = preset.value?.name ?? ''
+  renaming.value = true
 }
-function open(b: PromptBlock): void {
-  Object.assign(form, b)
-  mark()
-  editing.value = true
-}
-async function saveBlock(): Promise<void> {
-  await update((preset.value?.blocks ?? []).map((b) => (b.id === form.id ? { ...form } : b)))
-  editing.value = false
-  showToast(t('prompts.saved'))
+function saveName(): void {
+  if (name.value.trim()) void savePreset({ name: name.value.trim() })
 }
 </script>
 
 <template>
   <AppScreen screen="prompts" feature="prompts" :title="t('prompts.title')" back-to="/">
+    <template #end>
+      <GlassButton variant="round" :aria-label="t('prompts.newBlock')" @click="open()"><Icon name="plus" /></GlassButton>
+    </template>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <SegmentTabs v-model="active" :items="tabs" :label="t('prompts.presets')" />
+      <div class="tools">
+        <GlassButton variant="ghost" size="sm" @click="copy">{{ t('prompts.copy') }}</GlassButton>
+        <GlassButton variant="ghost" size="sm" @click="rename">{{ t('prompts.rename') }}</GlassButton>
+        <GlassButton v-if="tabs.length > 1" variant="ghost" size="sm" @click="removing = true">{{ t('prompts.removePreset') }}</GlassButton>
+      </div>
       <div v-if="preset" class="list">
         <BlockRow
           v-for="(b, i) in preset.blocks" :key="b.id" :block="b" :first="i === 0" :last="i === preset.blocks.length - 1"
@@ -58,28 +51,22 @@ async function saveBlock(): Promise<void> {
         <RouterLink v-if="isUsable('chat')" class="inspect" :to="featureRoute('prompts', 'preview')">{{ t('prompts.inspect') }}</RouterLink>
       </GlassCard>
     </AsyncBlock>
-    <BottomSheet v-model:open="editing" :title="form.title" :dirty="dirty" @save="saveBlock">
-      <div class="form">
-        <TextField v-model="form.title" :label="t('prompts.fields.title')" />
-        <TextField v-model="form.text" multiline :rows="6" :label="t('prompts.fields.text')" />
-        <p class="hint">{{ t('prompts.varsHint') }}</p>
-      </div>
-      <template #actions>
-        <GlassButton block @click="saveBlock">{{ t('common.save') }}</GlassButton>
-      </template>
-    </BottomSheet>
+    <BlockSheet v-model:open="editing" :form="form" :dirty="dirty" :is-new="!form.id" @save="saveBlock" @remove="removeBlock" />
+    <ModalDialog v-model:open="removing" :title="t('prompts.removeConfirm', { name: preset?.name })" :message="t('prompts.removeHint')" danger @confirm="remove" />
+    <ModalDialog v-model:open="renaming" :title="t('prompts.rename')" :confirm-text="t('common.save')" @confirm="saveName">
+      <TextField v-model="name" :label="t('prompts.fields.title')" />
+    </ModalDialog>
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .list { margin-top: 14px; display: flex; flex-direction: column; gap: var(--space-3); }
   .pv { margin: 16px 0 24px; }
   .inspect { display: inline-flex; align-items: center; min-height: 42px; margin-top: 12px; padding: 0 18px; border-radius: var(--radius-pill); background: var(--pill-bg); color: var(--pill-text); font-size: 14px; text-shadow: none; text-decoration: none; }
   .inspect:hover { outline: 2px solid currentColor; }
   .pv-head { display: flex; justify-content: space-between; font-size: 11.5px; letter-spacing: 1px; opacity: 0.8; margin-bottom: 8px; }
   pre { margin: 0; max-height: 180px; overflow: auto; white-space: pre-wrap; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; line-height: 1.6; opacity: 0.85; }
-  .form { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
-  .hint { font-size: 11px; line-height: 1.6; opacity: 0.7; }
 }
 </style>

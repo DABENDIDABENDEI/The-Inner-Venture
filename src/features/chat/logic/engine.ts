@@ -1,0 +1,107 @@
+// 他的回覆。放在畫面外面，所以離開聊天室也會繼續寫完；沒在看時加未讀並提醒。
+import { reactive, ref } from 'vue'
+import { AiError, aiReady } from '@/core/ai'
+import { emit } from '@/core/events'
+import { loadRepo } from '@/core/feature'
+import { knownTags, parseReply, runActions } from '@/core/links'
+import { askReply, contextFor, type PromptContext } from '@/core/prompt'
+import { newId } from '@/core/storage'
+import { showToast } from '@/ui'
+import type { ChatRepo, ThreadDetail } from '../data/repo'
+import { sampleReply } from '../data/samples'
+import type { NewMessage } from '../types'
+import { lastTurn, splitBubbles } from './bubbles'
+
+export type Failure = AiError['kind']
+export interface Live { bubbles: string[]; replacing: string[] }
+interface Job { abort: AbortController; raw: string; keep: boolean }
+
+/** 正在回覆的對話，和目前寫到哪裡。 */
+export const live = reactive<Record<string, Live>>({})
+export const failures = reactive<Record<string, Failure>>({})
+/** 現在開著的聊天室。 */
+export const viewing = ref('')
+const jobs = new Map<string, Job>()
+const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
+
+function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms)
+    signal.addEventListener('abort', () => { clearTimeout(timer); reject(new Error('aborted')) })
+  })
+}
+
+async function ask(thread: ThreadDetail, ctx: PromptContext, job: Job, onText: (raw: string) => void): Promise<string> {
+  const { signal } = job.abort
+  if (aiReady.value) return askReply(ctx, { signal, onText })
+  await wait(1200, signal)
+  return sampleReply(thread.messages.length)
+}
+
+/** 存成氣泡，執行他順手做的事。 */
+async function finish({ contact }: ThreadDetail, charName: string, raw: string, replacing: string[]): Promise<void> {
+  const { text, found } = parseReply(raw, knownTags())
+  const did = await runActions(found, { chatId: contact.id, characterId: contact.characterId, charName }, contact.links)
+  const turn = newId()
+  const bubbles: NewMessage[] = splitBubbles(text, [charName, contact.name]).map((line) => ({ from: 'them', text: line, turn }))
+  if (did.length && !bubbles.length) bubbles.push({ from: 'them', text: '', turn })
+  if (!bubbles.length) throw new AiError('empty')
+  if (did.length) bubbles.at(-1)!.did = did
+  const away = viewing.value !== contact.id
+  const saved = await (await repo()).add(contact.id, bubbles, { replace: replacing, unread: away ? bubbles.length : 0 })
+  emit('chat:reply-finished', { chatId: contact.id, messageId: saved.at(-1)!.id })
+  if (away) showToast(`${contact.name}：${bubbles[0].text || did[0]}`)
+}
+
+/** 讓他回覆。again：重新生成上一次的回覆，成功後才換掉舊的。 */
+export async function reply(chatId: string, again = false): Promise<void> {
+  cancel(chatId)
+  const job: Job = { abort: new AbortController(), raw: '', keep: false }
+  jobs.set(chatId, job)
+  delete failures[chatId]
+  live[chatId] = { bubbles: [], replacing: [] }
+  const current = (): boolean => jobs.get(chatId) === job
+  try {
+    const thread = await (await repo()).getThread(chatId)
+    if (!thread || !current()) return
+    const replacing = again ? lastTurn(thread.messages).map((m) => m.id) : []
+    live[chatId].replacing = replacing
+    thread.messages = thread.messages.filter((m) => !replacing.includes(m.id))
+    const ctx = await contextFor(thread)
+    const { char } = ctx.variables
+    const raw = await ask(thread, ctx, job, (full) => {
+      job.raw = full
+      if (current()) live[chatId].bubbles = splitBubbles(parseReply(full, knownTags()).text, [char, thread.contact.name])
+    }).catch((err) => {
+      // 按了停止：已經寫出來的留著。
+      if (job.keep && current() && live[chatId].bubbles.length) return job.raw
+      throw err
+    })
+    if (current()) await finish(thread, char, raw, replacing)
+  } catch (err) {
+    if (!current() || job.abort.signal.aborted) return
+    console.warn('[chat] reply failed', err)
+    failures[chatId] = err instanceof AiError ? err.kind : 'http'
+  } finally {
+    if (current()) {
+      jobs.delete(chatId)
+      delete live[chatId]
+    }
+  }
+}
+
+/** 丟掉寫到一半的回覆（例如你又傳了新的一句，要連新的一起看）。 */
+export function cancel(chatId: string): void {
+  const job = jobs.get(chatId)
+  jobs.delete(chatId)
+  delete live[chatId]
+  job?.abort.abort()
+}
+
+/** 停在這裡：已經寫出來的留著。 */
+export function stop(chatId: string): void {
+  const job = jobs.get(chatId)
+  if (!job) return
+  job.keep = true
+  job.abort.abort()
+}

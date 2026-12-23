@@ -13,6 +13,12 @@ watch(activeId, (v) => writeSetting('api.active', v))
 /** 目前用的配置；沒選過或選的被刪了就用第一組。 */
 export const activeProfile = computed<ApiProfile | undefined>(() => profiles.find((p) => p.id === activeId.value) ?? profiles[0])
 
+/** 可以真的送出：有端點和模型；自訂端點（例如自己架的）可以沒有密鑰。 */
+export const aiReady = computed<boolean>(() => {
+  const p = activeProfile.value
+  return !!p && !!p.endpoint.trim() && !!p.model.trim() && (!!p.apiKey.trim() || p.provider === 'custom')
+})
+
 const newId = (): string => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 export function getProfile(id: string): ApiProfile | undefined {

@@ -1,3 +1,33 @@
-export interface ChatContact { id: string; name: string; seed: number; status: string; pinned?: boolean; characterId?: string; avatarId?: string }
-export interface ChatThread { contact: ChatContact; last: string; time: string; unread: number }
-export interface ChatMessage { id: string; from: 'me' | 'them'; text: string; time: string; day: string; state?: 'sending' | 'sent' | 'read' | 'error' }
+import type { ShareCard } from '@/core/feature'
+import type { LinkChoices } from '@/core/links'
+
+/** 一段對話。角色的名字、頭像、人設都不存在這裡，讀出時照 characterId 的角色卡換上。 */
+export interface ChatContact {
+  id: string; name: string; seed: number; status: string; avatarId?: string
+  /** 綁定的角色卡。群聊沒有。 */
+  characterId?: string
+  /** 你給他的備註名，只影響顯示。 */
+  nickname?: string
+  /** 這段對話用哪個身分、哪組提示詞；沒選就跟著目前使用中的。 */
+  personaId?: string
+  presetId?: string
+  /** 他記得的事。 */
+  memory?: string
+  /** 和其他 App 的關聯開關，沒記的照功能預設。 */
+  links?: LinkChoices
+  pinned?: boolean
+}
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'nickname' | 'personaId' | 'presetId' | 'memory' | 'links' | 'pinned'>>
+export interface ChatLast { text: string; at: number; image?: boolean }
+export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
+export interface ChatMessage {
+  id: string; from: 'me' | 'them'; text: string; at: number
+  state?: 'sent' | 'read'
+  /** 同一次回覆拆成的幾個氣泡共用一個。重新生成時整批換掉。 */
+  turn?: string
+  imageId?: string
+  share?: ShareCard
+  /** 他在這次回覆順手做的事（發了動態、寫了備忘錄……）。 */
+  did?: string[]
+}
+export type NewMessage = Omit<ChatMessage, 'id' | 'at'>

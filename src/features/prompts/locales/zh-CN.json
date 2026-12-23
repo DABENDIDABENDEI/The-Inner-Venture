@@ -5,7 +5,11 @@
   "up": "把「{name}」往上移",
   "down": "把「{name}」往下移",
   "blockOn": "使用「{name}」",
-  "roles": { "system": "系统", "user": "用户", "assistant": "回复" },
+  "roles": {
+    "system": "系统",
+    "user": "用户",
+    "assistant": "回复"
+  },
   "preview": "预设内容",
   "inspect": "组装预览",
   "inspectTitle": "提示词组装预览",
@@ -34,10 +38,38 @@
   },
   "tokens": "约 {n} tokens",
   "saved": "已保存",
-  "varsHint": "可以用 {'{{'}char{'}}'}、{'{{'}user{'}}'}、{'{{'}worldbook{'}}'} 这些变量，聊天时会换成真的内容。",
-  "fields": { "title": "名称", "text": "内容" },
+  "varsHint": "点下面的变量放进内容，聊天时会换成真的资料。没写到的资料会自动补在聊天记录前面；写了但把那段关掉，就不会送出。",
+  "fields": {
+    "title": "名称",
+    "text": "内容",
+    "role": "以谁的身份"
+  },
   "help": {
     "intro": "调整他说话的方式（进阶）。",
-    "tips": "一组提示词由好几段组成，可以开关、排顺序\n点组装预览，选择对话，查看实际顺序和世界书的触发原因\n不懂的话不用改，用默认就好"
+    "tips": "选好的那组会用在所有对话，也可以在聊天设置里单独指定\n一组由好几段组成，可以新增、开关、排顺序\n放在「聊天记录」后面的段落，他会更在意\n点组装预览，看实际送出的顺序和世界书的触发原因\n不懂的话不用改，用默认就好"
+  },
+  "newBlock": "新的一段",
+  "removeBlock": "删除这段",
+  "copy": "另存一组",
+  "copyName": "{name} 副本",
+  "rename": "改名",
+  "removePreset": "删除这组",
+  "removeConfirm": "删除「{name}」这组提示词？",
+  "removeHint": "用到它的对话会改用目前选中的那一组。",
+  "auto": "自动补上「{name}」",
+  "vars": {
+    "char": "他的名字",
+    "user": "你的称呼",
+    "char_card": "角色卡",
+    "worldbook": "世界书",
+    "persona": "关于你",
+    "history": "聊天记录",
+    "card_system": "卡片的系统提示",
+    "examples": "对话示例",
+    "memory": "他记得的事",
+    "life": "你的近况",
+    "time": "现在时间",
+    "abilities": "他能做的事",
+    "card_final": "卡片的最后指示"
   }
 }

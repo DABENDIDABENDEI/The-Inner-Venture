@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest'
+import { fromCardBook, toCardBook } from '../logic/cardBook'
+import type { WorldBook } from '../types'
+
+describe('角色卡內嵌的世界書', () => {
+  it('照順序數字排，位置和數值換成這裡的', () => {
+    const out = fromCardBook({ scan_depth: 5, entries: [
+      { keys: ['b'], content: '2', insertion_order: 20, extensions: { position: 4, depth: 3, role: 1, probability: 50 } },
+      { keys: [' a ', ''], content: '1', comment: '标题', insertion_order: 10, position: 'after_char', constant: true, enabled: false },
+    ] })
+    expect(out.map((e) => e.content)).toEqual(['1', '2'])
+    expect(out[0]).toMatchObject({ title: '标题', keys: ['a'], on: false, always: true, position: 'afterCard', scanDepth: 5 })
+    expect(out[1]).toMatchObject({ title: 'b', position: 'depth', depth: 3, role: 'user', probability: 50 })
+  })
+  it('entries 是物件時也能讀', () => {
+    expect(fromCardBook({ entries: { 0: { keys: ['x'], content: 'y' } } })).toHaveLength(1)
+  })
+  it('匯出再匯入，條目不變；沒有條目就不附', () => {
+    const entries = fromCardBook({ entries: [{ keys: ['a'], content: 'c', comment: 't', extensions: { position: 4, depth: 2, role: 2, sticky: 3, cooldown: 1 } }] })
+    const book = { id: 'b', name: 'n', note: '', on: true, design: 'rain', binding: { kind: 'global' }, cover: { kind: 'auto' }, entries: entries.map((e) => ({ ...e, id: 'x' })) } as WorldBook
+    expect(fromCardBook(toCardBook([book])!)).toEqual(entries)
+    expect(toCardBook([{ ...book, entries: [] }])).toBeUndefined()
+  })
+})

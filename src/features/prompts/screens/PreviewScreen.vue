@@ -10,16 +10,18 @@ import type { PromptsRepo } from '../data/repo'
 import PromptReport from '../components/PromptReport.vue'
 
 const { t } = useI18n()
-const bookId = String(useRoute().query.book ?? '')
-const back = bookId ? '/app/worldbook/book?id=' + encodeURIComponent(bookId) : '/app/prompts/home'
-const { data, loading, error, reload } = useRepoQuery('prompts', async (r: PromptsRepo) => {
-  const [{ activeId, presets }, chats] = await Promise.all([r.list(), listChats()])
-  const preset = presets.find((p) => p.id === activeId)
-  if (!preset) throw new Error('Missing preset')
-  return { chats, preset, target: await previewTarget(bookId, chats) }
+const { query } = useRoute()
+const bookId = String(query.book ?? '')
+// 從聊天設定過來時先選好那段對話，返回也回到那裡。
+const chatId = String(query.chat ?? '')
+const back = bookId ? '/app/worldbook/book?id=' + encodeURIComponent(bookId)
+  : chatId ? '/app/chat/settings?id=' + encodeURIComponent(chatId) : '/app/prompts/home'
+const { data, loading, error, reload } = useRepoQuery('prompts', async (_: PromptsRepo) => {
+  const chats = await listChats()
+  return { chats, target: await previewTarget(bookId, chats) }
 })
 const selected = ref('')
-const chat = computed(() => selected.value || data.value?.target?.chatId || data.value?.chats[0]?.id)
+const chat = computed(() => selected.value || data.value?.chats.find((c) => c.id === chatId)?.id || data.value?.target?.chatId || data.value?.chats[0]?.id)
 const context = shallowRef<PromptContext>()
 const problem = shallowRef<unknown>()
 const draft = ref('')
@@ -32,7 +34,7 @@ watch([chat, data, retry], async ([id, source], _, cleanup) => {
   let current = true
   cleanup(() => { current = false })
   try {
-    const result = await loadPromptContext(id, source.preset.blocks)
+    const result = await loadPromptContext(id)
     if (current) context.value = result
   } catch (err) { if (current) problem.value = err }
 })
@@ -45,7 +47,7 @@ watch([chat, data, retry], async ([id, source], _, cleanup) => {
         <GlassCard class="controls" radius="card" pad="20px var(--card-inset)">
           <div class="heading">
             <h2>{{ t('prompts.conversation') }}</h2>
-            <span>{{ t('prompts.presets') }} · {{ data.preset.name }}</span>
+            <span v-if="context?.preset">{{ t('prompts.presets') }} · {{ context.preset }}</span>
           </div>
           <div class="choices" role="group" :aria-label="t('prompts.conversation')">
             <button v-for="c in data.chats" :key="c.id" :aria-pressed="chat === c.id" type="button" @click="selected = c.id">{{ c.name }}</button>

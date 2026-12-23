@@ -25,3 +25,17 @@ export interface ApiProfile {
 export const DEFAULT_PARAMS: GenParams = {
   temperature: 1, useTemperature: true, maxTokens: 2048, contextLength: 32768, topP: 1, useTopP: false, stream: true,
 }
+
+export interface AiMessage {
+  role: 'system' | 'user' | 'assistant'
+  content: string
+  /** 附圖（data:image/…;base64,…）。 */
+  images?: string[]
+}
+
+export class AiError extends Error {
+  constructor(public kind: 'network' | 'auth' | 'rate' | 'http' | 'refusal' | 'length' | 'empty', public detail = '', public status?: number) {
+    super(`${kind}${status ? ` ${status}` : ''}${detail ? `: ${detail}` : ''}`)
+    this.name = 'AiError'
+  }
+}

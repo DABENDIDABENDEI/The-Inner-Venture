@@ -1,6 +1,7 @@
 // 匯出：把設定存成一個檔案下載。匯入：讀檔、檢查、等使用者確認後整份換掉並重新載入。
 import { ref, shallowRef } from 'vue'
 import { useI18n } from '@/core/i18n'
+import { platform } from '@/core/platform'
 import { allSettings, readSetting, replaceAllSettings, writeSetting } from '@/core/storage'
 import { showToast } from '@/ui'
 import { BackupError, backupFileName, buildBackup, parseBackup, restoreSettings, type BackupFile } from './backupFile'
@@ -13,12 +14,7 @@ export function useBackup() {
 
   function exportFile(secrets: boolean): void {
     const file = buildBackup(allSettings(), secrets)
-    const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = backupFileName()
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    platform.saveFile(backupFileName(), new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }))
     lastBackup.value = file.createdAt
     writeSetting('backup.last', file.createdAt)
     showToast(t('shell.backup.exported'))
