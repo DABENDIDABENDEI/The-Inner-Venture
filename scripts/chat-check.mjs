@@ -1,36 +1,10 @@
 // 聊天、角色卡、提示詞的整條路：用假的 API（攔截請求）看送出的內容和畫面，不會連到真的服務。
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
+import { openWithFakeApi } from './fake-api.mjs'
 
-const { chromium } = createRequire(import.meta.url)('playwright')
-const base = process.argv[2] ?? 'http://localhost:5173/'
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
-const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
-page.setDefaultTimeout(8000)
-const errors = []
-page.on('pageerror', (e) => errors.push(e.message))
-await page.addInitScript(() => {
-  localStorage.setItem('baby:lock.enabled', 'false')
-  localStorage.setItem('baby:locale', '"zh-CN"')
-})
-const sent = []
-let answer = { status: 200, text: '' }
-await page.route('https://fake.test/**', async (route) => {
-  sent.push(route.request().postDataJSON())
-  const { status, text } = answer
-  if (status !== 200) return route.fulfill({ status, body: '{"error":{"message":"no"}}' })
-  const parts = text.match(/[\s\S]{1,6}/g) ?? []
-  const body = [...parts.map((content) => ({ choices: [{ delta: { content } }] })), { choices: [{ delta: {}, finish_reason: 'stop' }] }]
-    .map((d) => `data: ${JSON.stringify(d)}\n\n`).join('') + 'data: [DONE]\n\n'
-  return route.fulfill({ status, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body })
-})
-const find = (s) => page.locator(s)
-const go = async (path) => { await page.goto(`${base}#/app/${path}`); await page.waitForTimeout(150) }
+const { page, sent, answer, find, go, say, systemOf, until, setApi, runSteps } = await openWithFakeApi(process.argv[2] ?? 'http://localhost:5173/')
 const bubbles = () => find('.log [data-part=bubble]').allInnerTexts()
-const say = async (text) => { await find('form textarea').fill(text); await find('form [type=submit]').click() }
-const systemOf = (body) => body.messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n')
-const until = (text) => find('.log').getByText(text, { exact: true }).first().waitFor()
 
 async function withoutApi() {
   await go('chat/room?id=lin')
@@ -40,13 +14,6 @@ async function withoutApi() {
   await find('.typing').waitFor()
   await find('.typing').waitFor({ state: 'detached' })
   assert.equal(await find('.log [data-message]').count(), 3)
-}
-async function setApi() {
-  await page.evaluate(() => {
-    const params = { temperature: 1, useTemperature: true, maxTokens: 500, contextLength: 32768, topP: 1, useTopP: false, stream: true }
-    localStorage.setItem('baby:api.profiles', JSON.stringify([{ id: 'p', name: 'fake', provider: 'custom', endpoint: 'https://fake.test/v1', apiKey: 'x', model: 'fake-1', params }]))
-  })
-  await page.reload()
 }
 async function reply() {
   await go('chat/room?id=him')
@@ -73,7 +40,7 @@ async function redo() {
   answer.status = 401
   await say('在吗')
   await until('API 密钥不对，或没有权限。')
-  answer = { status: 200, text: '在。' }
+  Object.assign(answer, { status: 200, text: '在。' })
   await find('.notice button').click()
   await until('在。')
 }
@@ -183,10 +150,10 @@ async function links() {
   await until('嗯。')
   assert.doesNotMatch(systemOf(sent.at(-1)), /<post>/)
   await go('space/home')
-  await page.getByRole('tab', { name: '他们的动态' }).click()
+  await page.getByRole('tab', { name: '他们' }).click()
   await find('[data-author=him]').filter({ hasText: '水面很亮' }).filter({ hasText: '暹罗' }).waitFor()
   assert.equal(await page.getByText('偷偷发').count(), 0)
-  await find('[data-author=him] a[aria-label="留言"]').first().click()
+  await find('[data-author=him] .acts a').first().click()
   answer.text = '因为你也在听。'
   await say('怎么突然发动态')
   await find('.comments').getByText('因为你也在听。').waitFor()
@@ -265,7 +232,7 @@ async function space() {
   await find('.as', { hasText: '画画的我' }).waitFor()
   assert.equal(await page.getByRole('textbox', { name: '发动态' }).inputValue(), '写到一半')
   await find('.chip[aria-pressed=true]').first().waitFor()
-  for (const chip of await find('.chip[aria-pressed=true]').all()) await chip.click()
+  while (await find('.chip[aria-pressed=true]').count()) await find('.chip[aria-pressed=true]').first().click()
   await find('.chip[data-person=c3]').click()
   await find('.chip[data-person=c2]').click()
   await page.getByRole('textbox', { name: '发动态' }).fill('今天画了一片海')
@@ -273,8 +240,9 @@ async function space() {
   const asked = sent.length
   await page.getByRole('button', { name: '发布' }).click()
   const post = find('[data-author=me]').filter({ hasText: '今天画了一片海' })
-  await post.getByText('暹罗').waitFor()
-  await post.getByText('小林').waitFor()
+  await post.locator('b', { hasText: '暹罗' }).waitFor()
+  await post.locator('b', { hasText: '小林' }).waitFor()
+  // 沒叫路人，就只問叫來的兩位。
   assert.equal(sent.length - asked, 2)
   assert.equal(await page.getByText('失眠第三天').count(), 0)
   const asks = sent.slice(asked).map((r) => r.messages.at(-1).content)
@@ -312,10 +280,4 @@ async function kept() {
   await find('.panel').getByText('专心。').waitFor()
 }
 const steps = [withoutApi, setApi, reply, redo, away, settings, cards, draft, prompts, links, switching, space, kept]
-try {
-  for (const step of steps) {
-    try { await step() } catch (err) { await page.screenshot({ path: process.env.SHOT ?? 'chat-check-failed.png' }); console.error(`failed at ${step.name}`); throw err }
-  }
-  assert.deepEqual(errors, [])
-  console.log('Chat, retry, regenerate, background reply, memory, card files, drafts, presets, app links and switching passed')
-} finally { await browser.close() }
+await runSteps(steps, 'Chat, retry, regenerate, background reply, memory, card files, drafts, presets, app links and switching passed')

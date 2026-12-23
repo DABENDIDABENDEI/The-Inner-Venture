@@ -1,68 +1,75 @@
 <script setup lang="ts">
-// 空間：打開就是我的主頁。頂部是我的頭像和簽名，下面是發動態的入口，再下面分「我的動態」「他的動態」。
-import { computed, ref } from 'vue'
-import { setMe, type Me } from '@/core/identity'
+// 空間：我的主頁、他們的動態、路人的廣場。右上角是動靜和發動態。
+import { ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, AvatarBlob, EmptyState, GlassButton, GlassCard, Icon, IdentitySheet, SegmentTabs, showToast } from '@/ui'
-import ProfileHeader from '../components/ProfileHeader.vue'
-import PostCard from '../components/PostCard.vue'
+import { AppScreen, AsyncBlock, AvatarBlob, CountBadge, GlassButton, GlassCard, Icon, IdentitySheet, SegmentTabs } from '@/ui'
 import ComposeSheet from '../components/ComposeSheet.vue'
-import { useSpaceFeed } from '../composables/useSpace'
+import HomeCover from '../components/HomeCover.vue'
+import HomeSheet from '../components/HomeSheet.vue'
+import NewsSheet from '../components/NewsSheet.vue'
+import PeopleRow from '../components/PeopleRow.vue'
+import PostList from '../components/PostList.vue'
+import PostMenu from '../components/PostMenu.vue'
+import SquareBar from '../components/SquareBar.vue'
+import VisitorSheet from '../components/VisitorSheet.vue'
+import { useFeedPage, useNews, usePublish } from '../composables/useFeedPage'
+import { usePostActions } from '../composables/usePostActions'
 
 const { t } = useI18n()
-const { data, loading, error, reload, me, like, publish } = useSpaceFeed()
-const composing = ref(false)
+const page = useFeedPage()
+const { space, tab, tabs, mine, shown, people, coming } = page
+const { home, now, loading, error, reload } = space
+const { open: newsOpen, news, unread, fresh } = useNews(page)
+const { composing, publish, become } = usePublish(page)
+const actions = usePostActions()
 const choosing = ref(false)
-const tab = ref<'me' | 'him'>('me')
-const tabs = computed(() => [{ id: 'me', label: t('space.tabs.me') }, { id: 'him', label: t('space.tabs.him') }])
-const mine = computed(() => data.value?.posts.filter((p) => p.author === 'me' && (!p.personaId || p.personaId === me.value?.id)) ?? [])
-const shown = computed(() => (tab.value === 'me' ? mine.value : data.value?.posts.filter((p) => p.author === 'him') ?? []))
-
-async function onPublish(text: string, photos: number[], asks: string[]): Promise<void> {
-  await publish(text, photos, asks)
-  composing.value = false
-  tab.value = 'me'
-  showToast(t('space.published'))
-}
-/** 換成另一個你：主頁、之後的動態和留言都是那個你的。已經開始的聊天不受影響。 */
-async function become(next: Me): Promise<void> {
-  await setMe(next.id)
-  await reload()
-  showToast(t('space.switched', { name: next.name }))
-}
+const editing = ref(false)
+const visitors = ref(false)
 </script>
 
 <template>
   <AppScreen screen="space" feature="space" :title="t('space.title')" back-to="/">
     <template #end>
-      <GlassButton variant="round" :aria-label="t('space.compose')" @click="composing = true"><Icon name="edit" /></GlassButton>
+      <div class="actions">
+        <GlassButton variant="round" class="bell" :aria-label="unread.length ? t('space.news.unread', { n: unread.length }) : t('space.news.title')" @click="newsOpen = true"><Icon name="bell" /><CountBadge :count="unread.length" class="dot" /></GlassButton>
+        <GlassButton variant="round" :aria-label="t('space.compose')" @click="composing = true"><Icon name="edit" /></GlassButton>
+      </div>
     </template>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
-      <template v-if="data && me">
-        <ProfileHeader :profile="data.profile" :count="mine.length" @switch="choosing = true" />
-        <GlassCard as="button" radius="card" pad="8px 12px" class="compose" @click="composing = true">
-          <AvatarBlob :seed="me.seed" :size="30" shape="round" />
-          <span class="ph">{{ t('space.placeholder') }}</span>
-          <Icon name="photo" :size="18" class="ph-icon" />
-        </GlassCard>
+      <template v-if="home">
         <SegmentTabs v-model="tab" :items="tabs" :label="t('space.tabsLabel')" class="tabs" />
-        <EmptyState v-if="!shown.length" :text="t('space.empty')" />
-        <div class="feed">
-          <PostCard v-for="p in shown" :key="p.id" :post="p" preview @like="like" />
-        </div>
+        <template v-if="tab === 'me'">
+          <HomeCover :home="home" :posts="mine" :now="now" @switch="choosing = true" @edit="editing = true" @visitors="visitors = true" />
+          <GlassCard as="button" radius="card" pad="8px 12px" class="compose" @click="composing = true">
+            <AvatarBlob :seed="home.me.seed" :size="30" shape="round" />
+            <span class="ph">{{ t('space.placeholder') }}</span>
+            <Icon name="photo" :size="18" class="ph-icon" />
+          </GlassCard>
+        </template>
+        <PeopleRow v-else-if="tab === 'him'" :people="people" />
+        <SquareBar v-else :waiting="coming" />
+        <PostList :posts="shown" :space="space" :actions="actions" :empty="t(`space.empty.${tab}`)" />
       </template>
     </AsyncBlock>
-    <ComposeSheet v-model:open="composing" :me="me" @publish="onPublish" @switch="choosing = true" />
-    <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('space.switchHint')" @pick="become" />
+    <ComposeSheet v-model:open="composing" :me="home?.me" @publish="publish" @switch="choosing = true" />
+    <IdentitySheet v-model:open="choosing" :current="home?.id" :hint="t('space.switchHint')" @pick="become" />
+    <template v-if="home">
+      <HomeSheet v-model:open="editing" :home="home" />
+      <VisitorSheet v-model:open="visitors" :home="home" :now="now" />
+    </template>
+    <NewsSheet v-model:open="newsOpen" :news="news" :fresh="fresh" :now="now" />
+    <PostMenu :actions="actions" />
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
-  .tabs { margin-bottom: 10px; }
-  .compose { width: 100%; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; text-align: left; color: inherit; }
+  .actions { display: flex; gap: 8px; }
+  .bell { position: relative; }
+  .dot { position: absolute; right: -4px; top: -4px; }
+  .tabs { margin-bottom: 12px; }
+  .compose { width: 100%; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; text-align: start; color: inherit; }
   .ph { flex: 1; font-size: 13px; color: var(--text-faint); }
   .ph-icon { opacity: 0.7; }
-  .feed { display: flex; flex-direction: column; gap: 12px; }
 }
 </style>

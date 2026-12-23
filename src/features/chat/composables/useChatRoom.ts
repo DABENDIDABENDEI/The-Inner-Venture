@@ -34,10 +34,15 @@ async function openWith(characterId: string): Promise<string> {
   return found?.contact.id ?? r.create({ characterId, greeting: (await greetingsOf(characterId))[0] })
 }
 
+/** ?ask=1：從別的功能帶東西過來，一進來就請他回。 */
 function useRoomId(): () => Promise<string> {
   const { query } = useRoute()
   const router = useRouter()
   return async () => {
+    if (query.id && query.ask) {
+      await router.replace(featureRoute('chat', 'room', { id: String(query.id) }))
+      void reply(String(query.id))
+    }
     if (query.id || !query.with) return String(query.id ?? '')
     const id = await openWith(String(query.with))
     await router.replace(featureRoute('chat', 'room', { id }))

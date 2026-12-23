@@ -1,98 +1,65 @@
-import { aiReady } from '@/core/ai'
-import { callMe, companionFor, getMe, listCharacters, listMe, meFor } from '@/core/identity'
-import { i18n } from '@/core/i18n'
-import { speakAs } from '@/core/prompt'
-import { collection, newId } from '@/core/storage'
+import { getMe } from '@/core/identity'
+import { newId } from '@/core/storage'
+import type { Someone, SpacePerson } from '../types'
 import type { SpaceRepo } from './repo'
-import type { SpacePerson, SpacePost, StoredComment, StoredPost } from '../types'
-import { POSTS, REPLIES } from './samples'
+import { addComments, changed, editHome, editPost, homes, nobody, people, plain, posts, tidy, toPost, whoIs } from './store'
 
-const db = collection<StoredPost>('space_posts', POSTS, () => undefined)
-type Who = (x: { author: 'him' | 'me'; characterId?: string; personaId?: string }) => SpacePerson
-
-/** 角色卡刪掉以後，他留下的動態還在，只是認不出是誰。 */
-async function whoIs(): Promise<Who> {
-  const [cards, { items }, now] = await Promise.all([listCharacters(), listMe(), getMe()])
-  return ({ author, characterId, personaId }) => {
-    const me = items.find((p) => p.id === personaId) ?? now
-    if (author === 'me') return { name: me?.name ?? '', seed: me?.seed ?? 4 }
-    const card = cards.find((c) => c.id === characterId)
-    return card ? { name: card.name, seed: card.seed, avatarId: card.avatarId } : { name: i18n.global.t('space.someone'), seed: 1 }
-  }
-}
-const show = (p: StoredPost, who: Who): SpacePost => ({ ...p, who: who(p), comments: p.comments.map((c) => ({ ...c, who: who(c) })) })
-
-function edit(id: string, change: (p: StoredPost) => void): Promise<StoredPost> {
-  return db.update((rows) => {
-    const p = rows.find((x) => x.id === id)
-    if (!p) throw new Error('not found')
-    change(p)
-    return p
-  })
-}
-async function addPost(input: Pick<StoredPost, 'author' | 'characterId' | 'personaId' | 'text' | 'photos' | 'asks'>): Promise<StoredPost> {
-  const p: StoredPost = { ...input, id: newId(), time: '', at: Date.now(), likes: 0, liked: false, comments: [] }
-  return db.update((rows) => { rows.unshift(p); return p })
-}
-async function addComment(id: string, input: Pick<StoredComment, 'author' | 'characterId' | 'personaId' | 'text'>) {
-  const c: StoredComment = { ...input, id: newId(), time: '', at: Date.now() }
-  await edit(id, (p) => { p.comments.push(c) })
-  return { ...c, who: (await whoIs())(c) }
-}
-
-/** 動態裡出現的你，不一定是他認識的那個你，要說清楚才不會認錯人。 */
-async function task(post: SpacePost, characterId: string): Promise<string> {
-  const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`space.${key}`, args)
-  const known = await meFor({ characterId })
-  const others = new Set([post, ...post.comments].filter((x) => x.author === 'me' && x.personaId && x.personaId !== known?.id).map((x) => x.who.name))
-  const lines = post.comments.map((c) => `${c.who.name}：${c.text}`)
-  return [
-    t('ask', { name: post.who.name, text: post.text, comments: lines.join('\n') || t('noComments') }),
-    ...[...others].map((name) => t('stranger', { name, user: callMe(known) })),
-  ].join('\n')
-}
+const VISITS = 40
+const seedOf = (name: string): number => [...name].reduce((n, ch) => (n * 31 + ch.codePointAt(0)!) % 9973, 7)
 
 const repo: SpaceRepo = {
-  async profile() {
-    const me = await getMe()
-    return { me: { id: me?.id ?? '', name: me?.name ?? '', seed: me?.seed ?? 4 }, sign: '今天也有好好想你', visitors: 1314 }
+  async home() {
+    const [me, rows, who] = await Promise.all([getMe(), homes.list(), whoIs()])
+    const id = me?.id ?? ''
+    const { sign = '', cover = 0, coverId, visitors = 0, visits = [] } = rows.find((h) => h.id === id) ?? {}
+    // 認不出來的（刪掉的角色、忘掉的路人）就不列。
+    const seen = visits.flatMap((v) => { const person = who(v); return person ? [{ ...v, who: person }] : [] })
+    return { id, sign, cover, coverId, visitors: visitors + visits.length, visits: seen.sort((a, b) => b.at - a.at), me: { id, name: me?.name ?? '', seed: me?.seed ?? 4 } }
   },
+  async saveHome(patch) { await editHome((await getMe())?.id ?? '', (h) => { Object.assign(h, plain(patch)); if ('coverId' in patch && !patch.coverId) delete h.coverId }) },
   async feed() {
-    const [rows, who] = await Promise.all([db.list(), whoIs()])
-    return rows.map((p) => show(p, who))
+    const [rows, who, passers] = await Promise.all([posts.list(), whoIs(), people.list()])
+    const blocked = new Set(passers.filter((p) => p.blocked).map((p) => p.id))
+    const ok = (x: { passerId?: string }): boolean => !x.passerId || !blocked.has(x.passerId)
+    const named = <T extends Someone>(x: T): T & { who: SpacePerson } => ({ ...x, who: who(x) ?? nobody() })
+    return rows.filter(ok).map((p) => ({ ...named(p), likers: p.likers?.filter(ok).map(named), comments: p.comments.filter(ok).map(named) }))
   },
   async get(id) { return (await repo.feed()).find((p) => p.id === id) },
-  async publish(text, photos, asks) {
-    return show(await addPost({ author: 'me', personaId: (await getMe())?.id, text, photos: [...photos], asks: [...asks] }), await whoIs())
+  async passers() { return (await people.list()).filter((p) => !p.blocked) },
+  async add(list) {
+    const rows = list.map(toPost)
+    return changed(await posts.update((all) => { all.unshift(...rows); return rows.map((p) => p.id) }))
   },
-  async publishAs(characterId, text) { await addPost({ author: 'him', characterId, text, photos: [] }) },
-  async toggleLike(id) {
-    const p = await edit(id, (x) => {
-      x.liked = !x.liked
-      x.likes += x.liked ? 1 : -1
-    })
-    return show(p, await whoIs())
-  },
-  comment: async (id, text) => addComment(id, { author: 'me', personaId: (await getMe())?.id, text }),
-  async replier(id) {
-    const [post, cards] = await Promise.all([repo.get(id), listCharacters()])
-    if (!post) return
-    const find = (cid?: string) => cards.find((c) => c.id === cid)
-    if (post.author === 'him') return find(post.characterId)
-    return find(post.comments.filter((c) => find(c.characterId)).at(-1)?.characterId) ?? find(post.asks?.find(find)) ?? companionFor('space')
-  },
-  async awaitReply(id, characterId) {
-    const post = await repo.get(id)
-    if (!post) throw new Error('not found')
-    if (!aiReady.value) await new Promise((r) => setTimeout(r, 1200))
-    const text = aiReady.value ? (await speakAs(characterId, await task(post, characterId))).replace(/\n+/g, ' ') : REPLIES[post.comments.length % REPLIES.length]
-    if (!text) throw new Error('Empty reply')
-    return addComment(id, { author: 'him', characterId, text })
-  },
-  remove: (id) => db.update((rows) => {
-    const i = rows.findIndex((x) => x.id === id)
-    if (i >= 0) rows.splice(i, 1)
+  comment: addComments,
+  removeComment: (id, commentId) => editPost(id, (p) => { p.comments = p.comments.filter((c) => c.id !== commentId) }),
+  toggleLike: (id) => editPost(id, (p) => {
+    p.liked = !p.liked
+    p.likes += p.liked ? 1 : -1
   }),
+  cheer: (id, by, crowd = 0) => editPost(id, (p) => {
+    const key = (x: { characterId?: string; passerId?: string }): string | undefined => x.characterId ?? x.passerId
+    const had = new Set((p.likers ?? []).map(key))
+    const fresh = by.filter((x) => !had.has(key(x)))
+    p.likers = [...plain(fresh), ...(p.likers ?? [])].slice(0, 12)
+    p.likes += fresh.length
+    if (crowd) p.crowd = { n: (p.crowd?.n ?? 0) + crowd, from: p.crowd?.from ?? Date.now(), over: 90 * 60_000 }
+  }),
+  togglePin: (id) => editPost(id, (p) => { p.pinned = !p.pinned }),
+  async remove(id) { changed(await posts.update((rows) => { rows.splice(0, rows.length, ...rows.filter((p) => p.id !== id)) })) },
+  meet: (list) => people.update((rows) => list.flatMap(({ name, bio = '' }) => {
+    let p = rows.find((x) => x.name === name)
+    if (!p) rows.push(p = { id: newId(), name, bio, seed: seedOf(name) })
+    p.bio ||= bio
+    return p.blocked ? [] : [{ ...p }]
+  })),
+  async follow(id, on) { changed(await people.update((rows) => { const p = rows.find((x) => x.id === id); if (p) p.followed = on })) },
+  async block(id) { changed(await people.update((rows) => { const p = rows.find((x) => x.id === id); if (p) { p.blocked = true; p.followed = false } })) },
+  visit: (personaId, visits) => editHome(personaId, (h) => {
+    h.visits = [...plain(visits), ...h.visits].sort((a, b) => b.at - a.at)
+    h.visitors += Math.max(0, h.visits.length - VISITS)
+    h.visits.length = Math.min(h.visits.length, VISITS)
+  }),
+  tidy,
 }
 
 export default repo

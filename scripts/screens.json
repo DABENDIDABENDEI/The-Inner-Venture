@@ -170,6 +170,18 @@
     "hash": "/app/space/post?id=p1"
   },
   {
+    "name": "space-person",
+    "hash": "/app/space/person?c=c1"
+  },
+  {
+    "name": "space-people",
+    "hash": "/app/space/home?tab=him"
+  },
+  {
+    "name": "space-square",
+    "hash": "/app/space/home?tab=passer"
+  },
+  {
     "name": "his-phone",
     "hash": "/app/his-phone/home"
   }

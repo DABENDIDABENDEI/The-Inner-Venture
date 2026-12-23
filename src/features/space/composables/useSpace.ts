@@ -1,35 +1,39 @@
-// 空間共用的資料存取。useRepoQuery 的資料是 shallowRef，所以每次都換一份新的列表，畫面才會更新。
-import { computed } from 'vue'
+// 空間畫面共用的資料：時間會走（還沒到的動態和留言到了就出現），有變動就安靜地重讀。
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { on } from '@/core/events'
 import { loadRepo, useRepoQuery } from '@/core/feature'
 import type { SpaceRepo } from '../data/repo'
-import type { SpaceComment, SpacePost } from '../types'
+import { asOf, writingSoon } from '../logic/flow'
+import { busy } from '../logic/life'
+import type { SpacePost } from '../types'
 
-export const spaceRepo = (): Promise<SpaceRepo> => loadRepo<SpaceRepo>('space')
-
-export function useSpaceFeed() {
-  const query = useRepoQuery('space', async (r: SpaceRepo) => ({ profile: await r.profile(), posts: await r.feed() }))
-  const me = computed(() => query.data.value?.profile.me)
-
-  function setPosts(fn: (posts: SpacePost[]) => SpacePost[]): void {
-    if (query.data.value) query.data.value = { ...query.data.value, posts: fn(query.data.value.posts) }
-  }
-  const replace = (next: SpacePost): void => setPosts((list) => list.map((p) => (p.id === next.id ? next : p)))
-  const addComment = (id: string, c: SpaceComment): void =>
-    setPosts((list) => list.map((p) => (p.id === id ? { ...p, comments: [...p.comments, c] } : p)))
-
-  async function like(id: string): Promise<void> {
-    replace(await (await spaceRepo()).toggleLike(id))
-  }
-  /** 發出去之後，叫來看的人一個接一個留言（後面的看得到前面的）。 */
-  async function publish(text: string, photos: number[], asks: string[]): Promise<void> {
-    const r = await spaceRepo()
-    const p = await r.publish(text, photos, asks)
-    setPosts((list) => [p, ...list])
-    void (async () => {
-      for (const id of asks) {
-        try { addComment(p.id, await r.awaitReply(p.id, id)) } catch (err) { console.warn('[space] reply failed', err) }
-      }
-    })()
-  }
-  return { ...query, me, like, publish, addComment }
+const TICK = 4_000
+const read = async (r: SpaceRepo) => {
+  const [home, posts, passers] = await Promise.all([r.home(), r.feed(), r.passers()])
+  return { home, posts, passers }
 }
+
+export function useSpace() {
+  const query = useRepoQuery('space', read)
+  const now = ref(Date.now())
+  const all = computed<SpacePost[]>(() => query.data.value?.posts ?? [])
+  const posts = computed(() => asOf(all.value, now.value))
+  const home = computed(() => query.data.value?.home)
+  const passers = computed(() => query.data.value?.passers ?? [])
+
+  async function refresh(): Promise<void> {
+    try {
+      query.data.value = await read(await loadRepo<SpaceRepo>('space'))
+      now.value = Date.now()
+    } catch (err) { console.warn('[space] refresh failed', err) }
+  }
+  const off = on('space:changed', () => { if (!query.loading.value) void refresh() })
+  let timer = 0
+  onMounted(() => { timer = window.setInterval(() => { now.value = Date.now() }, TICK) })
+  onUnmounted(() => { off(); clearInterval(timer) })
+
+  /** 這則動態下正在寫的人：真的在寫的，和馬上就到的。 */
+  const writers = (id: string): string[] => [...new Set([...(busy.writing[id] ?? []), ...writingSoon(all.value.find((p) => p.id === id), now.value)])]
+  return { ...query, refresh, now, all, posts, home, passers, writers }
+}
+export type Space = ReturnType<typeof useSpace>

@@ -3,6 +3,8 @@ export interface AppEvents {
   'app:ready': void
   /** 對話或訊息有變動，開著的畫面要重讀。 */
   'chat:changed': { chatId: string }
+  /** 空間有新的動態、留言或喜歡。 */
+  'space:changed': void
   'chat:reply-finished': { chatId: string; messageId: string }
 }
 

@@ -1,3 +1,4 @@
+import type { ShareCard } from '@/core/feature'
 import type { ChatContact, ChatMessage, ChatThread, ContactPatch, NewMessage } from '../types'
 
 export interface ThreadDetail { contact: ChatContact; messages: ChatMessage[] }
@@ -20,6 +21,8 @@ export interface ChatRepo {
   clear(id: string): Promise<void>
   /** replace：同時拿掉的舊訊息（重新生成用）；unread：不在畫面上時要加的未讀數。 */
   add(id: string, messages: NewMessage[], options?: { replace?: string[]; unread?: number }): Promise<ChatMessage[]>
+  /** 從別的功能把一樣東西帶去給他看：接著最近那段，沒聊過就開新的。回傳對話 id。 */
+  shareTo(characterId: string, card: ShareCard): Promise<string>
   /** 還沒開始聊時換一句開場白。 */
   setGreeting(id: string, greeting: string): Promise<void>
   editMessage(id: string, messageId: string, text: string): Promise<void>

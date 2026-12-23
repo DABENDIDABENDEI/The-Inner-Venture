@@ -62,8 +62,10 @@ function changeRef(store: IDBObjectStore, id: string, delta: number, blob?: Blob
   }
 }
 
-export function collection<T>(key: string, seed: T[], image: (row: T) => string | undefined) {
-  const ids = (rows: T[]) => new Set(rows.map(image).filter((id): id is string => !!id))
+type ImageId = string | undefined
+/** image：這一列用到哪些圖片（一張或好幾張）。 */
+export function collection<T>(key: string, seed: T[], image: (row: T) => ImageId | ImageId[]) {
+  const ids = (rows: T[]) => new Set(rows.flatMap(image).filter((id): id is string => !!id))
   return {
     async list(): Promise<T[]> {
       return (await read<T[]>(key)) ?? structuredClone(seed)
