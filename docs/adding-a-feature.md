@@ -125,6 +125,8 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 ## 編輯表單與捲軸
 
 - 長文字用 `TextField` 的 `multiline`，右上角自動有「展開編輯」。一定要自己寫 `textarea` 時，旁邊放一個 `ExpandEditor`（程式碼加 `code`；會立刻套用的內容加 `lazy`，關掉才交回去）。
+- 功能裡有「一位角色陪你」時，不要另外做設定：用 `companionFor('<功能>')` 取得他、`meFor({ characterId })` 取得他認識的你，畫面上點頭像開 `<CompanionSheet place="<功能>" @pick="重讀">`。要讓使用者換自己的身分就用 `<IdentitySheet>`，選了之後要改哪裡由功能決定，`hint` 說清楚影響範圍。
+- `chat.ts` 的 `knows`、`actions` 會收到 `ctx.personaId`（這段對話裡的你）。資料有分身分的話，只給他看這個身分的。
 - 在 `BottomSheet` 裡編輯東西時，用 `useDraft(() => form)`：填好初始值後呼叫 `mark()`，再把 `:dirty` 和 `@save` 傳給抽屜。使用者用任何方式關抽屜都會先問要不要保存；存好後由功能自己把 `open` 設成 `false`。
 - 整頁的編輯畫面用 `useLeaveGuard(() => dirty.value)` 配 `UnsavedDialog`，返回時會先問；存好或刪掉後先 `mark()` 再換頁。用 `node scripts/leave-check.mjs http://localhost:5173/` 檢查。
 - 捲軸統一寫在 `src/core/theme/base.css`。功能裡只能用 `scrollbar-width: none` 藏起來，不要另外設粗細和顏色。

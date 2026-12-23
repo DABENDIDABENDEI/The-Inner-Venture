@@ -1,23 +1,31 @@
 <script setup lang="ts">
-// 切換看誰的日曆：自己或某個角色。之後角色變多也能放得下（可以橫向捲動）。
+// 切換看誰的日曆：自己或一位角色。已經在看他的時，再點一下換另一位。
 import { useI18n } from '@/core/i18n'
-import { AvatarBlob } from '@/ui'
+import { AvatarBlob, Icon } from '@/ui'
 import type { Owner } from '../types'
 
 const model = defineModel<string>({ required: true })
 defineProps<{ owners: Owner[] }>()
+const emit = defineEmits<{ pick: [] }>()
 const { t } = useI18n()
+const canChange = (o: Owner): boolean => o.kind === 'char' && model.value === o.id
+function tap(o: Owner): void {
+  if (canChange(o)) emit('pick')
+  model.value = o.id
+}
 </script>
 
 <template>
   <div role="group" :aria-label="t('calendar.month.switchOwner')" class="switch">
     <button
       v-for="o in owners" :key="o.id" type="button" class="opt" :aria-pressed="model === o.id"
-      :data-state="model === o.id ? 'on' : 'off'" @click="model = o.id"
+      :data-state="model === o.id ? 'on' : 'off'" :data-owner="o.kind"
+      :aria-label="canChange(o) ? t('calendar.month.changeFrom', { name: o.name }) : undefined" :aria-haspopup="canChange(o) ? 'dialog' : undefined" @click="tap(o)"
     >
-      <AvatarBlob :seed="o.avatarSeed" :size="22" shape="round" />
+      <AvatarBlob :seed="o.avatarSeed" :asset-id="o.avatarId" :size="22" shape="round" />
       <span class="name">
         {{ o.kind === 'self' ? t('calendar.month.ownerSelf') : t('calendar.month.ownerChar', { name: o.name }) }}</span>
+      <Icon v-if="canChange(o)" name="down" :size="14" />
     </button>
   </div>
 </template>

@@ -52,7 +52,9 @@
     "unrecorded": "未記錄心情",
     "todoCount": "{n} 件待辦",
     "markPeriod": "標記為經期",
-    "unmarkPeriod": "取消經期標記"
+    "unmarkPeriod": "取消經期標記",
+    "changeWho": "看誰的日曆",
+    "changeFrom": "正在看{name}的日曆，點一下換人"
   },
   "widget": {
     "label": "日曆",

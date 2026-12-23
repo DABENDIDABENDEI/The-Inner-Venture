@@ -1,4 +1,4 @@
-import { getMainCharacter, getMe } from '@/core/identity'
+import { companionFor, meFor, SAMPLE_CHARACTER } from '@/core/identity'
 import type { MusicRepo } from './repo'
 import { COLLECTIONS, LYRICS, PLAYLISTS, TRACKS } from './mockFixtures'
 
@@ -38,8 +38,9 @@ const repo: MusicRepo = {
   },
   async getLyrics() { return LYRICS.map((l) => ({ ...l })) },
   async getTogether() {
-    const [him, me] = await Promise.all([getMainCharacter(), getMe()])
-    return { partnerId: him?.id, partner: him?.name ?? '', partnerCover: 6, me: me?.name ?? '', myCover: 7, minutes: 520, sessionSeconds: 204 }
+    const partner = await companionFor('music')
+    const known = partner?.id === SAMPLE_CHARACTER
+    return { partner, me: await meFor({ characterId: partner?.id }), minutes: known ? 520 : 0, sessionSeconds: known ? 204 : 0 }
   },
   async setFaved(trackId, on) {
     const x = TRACKS.find((tr) => tr.id === trackId)

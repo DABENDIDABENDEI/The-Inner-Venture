@@ -43,7 +43,8 @@ export interface LinkDef {
 }
 
 /** 哪一段對話要資料。群聊或沒綁角色卡的對話沒有 characterId。 */
-export interface ChatLinkContext { chatId: string; characterId?: string; charName: string }
+/** personaId：你在這段對話裡是誰。 */
+export interface ChatLinkContext { chatId: string; characterId?: string; personaId?: string; charName: string }
 
 /** 分享到聊天的一張小卡。title／note 給人看，text 給 AI 看。 */
 export interface ShareCard {

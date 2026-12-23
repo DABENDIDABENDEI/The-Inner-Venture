@@ -1,6 +1,7 @@
 export interface PomoSession {
-  /** 一起專注的人，跟著主要的他。沒有角色卡時 id 是空的。 */
+  /** 一起專注的人，點他的頭像可以換。沒有角色卡時 id 是空的。 */
   companion: { id: string; name: string; avatarSeed: number; avatarId?: string }
+  /** 他認識的那個你。 */
   self: { avatarSeed: number }
   /** 和角色一起專注的累計分鐘數 */
   togetherMinutes: number

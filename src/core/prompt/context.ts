@@ -1,14 +1,14 @@
 // 把一段對話需要的資料找齊：角色卡 → 世界書 → 使用者 → 記憶 → 其他 App 的近況 → 聊天記錄。
 // 聊天、組裝預覽、空間留言都走這裡，所以看到的和送出的是同一份。
 import { isUsable, loadRepo } from '@/core/feature'
-import { callMe, getMe, listCharacters, matchesBinding, type Binding, type ChatSummary } from '@/core/identity'
+import { callMe, listCharacters, matchesBinding, meFor, type Binding, type ChatSummary } from '@/core/identity'
 import { currentLocale, i18n } from '@/core/i18n'
 import { abilityText, lifeText, type LinkChoices } from '@/core/links'
 import { fillNames } from './slots'
 import type { EntryRule, HistoryLine, PromptContext, TemplateBlock } from './types'
 
 export interface PromptThread {
-  contact: ChatSummary & { personaId?: string; presetId?: string; memory?: string; links?: LinkChoices }
+  contact: ChatSummary & { presetId?: string; memory?: string; links?: LinkChoices }
   messages: { id: string; from: 'me' | 'them'; text: string; imageId?: string; share?: { text: string } }[]
 }
 export interface PromptCard {
@@ -65,10 +65,10 @@ export function historyLine(m: PromptThread['messages'][number]): HistoryLine {
 }
 
 export async function contextFor({ contact, messages }: PromptThread): Promise<PromptContext> {
-  const [card, me, entries, preset] = await Promise.all([getCard(contact.characterId), getMe(contact.personaId), getEntries(contact), getPreset(contact.presetId)])
+  const [card, me, entries, preset] = await Promise.all([getCard(contact.characterId), meFor(contact), getEntries(contact), getPreset(contact.presetId)])
   // 暱稱是你給他的備註，他的本名仍以角色卡為準。
   const names = { char: card?.name ?? contact.name, user: callMe(me) }
-  const link = { chatId: contact.id, characterId: card && contact.characterId, charName: names.char }
+  const link = { chatId: contact.id, characterId: card && contact.characterId, personaId: me?.id, charName: names.char }
   const life = await lifeText(link, contact.links)
   const memory = contact.memory?.trim()
   return {

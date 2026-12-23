@@ -1,19 +1,12 @@
 import { isUsable, loadRepo } from '@/core/feature'
-import { pickMain } from './main'
+import type { CharacterSummary } from './characters'
 
-export { SAMPLE_CHARACTER, callMe, getMe, mainCharacterId, pickMain, setMainCharacter, type Me } from './main'
+export { SAMPLE_CHARACTER, listCharacters, type CharacterSummary } from './characters'
+export { SAMPLE_ME, callMe, getMe, listMe, meFor, pickMe, setMe, type Me } from './me'
+export { companionFor, pickCompanion, rememberCompanion } from './companion'
 
-export interface CharacterSummary { id: string; name: string; seed: number; avatarId?: string }
-export interface ChatSummary { id: string; name: string; characterId?: string }
+export interface ChatSummary { id: string; name: string; characterId?: string; personaId?: string }
 interface Contact extends ChatSummary { seed: number; avatarId?: string; nickname?: string }
-
-export async function listCharacters(): Promise<CharacterSummary[]> {
-  if (!isUsable('character')) return []
-  const repo = await loadRepo<{ list(): Promise<CharacterSummary[]> }>('character')
-  return (await repo.list()).map(({ id, name, seed, avatarId }) => ({ id, name, seed, avatarId }))
-}
-
-export const getMainCharacter = async (): Promise<CharacterSummary | undefined> => pickMain(await listCharacters())
 
 /** 只用明確的角色 ID。允許聯絡人在自己的功能中使用暱稱或獨立頭像。 */
 export function resolveIdentity<T extends Contact>(contact: T, characters: CharacterSummary[]): T & Contact {
@@ -29,7 +22,7 @@ export function resolveIdentity<T extends Contact>(contact: T, characters: Chara
 export async function listChats(): Promise<ChatSummary[]> {
   if (!isUsable('chat')) return []
   const repo = await loadRepo<{ listThreads(): Promise<{ contact: ChatSummary }[]> }>('chat')
-  return (await repo.listThreads()).map(({ contact: { id, name, characterId } }) => ({ id, name, characterId }))
+  return (await repo.listThreads()).map(({ contact: { id, name, characterId, personaId } }) => ({ id, name, characterId, personaId }))
 }
 
 export type Binding = { kind: 'global' } | { kind: 'characters' | 'chats'; ids: string[] }

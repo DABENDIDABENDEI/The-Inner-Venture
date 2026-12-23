@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // 正在播放：唱片、歌名、歌詞、進度、控制。按「一起聽」浮出兩人卡。
+import { ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, GlassButton, Icon, LoadingState, showToast } from '@/ui'
+import { AppScreen, CompanionSheet, GlassButton, Icon, LoadingState, showToast } from '@/ui'
 import CoverTile from '../components/CoverTile.vue'
 import IconBtn from '../components/IconBtn.vue'
 import LyricsPanel from '../components/LyricsPanel.vue'
@@ -14,7 +15,8 @@ import { mmss } from '../logic/text'
 
 const { t } = useI18n()
 const pb = usePlayback()
-const { together, info, seconds } = usePlayerScreen()
+const choosing = ref(false)
+const { together, info, seconds, meet } = usePlayerScreen()
 const tr = pb.track
 const soon = (): void => showToast(t('music.soon'))
 </script>
@@ -43,7 +45,8 @@ const soon = (): void => showToast(t('music.soon'))
       <ProgressBar class="pg" :progress="pb.progress.value" :position="pb.position.value" :duration="pb.duration.value" :label="t('music.progress')" @seek="pb.seek" />
       <PlayerControls class="ctl" :playing="pb.playing.value" lead="repeat" list @toggle="pb.toggle()" @prev="pb.prev()" @next="pb.next()" @repeat="soon" @list="soon" />
     </div>
-    <TogetherCard v-if="info && tr" v-model:open="together" :info="info" :title="tr.title" :seconds="seconds" @invite="soon" />
+    <TogetherCard v-if="info && tr" v-model:open="together" :info="info" :title="tr.title" :seconds="seconds" @invite="choosing = true" />
+    <CompanionSheet v-model:open="choosing" place="music" :title="t('music.together.invite')" :current="info?.partner?.id" @pick="meet" />
   </AppScreen>
 </template>
 

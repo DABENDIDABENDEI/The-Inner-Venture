@@ -5,13 +5,14 @@ import { aiReady } from '@/core/ai'
 import type { ShareCard } from '@/core/feature'
 import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, AvatarBlob, ChatBubble, ChatComposer, EmptyState, GlassButton, Icon } from '@/ui'
+import { AppScreen, AsyncBlock, AvatarBlob, ChatBubble, ChatComposer, EmptyState, GlassButton, Icon, IdentitySheet } from '@/ui'
 import MessageItem from '../components/MessageItem.vue'
 import MessageSheet from '../components/MessageSheet.vue'
 import PlusSheet from '../components/PlusSheet.vue'
 import RoomNotice from '../components/RoomNotice.vue'
 import TypingDots from '../components/TypingDots.vue'
 import { useChatRoom } from '../composables/useChatRoom'
+import { useMyFace } from '../composables/useMyFace'
 import { useMessageMenu } from '../composables/useMessageMenu'
 import { dayLabel, groupByDay } from '../logic/bubbles'
 import { greetingsOf } from '../logic/cards'
@@ -20,6 +21,7 @@ const { t } = useI18n()
 const scroller = ref<HTMLElement | null>(null)
 const room = useChatRoom(scroller)
 const { id, contact, messages, loading, error, writing, failure, reload, act, send, again, stop } = room
+const { me, choosing, become } = useMyFace(contact)
 const menu = useMessageMenu(room)
 const { open: menuOpen, message: picked, isLast, isLastTurn } = menu
 const draft = ref('')
@@ -27,7 +29,7 @@ const plus = ref(false)
 const greetings = ref<string[]>([])
 const words = computed(() => ({ today: t('chat.today'), yesterday: t('chat.yesterday') }))
 const groups = computed(() => groupByDay(messages.value))
-const context = computed(() => ({ chatId: id.value, characterId: contact.value?.characterId, charName: contact.value?.name ?? '' }))
+const context = computed(() => ({ chatId: id.value, characterId: contact.value?.characterId, personaId: me.value?.id, charName: contact.value?.name ?? '' }))
 const swappable = computed(() => messages.value.length === 1 && messages.value[0].from === 'them' && greetings.value.length > 1)
 watch(() => contact.value?.characterId, async (card) => { greetings.value = await greetingsOf(card).catch(() => []) })
 
@@ -61,7 +63,10 @@ function swap(): void {
 <template>
   <AppScreen screen="chat-room" feature="chat" :title="contact?.name ?? ''" :scroll="false" back-to="/app/chat/home">
     <template #end>
-      <RouterLink v-if="contact" :to="featureRoute('chat', 'settings', { id })" data-part="button" data-state="round" :aria-label="t('chat.more')"><Icon name="more" :stroke-width="2.8" /></RouterLink>
+      <div v-if="contact" class="actions">
+        <button v-if="me" type="button" class="face" data-role="me" :aria-label="t('chat.me.open', { name: me.name })" @click="choosing = true"><AvatarBlob :seed="me.seed" :size="34" shape="round" /></button>
+        <RouterLink :to="featureRoute('chat', 'settings', { id })" data-part="button" data-state="round" :aria-label="t('chat.more')"><Icon name="more" :stroke-width="2.8" /></RouterLink>
+      </div>
     </template>
     <template #top>
       <div v-if="contact" class="who"><AvatarBlob :seed="contact.seed" :asset-id="contact.avatarId" :size="28" shape="round" /><span>{{ writing ? t('chat.typingNow') : contact.status }}</span></div>
@@ -86,12 +91,16 @@ function swap(): void {
       </div>
     </template>
     <PlusSheet v-model:open="plus" :context="context" @share="share" @image="image" @speak="speak" />
+    <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
     <MessageSheet v-model:open="menuOpen" :message="picked" :is-last="isLast" :is-last-turn="isLastTurn" @act="menu.onAct" @edit="menu.onEdit" />
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
+  .actions { display: flex; align-items: center; justify-content: flex-end; }
+  .face { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+  .face:hover { opacity: 0.8; }
   .who { margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11.5px; opacity: 0.85; }
   .log { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
   .log::-webkit-scrollbar { display: none; }

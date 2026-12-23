@@ -1,16 +1,20 @@
 <script setup lang="ts">
-// 他的鎖屏：大時鐘、一則你傳來的通知；點「解鎖」才出現密碼鍵盤。
+// 他的鎖屏：大時鐘、一則你傳來的通知；點「解鎖」才出現密碼鍵盤；沒設密碼的直接打開。
 import { ref } from 'vue'
 import { formatMonthDayWeekday, formatTime, useI18n } from '@/core/i18n'
 import { AvatarBlob } from '@/ui'
 import PassPad from './PassPad.vue'
 import type { LockInfo } from '../types'
 
-defineProps<{ info: LockInfo; code: string; wrong: boolean }>()
-const emit = defineEmits<{ press: [key: string] }>()
+const props = defineProps<{ info: LockInfo; code: string; wrong: boolean }>()
+const emit = defineEmits<{ press: [key: string]; open: [] }>()
 const { t } = useI18n()
 const now = new Date()
 const asking = ref(false)
+function unlock(): void {
+  if (props.info.locked) asking.value = true
+  else emit('open')
+}
 </script>
 
 <template>
@@ -20,14 +24,14 @@ const asking = ref(false)
       <span class="time">{{ formatTime(now) }}</span>
     </div>
     <template v-if="!asking">
-      <div class="notice" data-part="notice">
-        <AvatarBlob :seed="4" :size="34" shape="soft" />
+      <div v-if="info.notice" class="notice" data-part="notice">
+        <AvatarBlob :seed="info.notice.seed" :size="34" shape="soft" />
         <span class="n-body">
           <span class="n-head"><b>{{ info.notice.from }}</b><span>{{ info.notice.time }}</span></span>
           <span class="n-text">{{ info.notice.text }}</span>
         </span>
       </div>
-      <button type="button" class="unlock" @click="asking = true">{{ t('his-phone.unlock') }}</button>
+      <button type="button" class="unlock" @click="unlock">{{ t('his-phone.unlock') }}</button>
     </template>
     <template v-else>
       <PassPad :code="code" :wrong="wrong" @press="emit('press', $event)" />

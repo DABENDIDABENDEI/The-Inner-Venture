@@ -1,6 +1,7 @@
 export type HisAppId = 'memo' | 'album' | 'chats' | 'browser'
 
-export interface LockInfo { hint: string; notice: { from: string; text: string; time: string } }
+/** locked：有沒有設密碼。notice：你最近傳給他的那句。 */
+export interface LockInfo { locked: boolean; hint: string; notice?: { from: string; seed: number; text: string; time: string } }
 export interface Memo { id: string; title: string; body: string; date: string; pinned?: boolean }
 export interface AlbumShot { id: string; tone: number; caption: string; date: string }
 export interface ChatLine { from: 'him' | 'them'; text: string }

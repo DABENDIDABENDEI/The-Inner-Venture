@@ -1,10 +1,11 @@
 // 對話列一個集合，每段對話的訊息各自一個集合，聊很久也只讀寫自己那一段。
 import { emit } from '@/core/events'
-import { callMe, getMe, listCharacters, resolveIdentity } from '@/core/identity'
+import { callMe, listCharacters, meFor, resolveIdentity } from '@/core/identity'
 import { fillNames } from '@/core/prompt'
 import { collection, newId } from '@/core/storage'
 import type { ChatRepo } from './repo'
 import type { ChatContact, ChatLast, ChatMessage } from '../types'
+import { greetingsOf } from '../logic/cards'
 import { CONTACTS, LOGS, UNREAD } from './samples'
 
 interface Row { contact: ChatContact; unread: number; last?: ChatLast }
@@ -52,9 +53,25 @@ async function removeRows(match: (c: ChatContact) => boolean): Promise<void> {
   }
 }
 
-async function fillGreeting(characterId: string | undefined, greeting: string, personaId?: string): Promise<string> {
-  const [chars, me] = await Promise.all([listCharacters(), getMe(personaId)])
+/** 真的開始聊了，就記下你是誰。 */
+async function rememberMe(id: string): Promise<void> {
+  const contact = (await threads.list()).find((r) => r.contact.id === id)?.contact
+  if (!contact || contact.personaId) return
+  const me = await meFor(contact)
+  if (me) await patchRow(id, (row) => { row.contact.personaId ||= me.id })
+}
+type Who = Pick<ChatContact, 'characterId' | 'personaId'>
+async function fillGreeting(who: Who, greeting: string): Promise<string> {
+  const { characterId } = who
+  const [chars, me] = await Promise.all([listCharacters(), meFor(who)])
   return fillNames(greeting, { char: chars.find((c) => c.id === characterId)?.name ?? '', user: callMe(me) }).trim()
+}
+/** 現在顯示的是哪一句開場白，換成新身分的叫法。已經開始聊或改寫過就不動。 */
+async function renamed(contact: Who, messages: ChatMessage[], personaId: string): Promise<string | undefined> {
+  if (messages.length !== 1 || messages[0].from !== 'them') return
+  for (const raw of await greetingsOf(contact.characterId)) {
+    if (await fillGreeting(contact, raw) === messages[0].text) return fillGreeting({ ...contact, personaId }, raw)
+  }
 }
 
 const repo: ChatRepo = {
@@ -78,21 +95,31 @@ const repo: ChatRepo = {
     const card = (await listCharacters()).find((c) => c.id === characterId)
     if (!card) throw new Error('Unknown character')
     const id = newId()
-    const text = await fillGreeting(characterId, greeting ?? '')
+    // 沿用上次和他聊天時的身分；第一次聊就用現在的我。
+    const personaId = (await meFor({ characterId }))?.id
+    const text = await fillGreeting({ characterId, personaId }, greeting ?? '')
     const messages: ChatMessage[] = text ? [{ id: newId(), from: 'them', text, at: Date.now() }] : []
     await log(id).update((rows) => { rows.push(...messages) })
     await threads.update((rows) => {
-      rows.unshift({ contact: { id, name: card.name, seed: card.seed, status: '', characterId }, unread: 0, last: lastOf(messages) })
+      rows.unshift({ contact: { id, name: card.name, seed: card.seed, status: '', characterId, personaId }, unread: 0, last: lastOf(messages) })
     })
     changed(id)
     return id
   },
   update: (id, patch) => patchRow(id, (row) => { Object.assign(row.contact, plain(patch)) }),
+  async switchMe(id, personaId) {
+    const thread = await repo.getThread(id)
+    if (!thread) return
+    const text = await renamed(thread.contact, thread.messages, personaId)
+    await patchRow(id, (row) => { row.contact.personaId = personaId })
+    if (text) await editLog(id, (rows) => { rows[0].text = text })
+  },
   remove: (id) => removeRows((c) => c.id === id),
   removeWith: (characterId) => removeRows((c) => c.characterId === characterId),
   clear: (id) => editLog(id, (rows) => { rows.length = 0 }),
-  add(id, messages, { replace = [], unread = 0 } = {}) {
+  async add(id, messages, { replace = [], unread = 0 } = {}) {
     const fresh: ChatMessage[] = plain(messages).map((m) => ({ ...m, id: newId(), at: Date.now() }))
+    await rememberMe(id)
     return editLog(id, (rows) => {
       drop(rows, replace)
       // 他回了，代表前面的都看過了。
@@ -103,7 +130,7 @@ const repo: ChatRepo = {
   },
   async setGreeting(id, greeting) {
     const contact = (await threads.list()).find((r) => r.contact.id === id)?.contact
-    const text = await fillGreeting(contact?.characterId, greeting, contact?.personaId)
+    const text = contact ? await fillGreeting(contact, greeting) : greeting
     await editLog(id, (rows) => { if (rows.length === 1 && rows[0].from === 'them') rows[0].text = text })
   },
   editMessage: (id, messageId, text) => editLog(id, (rows) => {

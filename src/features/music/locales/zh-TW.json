@@ -81,7 +81,7 @@
   },
   "together": {
     "label": "正在一起聽 · {title}",
-    "invite": "邀請朋友",
+    "invite": "換誰一起聽",
     "session": "這次一起聽的時間",
     "minutes": "已經一起聽了 {n} 分鐘",
     "chat": "邊聽邊聊"

@@ -12,14 +12,9 @@ import { summarize } from '../logic/memory'
 import type { ChatContact, ContactPatch } from '../types'
 
 export interface Option { id: string; label: string }
-interface Options { personas: Option[]; presets: Option[]; books: Book[] }
+interface Options { presets: Option[]; books: Book[] }
 export interface Book { id: string; name: string; on: boolean; entries: { on: boolean }[]; binding: Binding }
 
-async function personas(): Promise<Option[]> {
-  if (!isUsable('persona')) return []
-  const { items } = await (await loadRepo<{ list(): Promise<{ items: { id: string; name: string }[] }> }>('persona')).list()
-  return items.map((p) => ({ id: p.id, label: p.name }))
-}
 async function presets(): Promise<Option[]> {
   if (!isUsable('prompts')) return []
   const list = (await (await loadRepo<{ list(): Promise<{ presets: { id: string; name: string }[] }> }>('prompts')).list()).presets
@@ -55,13 +50,13 @@ function useTyping(save: (patch: ContactPatch) => Promise<void>) {
 }
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
-const emptyForm = () => ({ nickname: '', memory: '', personaId: '', presetId: '', pinned: false, links: {} as Record<string, boolean> })
-function formOf({ nickname = '', memory = '', personaId = '', presetId = '', pinned = false, links }: ChatContact): ReturnType<typeof emptyForm> {
-  return { nickname, memory, personaId, presetId, pinned, links: { ...links } }
+const emptyForm = () => ({ nickname: '', memory: '', presetId: '', pinned: false, links: {} as Record<string, boolean> })
+function formOf({ nickname = '', memory = '', presetId = '', pinned = false, links }: ChatContact): ReturnType<typeof emptyForm> {
+  return { nickname, memory, presetId, pinned, links: { ...links } }
 }
 async function optionsFor(contact: ChatContact): Promise<Options> {
-  const [a, b, books] = await Promise.all([personas(), presets(), booksFor(contact)])
-  return { personas: a, presets: b, books }
+  const [list, books] = await Promise.all([presets(), booksFor(contact)])
+  return { presets: list, books }
 }
 
 /** 清空或刪除。 */
@@ -88,7 +83,7 @@ export function useChatSettings() {
   const { t } = useI18n()
   const id = String(useRoute().query.id ?? '')
   const contact = shallowRef<ChatContact>()
-  const options = shallowRef<Options>({ personas: [], presets: [], books: [] })
+  const options = shallowRef<Options>({ presets: [], books: [] })
   const form = reactive(emptyForm())
   const loading = ref(true)
   const error = ref<unknown>(null)

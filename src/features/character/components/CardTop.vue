@@ -1,8 +1,6 @@
 <script setup lang="ts">
-// 編輯頁左上：頭像（可上傳圖片；沒圖時點一下換漸層顏色）、和他聊天、是不是「主要的他」。
-import { computed } from 'vue'
+// 編輯頁左上：頭像（可上傳圖片；沒圖時點一下換漸層顏色）、和他聊天、看他的手機。
 import { featureRoute, isUsable } from '@/core/feature'
-import { mainCharacterId, setMainCharacter } from '@/core/identity'
 import { useI18n } from '@/core/i18n'
 import { AvatarBlob } from '@/ui'
 import ImagePicker from '@/ui/components/ImagePicker.vue'
@@ -10,9 +8,8 @@ import type { CardForm } from '../composables/useCardEditor'
 
 const form = defineModel<CardForm>('form', { required: true })
 const busy = defineModel<boolean>('busy', { required: true })
-const props = defineProps<{ id?: string }>()
+defineProps<{ id?: string }>()
 const { t } = useI18n()
-const isMain = computed(() => props.id === mainCharacterId.value)
 </script>
 
 <template>
@@ -24,9 +21,8 @@ const isMain = computed(() => props.id === mainCharacterId.value)
     <ImagePicker v-model:busy="busy" v-model="form.avatarId" :label="t('character.avatar')" />
     <div v-if="id" class="links">
       <RouterLink v-if="isUsable('chat')" class="act" :to="featureRoute('chat', 'room', { with: id })">{{ t('character.chat') }}</RouterLink>
-      <button type="button" class="act" :aria-pressed="isMain" :disabled="isMain" @click="setMainCharacter(id)">{{ t(isMain ? 'character.isMain' : 'character.setMain') }}</button>
+      <RouterLink v-if="isUsable('his-phone')" class="act" :to="featureRoute('his-phone', 'home', { with: id })">{{ t('character.phone') }}</RouterLink>
     </div>
-    <p v-if="id" class="hint">{{ t('character.mainHint') }}</p>
   </div>
 </template>
 
@@ -38,7 +34,6 @@ const isMain = computed(() => props.id === mainCharacterId.value)
   .hint { max-width: 300px; font-size: 11.5px; line-height: 1.5; color: var(--text-soft); text-align: center; }
   .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .act { min-height: 38px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); color: inherit; font-size: 13px; text-decoration: none; }
-  .act:not(:disabled):hover { border-color: currentColor; }
-  .act:disabled { opacity: 0.75; }
+  .act:hover { border-color: currentColor; }
 }
 </style>

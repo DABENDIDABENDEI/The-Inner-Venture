@@ -1,10 +1,5 @@
 // 假資料內容：照設計稿的 12 月寫的，每個月重複使用同一個節奏。
-import type { Mood, Owner, Phase, Task } from '../types'
-
-export const OWNERS: Owner[] = [
-  { id: 'me', kind: 'self', name: '我', avatarSeed: 4 },
-  { id: 'him', kind: 'char', name: '他', avatarSeed: 1 },
-]
+import type { Mood, Phase, Task } from '../types'
 
 export const MY_MOODS: Mood[] = ['tired', 'sad', 'calm', 'happy', 'calm', 'happy', 'love', 'excited', 'calm', 'tired', 'happy', 'angry', 'excited']
 export const HIS_MOODS: Mood[] = ['calm', 'love', 'happy', 'calm', 'tired', 'love', 'excited', 'happy', 'calm', 'sad', 'love', 'calm', 'happy']

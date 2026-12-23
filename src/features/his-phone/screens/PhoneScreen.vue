@@ -1,26 +1,32 @@
 <script setup lang="ts">
-// 他的手機：先看到他的鎖屏，猜對密碼才進得去他的桌面。
+// 他的手機：上面挑一支拿起來；先看到鎖屏，有設密碼的要猜對才進得去他的桌面。
+import { toRef } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock } from '@/ui'
+import { featureRoute } from '@/core/feature'
+import { AppScreen, AsyncBlock, EmptyState } from '@/ui'
 import LockView from '../components/LockView.vue'
 import HisHome from '../components/HisHome.vue'
+import PhoneShelf from '../components/PhoneShelf.vue'
+import { usePhones } from '../composables/usePhones'
 import { useUnlock } from '../composables/useUnlock'
-import type { HisPhoneRepo } from '../data/repo'
 
 const { t } = useI18n()
-const { data, loading, error, reload } = useRepoQuery('his-phone', (r: HisPhoneRepo) => r.lock())
-const { unlocked, code, wrong, press, lock } = useUnlock()
+const { phones, owner, name, info, loading, error, load, take } = usePhones()
+const { unlocked, code, wrong, press, open, lock } = useUnlock(toRef(owner))
 </script>
 
 <template>
   <AppScreen screen="his-phone" feature="his-phone" :title="t('his-phone.title')" back-to="/">
-    <p class="lead serif">{{ t('his-phone.lead') }}</p>
-    <AsyncBlock :loading="loading" :error="error" @retry="reload">
-      <div v-if="data" class="frame" data-part="his-screen" :data-state="unlocked ? 'open' : 'locked'">
-        <HisHome v-if="unlocked" @lock="lock" />
-        <LockView v-else :info="data" :code="code" :wrong="wrong" @press="press" />
-      </div>
+    <AsyncBlock :loading="loading" :error="error" @retry="load">
+      <EmptyState v-if="!info" :text="t('common.person.none')"><RouterLink :to="featureRoute('character', 'edit')">{{ t('common.person.write') }}</RouterLink></EmptyState>
+      <template v-else>
+        <PhoneShelf v-if="phones.length > 1" :phones="phones" :owner="owner" @take="take" />
+        <p class="lead serif">{{ t('his-phone.lead', { name }) }}</p>
+        <div class="frame" data-part="his-screen" :data-state="unlocked ? 'open' : 'locked'">
+          <HisHome v-if="unlocked" @lock="lock" />
+          <LockView v-else :key="owner" :info="info" :code="code" :wrong="wrong" @press="press" @open="open" />
+        </div>
+      </template>
     </AsyncBlock>
   </AppScreen>
 </template>
@@ -35,6 +41,9 @@ const { unlocked, code, wrong, press, lock } = useUnlock()
   }
   .frame[data-state='open'] { background: var(--his-home); }
   /* 電腦：維持手機的比例，放在中間。 */
-  @container phone (min-width: 700px) { .frame { width: 330px; height: clamp(390px, 100cqh - 132px, 640px); margin-inline: auto; } }
+  @container phone (min-width: 700px) {
+    .frame { width: 330px; height: clamp(390px, 100cqh - 132px, 640px); margin-inline: auto; }
+    .shelf ~ .frame { height: clamp(390px, 100cqh - 222px, 640px); }
+  }
 }
 </style>

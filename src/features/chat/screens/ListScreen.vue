@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // 對話列表：置頂的他、其他聊天，未讀數字。
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { on } from '@/core/events'
 import { useI18n } from '@/core/i18n'
 import { featureRoute, loadRepo, useRepoQuery } from '@/core/feature'
+import { listMe, type Me } from '@/core/identity'
 import { AppScreen, AsyncBlock, AvatarBlob, CountBadge, GlassButton, EmptyState, Icon, ListRow } from '@/ui'
 import NewChatSheet from '../components/NewChatSheet.vue'
 import type { ChatRepo } from '../data/repo'
@@ -24,6 +25,13 @@ function preview({ contact, last }: ChatThread): string {
   if (live[contact.id]) return t('chat.typingNow')
   return [last?.image ? t('chat.image') : '', last?.text].filter(Boolean).join(' ') || t('chat.noMessages')
 }
+/** 用別的身分聊的那幾段，在他的頭像角落放上那個你，才分得出來。 */
+const faces = shallowRef<Me[]>([])
+onMounted(async () => {
+  const { items, activeId } = await listMe().catch(() => ({ items: [], activeId: '' }))
+  faces.value = items.filter((p) => p.id !== activeId)
+})
+const mask = ({ contact }: ChatThread): Me | undefined => faces.value.find((p) => p.id === contact.personaId)
 const when = ({ last }: ChatThread): string => (last ? listTime(last.at, words.value) : '')
 // 他在別的畫面回覆時，列表也跟著更新。
 onUnmounted(on('chat:changed', async () => {
@@ -45,7 +53,10 @@ onUnmounted(on('chat:changed', async () => {
       <div class="list">
         <RouterLink v-for="th in list" :key="th.contact.id" :to="featureRoute('chat', 'room', { id: th.contact.id })" class="link">
           <ListRow :title="th.contact.name" :subtitle="preview(th)" :state="th.unread ? 'highlight' : 'normal'">
-            <template #lead><AvatarBlob :seed="th.contact.seed" :asset-id="th.contact.avatarId" :size="48" /></template>
+            <template #lead>
+              <AvatarBlob :seed="th.contact.seed" :asset-id="th.contact.avatarId" :size="48" />
+              <span v-if="mask(th)" class="mask" role="img" :aria-label="t('chat.me.as', { name: mask(th)!.name })"><AvatarBlob :seed="mask(th)!.seed" :size="22" shape="round" /></span>
+            </template>
             <template #trail>
               <span class="trail">
                 <span class="time">{{ when(th) }}</span>
@@ -65,6 +76,7 @@ onUnmounted(on('chat:changed', async () => {
 
 <style scoped>
 @layer features {
+  .mask { position: absolute; right: -5px; bottom: -5px; border-radius: 50%; }
   .search {
     height: 44px; padding: 0 14px; border-radius: 22px; display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
     border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);

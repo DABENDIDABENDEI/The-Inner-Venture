@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// 「一起聽」浮出卡：兩個人的頭像連在一起、這次聽了多久、邊聽邊聊。
+// 「一起聽」浮出卡：兩個人的頭像連在一起、這次聽了多久、邊聽邊聊。點他的頭像換人。
 import { useI18n } from '@/core/i18n'
 import { featureRoute, isUsable } from '@/core/feature'
-import { Icon, OverlayLayer, useEscape } from '@/ui'
+import { AvatarBlob, Icon, OverlayLayer, useEscape } from '@/ui'
 import IconBtn from './IconBtn.vue'
 import type { Together } from '../types'
-import { coverOf } from '../logic/covers'
 import { mmss } from '../logic/text'
 const open = defineModel<boolean>('open', { required: true })
 defineProps<{ info: Together; title: string; seconds: number }>()
@@ -25,15 +24,14 @@ useEscape(open)
       </div>
       <div class="details">
         <div class="pair">
-          <span class="ava" :style="{ background: coverOf(info.myCover) }" />
+          <div class="side"><span class="ava"><AvatarBlob :seed="info.me?.seed" :size="64" shape="round" /></span><span class="name">{{ info.me?.name }}</span></div>
           <span class="link" aria-hidden="true"><i /><Icon name="link" :size="18" /><i /></span>
-          <span class="ava" :style="{ background: coverOf(info.partnerCover) }" />
+          <div class="side"><button type="button" class="ava" data-role="companion" :aria-label="t('music.together.invite')" @click="emit('invite')"><AvatarBlob :seed="info.partner?.seed" :asset-id="info.partner?.avatarId" :size="64" shape="round" /></button><span class="name">{{ info.partner?.name }}</span></div>
         </div>
-        <div class="names"><span>{{ info.me }}</span><span>{{ info.partner }}</span></div>
         <div class="clock" :aria-label="t('music.together.session')">{{ mmss(seconds) }}</div>
         <span class="sum">{{ t('music.together.minutes', { n: info.minutes }) }}</span>
       </div>
-      <RouterLink v-if="isUsable('chat')" class="chat" :to="info.partnerId ? featureRoute('chat', 'room', { with: info.partnerId }) : featureRoute('chat')"><Icon name="chat" :size="16" />{{ t('music.together.chat') }}</RouterLink>
+      <RouterLink v-if="isUsable('chat')" class="chat" :to="info.partner ? featureRoute('chat', 'room', { with: info.partner.id }) : featureRoute('chat')"><Icon name="chat" :size="16" />{{ t('music.together.chat') }}</RouterLink>
     </section>
   </OverlayLayer>
 </template>
@@ -51,11 +49,12 @@ useEscape(open)
   .details > *, .chat, .top { flex: none; }
   .top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
   .ttl { font-size: 14px; font-weight: var(--weight-regular); letter-spacing: 1px; }
-  .pair { display: flex; align-items: center; gap: 14px; }
-  .ava { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgb(var(--ink-rgb) / 0.7); box-shadow: 0 0 14px rgb(var(--halo-rgb) / 0.7); }
-  .link { display: flex; align-items: center; gap: 4px; color: var(--accent); }
+  .pair { display: flex; align-items: flex-start; gap: 4px; padding-top: 14px; }
+  .side { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .ava { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 14px rgb(var(--halo-rgb) / 0.7); }
+  .link { height: 64px; display: flex; align-items: center; gap: 4px; color: var(--accent); }
   .link i { width: 18px; height: 1px; background: rgb(var(--rose-soft-rgb) / 0.6); }
-  .names { width: 220px; display: flex; justify-content: space-between; font-size: 11.5px; opacity: 0.85; }
+  .name { max-width: 100%; font-size: 11.5px; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .clock { height: 30px; padding: 0 22px; border-radius: 15px; background: rgb(var(--well-rgb) / 0.6); border: 1px solid rgb(var(--line-rgb) / 0.35); font-size: 15px; line-height: 30px; letter-spacing: 2px; color: var(--text); }
   .sum { font-size: 11.5px; opacity: 0.8; }
   .chat {

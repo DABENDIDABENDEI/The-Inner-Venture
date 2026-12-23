@@ -1,9 +1,10 @@
 <script setup lang="ts">
-// 空間頂部＝我的主頁：一條封面、我的頭像和名字、簽名、動態數和訪客數。盡量矮，留位置給動態。
+// 空間頂部＝我的主頁：一條封面、我的頭像和名字（點頭像換身分）、簽名、動態數和訪客數。盡量矮，留位置給動態。
 import { useI18n } from '@/core/i18n'
 import { AvatarBlob } from '@/ui'
 import type { SpaceProfile } from '../types'
 
+const emit = defineEmits<{ switch: [] }>()
 defineProps<{ profile: SpaceProfile; count: number }>()
 const { t } = useI18n()
 </script>
@@ -12,7 +13,7 @@ const { t } = useI18n()
   <section class="hero" data-part="space-hero">
     <div class="cover" />
     <div class="me">
-      <AvatarBlob :seed="profile.me.seed" :size="56" shape="round" class="ava" />
+      <button type="button" class="ava" data-role="me" :aria-label="t('space.switchMe', { name: profile.me.name })" @click="emit('switch')"><AvatarBlob :seed="profile.me.seed" :size="56" shape="round" /></button>
       <div class="who">
         <p class="name">{{ profile.me.name }}</p>
         <p class="sign serif">{{ profile.sign }}</p>

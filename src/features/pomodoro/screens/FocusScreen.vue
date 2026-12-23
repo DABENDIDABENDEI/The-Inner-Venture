@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, GlassButton, Icon, ThemeFlipButton } from '@/ui'
+import { AppScreen, AsyncBlock, CompanionSheet, GlassButton, Icon, ThemeFlipButton } from '@/ui'
 import CompanionBar from '../components/CompanionBar.vue'
 import FocusRing from '../components/FocusRing.vue'
 import PeekLines from '../components/PeekLines.vue'
@@ -11,12 +11,9 @@ import { usePomodoro } from '../composables/usePomodoro'
 import { formatTogether } from '../logic/clock'
 
 const { t } = useI18n()
-const { session, chat, loading, error, reload, noiseOn, chatOpen, openChat, swapped, timer, send, theirLines, unread } = usePomodoro()
-const faces = computed(() => {
-  const a = { seed: session.value?.self.avatarSeed ?? 0 }
-  const b = { seed: session.value?.companion.avatarSeed ?? 0, assetId: session.value?.companion.avatarId }
-  return swapped.value ? [b, a] : [a, b]
-})
+const { session, chat, loading, error, reload, noiseOn, chatOpen, openChat, choosing, meet, swapped, timer, send, theirLines, unread } = usePomodoro()
+const him = computed(() => ({ seed: session.value?.companion.avatarSeed ?? 0, assetId: session.value?.companion.avatarId }))
+const me = computed(() => ({ seed: session.value?.self.avatarSeed ?? 0 }))
 </script>
 
 <template>
@@ -31,7 +28,7 @@ const faces = computed(() => {
       <div v-if="session" class="col">
         <CompanionBar
           :name="session.companion.name" :together="formatTogether(session.togetherMinutes)"
-          :left="faces[0]" :right="faces[1]" @swap="swapped = !swapped"
+          :him="him" :me="me" :swapped="swapped" @swap="swapped = !swapped" @pick="choosing = true"
         />
         <FocusRing
           :left="timer.left.value" :total="timer.total.value" :running="timer.running.value"
@@ -45,6 +42,7 @@ const faces = computed(() => {
       </div>
     </AsyncBlock>
     <ChatPanel v-if="session" v-model:open="chatOpen" :lines="chat" :name="session.companion.name" :character-id="session.companion.id" :seed="session.companion.avatarSeed" :asset-id="session.companion.avatarId" @send="send" />
+    <CompanionSheet v-model:open="choosing" place="pomodoro" :title="t('pomodoro.changeWho')" :current="session?.companion.id" @pick="meet" />
   </AppScreen>
 </template>
 

@@ -25,7 +25,13 @@
     "themeDay": "切換白天",
     "themeNight": "切換夜晚",
     "help": "{name}是做什麼的",
-    "gotIt": "知道了"
+    "gotIt": "知道了",
+    "person": {
+      "none": "還沒有角色卡",
+      "write": "去寫一張",
+      "me": "換身分",
+      "manage": "管理我的身分"
+    }
   },
   "prompt": {
     "fallback": "{'{{'}char_card{'}}'}\n\n{'{{'}worldbook{'}}'}\n\n{'{{'}persona{'}}'}\n\n請始終以 {'{{'}char{'}}'} 的身份和 {'{{'}user{'}}'} 聊天，像傳訊息一樣自然。",

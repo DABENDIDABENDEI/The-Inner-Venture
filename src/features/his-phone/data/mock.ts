@@ -1,11 +1,12 @@
 import { formatMonthDayWeekday, formatTime } from '@/core/i18n'
-import { callMe, getMainCharacter, getMe, SAMPLE_CHARACTER } from '@/core/identity'
+import { callMe, meFor, SAMPLE_CHARACTER, type Me } from '@/core/identity'
 import { isUsable, loadRepo } from '@/core/feature'
 import { collection, newId } from '@/core/storage'
 import type { HisPhoneRepo } from './repo'
-import type { ChatLog, HisAppData, HisAppId, LockInfo, Memo } from '../types'
+import type { ChatLog, HisAppData, HisAppId, Memo } from '../types'
 
-const lock: LockInfo = { hint: '提示：你们第一次见面的日子', notice: { from: '波斯小猫猫', text: '今天也要早点回家哦', time: '现在' } }
+/** 只有範例裡的他設了密碼；其他角色的手機沒上鎖，點一下就能看。 */
+const HINT = '提示：你们第一次见面的日子'
 const CODE = '0520'
 
 const data: HisAppData = {
@@ -40,13 +41,22 @@ type Stored = Memo & { characterId: string }
 const memos = collection<Stored>('his_phone_memos', data.memo.map((m) => ({ ...m, characterId: SAMPLE_CHARACTER })), () => undefined)
 
 interface Talk { messages: { from: 'me' | 'them'; text: string; at: number }[] }
+type Line = Talk['messages'][number]
+/** 你們最近的聊天，和他認識的那個你。 */
+async function talk(characterId: string): Promise<{ lines: Line[]; me?: Me }> {
+  if (!isUsable('chat')) return { lines: [] }
+  const chat = await loadRepo<{ latestWith(id: string): Promise<Talk | undefined> }>('chat')
+  const [found, me] = await Promise.all([chat.latestWith(characterId), meFor({ characterId })])
+  return { lines: (found?.messages ?? []).filter((m) => m.text), me }
+}
+const clock = (at: number): string => formatTime(new Date(at))
+
 /** 他手機裡和你的對話，就是你們真的聊天記錄。 */
 async function ours(characterId: string): Promise<ChatLog[]> {
-  if (!isUsable('chat')) return []
-  const [found, me] = await Promise.all([(await loadRepo<{ latestWith(id: string): Promise<Talk | undefined> }>('chat')).latestWith(characterId), getMe()])
-  const lines = (found?.messages ?? []).filter((m) => m.text).slice(-12)
+  const { lines: all, me } = await talk(characterId)
+  const lines = all.slice(-12)
   if (!lines.length) return []
-  return [{ id: 'us', name: callMe(me), seed: me?.seed ?? 4, time: formatTime(new Date(lines.at(-1)!.at)), lines: lines.map((m) => ({ from: m.from === 'them' ? 'him' as const : 'them' as const, text: m.text })) }]
+  return [{ id: 'us', name: callMe(me), seed: me?.seed ?? 4, time: clock(lines.at(-1)!.at), lines: lines.map((m) => ({ from: m.from === 'them' ? 'him' as const : 'them' as const, text: m.text })) }]
 }
 
 /** 範例內容只屬於範例裡的那張角色卡，別的角色從空的開始。 */
@@ -58,16 +68,18 @@ const LOADERS: { [K in HisAppId]: (id: string) => Promise<HisAppData[K]> } = {
 }
 
 const repo: HisPhoneRepo = {
-  async lock() { return { ...lock, notice: { ...lock.notice, from: callMe(await getMe()) } } },
-  async unlock(code) { return code === CODE },
+  async lock(id) {
+    const { lines, me } = await talk(id)
+    const last = lines.filter((m) => m.from === 'me').at(-1)
+    const notice = last && { from: callMe(me), seed: me?.seed ?? 4, text: last.text, time: clock(last.at) }
+    return { locked: id === SAMPLE_CHARACTER, hint: HINT, ...(notice ? { notice } : {}) }
+  },
+  async unlock(id, code) { return id !== SAMPLE_CHARACTER || code === CODE },
   addMemo: (characterId, title, body) => memos.update((rows) => {
     const at = rows.findIndex((m) => !m.pinned)
     rows.splice(at < 0 ? rows.length : at, 0, { id: newId(), title, body, date: formatMonthDayWeekday(new Date()), characterId })
   }),
-  async app(id) {
-    const him = await getMainCharacter()
-    return him ? LOADERS[id](him.id) : []
-  },
+  app: (characterId, id) => LOADERS[id](characterId),
 }
 
 export default repo

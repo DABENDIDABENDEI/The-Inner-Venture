@@ -46,7 +46,13 @@ export function useCalendarMonth() {
     await load()
   }
 
+  /** 換一位角色的日曆來看。 */
+  async function visit(id: string): Promise<void> {
+    owners.value = await (await loadRepo<CalendarRepo>('calendar')).listOwners()
+    ownerId.value = id
+  }
+
   watch([ownerId, ym], load)
   onMounted(load)
-  return { owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload: load, go, today, togglePeriod }
+  return { visit, owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload: load, go, today, togglePeriod }
 }

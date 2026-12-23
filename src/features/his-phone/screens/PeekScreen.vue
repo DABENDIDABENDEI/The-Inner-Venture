@@ -9,7 +9,7 @@ import MemoView from '../components/MemoView.vue'
 import AlbumView from '../components/AlbumView.vue'
 import ChatsView from '../components/ChatsView.vue'
 import BrowserView from '../components/BrowserView.vue'
-import { useUnlock } from '../composables/useUnlock'
+import { openedPhone } from '../composables/useUnlock'
 import type { HisPhoneRepo } from '../data/repo'
 import type { HisAppId } from '../types'
 
@@ -17,11 +17,12 @@ const VIEWS: Record<HisAppId, Component> = { memo: MemoView, album: AlbumView, c
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { unlocked } = useUnlock()
+/** 拿著誰的手機：進來時就定下來。 */
+const owner = openedPhone.value
 const id = computed<HisAppId>(() => (String(route.query.id) in VIEWS ? String(route.query.id) as HisAppId : 'memo'))
-const { data, loading, error, reload } = useRepoQuery('his-phone', (r: HisPhoneRepo) => r.app(id.value))
+const { data, loading, error, reload } = useRepoQuery('his-phone', (r: HisPhoneRepo) => r.app(owner, id.value))
 
-onMounted(() => { if (!unlocked.value) router.replace(featureRoute('his-phone')) })
+onMounted(() => { if (!owner) router.replace(featureRoute('his-phone')) })
 </script>
 
 <template>

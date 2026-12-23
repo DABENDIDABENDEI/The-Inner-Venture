@@ -8,6 +8,7 @@ export interface Owner {
   kind: 'self' | 'char'
   name: string
   avatarSeed: number
+  avatarId?: string
 }
 
 export interface Task {

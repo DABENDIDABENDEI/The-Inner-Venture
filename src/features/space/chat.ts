@@ -10,8 +10,9 @@ export const chat: ChatExtension = {
   knows: [{
     id: 'recent', label: 'space.links.recent', defaultOn: true,
     // 範例動態沒有 at，不算是你真的發過的。
-    build: async () => {
-      const mine = (await (await repo()).feed()).filter((p) => p.author === 'me' && p.at && Date.now() - p.at < DAYS).slice(0, 3)
+    // 別的身分發的不說，那是另一個你。
+    build: async ({ personaId }) => {
+      const mine = (await (await repo()).feed()).filter((p) => p.author === 'me' && (!personaId || p.personaId === personaId) && p.at && Date.now() - p.at < DAYS).slice(0, 3)
       return mine.length ? `${i18n.global.t('space.links.recentText')}\n${mine.map((p) => `「${p.text}」`).join('\n')}` : ''
     },
   }],

@@ -11,9 +11,10 @@ import { spaceRepo, useSpaceFeed } from '../composables/useSpace'
 const { t } = useI18n()
 const route = useRoute()
 const id = String(route.query.id ?? '')
-const { data, loading, error, reload, people, like, addComment } = useSpaceFeed()
+const { data, loading, error, reload, like, addComment } = useSpaceFeed()
 const draft = ref('')
-const waiting = ref(false)
+/** 正在寫留言的那位。 */
+const waiting = ref('')
 const post = () => data.value?.posts.find((p) => p.id === id)
 
 async function send(): Promise<void> {
@@ -22,14 +23,16 @@ async function send(): Promise<void> {
   draft.value = ''
   const r = await spaceRepo()
   addComment(id, await r.comment(id, text))
-  waiting.value = true
+  const who = await r.replier(id)
+  if (!who) return
+  waiting.value = who.name
   try {
-    addComment(id, await r.awaitReply(id))
+    addComment(id, await r.awaitReply(id, who.id))
   } catch (err) {
     console.warn('[space] reply failed', err)
     showToast(t('space.noReply'), 'error')
   } finally {
-    waiting.value = false
+    waiting.value = ''
   }
 }
 </script>
@@ -38,7 +41,7 @@ async function send(): Promise<void> {
   <AppScreen screen="space-post" feature="space" :title="t('space.postTitle')" back-to="/app/space/home">
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <EmptyState v-if="data && !post()" :text="t('space.missing')" />
-      <template v-else-if="post() && people">
+      <template v-else-if="post()">
         <PostCard :post="post()!" @like="like" />
         <h2 class="label">{{ t('space.commentsN', { n: post()!.comments.length }) }}</h2>
         <ul class="comments">
@@ -49,7 +52,7 @@ async function send(): Promise<void> {
               <span class="c-text">{{ c.text }}</span>
             </span>
           </li>
-          <li v-if="waiting" class="c waiting">{{ t('space.replying', { name: post()!.author === 'him' ? post()!.who.name : people.him.name }) }}</li>
+          <li v-if="waiting" class="c waiting">{{ t('space.replying', { name: waiting }) }}</li>
         </ul>
       </template>
     </AsyncBlock>

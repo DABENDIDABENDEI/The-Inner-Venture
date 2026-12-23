@@ -2,7 +2,6 @@
 // 寫卡：角色卡一張張排開，點進去編輯；頂欄右上寫新卡，也可以匯入檔案。
 import { ref } from 'vue'
 import { featureRoute, isUsable, useRepoQuery } from '@/core/feature'
-import { mainCharacterId } from '@/core/identity'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, AvatarBlob, EmptyState, GlassButton, GlassCard, Icon } from '@/ui'
 import { useCardFiles } from '../composables/useCardFiles'
@@ -41,7 +40,6 @@ function pick(): void {
               <span class="chips"><span v-for="x in c.tags" :key="x" class="chip">{{ x }}</span></span>
             </GlassCard>
           </RouterLink>
-          <Icon v-if="c.id === mainCharacterId" name="heart" :size="16" class="main" :aria-label="t('character.isMain')" />
           <RouterLink v-if="isUsable('chat')" class="talk" :to="featureRoute('chat', 'room', { with: c.id })" :aria-label="t('character.chatWith', { name: c.name })"><Icon name="chat" :size="18" /></RouterLink>
         </article>
       </div>
@@ -56,7 +54,6 @@ function pick(): void {
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); padding-bottom: var(--space-4); }
   .item { position: relative; min-width: 0; }
   .link { display: block; height: 100%; color: inherit; text-decoration: none; }
-  .main { position: absolute; top: 16px; left: 16px; color: var(--accent); }
   .talk { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: inherit; opacity: 0.85; }
   .talk:hover { opacity: 1; color: var(--accent); }
   .card { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }

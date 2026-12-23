@@ -41,7 +41,7 @@ async function ask(thread: ThreadDetail, ctx: PromptContext, job: Job, onText: (
 /** 存成氣泡，執行他順手做的事。 */
 async function finish({ contact }: ThreadDetail, charName: string, raw: string, replacing: string[]): Promise<void> {
   const { text, found } = parseReply(raw, knownTags())
-  const did = await runActions(found, { chatId: contact.id, characterId: contact.characterId, charName }, contact.links)
+  const did = await runActions(found, { chatId: contact.id, characterId: contact.characterId, personaId: contact.personaId, charName }, contact.links)
   const turn = newId()
   const bubbles: NewMessage[] = splitBubbles(text, [charName, contact.name]).map((line) => ({ from: 'them', text: line, turn }))
   if (did.length && !bubbles.length) bubbles.push({ from: 'them', text: '', turn })

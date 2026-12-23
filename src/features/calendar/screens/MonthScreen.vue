@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, GlassCard, Icon, ThemeFlipButton } from '@/ui'
+import { AppScreen, AsyncBlock, CompanionSheet, GlassCard, Icon, ThemeFlipButton } from '@/ui'
 import OwnerSwitch from '../components/OwnerSwitch.vue'
 import MonthGrid from '../components/MonthGrid.vue'
 import DayDetail from '../components/DayDetail.vue'
 import { useCalendarMonth } from '../composables/useCalendarMonth'
 
 const { t } = useI18n()
-const { owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload, go, today, togglePeriod } = useCalendarMonth()
+const choosing = ref(false)
+const { visit, owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload, go, today, togglePeriod } = useCalendarMonth()
 const isToday = computed(() => ym.value.year === today.getFullYear() && ym.value.month === today.getMonth() + 1 && selected.value === today.getDate())
 const isFuture = computed(() => new Date(ym.value.year, ym.value.month - 1, selected.value) > today)
 const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.name : t('calendar.month.ownerSelf')))
@@ -18,7 +19,7 @@ const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.nam
   <AppScreen screen="calendar-month" feature="calendar" :title="t('calendar.month.title')" :scroll="true">
     <template #end><ThemeFlipButton /></template>
     <div class="bar">
-      <OwnerSwitch v-model="ownerId" :owners="owners" />
+      <OwnerSwitch v-model="ownerId" :owners="owners" @pick="choosing = true" />
       <div class="nav">
         <button type="button" class="arrow" :aria-label="t('calendar.month.prev')" @click="go(-1)"><Icon name="back" /></button>
         <span class="ym">{{ ym.year }} / {{ ym.month }}</span>
@@ -38,6 +39,7 @@ const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.nam
         </GlassCard>
       </div>
     </AsyncBlock>
+    <CompanionSheet v-model:open="choosing" place="calendar" :title="t('calendar.month.changeWho')" :current="ownerId" @pick="visit" />
   </AppScreen>
 </template>
 

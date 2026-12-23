@@ -4,16 +4,22 @@
   "whisper": "who are you in this story",
   "new": "新身份",
   "edit": "编辑",
-  "use": "使用这个身份",
-  "active": "目前使用",
-  "switched": "已切换身份",
+  "use": "换成这个",
+  "active": "现在的我",
+  "switched": "换好了",
   "needName": "先填名字",
   "calledAs": "他叫你「{name}」",
   "changeColor": "点头像换颜色",
   "nickPh": "他平常怎么叫你",
-  "fields": { "name": "名字", "nickname": "称呼", "bio": "关于你" },
+  "fields": {
+    "name": "名字",
+    "nickname": "称呼",
+    "bio": "关于你"
+  },
   "help": {
     "intro": "你在故事里是谁。",
-    "tips": "可以建好几个身份\n点「使用这个身份」切换\n他会用你填的称呼叫你"
-  }
+    "tips": "可以建好几个身份\n点「换成这个」切换现在的我\n聊天室右上角的头像，可以只换那一段对话\n他会用你填的称呼叫你"
+  },
+  "scope": "空间，和第一次聊天的人，会用「现在的我」。聊过的人记得当时的你，要换就到聊天室右上角换。",
+  "knownBy": "{names}认识这个你 | {names}等 {n} 位认识这个你"
 }

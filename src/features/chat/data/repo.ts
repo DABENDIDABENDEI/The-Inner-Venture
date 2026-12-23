@@ -12,6 +12,8 @@ export interface ChatRepo {
   /** 開一段新對話，開場白當作他說的第一句。 */
   create(input: { characterId: string; greeting?: string }): Promise<string>
   update(id: string, patch: ContactPatch): Promise<void>
+  /** 換成另一個身分繼續聊。還沒開始聊時，開場白裡叫你的名字也跟著改。 */
+  switchMe(id: string, personaId: string): Promise<void>
   remove(id: string): Promise<void>
   /** 刪掉和這位角色的所有對話。 */
   removeWith(characterId: string): Promise<void>

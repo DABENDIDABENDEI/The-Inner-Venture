@@ -12,11 +12,13 @@ export function usePlayerScreen() {
   const seconds = ref(0)
   let timer: ReturnType<typeof setInterval> | undefined
 
+  /** 第一次打開，或換了人：這次一起聽的時間重新算。 */
+  async function meet(): Promise<void> {
+    info.value = await (await loadRepo<MusicRepo>('music')).getTogether()
+    seconds.value = info.value.sessionSeconds
+  }
   async function open(): Promise<void> {
-    if (!info.value) {
-      info.value = await (await loadRepo<MusicRepo>('music')).getTogether()
-      seconds.value = info.value.sessionSeconds
-    }
+    if (!info.value) await meet()
     timer ??= setInterval(() => { seconds.value += 1 }, 1000)
   }
 
@@ -24,5 +26,5 @@ export function usePlayerScreen() {
     if (on) void open()
   }, { immediate: true })
   onBeforeUnmount(() => clearInterval(timer))
-  return { together, info, seconds }
+  return { together, info, seconds, meet }
 }

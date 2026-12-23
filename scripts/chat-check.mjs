@@ -120,7 +120,7 @@ async function cards() {
   await find('.ava [data-part=avatar]').waitFor()
   await page.getByRole('tab', { name: '世界书' }).click()
   await page.getByRole('switch', { name: '绑定「他的世界」', checked: true }).waitFor()
-  await find('.links a').click()
+  await page.getByRole('link', { name: '和他聊天' }).click()
   await until('到家了吗？记得吃饭。')
   await page.getByRole('button', { name: '换一句开场白' }).click()
   await until('今天也下雨。你带伞了吗？')
@@ -192,10 +192,9 @@ async function links() {
   await find('.comments').getByText('因为你也在听。').waitFor()
   assert.match(systemOf(sent.at(-1)), /高冷/)
   await go('character/edit?id=c3')
-  await page.getByRole('button', { name: '设为主要的他' }).click()
-  await go('his-phone/home')
+  await page.getByRole('link', { name: '看他的手机' }).click()
+  await page.getByText('趁暹罗不注意').waitFor()
   await find('.unlock').click()
-  for (const n of '0520') await find('.keys').getByRole('button', { name: n, exact: true }).click()
   await find('[data-app=memo]').click()
   await page.getByText('他喜欢的歌').waitFor()
   assert.equal(await find('.memo').count(), 1)
@@ -204,6 +203,84 @@ async function links() {
   await find('.chat').first().waitFor()
   assert.equal(await find('.chat').count(), 1)
   assert.match(await find('.chat').innerText(), /小猫/)
+}
+/** 換身分、換角色都在當下的畫面，而且只影響該影響的地方。 */
+async function switching() {
+  const identity = async (name) => { await find('[data-role=me]').first().click(); await page.getByRole('radio', { name }).click() }
+  await go('chat/room?id=cat')
+  await identity('画画的我')
+  await page.getByText('现在你是「画画的我」').waitFor()
+  answer.text = '老师好。'
+  await say('是我')
+  await until('老师好。')
+  assert.match(systemOf(sent.at(-1)), /画画的我/)
+  assert.doesNotMatch(systemOf(sent.at(-1)), /波斯小猫猫/)
+  await go('chat/room?id=lin')
+  answer.text = '在写剧本。'
+  await say('在干嘛')
+  await until('在写剧本。')
+  assert.match(systemOf(sent.at(-1)), /波斯小猫猫/)
+  await go('chat/home')
+  assert.equal(await find('.mask').count(), 1)
+  await page.getByRole('button', { name: '新对话' }).click()
+  await find('[data-character=c3]').click()
+  await find('[data-role=me][aria-label*="画画的我"]').waitFor()
+  await go('his-phone/home?with=c3')
+  await page.reload()
+  await find('.unlock').click()
+  await find('[data-app=chats]').click()
+  await find('.chat').first().waitFor()
+  assert.match(await find('.chat').first().innerText(), /老师/)
+  await page.goBack()
+  await find('.dock, [data-app=chats]').first().waitFor()
+  await find('.shelf [data-person=c2]').click()
+  await page.getByText('趁小林不注意').waitFor()
+  await find('.shelf [data-person=c3]').click()
+  await page.getByText('趁暹罗不注意').waitFor()
+  await find('.unlock').waitFor()
+  await go('pomodoro/home')
+  await find('[data-role=companion]').click()
+  await find('[data-person=c3]').click()
+  await page.getByText('和暹罗一起专注了').waitFor()
+  await go('music/player?together=1')
+  await find('[data-role=companion]').click()
+  await find('[data-person=c2]').click()
+  await find('[data-part=together]').getByText('小林').waitFor()
+  await find('[data-part=together]').getByRole('button', { name: '关闭' }).click()
+  await go('calendar/home')
+  await find('[data-owner=char]').click()
+  await page.getByRole('button', { name: /点一下换人/ }).click()
+  await find('[data-person=c3]').click()
+  await page.getByRole('button', { name: /正在看暹罗的日历/ }).waitFor()
+  await go('persona/home')
+  await page.getByText('暹罗认识这个你').waitFor()
+}
+async function space() {
+  await go('space/home')
+  await page.getByRole('button', { name: '发动态', exact: true }).click()
+  await page.getByRole('textbox', { name: '发动态' }).fill('写到一半')
+  await find('.as').click()
+  await page.getByRole('radio', { name: '画画的我' }).click()
+  await page.getByText('现在是「画画的我」的空间').waitFor()
+  await find('.as', { hasText: '画画的我' }).waitFor()
+  assert.equal(await page.getByRole('textbox', { name: '发动态' }).inputValue(), '写到一半')
+  await find('.chip[aria-pressed=true]').first().waitFor()
+  for (const chip of await find('.chip[aria-pressed=true]').all()) await chip.click()
+  await find('.chip[data-person=c3]').click()
+  await find('.chip[data-person=c2]').click()
+  await page.getByRole('textbox', { name: '发动态' }).fill('今天画了一片海')
+  answer.text = '看到了。'
+  const asked = sent.length
+  await page.getByRole('button', { name: '发布' }).click()
+  const post = find('[data-author=me]').filter({ hasText: '今天画了一片海' })
+  await post.getByText('暹罗').waitFor()
+  await post.getByText('小林').waitFor()
+  assert.equal(sent.length - asked, 2)
+  assert.equal(await page.getByText('失眠第三天').count(), 0)
+  const asks = sent.slice(asked).map((r) => r.messages.at(-1).content)
+  // 小林認識的是另一個你，暹羅認識的就是這個你。
+  assert.equal(asks.filter((x) => x.includes('不是同一个人')).length, 1)
+  assert.match(asks.find((x) => x.includes('不是同一个人')), /画画的我和平常跟你聊天的小猫/)
 }
 async function kept() {
   const now = new Date()
@@ -234,11 +311,11 @@ async function kept() {
   await find('.panel [type=submit]').click()
   await find('.panel').getByText('专心。').waitFor()
 }
-const steps = [withoutApi, setApi, reply, redo, away, settings, cards, draft, prompts, links, kept]
+const steps = [withoutApi, setApi, reply, redo, away, settings, cards, draft, prompts, links, switching, space, kept]
 try {
   for (const step of steps) {
     try { await step() } catch (err) { await page.screenshot({ path: process.env.SHOT ?? 'chat-check-failed.png' }); console.error(`failed at ${step.name}`); throw err }
   }
   assert.deepEqual(errors, [])
-  console.log('Chat, retry, regenerate, background reply, memory, card files, drafts, presets and app links passed')
+  console.log('Chat, retry, regenerate, background reply, memory, card files, drafts, presets, app links and switching passed')
 } finally { await browser.close() }
