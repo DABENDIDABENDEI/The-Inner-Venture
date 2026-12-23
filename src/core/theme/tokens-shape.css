@@ -77,6 +77,9 @@
 
     --phone-width: 390px;
     --tap-size: 44px;
+    /* 標題列：看起來多高、按鈕多大。按得到的範圍另外撐到 44px。 */
+    --bar-height: 34px;
+    --bar-button: 32px;
     --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
     --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
     /* 內頁頂端留白：有瀏海就讓開瀏海，瀏覽器分頁裡上方已有網址列，只留一點點。 */

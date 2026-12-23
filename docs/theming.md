@@ -43,6 +43,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--wallpaper`、`--wallpaper-beam` | 背景 |
 | `--ink-rgb`、`--line-rgb`、`--halo-rgb`、`--well-rgb`、`--shadow-rgb` | 共用色號：墨色（字和細線）、邊線、光暈、凹下去的底、陰影 |
 | `--rose-rgb`、`--rose-soft-rgb`、`--lemon-rgb`、`--mint-rgb`、`--lilac-rgb` | 共用色號：日曆標記、提示等小面積的顏色 |
+| `--bar-height`、`--bar-button` | 每個畫面最上面標題列的高度，和裡面按鈕的大小（按得到的範圍另外撐到 44px） |
 | `--read-bg` | 長時間讀的頁面（空間）的底，要實心，桌布才不會從字後面透出來 |
 | `--paper-*-rgb` | 空間的彩色底、小插圖、路人頭像用的四個粉彩色 |
 | `--tint-fill`、`--lemon-under` | 粉彩色大面積鋪底時的濃度（深色主題要淡，才不會刺眼）；黃色墊在下面的底色，直接鋪在藍底上會變灰 |

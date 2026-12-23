@@ -21,7 +21,7 @@ async function reply() {
   await say('水族馆好漂亮')
   await until('早点睡。')
   await until('他改了自己的状态')
-  assert.equal(await find('.who').innerText(), '在等你')
+  assert.equal(await find('[data-part=top-bar] .sub').innerText(), '在等你')
   assert.ok(!(await bubbles()).join().includes('think'))
   const body = sent.at(-1)
   assert.match(systemOf(body), /安静、细心/)

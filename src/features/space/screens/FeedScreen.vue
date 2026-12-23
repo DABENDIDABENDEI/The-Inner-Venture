@@ -57,6 +57,6 @@ function showNew(): void {
 @layer features {
   .bell { position: relative; }
   .dot { position: absolute; right: -4px; top: -4px; }
-  .tabs { width: 100%; max-width: 620px; margin: 6px auto -12px; }
+  .tabs { width: 100%; max-width: 620px; margin: 0 auto -8px; }
 }
 </style>

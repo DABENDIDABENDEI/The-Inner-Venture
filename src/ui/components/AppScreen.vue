@@ -8,7 +8,7 @@ import TopBar from './TopBar.vue'
 
 // bleed：內容貼到螢幕兩邊和底部（動態這種要滿版看的），左右留白由內容自己決定；手機上整頁換成實心的底（--read-bg）。
 // help：說明文字在語言檔裡的位置（{ intro, tips }）。不給時用「功能 id.help」，有這個 key 才顯示「?」。
-const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; scroll?: boolean; backTo?: string; help?: string; bleed?: boolean }>(), { scroll: true })
+const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; sub?: string; scroll?: boolean; backTo?: string; help?: string; bleed?: boolean }>(), { scroll: true })
 const emit = defineEmits<{ back: [] }>()
 const router = useRouter()
 const { te } = useI18n()
@@ -32,7 +32,8 @@ function goBack(): void {
 
 <template>
   <div :data-screen="screen" :data-feature="feature" class="screen">
-    <TopBar :title="title" :help-key="helpKey" @back="goBack">
+    <TopBar :title="title" :sub="sub" :help-key="helpKey" @back="goBack">
+      <template #lead><slot name="lead" /></template>
       <template #end><slot name="end" /></template>
     </TopBar>
     <slot name="top" />
@@ -46,11 +47,11 @@ function goBack(): void {
   .screen {
     position: relative; height: 100%; display: flex; flex-direction: column;
     --edge: 20px; --foot: calc(16px + var(--safe-bottom));
-    padding: calc(var(--screen-top) + 8px) var(--edge) var(--foot);
+    padding: calc(var(--screen-top) + 2px) var(--edge) var(--foot);
     text-shadow: var(--text-shadow);
   }
   .screen > :not(.body) { flex-shrink: 0; }
-  .body { min-width: 0; flex: 1; min-height: 0; margin-top: 12px; }
+  .body { min-width: 0; flex: 1; min-height: 0; margin-top: 8px; }
   .scroll { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
   @container phone (max-height: 520px) {
     .screen { --foot: calc(6px + var(--safe-bottom)); padding-top: calc(4px + var(--safe-top)); }

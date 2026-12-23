@@ -11,7 +11,7 @@ const { t } = useI18n()
 
 <template>
   <div class="bar" data-part="search-bar">
-    <RouterLink data-back class="round" to="/" :aria-label="t('music.backHome')"><Icon name="back" :size="20" /></RouterLink>
+    <RouterLink data-back class="round" to="/" :aria-label="t('music.backHome')"><Icon name="back" :size="18" /></RouterLink>
     <label class="field">
       <Icon name="search" :size="18" />
       <input v-model="query" type="search" enterkeyhint="search" :aria-label="t('music.search')" :placeholder="t('music.searchPlaceholder')">
@@ -26,15 +26,16 @@ const { t } = useI18n()
 
 <style scoped>
 @layer features {
-  .bar { display: flex; align-items: center; gap: 10px; height: 44px; flex: none; }
+  .bar { display: flex; align-items: center; gap: 10px; height: var(--bar-height); margin-inline: -4px; padding-inline: 4px; flex: none; }
   .round {
-    width: 44px; height: 44px; flex: none; border-radius: 22px; display: flex; align-items: center; justify-content: center;
+    position: relative; width: var(--bar-button); height: var(--bar-button); flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: 0 0 10px var(--hairline); color: inherit;
   }
+  .round::after { content: ''; position: absolute; inset: -6px -4px; }
   .me { padding: 2px; }
   .ava { width: 100%; height: 100%; border-radius: 50%; }
   .field {
-    flex: 1; min-width: 0; height: 44px; padding: 0 8px 0 14px; border-radius: 22px; display: flex; align-items: center; gap: 8px;
+    flex: 1; min-width: 0; height: var(--bar-height); padding: 0 4px 0 12px; border-radius: 17px; display: flex; align-items: center; gap: 8px;
     border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow);
     backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
   }

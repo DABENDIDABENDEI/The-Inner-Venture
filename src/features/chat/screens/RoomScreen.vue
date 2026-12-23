@@ -61,16 +61,14 @@ function swap(): void {
 </script>
 
 <template>
-  <AppScreen screen="chat-room" feature="chat" :title="contact?.name ?? ''" :scroll="false" back-to="/app/chat/home">
+  <AppScreen screen="chat-room" feature="chat" :title="contact?.name ?? ''" :sub="writing ? t('chat.typingNow') : contact?.status" :scroll="false" back-to="/app/chat/home">
     <template #end>
       <div v-if="contact" class="actions">
-        <button v-if="me" type="button" class="face" data-role="me" :aria-label="t('chat.me.open', { name: me.name })" @click="choosing = true"><AvatarBlob :seed="me.seed" :size="34" shape="round" /></button>
+        <button v-if="me" type="button" class="face" data-role="me" :aria-label="t('chat.me.open', { name: me.name })" @click="choosing = true"><AvatarBlob :seed="me.seed" :size="30" shape="round" /></button>
         <RouterLink :to="featureRoute('chat', 'settings', { id })" data-part="button" data-state="round" :aria-label="t('chat.more')"><Icon name="more" :stroke-width="2.8" /></RouterLink>
       </div>
     </template>
-    <template #top>
-      <div v-if="contact" class="who"><AvatarBlob :seed="contact.seed" :asset-id="contact.avatarId" :size="28" shape="round" /><span>{{ writing ? t('chat.typingNow') : contact.status }}</span></div>
-    </template>
+    <template #lead><AvatarBlob v-if="contact" :seed="contact.seed" :asset-id="contact.avatarId" :size="30" shape="round" class="who" /></template>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <EmptyState v-if="!contact" :text="t('chat.missing')" />
       <div v-else ref="scroller" class="log" role="log" :aria-label="t('chat.log')">
@@ -98,10 +96,11 @@ function swap(): void {
 
 <style scoped>
 @layer features {
-  .actions { display: flex; align-items: center; justify-content: flex-end; }
-  .face { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+  .actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .face { position: relative; width: var(--tap-size); height: var(--tap-size); display: grid; place-items: center; border-radius: 50%; }
+  .face::after { content: ''; position: absolute; inset: -6px -4px; }
   .face:hover { opacity: 0.8; }
-  .who { margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11.5px; opacity: 0.85; }
+  .who { margin-inline-end: 4px; }
   .log { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
   .log::-webkit-scrollbar { display: none; }
   .day { display: flex; flex-direction: column; gap: 10px; }

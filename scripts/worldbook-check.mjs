@@ -75,7 +75,7 @@ async function setAvatar(color) {
   await screen('character-list')
   await go('chat/room?id=him')
   await page.getByText('小雨', { exact: true }).waitFor()
-  await verifyImage('.who [data-part=avatar]', color)
+  await verifyImage('[data-part=top-bar] .who', color)
 }
 
 async function edit() {

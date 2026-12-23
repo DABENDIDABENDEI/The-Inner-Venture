@@ -17,7 +17,7 @@ const tips = computed(() => t(`${props.helpKey}.tips`).split('\n').filter(Boolea
 
 <template>
   <button type="button" class="q" data-part="help-button" :aria-label="t('common.help', { name: title })" @click="open = true">
-    <Icon name="question" :size="15" />
+    <Icon name="question" :size="13" />
   </button>
   <OverlayLayer v-if="open">
     <div class="scrim" @click.self="open = false">
@@ -36,12 +36,12 @@ const tips = computed(() => t(`${props.helpKey}.tips`).split('\n').filter(Boolea
 <style scoped>
 @layer components {
   .q {
-    flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    flex: none; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
     border: 1px solid var(--ghost-border); background: var(--ghost-bg); font-size: 12px; line-height: 1; letter-spacing: 0; opacity: 0.85;
     position: relative;
   }
-  /* 圖示小，但點擊範圍保持 36px。 */
-  .q::after { content: ''; position: absolute; inset: -8px; }
+  /* 圖示小，但點擊範圍保持 36px 以上。 */
+  .q::after { content: ''; position: absolute; inset: -13px -9px; }
   .scrim { position: fixed; inset: 0; z-index: 60; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: max(12px, var(--safe-top)) 24px max(12px, var(--safe-bottom)); }
   .card {
     max-height: 100%; overflow-y: auto; width: 100%; max-width: 320px; padding: 18px 18px 14px; border-radius: var(--radius-card);

@@ -34,7 +34,7 @@ onUnmounted(() => main?.removeEventListener('scroll', onScroll))
   .compose { position: absolute; z-index: 3; right: max(18px, calc(50% - 372px)); bottom: calc(22px + var(--safe-bottom)); width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--ghost-border); background: var(--stick-bg); color: var(--text); box-shadow: 0 4px 14px rgb(var(--shadow-rgb) / 0.3); transition: transform 0.25s, opacity 0.25s; }
   .away:not(:focus-visible) { opacity: 0; transform: translateY(80px); pointer-events: none; }
   .compose:active { transform: scale(0.95); }
-  .new { position: absolute; z-index: 3; left: 50%; top: calc(var(--screen-top) + 118px); height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 18px; border-radius: var(--radius-pill); background: var(--pill-bg); color: var(--pill-text); font-size: 13.5px; text-shadow: none; box-shadow: var(--pill-glow), 0 4px 14px rgb(var(--shadow-rgb) / 0.35); transform: translateX(-50%); animation: drop 0.3s ease-out; }
+  .new { position: absolute; z-index: 3; left: 50%; top: calc(var(--screen-top) + 88px); height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 18px; border-radius: var(--radius-pill); background: var(--pill-bg); color: var(--pill-text); font-size: 13.5px; text-shadow: none; box-shadow: var(--pill-glow), 0 4px 14px rgb(var(--shadow-rgb) / 0.35); transform: translateX(-50%); animation: drop 0.3s ease-out; }
   @keyframes drop { from { opacity: 0; transform: translate(-50%, -16px); } }
   @media (prefers-reduced-motion: reduce) { .new { animation: none; } .compose { transition: none; } }
 }

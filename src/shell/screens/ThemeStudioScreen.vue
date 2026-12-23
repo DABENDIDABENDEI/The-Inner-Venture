@@ -54,7 +54,7 @@ function save(): void {
 
 <style scoped>
 @layer components {
-  .save { height: 36px; padding: 0 16px; border-radius: 18px; background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); font-size: 13px; font-weight: var(--weight-regular); }
+  .save { height: var(--bar-button); padding: 0 16px; border-radius: 18px; background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); font-size: 13px; font-weight: var(--weight-regular); }
   .col { height: 100%; display: flex; flex-direction: column; }
   .tabs { margin-top: 16px; height: 44px; flex: none; position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 6px; }
   .tab {

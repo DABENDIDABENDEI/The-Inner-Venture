@@ -32,7 +32,7 @@ withDefaults(defineProps<{ items: TabItem[]; label: string; look?: 'pill' | 'lin
     background: var(--badge-bg); color: var(--badge-text); font-size: 10.5px; line-height: 18px; text-shadow: none; box-shadow: var(--badge-glow);
   }
   .line { gap: 0; padding: 0; border-bottom: 1px solid var(--hairline); }
-  .line .tab { flex: 1; height: 46px; padding: 0 8px; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 14.5px; letter-spacing: 1px; opacity: 0.72; }
+  .line .tab { flex: 1; height: 40px; padding: 0 8px; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 14px; letter-spacing: 1px; opacity: 0.72; }
   .line .tab[data-state='on'] { color: inherit; text-shadow: inherit; opacity: 1; }
   .line .tab[data-state='on']::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 34px; height: 3px; margin-left: -17px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
   .line .count { position: static; display: inline-block; margin-inline-start: 6px; }

@@ -50,7 +50,8 @@ const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night :
   .d1 { left: 85%; top: 14%; width: 14px; height: 14px; opacity: 0.5; }
   .d2 { left: 10%; top: 18%; width: 8px; height: 8px; opacity: 0.6; }
   .d3 { left: 77%; top: 83%; width: 22px; height: 22px; background: var(--accent); opacity: 0.35; filter: blur(4px); }
-  .stars { position: absolute; right: 2%; top: 3%; width: 80px; fill: var(--wallpaper-ink); filter: drop-shadow(0 0 4px rgb(var(--halo-rgb))); }
+  /* 從標題列下面開始，才不會疊在右上角的按鈕上。 */
+  .stars { position: absolute; right: 2%; top: calc(var(--screen-top) + 44px); width: 80px; fill: var(--wallpaper-ink); filter: drop-shadow(0 0 4px rgb(var(--halo-rgb))); }
   .tiles {
     position: absolute; left: 0; right: 0; bottom: 0; height: 36%; opacity: 0.16;
     background-image: linear-gradient(var(--wallpaper-ink) 1px, transparent 1px), linear-gradient(90deg, var(--wallpaper-ink) 1px, transparent 1px);

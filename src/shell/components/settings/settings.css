@@ -14,17 +14,17 @@
     container: settings / inline-size; padding: 4px 4px 18px; text-shadow: none;
   }
   [data-screen^='settings'] > main > [data-part='settings-group'] { margin-bottom: 18px; }
-  [data-screen^='settings'] [data-part='top-bar'] { gap: 16px; padding-inline: 4px; }
+  [data-screen^='settings'] [data-part='top-bar'] { gap: 16px; margin-inline: 0; }
   [data-screen^='settings'] [data-part='top-bar'] .mid { justify-content: space-between; }
-  [data-screen^='settings'] [data-part='top-bar'] .title { font-weight: 600; font-size: 21px; letter-spacing: 1px; }
-  [data-screen='settings'] [data-part='top-bar'] .title { font-size: 26px; }
+  [data-screen^='settings'] [data-part='top-bar'] .title { font-weight: 600; font-size: 17px; letter-spacing: 1px; }
+  [data-screen='settings'] [data-part='top-bar'] .title { font-size: 19px; }
   [data-screen^='settings'] [data-part='top-bar'] .end:empty { display: none; }
   [data-screen^='settings'] [data-part='top-bar'] button {
     color: var(--settings-text); background: var(--settings-surface); box-shadow: var(--settings-shadow);
-    border: 1px solid var(--settings-border); width: 40px; height: 40px; opacity: 1;
+    border: 1px solid var(--settings-border); width: var(--bar-button); height: var(--bar-button); opacity: 1;
   }
-  [data-screen^='settings'] [data-part='help-button']::after { inset: -2px; }
-  [data-screen^='settings'] [data-part='help-button'] svg { width: 21px; height: 21px; }
+  [data-screen^='settings'] [data-part='help-button']::after { inset: -6px; }
+  [data-screen^='settings'] [data-part='help-button'] svg { width: 18px; height: 18px; }
   :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) [data-part='switch'] { width: 48px; height: 28px; border: none; background: var(--settings-switch); }
   :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) [data-part='switch'][data-state='on'] { background: var(--settings-switch-on); box-shadow: none; }
   :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) [data-part='switch'] .knob { background: var(--settings-knob); }

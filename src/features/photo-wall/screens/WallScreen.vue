@@ -64,6 +64,7 @@ async function remove(): Promise<void> {
 <style scoped>
 @layer features {
   .add { position: relative; width: var(--tap-size); height: var(--tap-size); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: 0 0 10px var(--hairline); cursor: pointer; }
+  .add::after { content: ''; position: absolute; inset: -6px -4px; }
   .add input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
   .add:focus-within { outline: 2px solid var(--accent); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
