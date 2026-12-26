@@ -167,6 +167,7 @@
     "share": "空间动态",
     "cardTitle": "{name}的动态",
     "shareText": "给你看一条空间的动态，是{name}发的：\n「{text}」",
+    "postLabel": "发动态",
     "post": "发了一条动态",
     "postGuide": "在空间发一条动态，写上内容；想配图就另起一行写「【图】」加上画面里有什么"
   },

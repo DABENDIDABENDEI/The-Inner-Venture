@@ -37,7 +37,7 @@ export const chat: ChatExtension = {
   }],
   shares: [{ id: 'post', label: 'space.links.share', icon: 'star', list: async () => (await seen()).slice(0, 20).map(toCard) }],
   actions: [{
-    tag: 'post', label: 'space.links.post', guide: 'space.links.postGuide', defaultOn: true,
+    tag: 'post', label: 'space.links.postLabel', done: 'space.links.post', guide: 'space.links.postGuide', defaultOn: true,
     run: async (text, { characterId }) => { if (characterId) await addHisPost(characterId, text) },
   }],
 }

@@ -76,6 +76,7 @@
     "recent": "最近的聊天："
   },
   "links": {
+    "statusLabel": "改自己的狀態",
     "status": "改了自己的狀態",
     "statusGuide": "改掉你在聊天軟體上的狀態，十個字以內"
   },

@@ -167,6 +167,7 @@
     "share": "空間動態",
     "cardTitle": "{name}的動態",
     "shareText": "給你看一則空間的動態，是{name}發的：\n「{text}」",
+    "postLabel": "發動態",
     "post": "發了一則動態",
     "postGuide": "在空間發一則動態，寫上內容；想配圖就另起一行寫「【圖】」加上畫面裡有什麼"
   },

@@ -58,7 +58,7 @@ export default defineFeature({
 - `chat`：和聊天的關聯，寫在功能自己的 `chat.ts` 再放進 manifest。三種都是選填，使用者可以按對話開關：
   - `knows`：他會知道的事。`{ id, label, defaultOn, build(ctx) }`，`build` 回傳一小段文字，空字串就不放。私密的內容 `defaultOn` 寫 `false`。
   - `shares`：「＋」裡可以分享的東西。`{ id, label, icon, list(ctx) }`，回傳 `ShareCard[]`（`title`／`note` 給人看，`text` 給 AI 看，`link` 點開回到你的畫面）。
-  - `actions`：他能做的事。`{ tag, label, guide, defaultOn, run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。
+  - `actions`：他能做的事。`{ tag, label, done, guide, defaultOn, run(text, ctx) }`，`label` 是聊天設定裡的說法（發動態），`done` 是做完後聊天室的提示（發了一則動態）。他在回覆裡寫 `<tag>內容</tag>` 就會執行。
   - 要在你的畫面裡把東西拿去問某位角色：`loadRepo('chat')` 的 `shareTo(角色, card)` 會放進對話並回傳對話 id，再開 `featureRoute('chat', 'room', { id, ask: '1' })`，他就會接著說話。
   - 例子：`features/space/chat.ts`、`features/music/chat.ts`。
 - `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
