@@ -12,7 +12,7 @@ const card = (x: Track) => ({
 
 export const chat: ChatExtension = {
   knows: [{
-    id: 'listening', label: 'music.links.listening', defaultOn: true,
+    id: 'listening', label: 'music.links.listening', short: 'music.links.listeningShort', icon: 'music', defaultOn: true,
     build: async () => {
       const x = nowListening()
       return x ? t('listeningText', { title: x.title, artist: x.artist }) : ''

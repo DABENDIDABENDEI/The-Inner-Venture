@@ -90,6 +90,9 @@
     "tasksText": "今天的待办：{list}",
     "done": "{name}（做完了）",
     "period": "你的经期",
-    "periodText": "现在是生理期"
+    "periodText": "现在是生理期",
+    "moodShort": "心情",
+    "tasksShort": "待办",
+    "periodShort": "经期"
   }
 }

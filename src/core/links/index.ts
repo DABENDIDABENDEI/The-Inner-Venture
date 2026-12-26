@@ -6,7 +6,7 @@ const t = (key: string): string => i18n.global.t(key)
 
 /** 每段對話自己的開關；沒記的照功能預設。 */
 export type LinkChoices = Record<string, boolean>
-export interface ChatLink { key: string; kind: 'knows' | 'actions'; app: string; icon: string; label: string; on: boolean }
+export interface ChatLink { key: string; kind: 'knows' | 'actions'; app: string; icon: string; label: string; short: string; on: boolean }
 type Usable = { feature: FeatureManifest; chat: ChatExtension }
 
 const usable = (): Usable[] => installed.value.flatMap((feature) => (feature.chat && isUsable(feature.id) ? [{ feature, chat: feature.chat }] : []))
@@ -15,10 +15,10 @@ const isOn = (choices: LinkChoices, key: string, fallback: boolean): boolean => 
 /** 聊天設定裡列出來的開關。 */
 export function chatLinks(choices: LinkChoices = {}): ChatLink[] {
   return usable().flatMap(({ feature: f, chat }) => {
-    const base = { app: t(f.name), icon: f.icon }
+    const app = t(f.name)
     return [
-      ...(chat.knows ?? []).map((k) => ({ ...base, key: `${f.id}/${k.id}`, kind: 'knows' as const, label: t(k.label), on: isOn(choices, `${f.id}/${k.id}`, k.defaultOn) })),
-      ...(chat.actions ?? []).map((a) => ({ ...base, key: `${f.id}/${a.tag}`, kind: 'actions' as const, label: t(a.label), on: isOn(choices, `${f.id}/${a.tag}`, a.defaultOn) })),
+      ...(chat.knows ?? []).map((k) => ({ app, icon: k.icon, key: `${f.id}/${k.id}`, kind: 'knows' as const, label: t(k.label), short: t(k.short), on: isOn(choices, `${f.id}/${k.id}`, k.defaultOn) })),
+      ...(chat.actions ?? []).map((a) => ({ app, icon: a.icon, key: `${f.id}/${a.tag}`, kind: 'actions' as const, label: t(a.label), short: t(a.short), on: isOn(choices, `${f.id}/${a.tag}`, a.defaultOn) })),
     ]
   })
 }

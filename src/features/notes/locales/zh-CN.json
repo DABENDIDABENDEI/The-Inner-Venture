@@ -48,6 +48,7 @@
     "recent": "你最近的随笔",
     "recentText": "最近写的随笔：",
     "share": "随笔",
-    "shareText": "[分享了一篇随笔「{title}」]\n{body}"
+    "shareText": "[分享了一篇随笔「{title}」]\n{body}",
+    "recentShort": "随笔"
   }
 }

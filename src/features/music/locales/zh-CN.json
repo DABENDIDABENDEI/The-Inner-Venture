@@ -104,6 +104,7 @@
     "listening": "你正在听的歌",
     "listeningText": "正在听：《{title}》— {artist}",
     "song": "歌曲",
-    "shareText": "[分享了一首歌：《{title}》— {artist}]"
+    "shareText": "[分享了一首歌：《{title}》— {artist}]",
+    "listeningShort": "在听的歌"
   }
 }

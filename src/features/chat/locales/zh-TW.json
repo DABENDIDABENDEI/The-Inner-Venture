@@ -75,19 +75,19 @@
     "old": "已有的記憶：",
     "recent": "最近的聊天：",
     "label": "一行寫一件事，他聊天時會記得",
-    "count": "{n} 件",
-    "empty": "還沒有"
+    "add": "寫一件",
+    "empty": "還沒有。寫一件想讓他記住的事。"
   },
   "links": {
     "status": "改了自己的狀態",
-    "statusGuide": "改掉你在聊天軟體上的狀態，十個字以內"
+    "statusGuide": "改掉你在聊天軟體上的狀態，十個字以內",
+    "statusShort": "改狀態"
   },
   "settings": {
     "follow": "跟著目前的",
     "nickname": "備註名",
     "persona": "你在這裡是誰",
     "preset": "用哪組提示詞",
-    "pin": "置頂",
     "books": "會用到的世界書",
     "noBooks": "沒有對這段對話生效的世界書。",
     "entries": "{n} 條啟用",
@@ -97,30 +97,31 @@
       "characters": "綁定他",
       "chats": "指定這段對話"
     },
-    "knows": "他會知道",
-    "actions": "他可以做",
     "clear": "清空聊天記錄",
     "remove": "刪除對話",
     "cleared": "清空了",
     "clearConfirm": "清空和他的聊天記錄？",
     "removeConfirm": "刪除這段對話？",
     "wipeHint": "刪掉就找不回來了。角色卡和世界書會保留。",
+    "signal": "沒有訊號，去設定 API",
+    "meLabel": "你在這裡是",
+    "meIs": "我是{name}",
     "nicknameHint": "只有你看得到",
-    "nicknameEmpty": "取一個",
-    "bookCount": "用到 {n} 本",
-    "onCount": "開了 {n} 項",
-    "allOff": "都關著",
+    "nicknameAsk": "給他取個名字",
+    "presetShort": "提示詞",
+    "pin": "置頂",
+    "pinned": "已置頂",
+    "unpinned": "沒有置頂",
+    "knows": "他會知道",
+    "actions": "他可以做",
+    "lampHint": "亮著的就是開著",
+    "addBook": "去書架",
     "quick": {
       "label": "捷徑",
       "character": "角色卡",
       "his-phone": "他的手機",
       "space": "他的空間",
       "prompts": "組裝預覽"
-    },
-    "groups": {
-      "chat": "這段對話",
-      "mind": "他的記憶和關聯",
-      "danger": "危險操作"
     }
   },
   "me": {

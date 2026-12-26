@@ -14,19 +14,19 @@ const today = (): string => {
 export const chat: ChatExtension = {
   knows: [
     {
-      id: 'mood', label: 'calendar.links.mood', defaultOn: true,
+      id: 'mood', label: 'calendar.links.mood', short: 'calendar.links.moodShort', icon: 'heart', defaultOn: true,
       build: async () => {
         const { mood } = await (await repo()).marked(today())
         return mood ? t('links.moodText', { mood: t(`moods.${mood}`) }) : ''
       },
     },
     {
-      id: 'tasks', label: 'calendar.links.tasks', defaultOn: false,
+      id: 'tasks', label: 'calendar.links.tasks', short: 'calendar.links.tasksShort', icon: 'checklist', defaultOn: false,
       build: async () => {
         const { tasks } = await (await repo()).getDayPlan('me', today())
         return tasks.length ? t('links.tasksText', { list: tasks.map((x) => (x.done ? t('links.done', { name: x.name }) : x.name)).join('、') }) : ''
       },
     },
-    { id: 'period', label: 'calendar.links.period', defaultOn: false, build: async () => ((await (await repo()).marked(today())).period ? t('links.periodText') : '') },
+    { id: 'period', label: 'calendar.links.period', short: 'calendar.links.periodShort', icon: 'drop', defaultOn: false, build: async () => ((await (await repo()).marked(today())).period ? t('links.periodText') : '') },
   ],
 }

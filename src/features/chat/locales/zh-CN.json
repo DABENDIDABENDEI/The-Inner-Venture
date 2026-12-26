@@ -75,19 +75,19 @@
     "old": "已有的记忆：",
     "recent": "最近的聊天：",
     "label": "一行写一件事，他聊天时会记得",
-    "count": "{n} 件",
-    "empty": "还没有"
+    "add": "写一件",
+    "empty": "还没有。写一件想让他记住的事。"
   },
   "links": {
     "status": "改了自己的状态",
-    "statusGuide": "改掉你在聊天软件上的状态，十个字以内"
+    "statusGuide": "改掉你在聊天软件上的状态，十个字以内",
+    "statusShort": "改状态"
   },
   "settings": {
     "follow": "跟着目前的",
     "nickname": "备注名",
     "persona": "你在这里是谁",
     "preset": "用哪组提示词",
-    "pin": "置顶",
     "books": "会用到的世界书",
     "noBooks": "没有对这段对话生效的世界书。",
     "entries": "{n} 条启用",
@@ -97,30 +97,31 @@
       "characters": "绑定他",
       "chats": "指定这段对话"
     },
-    "knows": "他会知道",
-    "actions": "他可以做",
     "clear": "清空聊天记录",
     "remove": "删除对话",
     "cleared": "清空了",
     "clearConfirm": "清空和他的聊天记录？",
     "removeConfirm": "删除这段对话？",
     "wipeHint": "删掉就找不回来了。角色卡和世界书会保留。",
+    "signal": "没有信号，去设定 API",
+    "meLabel": "你在这里是",
+    "meIs": "我是{name}",
     "nicknameHint": "只有你看得到",
-    "nicknameEmpty": "取一个",
-    "bookCount": "用到 {n} 本",
-    "onCount": "开了 {n} 项",
-    "allOff": "都关着",
+    "nicknameAsk": "给他取个名字",
+    "presetShort": "提示词",
+    "pin": "置顶",
+    "pinned": "已置顶",
+    "unpinned": "没有置顶",
+    "knows": "他会知道",
+    "actions": "他可以做",
+    "lampHint": "亮着的就是开着",
+    "addBook": "去书架",
     "quick": {
       "label": "捷径",
       "character": "角色卡",
       "his-phone": "他的手机",
       "space": "他的空间",
       "prompts": "组装预览"
-    },
-    "groups": {
-      "chat": "这段对话",
-      "mind": "他的记忆和关联",
-      "danger": "危险操作"
     }
   },
   "me": {

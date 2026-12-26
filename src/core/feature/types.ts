@@ -60,14 +60,14 @@ export interface ShareCard {
   link?: { feature: string; screen?: string; query?: Record<string, string> }
 }
 
-/** 功能和聊天的關聯。每一項都可以在聊天設定裡，按對話各自開關。label／guide 是語言檔 key。 */
+/** 功能和聊天的關聯。每一項都可以在聊天設定裡，按對話各自開關。label／short／guide 是語言檔 key；short 是開關上的短名稱（四個字內），icon 是 src/ui 的圖示名稱。 */
 export interface ChatExtension {
   /** 他會知道的事：組提示詞時放進「近況」。回傳空字串就不放。 */
-  knows?: { id: string; label: string; defaultOn: boolean; build: (ctx: ChatLinkContext) => Promise<string> }[]
+  knows?: { id: string; label: string; short: string; icon: string; defaultOn: boolean; build: (ctx: ChatLinkContext) => Promise<string> }[]
   /** 「＋」裡可以挑來分享的東西。 */
   shares?: { id: string; label: string; icon: string; list: (ctx: ChatLinkContext) => Promise<ShareCard[]> }[]
   /** 他能做的事：他在回覆裡寫 <tag>內容</tag>，就會執行並從氣泡裡拿掉。 */
-  actions?: { tag: string; label: string; guide: string; defaultOn: boolean; run: (text: string, ctx: ChatLinkContext) => Promise<void> }[]
+  actions?: { tag: string; label: string; short: string; icon: string; guide: string; defaultOn: boolean; run: (text: string, ctx: ChatLinkContext) => Promise<void> }[]
 }
 
 export interface FeatureManifest {

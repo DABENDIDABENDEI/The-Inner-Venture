@@ -22,14 +22,14 @@ function mineLine(p: SpacePost): string {
 
 export const chat: ChatExtension = {
   knows: [{
-    id: 'recent', label: 'space.links.recent', defaultOn: true,
+    id: 'recent', label: 'space.links.recent', short: 'space.links.recentShort', icon: 'star', defaultOn: true,
     // 別的身分發的不說，那是另一個你。
     build: async ({ personaId }) => {
       const mine = (await seen()).filter((p) => p.author === 'me' && recent(p) && isMine(p, personaId ?? p.personaId ?? '')).slice(0, 3)
       return mine.length ? `${t('recentText')}\n${mine.map(mineLine).join('\n')}` : ''
     },
   }, {
-    id: 'his', label: 'space.links.his', defaultOn: true,
+    id: 'his', label: 'space.links.his', short: 'space.links.hisShort', icon: 'moon', defaultOn: true,
     build: async ({ characterId, charName }) => {
       const his = characterId ? (await seen()).filter((p) => p.characterId === characterId && p.author === 'him' && recent(p)).slice(0, 2) : []
       return his.length ? `${t('hisText', { name: charName })}\n${his.map((p) => `「${clip(describe(p), 120)}」`).join('\n')}` : ''
@@ -37,7 +37,7 @@ export const chat: ChatExtension = {
   }],
   shares: [{ id: 'post', label: 'space.links.share', icon: 'star', list: async () => (await seen()).slice(0, 20).map(toCard) }],
   actions: [{
-    tag: 'post', label: 'space.links.post', guide: 'space.links.postGuide', defaultOn: true,
+    tag: 'post', label: 'space.links.post', short: 'space.links.postShort', icon: 'send', guide: 'space.links.postGuide', defaultOn: true,
     run: async (text, { characterId }) => { if (characterId) await addHisPost(characterId, text) },
   }],
 }

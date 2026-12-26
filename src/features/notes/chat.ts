@@ -10,7 +10,7 @@ const clip = (s: string, max: number): string => (s.length > max ? `${s.slice(0,
 
 export const chat: ChatExtension = {
   knows: [{
-    id: 'recent', label: 'notes.links.recent', defaultOn: false,
+    id: 'recent', label: 'notes.links.recent', short: 'notes.links.recentShort', icon: 'edit', defaultOn: false,
     build: async () => {
       const rows = (await list()).slice(0, 3).map((n) => `「${n.title}」${clip(n.body, 200)}`)
       return rows.length ? `${t('recentText')}\n${rows.join('\n')}` : ''

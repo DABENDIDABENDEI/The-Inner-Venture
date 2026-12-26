@@ -4,7 +4,7 @@ import type { ChatRepo } from './data/repo'
 
 export const chat: ChatExtension = {
   actions: [{
-    tag: 'status', label: 'chat.links.status', guide: 'chat.links.statusGuide', defaultOn: true,
+    tag: 'status', label: 'chat.links.status', short: 'chat.links.statusShort', icon: 'bolt', guide: 'chat.links.statusGuide', defaultOn: true,
     run: async (text, { chatId }) => (await loadRepo<ChatRepo>('chat')).update(chatId, { status: text.split('\n')[0].slice(0, 30) }),
   }],
 }
