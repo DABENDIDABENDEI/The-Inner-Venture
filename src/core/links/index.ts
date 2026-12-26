@@ -55,7 +55,7 @@ export async function runActions(found: { tag: string; text: string }[], ctx: Ch
     if (!action || !text.trim()) continue
     try {
       await action.run(text.trim(), ctx)
-      done.push(t(action.label))
+      done.push(t(action.done))
     } catch (err) { console.warn('[links] action failed', tag, err) }
   }
   return done

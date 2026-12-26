@@ -4,8 +4,9 @@ import { computed, ref } from 'vue'
 import { aiReady } from '@/core/ai'
 import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, AvatarBlob, EmptyState, GlassButton, GlassCard, IdentitySheet, ModalDialog, SegmentTabs, TextField, ToggleSwitch } from '@/ui'
+import { AppScreen, AsyncBlock, AvatarBlob, EmptyState, GlassButton, GlassCard, IdentitySheet, ModalDialog, TextField, ToggleSwitch } from '@/ui'
 import BookList from '../components/BookList.vue'
+import PresetTabs from '../components/PresetTabs.vue'
 import { useChatSettings } from '../composables/useChatSettings'
 import { useMyFace } from '../composables/useMyFace'
 
@@ -38,7 +39,7 @@ function toggle(key: string, on: boolean): void {
         <GlassCard radius="card" pad="16px 18px" class="card">
           <TextField :model-value="form.nickname" :label="t('chat.settings.nickname')" :placeholder="t('chat.settings.nicknamePh')" @update:model-value="type({ nickname: $event })" />
           <div v-if="me" class="row"><span>{{ t('chat.settings.persona') }}</span><button type="button" class="me" data-role="me" @click="choosing = true"><AvatarBlob :seed="me.seed" :size="28" shape="round" />{{ me.name }}</button></div>
-          <div v-if="options.presets.length"><h3>{{ t('chat.settings.preset') }}</h3><SegmentTabs :model-value="form.presetId" :items="[follow, ...options.presets]" :label="t('chat.settings.preset')" @update:model-value="save({ presetId: $event })" /></div>
+          <div v-if="options.presets.length"><h3>{{ t('chat.settings.preset') }}</h3><PresetTabs :model-value="form.presetId" :items="[follow, ...options.presets]" :label="t('chat.settings.preset')" @update:model-value="save({ presetId: $event })" /></div>
           <div class="row"><span>{{ t('chat.settings.pin') }}</span><ToggleSwitch :model-value="form.pinned" :label="t('chat.settings.pin')" @update:model-value="save({ pinned: $event })" /></div>
         </GlassCard>
         <GlassCard radius="card" pad="16px 18px" class="card">
@@ -46,7 +47,10 @@ function toggle(key: string, on: boolean): void {
           <GlassButton v-if="aiReady" variant="ghost" :disabled="thinking" @click="remember">{{ thinking ? t('chat.memory.working') : t('chat.memory.run') }}</GlassButton>
           <p v-else class="hint">{{ t('chat.memory.needApi') }}</p>
         </GlassCard>
-        <section v-if="isUsable('worldbook')"><h3>{{ t('chat.settings.books') }}</h3><BookList :books="options.books" /></section>
+        <GlassCard v-if="isUsable('worldbook')" radius="card" pad="16px 18px" class="card">
+          <h3>{{ t('chat.settings.books') }}</h3>
+          <BookList :books="options.books" />
+        </GlassCard>
         <GlassCard v-for="g in groups" :key="g.kind" radius="card" pad="16px 18px" class="card">
           <h3>{{ t(`chat.settings.${g.kind}`) }}</h3>
           <div v-for="l in g.items" :key="l.key" class="row" :data-link="l.key"><span>{{ l.label }}<small>{{ l.app }}</small></span><ToggleSwitch :model-value="l.on" :label="l.label" @update:model-value="toggle(l.key, $event)" /></div>
@@ -67,17 +71,18 @@ function toggle(key: string, on: boolean): void {
   .page { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 28px; }
   .hero { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   h2 { font-size: 18px; font-weight: var(--weight-regular); }
-  h3 { margin-bottom: 8px; font-size: 13px; font-weight: var(--weight-regular); color: var(--text-soft); }
+  /* 卡片裡的標題只有這一種樣子，輸入框自己的標題也一樣。 */
+  h3, .page :deep([data-part='input'] .label) { font-size: 13px; font-weight: var(--weight-regular); letter-spacing: normal; color: var(--text-soft); opacity: 1; }
   .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .links a { min-height: 38px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); color: inherit; font-size: 13px; text-decoration: none; }
   .links a:hover { border-color: currentColor; }
   .card { display: flex; flex-direction: column; gap: 14px; }
-  .card > h3 { margin: 0; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-  .row small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-soft); }
+  /* 每一列都一樣，世界書的列在 BookList 裡，所以用 :deep。 */
+  .page :deep(.row) { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .page :deep(.row small) { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-soft); }
   .me { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 6px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); font-size: 13px; }
   .me:hover { border-color: currentColor; }
-  .hint { font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
+  .page :deep(.hint) { font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
   .end { display: flex; gap: 10px; }
 }
 </style>
