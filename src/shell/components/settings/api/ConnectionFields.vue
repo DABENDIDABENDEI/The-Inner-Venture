@@ -3,8 +3,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { PROVIDERS, parseEndpointAndKey, providerInfo, type ApiProfile, type Provider } from '@/core/ai'
-import { Icon, TextField } from '@/ui'
-import ChoiceSheet from '../ChoiceSheet.vue'
+import { ChoiceSheet, Icon, TextField } from '@/ui'
 
 const props = defineProps<{ profile: ApiProfile }>()
 const emit = defineEmits<{ provider: [] }>()

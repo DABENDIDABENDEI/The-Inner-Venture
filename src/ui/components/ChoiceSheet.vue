@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// 從底部滑上來的單選清單（介面大小、語言、API 配置……）。選了就關掉。
-import { BottomSheet, Icon } from '@/ui'
+// 從底部滑上來的單選清單（API 配置、模型、提示詞組……）。選了就關掉。
+import BottomSheet from './BottomSheet.vue'
+import Icon from './Icon.vue'
 
 export interface Choice { id: string; label: string; sub?: string }
 const open = defineModel<boolean>('open', { required: true })

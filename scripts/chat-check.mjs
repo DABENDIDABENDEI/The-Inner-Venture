@@ -53,8 +53,11 @@ async function away() {
 }
 async function settings() {
   await go('chat/settings?id=him')
-  await find('.card textarea').fill('答应过去看海')
-  await find('.card input').first().fill('小雨')
+  await find('[data-set=memory]').click()
+  await find('[aria-modal=true] textarea').fill('答应过去看海')
+  await page.keyboard.press('Escape')
+  await find('[data-set=memory]', { hasText: '1 件' }).waitFor()
+  await find('[data-set=nickname] input').fill('小雨')
   await page.waitForTimeout(700)
   await go('chat/room?id=him')
   await page.getByText('小雨', { exact: true }).waitFor()
@@ -143,6 +146,7 @@ async function links() {
   assert.match(sent.at(-1).messages.map((m) => m.content).join('\n'), /分享了一首歌/)
   assert.match(systemOf(sent.at(-1)), /正在听：《/)
   await go('chat/settings?id=cat')
+  await find('[data-set=actions]').click()
   await find('[data-link="space/post"] [role=switch]').click()
   await go('chat/room?id=cat')
   answer.text = '<post>偷偷发</post>嗯。'

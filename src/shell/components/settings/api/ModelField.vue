@@ -3,8 +3,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { fetchModelIds, isNetworkError, providerInfo, type ApiProfile } from '@/core/ai'
-import { Icon, TextField } from '@/ui'
-import ChoiceSheet from '../ChoiceSheet.vue'
+import { ChoiceSheet, Icon, TextField } from '@/ui'
 
 const props = defineProps<{ profile: ApiProfile }>()
 const { t } = useI18n()

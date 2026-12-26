@@ -60,6 +60,7 @@ export const ICON_PATHS = {
   question: 'M9.2 9.2a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.1 1-1.1 1.7v.5M12 17h.01',
   lock: 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',
   up: 'M6 15l6-6 6 6',
+  pin: 'M8.5 3.5h7M9.5 3.5v6L6 14h12l-3.5-4.5v-6M12 14v6.5',
   resize: 'M14 6h4v4M10 18H6v-4M18 6l-12 12',
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
   sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',

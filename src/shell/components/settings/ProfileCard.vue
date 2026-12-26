@@ -2,9 +2,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { activeProfile as profile, endpointHost, profiles, providerInfo, setActiveProfile } from '@/core/ai'
-import { Icon, showToast } from '@/ui'
+import { ChoiceSheet, Icon, showToast } from '@/ui'
 import { useNewProfile } from '../../composables/useNewProfile'
-import ChoiceSheet from './ChoiceSheet.vue'
 
 const { t } = useI18n()
 const add = useNewProfile()

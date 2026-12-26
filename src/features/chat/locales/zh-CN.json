@@ -73,7 +73,10 @@
     "needApi": "设定 API 后，可以让 AI 从聊天里整理。",
     "system": "你负责替角色「{char}」整理他和「{user}」之间的记忆。把已有的记忆和最近的聊天合并成一份精简的清单：每行一件事，只写之后会用到的（约定、喜好、重要的事、关系的变化），保留已有记忆里仍然成立的，去掉重复和过时的。最多二十行，不要标题，不要解释。",
     "old": "已有的记忆：",
-    "recent": "最近的聊天："
+    "recent": "最近的聊天：",
+    "label": "一行写一件事，他聊天时会记得",
+    "count": "{n} 件",
+    "empty": "还没有"
   },
   "links": {
     "status": "改了自己的状态",
@@ -81,10 +84,7 @@
   },
   "settings": {
     "follow": "跟着目前的",
-    "card": "他的角色卡",
-    "inspect": "组装预览",
     "nickname": "备注名",
-    "nicknamePh": "只有你看得到，他的本名不变",
     "persona": "你在这里是谁",
     "preset": "用哪组提示词",
     "pin": "置顶",
@@ -104,7 +104,24 @@
     "cleared": "清空了",
     "clearConfirm": "清空和他的聊天记录？",
     "removeConfirm": "删除这段对话？",
-    "wipeHint": "删掉就找不回来了。角色卡和世界书会保留。"
+    "wipeHint": "删掉就找不回来了。角色卡和世界书会保留。",
+    "nicknameHint": "只有你看得到",
+    "nicknameEmpty": "取一个",
+    "bookCount": "用到 {n} 本",
+    "onCount": "开了 {n} 项",
+    "allOff": "都关着",
+    "quick": {
+      "label": "捷径",
+      "character": "角色卡",
+      "his-phone": "他的手机",
+      "space": "他的空间",
+      "prompts": "组装预览"
+    },
+    "groups": {
+      "chat": "这段对话",
+      "mind": "他的记忆和关联",
+      "danger": "危险操作"
+    }
   },
   "me": {
     "open": "你现在是{name}，点一下换身份",
