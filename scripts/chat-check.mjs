@@ -143,7 +143,13 @@ async function links() {
   assert.match(sent.at(-1).messages.map((m) => m.content).join('\n'), /分享了一首歌/)
   assert.match(systemOf(sent.at(-1)), /正在听：《/)
   await go('chat/settings?id=cat')
+  // 開關收在「他可以做」裡：先看摘要，展開後關掉一個，摘要要跟著變。
+  const can = find('[data-fold=actions]')
+  await can.getByText('已开 3／3').waitFor()
+  assert.equal(await find('[data-link="space/post"]').isVisible(), false)
+  await can.locator('summary').click()
   await find('[data-link="space/post"] [role=switch]').click()
+  await can.getByText('已开 2／3').waitFor()
   await go('chat/room?id=cat')
   answer.text = '<post>偷偷发</post>嗯。'
   await say('喵')

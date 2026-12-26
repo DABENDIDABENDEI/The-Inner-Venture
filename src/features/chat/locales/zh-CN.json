@@ -97,6 +97,10 @@
       "characters": "绑定他",
       "chats": "指定这段对话"
     },
+    "fold": {
+      "count": "已开 {n}／{all}",
+      "empty": "没有"
+    },
     "knows": "他会知道",
     "actions": "他可以做",
     "clear": "清空聊天记录",
