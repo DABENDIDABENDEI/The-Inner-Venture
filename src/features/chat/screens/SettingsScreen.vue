@@ -72,17 +72,17 @@ function toggle(key: string, on: boolean): void {
   .hero { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   h2 { font-size: 18px; font-weight: var(--weight-regular); }
   /* 卡片裡的標題只有這一種樣子，輸入框自己的標題也一樣。 */
-  h3, .card :deep([data-part='input'] .label) { font-size: 13px; font-weight: var(--weight-regular); letter-spacing: normal; color: var(--text-soft); opacity: 1; }
+  h3, .page :deep([data-part='input'] .label) { font-size: 13px; font-weight: var(--weight-regular); letter-spacing: normal; color: var(--text-soft); opacity: 1; }
   .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .links a { min-height: 38px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); color: inherit; font-size: 13px; text-decoration: none; }
   .links a:hover { border-color: currentColor; }
   .card { display: flex; flex-direction: column; gap: 14px; }
   /* 每一列都一樣，世界書的列在 BookList 裡，所以用 :deep。 */
-  .card :deep(.row) { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-  .card :deep(.row small) { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-soft); }
+  .page :deep(.row) { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .page :deep(.row small) { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-soft); }
   .me { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 6px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); font-size: 13px; }
   .me:hover { border-color: currentColor; }
-  .card :deep(.hint) { font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
+  .page :deep(.hint) { font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
   .end { display: flex; gap: 10px; }
 }
 </style>
