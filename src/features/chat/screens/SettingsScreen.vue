@@ -37,7 +37,7 @@ function toggle(key: string, on: boolean): void {
 </script>
 
 <template>
-  <AppScreen screen="chat-settings" feature="chat" :title="t('chat.more')" :back-to="back">
+  <AppScreen screen="chat-settings" feature="chat" :title="t('chat.more')" :back-to="back" frost>
     <AsyncBlock :loading="loading" :error="error" @retry="load">
       <EmptyState v-if="!contact" :text="t('chat.missing')" />
       <div v-else class="page">

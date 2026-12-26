@@ -38,6 +38,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--glass-bg`、`--glass-border`、`--glass-shadow` | 玻璃卡片 |
 | `--glass-blur` | 浮在內容上面的東西（輸入列、彈窗、抽屜）背後的模糊 |
 | `--card-blur` | 卡片背後的模糊，預設沒有。卡片一多手機就會卡，要用請先在手機上試 |
+| `--frost-bg`、`--frost-blur` | 整頁背後那片毛玻璃的顏色和模糊（`AppScreen` 加 `frost` 才有，例如聊天設定）；其他套組只模糊、不加顏色 |
 | `--pill-bg`、`--pill-text`、`--pill-glow` | 主要按鈕 |
 | `--ghost-bg`、`--ghost-border` | 次要按鈕 |
 | `--row-bg`、`--row-border`、`--hairline` | 列表 |

@@ -7,8 +7,9 @@ import { topLayer } from '../composables/useEscape'
 import TopBar from './TopBar.vue'
 
 // bleed：內容貼到螢幕兩邊和底部（動態這種要滿版看的），左右留白由內容自己決定；手機上整頁換成實心的底（--read-bg）。
+// frost：整頁背後墊一片毛玻璃，桌布的星星、魚和格線不會跟文字搶。整頁只有一層，內容再多也不會變慢。
 // help：說明文字在語言檔裡的位置（{ intro, tips }）。不給時用「功能 id.help」，有這個 key 才顯示「?」。
-const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; sub?: string; scroll?: boolean; backTo?: string; help?: string; bleed?: boolean }>(), { scroll: true })
+const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; sub?: string; scroll?: boolean; backTo?: string; help?: string; bleed?: boolean; frost?: boolean }>(), { scroll: true })
 const emit = defineEmits<{ back: [] }>()
 const router = useRouter()
 const { te } = useI18n()
@@ -31,7 +32,7 @@ function goBack(): void {
 </script>
 
 <template>
-  <div :data-screen="screen" :data-feature="feature" class="screen">
+  <div :data-screen="screen" :data-feature="feature" class="screen" :class="{ frost }">
     <TopBar :title="title" :sub="sub" :help-key="helpKey" @back="goBack">
       <template #lead><slot name="lead" /></template>
       <template #end><slot name="end" /></template>
@@ -50,6 +51,9 @@ function goBack(): void {
     padding: calc(var(--screen-top) + 2px) var(--edge) var(--foot);
     text-shadow: var(--text-shadow);
   }
+  /* fixed：寬螢幕時內容置中，毛玻璃還是鋪滿整個畫面。 */
+  .frost { z-index: 0; }
+  .frost::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--frost-bg); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); pointer-events: none; }
   .screen > :not(.body) { flex-shrink: 0; }
   .body { min-width: 0; flex: 1; min-height: 0; margin-top: 8px; }
   .scroll { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }

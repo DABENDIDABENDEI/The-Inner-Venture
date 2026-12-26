@@ -2,6 +2,8 @@
 @layer tokens {
   /* 平塗的套組本來就是實心的底；亮色的紙上彩色要濃一點才看得出來。 */
   [data-look]:not([data-look='glass']) { --tint-fill: 45%; --lemon-under: transparent; }
+  /* 底本來就是素的紙：整頁的毛玻璃只把點點和照片糊開，不加顏色。 */
+  [data-look]:not([data-look='glass']) { --frost-bg: transparent; }
   [data-look]:not([data-look='glass']),
   [data-look]:not([data-look='glass']) [data-screen][data-feature] { --read-bg: var(--panel-bg); }
   [data-theme='dark'] [data-look]:not([data-look='glass']) { --tint-fill: 20%; }

@@ -94,5 +94,9 @@
   :root[data-glass='lite'] {
     --glass-blur: none;
     --card-blur: none;
+    /* 不模糊時底色調實，字一樣看得清楚。 */
+    --frost-blur: none;
+    --frost-bg: rgba(58, 82, 138, 0.86);
   }
+  :root[data-glass='lite'][data-theme='dark'] { --frost-bg: rgba(20, 28, 68, 0.88); }
 }
