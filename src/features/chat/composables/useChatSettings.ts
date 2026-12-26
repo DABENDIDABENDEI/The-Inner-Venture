@@ -8,8 +8,8 @@ import { chatLinks } from '@/core/links'
 import { showToast } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { cancel } from '../logic/engine'
-import { summarize } from '../logic/memory'
 import type { ChatContact, ContactPatch } from '../types'
+import { useMemoryDraft } from './useMemoryDraft'
 
 export interface Option { id: string; label: string }
 interface Options { presets: Option[]; books: Book[] }
@@ -27,7 +27,7 @@ async function booksFor(contact: ChatContact): Promise<Book[]> {
 }
 
 /** 打字時先記著，停下來半秒再存；離開畫面時馬上存。 */
-function useTyping(save: (patch: ContactPatch) => Promise<void>) {
+function useTyping(save: (patch: ContactPatch) => Promise<unknown>) {
   let timer: ReturnType<typeof setTimeout> | undefined
   let pending: ContactPatch = {}
   function drop(): ContactPatch {
@@ -87,7 +87,6 @@ export function useChatSettings() {
   const form = reactive(emptyForm())
   const loading = ref(true)
   const error = ref<unknown>(null)
-  const thinking = ref(false)
   const links = computed(() => chatLinks(form.links).filter((l) => l.kind === 'knows' || contact.value?.characterId))
 
   async function load(): Promise<void> {
@@ -101,13 +100,18 @@ export function useChatSettings() {
       options.value = await optionsFor(found)
     } catch (err) { error.value = err } finally { loading.value = false }
   }
-  async function save(patch: ContactPatch): Promise<void> {
+  /** 回傳有沒有存成功。 */
+  async function save(patch: ContactPatch): Promise<boolean> {
     Object.assign(form, patch)
     try {
       const r = await repo()
       await r.update(id, patch)
       if ('nickname' in patch) contact.value = (await r.getThread(id))?.contact
-    } catch { showToast(t('common.error'), 'error') }
+      return true
+    } catch {
+      showToast(t('common.error'), 'error')
+      return false
+    }
   }
 
   const typing = useTyping(save)
@@ -115,18 +119,12 @@ export function useChatSettings() {
     Object.assign(form, patch)
     typing.type(patch)
   }
-  async function remember(): Promise<void> {
-    await typing.flush()
-    thinking.value = true
-    try {
-      const thread = await (await repo()).getThread(id)
-      if (thread) await save({ memory: await summarize(thread) })
-      showToast(t('chat.memory.done'))
-    } catch (err) {
-      console.warn('[chat] summarize failed', err)
-      showToast(t('chat.memory.failed'), 'error')
-    } finally { thinking.value = false }
-  }
+  const memory = useMemoryDraft(id, typing.flush, async (text) => {
+    const old = form.memory
+    const ok = await save({ memory: text })
+    if (!ok) form.memory = old
+    return ok
+  })
   onMounted(load)
-  return { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe: useWipe(id, typing.drop) }
+  return { id, contact, options, form, links, loading, error, memory, load, save, type, wipe: useWipe(id, typing.drop) }
 }

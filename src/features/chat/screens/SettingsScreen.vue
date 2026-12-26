@@ -6,11 +6,13 @@ import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, AvatarBlob, EmptyState, GlassButton, GlassCard, IdentitySheet, ModalDialog, SegmentTabs, TextField, ToggleSwitch } from '@/ui'
 import BookList from '../components/BookList.vue'
+import MemoryDraftSheet from '../components/MemoryDraftSheet.vue'
 import { useChatSettings } from '../composables/useChatSettings'
 import { useMyFace } from '../composables/useMyFace'
 
 const { t } = useI18n()
-const { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe } = useChatSettings()
+const { id, contact, options, form, links, loading, error, memory, load, save, type, wipe } = useChatSettings()
+const { thinking, reviewing, draft, remember, accept } = memory
 const { me, choosing, become } = useMyFace(contact)
 const back = `/app/chat/room?id=${encodeURIComponent(id)}`
 const follow = computed(() => ({ id: '', label: t('chat.settings.follow') }))
@@ -52,12 +54,13 @@ function toggle(key: string, on: boolean): void {
           <div v-for="l in g.items" :key="l.key" class="row" :data-link="l.key"><span>{{ l.label }}<small>{{ l.app }}</small></span><ToggleSwitch :model-value="l.on" :label="l.label" @update:model-value="toggle(l.key, $event)" /></div>
         </GlassCard>
         <div class="end">
-          <GlassButton variant="ghost" block @click="asking = 'clear'">{{ t('chat.settings.clear') }}</GlassButton>
-          <GlassButton data-role="danger" block @click="asking = 'remove'">{{ t('chat.settings.remove') }}</GlassButton>
+          <GlassButton variant="ghost" data-role="danger" block @click="asking = 'clear'">{{ t('chat.settings.clear') }}</GlassButton>
+          <GlassButton variant="ghost" data-role="danger" block @click="asking = 'remove'">{{ t('chat.settings.remove') }}</GlassButton>
         </div>
       </div>
     </AsyncBlock>
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
+    <MemoryDraftSheet v-model:open="reviewing" :draft="draft" :current="form.memory" @accept="accept" />
     <ModalDialog v-model:open="confirming" :title="t(`chat.settings.${asking ?? 'clear'}Confirm`)" :message="t('chat.settings.wipeHint')" danger @confirm="wipe(asking === 'remove')" />
   </AppScreen>
 </template>
@@ -78,6 +81,8 @@ function toggle(key: string, on: boolean): void {
   .me { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 6px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); font-size: 13px; }
   .me:hover { border-color: currentColor; }
   .hint { font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
-  .end { display: flex; gap: 10px; }
+  /* 兩個都不能復原：只用危險色的字和細框，上下隔開，才不會按錯。 */
+  .end { display: flex; flex-direction: column; gap: 28px; margin-top: 12px; }
+  .end [data-role='danger'] { border-color: color-mix(in srgb, var(--danger) 45%, transparent); background: var(--panel-bg); color: var(--danger); }
 }
 </style>
