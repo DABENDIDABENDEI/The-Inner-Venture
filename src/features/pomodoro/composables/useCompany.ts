@@ -2,8 +2,9 @@
 import { computed, ref, shallowRef } from 'vue'
 import { aiReady } from '@/core/ai'
 import { loadRepo } from '@/core/feature'
-import { i18n } from '@/core/i18n'
+import { callMe, meFor } from '@/core/identity'
 import { speakAs } from '@/core/prompt'
+import { wording } from '@/core/wording'
 import type { PomodoroRepo } from '../data/repo'
 import type { PomoChatLine, PomoSession } from '../types'
 
@@ -34,7 +35,7 @@ export function useCompany(minutesLeft: () => number) {
     await say(id, text.trim())
     if (!aiReady.value || !id) return
     try {
-      const task = i18n.global.t('pomodoro.ask', { task: s.task, minutes: minutesLeft(), text: text.trim() })
+      const task = wording('pomodoro.ask', { user: callMe(await meFor({ characterId: id })), task: s.task, minutes: minutesLeft(), text: text.trim() })
       await say(id, await speakAs(id, task), 'them')
     } catch (err) { console.warn('[pomodoro] reply failed', err) }
   }

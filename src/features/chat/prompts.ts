@@ -1,0 +1,38 @@
+// 聊天的提示詞接口：他怎麼看你們、你們的小本子（放進聊天），和整理記憶、請他重新想一想用的提示詞。
+import { loadRepo, type ChatLinkContext, type PromptExtension } from '@/core/feature'
+import { formatDateTime } from '@/core/i18n'
+import { wording } from '@/core/wording'
+import type { ChatRepo } from './data/repo'
+import { noteLines } from './logic/bond'
+import type { ChatContact } from './types'
+
+const contact = async ({ chatId }: ChatLinkContext): Promise<ChatContact | undefined> => (await loadRepo<ChatRepo>('chat')).getContact(chatId)
+
+export const prompts: PromptExtension = {
+  slots: [
+    {
+      name: 'bond', label: 'chat.bond.title', place: 'before',
+      build: async (ctx) => {
+        const bond = (await contact(ctx))?.bond
+        if (!bond?.name && !bond?.feeling) return ''
+        return `${wording('chat.bond.slot', { user: ctx.userName, when: formatDateTime(new Date(bond.at)) })}\n${[bond.name, bond.feeling].filter(Boolean).join('\n')}`
+      },
+    },
+    {
+      name: 'notes', label: 'chat.notes.title', place: 'before',
+      build: async (ctx) => {
+        const lines = noteLines((await contact(ctx))?.notes, (text) => wording('chat.notes.doneText', { text }), (text) => wording('chat.notes.mineText', { user: ctx.userName, text }))
+        return lines.length ? `${wording('chat.notes.slot', { user: ctx.userName })}\n${lines.join('\n')}` : ''
+      },
+    },
+  ],
+  texts: [
+    { key: 'chat.memory.system', label: 'chat.memory.promptLabel', vars: ['char', 'user'] },
+    { key: 'chat.bond.ask', label: 'chat.bond.askLabel', vars: ['user'] },
+    { key: 'chat.bond.slot', label: 'chat.bond.slotLabel', vars: ['user', 'when'] },
+    { key: 'chat.notes.ask', label: 'chat.notes.askLabel', vars: ['user'] },
+    { key: 'chat.notes.slot', label: 'chat.notes.slotLabel', vars: ['user'] },
+    { key: 'chat.notes.mineText', label: 'chat.notes.mineLabel', vars: ['user', 'text'] },
+    { key: 'chat.notes.doneText', label: 'chat.notes.doneLabel', vars: ['text'] },
+  ],
+}

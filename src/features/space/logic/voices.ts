@@ -3,12 +3,14 @@ import { aiReady } from '@/core/ai'
 import { i18n } from '@/core/i18n'
 import { callMe, meFor } from '@/core/identity'
 import { askOnce, speakAs } from '@/core/prompt'
+import { wording } from '@/core/wording'
 import { CHEERS, COMFORTS, HEAVY, HIS_POSTS, REPLIES, SQUARE_POOL } from '../data/samplesCrowd'
 import type { Passer, SpaceComment, SpacePost } from '../types'
 import { commentText, describe } from './describe'
 import { type CrowdReply, parseCrowd, parseSquare, type SquarePost } from './parse'
 
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`space.${key}`, args)
+const say = (key: string, args: Record<string, unknown> = {}): string => wording(`space.${key}`, args)
 const pause = (): Promise<void> => new Promise((r) => setTimeout(r, 1200))
 const oneLine = (s: string): string => s.replace(/\s*\n+\s*/g, ' ').trim()
 const shuffle = <T>(list: T[]): T[] => list.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x)
@@ -24,8 +26,8 @@ async function strangers(post: SpacePost, characterId: string): Promise<string[]
   const others = new Set(all.filter((x) => x.author === 'me' && x.personaId && x.personaId !== known?.id).map((x) => x.who.name))
   const passers = new Set(all.filter((x) => x.author === 'passer').map((x) => x.who.name))
   return [
-    ...[...others].map((name) => t('stranger', { name, user: callMe(known) })),
-    ...(passers.size ? [t('ai.passers', { names: [...passers].join('、') })] : []),
+    ...[...others].map((name) => say('stranger', { name, user: callMe(known) })),
+    ...(passers.size ? [say('ai.passers', { names: [...passers].join('、') })] : []),
   ]
 }
 
@@ -37,8 +39,8 @@ export async function hisComment(post: SpacePost, characterId: string, target?: 
   }
   const own = post.characterId === characterId
   const task = [
-    t(own ? 'askOwn' : 'ask', { name: post.who.name, text: describe(post), comments: commentText(post) }),
-    ...(target ? [t('ai.target', { name: target.who.name, text: target.text })] : []),
+    say(own ? 'askOwn' : 'ask', { name: post.who.name, text: describe(post), comments: commentText(post) }),
+    ...(target ? [say('ai.target', { name: target.who.name, text: target.text })] : []),
     ...await strangers(post, characterId),
   ].join('\n')
   return must(oneLine(await speakAs(characterId, task, post.images)))
@@ -46,7 +48,7 @@ export async function hisComment(post: SpacePost, characterId: string, target?: 
 
 /** 角色自己發一則，照他現在的心情和你們最近聊的事。 */
 export async function hisPost(characterId: string, already: number): Promise<string> {
-  if (aiReady.value) return must((await speakAs(characterId, t('ai.post'))).trim())
+  if (aiReady.value) return must((await speakAs(characterId, say('ai.post'))).trim())
   await pause()
   return HIS_POSTS[already % HIS_POSTS.length]
 }
@@ -64,8 +66,8 @@ export async function crowdOn(post: SpacePost, regulars: Passer[], taken: string
     return { lines: who.slice(0, 3).flatMap((p, i) => (lines[i] ? [{ name: p.name, bio: p.bio, text: lines[i], to: '' }] : [])), likes: 6 + Math.floor(Math.random() * 20), lookers: who.slice(3, 5).map((p) => p.name) }
   }
   const example = JSON.stringify({ comments: [LINE], likes: 12, lookers: ['…'] })
-  const content = t('ai.crowdTask', { name: post.who.name, text: describe(post), comments: commentText(post), regulars: regularText(regulars), taken: taken.join('、') })
-  const out = parseCrowd(await askOnce(`${t('ai.crowd')}\n${t('ai.manners')}\n${t('ai.json')}\n${example}`, content, undefined, post.images))
+  const content = say('ai.crowdTask', { name: post.who.name, text: describe(post), comments: commentText(post), regulars: regularText(regulars), taken: taken.join('、') })
+  const out = parseCrowd(await askOnce(`${say('ai.crowd')}\n${say('ai.manners')}\n${t('ai.json')}\n${example}`, content, undefined, post.images))
   if (!out.lines.length) throw new Error('Empty reply')
   return out
 }
@@ -77,8 +79,8 @@ export async function passerReply(post: SpacePost, passer: Passer, target: Space
     const pool = HEAVY.test(target.text) ? COMFORTS : CHEERS
     return pool[post.comments.length % pool.length]
   }
-  const system = `${t('ai.passer', { name: passer.name, bio: passer.bio })}\n${t('ai.manners')}`
-  const content = t('ai.passerTask', { author: post.who.name, text: describe(post), comments: commentText(post), name: target.who.name, said: target.text })
+  const system = `${say('ai.passer', { name: passer.name, bio: passer.bio })}\n${say('ai.manners')}`
+  const content = say('ai.passerTask', { author: post.who.name, text: describe(post), comments: commentText(post), name: target.who.name, said: target.text })
   return must(oneLine(await askOnce(system, content)))
 }
 
@@ -91,8 +93,8 @@ export async function squareBatch(count: number, recent: string[], regulars: Pas
   }
   const example = JSON.stringify({ posts: [{ name: '…', bio: '…', topic: '…', text: '…', scene: '…', likes: 23, comments: [LINE] }] })
   const time = new Date().toLocaleString(i18n.global.locale.value, { hour12: false })
-  const content = t('ai.squareTask', { n: count, time, recent: recent.join('\n') || t('ai.none'), regulars: regularText(regulars), taken: taken.join('、') })
-  const out = parseSquare(await askOnce(`${t('ai.square')}\n${t('ai.manners')}\n${t('ai.json')}\n${example}`, content)).slice(0, count)
+  const content = say('ai.squareTask', { n: count, time, recent: recent.join('\n') || t('ai.none'), regulars: regularText(regulars), taken: taken.join('、') })
+  const out = parseSquare(await askOnce(`${say('ai.square')}\n${say('ai.manners')}\n${t('ai.json')}\n${example}`, content)).slice(0, count)
   if (!out.length) throw new Error('Empty reply')
   return out
 }

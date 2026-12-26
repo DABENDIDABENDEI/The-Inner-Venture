@@ -14,5 +14,6 @@ export default defineFeature({
   data: { mock: () => import('./data/mock') },
   tables: [{ name: 'pomodoro_sessions', version: 1, backup: 'small', sync: true }],
   ai: { slots: ['pomodoro-chat'] },
+  prompts: { texts: [{ key: 'pomodoro.ask', label: 'pomodoro.askLabel', vars: ['user', 'task', 'minutes', 'text'] }] },
   emits: ['pomodoro:finished'],
 })

@@ -2,14 +2,15 @@
 // 聊天、組裝預覽、空間留言都走這裡，所以看到的和送出的是同一份。
 import { isUsable, loadRepo } from '@/core/feature'
 import { callMe, listCharacters, matchesBinding, meFor, type Binding, type ChatSummary } from '@/core/identity'
-import { currentLocale, i18n } from '@/core/i18n'
+import { currentLocale, formatDateTime, i18n } from '@/core/i18n'
 import { abilityText, lifeText, type LinkChoices } from '@/core/links'
-import { fillNames } from './slots'
-import type { EntryRule, HistoryLine, PromptContext, TemplateBlock } from './types'
+import { wording } from '@/core/wording'
+import { featureSlots, fillNames } from './slots'
+import type { EntryRule, HistoryLine, PromptContext, PromptMode, TemplateBlock } from './types'
 
 export interface PromptThread {
   contact: ChatSummary & { presetId?: string; memory?: string; links?: LinkChoices }
-  messages: { id: string; from: 'me' | 'them'; text: string; imageId?: string; share?: { text: string } }[]
+  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; imageId?: string; share?: { text: string } }[]
 }
 export interface PromptCard {
   id: string; name: string; tagline: string; personality: string; scenario: string
@@ -28,12 +29,14 @@ async function getEntries(chat: ChatSummary): Promise<EntryRule[]> {
   return (await loadRepo<{ entriesFor(chat: ChatSummary): Promise<EntryRule[]> }>('worldbook')).entriesFor(chat)
 }
 
-/** 對話指定的預設組；沒指定就用目前使用中的。提示詞功能關掉時用內建的最小一組。 */
-async function getPreset(id?: string): Promise<{ name: string; blocks: TemplateBlock[] }> {
+interface Preset { name: string; mode?: PromptMode; blocks: TemplateBlock[] }
+/** 對話指定的預設組；沒指定就用目前使用中的。提示詞功能關掉時用內建的最小一組。online：只挑線上的，互動那種敘述不適合留言。 */
+async function getPreset(id?: string, online = false): Promise<Preset> {
   const fallback = { name: '', blocks: [{ title: '', role: 'system' as const, on: true, text: t('fallback') }] }
   if (!isUsable('prompts')) return fallback
-  type List = { presets: { id: string; name: string; blocks: TemplateBlock[] }[]; activeId: string }
-  const { presets, activeId } = await (await loadRepo<{ list(): Promise<List> }>('prompts')).list()
+  type List = { presets: (Preset & { id: string })[]; activeId: string }
+  const { presets: all, activeId } = await (await loadRepo<{ list(): Promise<List> }>('prompts')).list()
+  const presets = online ? all.filter((p) => p.mode !== 'interact') : all
   return presets.find((p) => p.id === id) ?? presets.find((p) => p.id === activeId) ?? presets[0] ?? fallback
 }
 
@@ -46,16 +49,20 @@ function cardVariables(card: PromptCard | undefined, names: { char: string; user
   const fill = (text?: string): string => fillNames(text ?? '', names).trim()
   const examples = fill(card?.examples)
   return {
-    char_card: card ? sections([['name', card.name], ['tagline', fill(card.tagline)], ['description', fill(card.description)], ['personality', fill(card.personality)], ['scenario', fill(card.scenario)]]) : '',
-    examples: examples && `${t('examples', names)}\n${examples}`,
+    char_card: card ? `${wording('prompt.card')}\n` + sections([['name', card.name], ['tagline', fill(card.tagline)], ['description', fill(card.description)], ['personality', fill(card.personality)], ['scenario', fill(card.scenario)]]) : '',
+    examples: examples && `${wording('prompt.examples', { char: names.char })}\n${examples}`,
     card_system: fill(card?.systemPrompt),
     card_final: fill(card?.finalPrompt),
   }
 }
 
-function nowText(): string {
+const LONG = 3 * 3_600_000
+/** 現在幾點。隔了很久才又說話時，連上次是什麼時候一起說，他才不會當成剛剛還在聊。 */
+function nowText(messages: PromptThread['messages'], user: string): string {
   const now = new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'full', timeStyle: 'short', hour12: false }).format(new Date())
-  return t('now', { now })
+  const last = messages.filter((m) => m.from === 'them').at(-1)?.at
+  const gap = last && Date.now() - last > LONG ? wording('prompt.gap', { user, time: formatDateTime(new Date(last)) }) : ''
+  return wording('prompt.now', { now }) + gap
 }
 
 /** 分享卡和圖片也要讓他看得懂。 */
@@ -64,22 +71,22 @@ export function historyLine(m: PromptThread['messages'][number]): HistoryLine {
   return { id: m.id, role: m.from === 'me' ? 'user' : 'assistant', content: parts.filter(Boolean).join('\n'), ...(m.imageId ? { imageId: m.imageId } : {}) }
 }
 
-export async function contextFor({ contact, messages }: PromptThread): Promise<PromptContext> {
-  const [card, me, entries, preset] = await Promise.all([getCard(contact.characterId), meFor(contact), getEntries(contact), getPreset(contact.presetId)])
+export async function contextFor({ contact, messages }: PromptThread, online = false): Promise<PromptContext> {
+  const [card, me, entries, preset] = await Promise.all([getCard(contact.characterId), meFor(contact), getEntries(contact), getPreset(contact.presetId, online)])
   // 暱稱是你給他的備註，他的本名仍以角色卡為準。
   const names = { char: card?.name ?? contact.name, user: callMe(me) }
-  const link = { chatId: contact.id, characterId: card && contact.characterId, personaId: me?.id, charName: names.char }
-  const life = await lifeText(link, contact.links)
+  const link = { chatId: contact.id, characterId: card && contact.characterId, personaId: me?.id, charName: names.char, userName: names.user }
+  const [life, own] = await Promise.all([lifeText(link, contact.links), featureSlots(link)])
   const memory = contact.memory?.trim()
   return {
-    chatId: contact.id, blocks: preset.blocks, preset: preset.name, entries,
+    chatId: contact.id, blocks: preset.blocks, preset: preset.name, mode: preset.mode, entries,
     history: messages.map(historyLine).filter((h) => h.content),
     variables: {
-      ...names, ...cardVariables(card, names),
-      persona: me ? sections([['name', me.name], ['bio', me.bio]]) : '',
-      memory: memory ? `${t('memory')}\n${memory}` : '',
-      life: life && `${t('life', names)}\n${life}`,
-      time: nowText(),
+      ...own, ...names, ...cardVariables(card, names),
+      persona: me ? `${wording('prompt.persona', { user: names.user })}\n` + sections([['name', me.name], ['bio', me.bio]]) : '',
+      memory: memory ? `${wording('prompt.memory')}\n${memory}` : '',
+      life: life && `${wording('prompt.life', { user: names.user })}\n${life}`,
+      time: nowText(messages, names.user),
       abilities: abilityText(link, contact.links),
     },
   }

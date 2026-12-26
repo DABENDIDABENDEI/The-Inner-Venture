@@ -7,5 +7,7 @@ export interface PromptsRepo {
   copyPreset(id: string, name: string): Promise<string>
   /** 至少留一組。 */
   removePreset(id: string): Promise<void>
+  /** 內建的那兩組換回原本的內容，名字留著。 */
+  restore(id: string): Promise<void>
   setActive(id: string): Promise<void>
 }

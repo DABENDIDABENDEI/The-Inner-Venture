@@ -39,11 +39,12 @@ async function ask(thread: ThreadDetail, ctx: PromptContext, job: Job, onText: (
 }
 
 /** 存成氣泡，執行他順手做的事。 */
-async function finish({ contact }: ThreadDetail, charName: string, raw: string, replacing: string[]): Promise<void> {
+async function finish({ contact }: ThreadDetail, ctx: PromptContext, raw: string, replacing: string[]): Promise<void> {
   const { text, found } = parseReply(raw, knownTags())
-  const did = await runActions(found, { chatId: contact.id, characterId: contact.characterId, personaId: contact.personaId, charName }, contact.links)
+  const { char: charName, user: userName } = ctx.variables
+  const did = await runActions(found, { chatId: contact.id, characterId: contact.characterId, personaId: contact.personaId, charName, userName }, contact.links)
   const turn = newId()
-  const bubbles: NewMessage[] = splitBubbles(text, [charName, contact.name]).map((line) => ({ from: 'them', text: line, turn }))
+  const bubbles: NewMessage[] = splitBubbles(text, [charName, contact.name], ctx.mode === 'interact').map((line) => ({ from: 'them', text: line, turn }))
   if (did.length && !bubbles.length) bubbles.push({ from: 'them', text: '', turn })
   if (!bubbles.length) throw new AiError('empty')
   if (did.length) bubbles.at(-1)!.did = did
@@ -71,13 +72,13 @@ export async function reply(chatId: string, again = false): Promise<void> {
     const { char } = ctx.variables
     const raw = await ask(thread, ctx, job, (full) => {
       job.raw = full
-      if (current()) live[chatId].bubbles = splitBubbles(parseReply(full, knownTags()).text, [char, thread.contact.name])
+      if (current()) live[chatId].bubbles = splitBubbles(parseReply(full, knownTags()).text, [char, thread.contact.name], ctx.mode === 'interact')
     }).catch((err) => {
       // 按了停止：已經寫出來的留著。
       if (job.keep && current() && live[chatId].bubbles.length) return job.raw
       throw err
     })
-    if (current()) await finish(thread, char, raw, replacing)
+    if (current()) await finish(thread, ctx, raw, replacing)
   } catch (err) {
     if (!current() || job.abort.signal.aborted) return
     console.warn('[chat] reply failed', err)

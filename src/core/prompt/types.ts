@@ -25,13 +25,15 @@ export interface EntryRule extends Partial<EntrySettings> {
 
 export interface HistoryLine { id: string; role: 'user' | 'assistant'; content: string; imageId?: string }
 export interface TemplateBlock { title: string; role: Role; text: string; on: boolean }
-/** card_system＝卡片自帶的系統提示、card_final＝放在聊天記錄之後的最後指示。 */
-export type SlotName = 'card_system' | 'examples' | 'memory' | 'life' | 'time' | 'abilities' | 'card_final'
-export type Variables = { char: string; user: string; char_card: string; persona: string } & Partial<Record<SlotName, string>>
+/** 線上＝拿著手機傳訊息；互動＝在同一個地方，用敘述寫。 */
+export type PromptMode = 'online' | 'interact'
+/** 佔位符名稱 → 內容。有哪些見 slots.ts。 */
+export type Variables = { char: string; user: string } & Record<string, string | undefined>
 export interface PromptContext {
   chatId: string
   /** 用了哪一組提示詞（顯示用）。 */
   preset?: string
+  mode?: PromptMode
   history: HistoryLine[]
   blocks: TemplateBlock[]
   entries: EntryRule[]
@@ -53,7 +55,7 @@ export interface PromptLine {
   content: string
   block?: string
   /** 預設組沒寫、自動補上的內容。 */
-  slot?: SlotName
+  slot?: string
   decision?: Decision
   historyId?: string
 }

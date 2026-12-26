@@ -1,6 +1,11 @@
 import type { ShareCard } from '@/core/feature'
 import type { LinkChoices } from '@/core/links'
 
+/** 他怎麼看你們現在的關係。由他自己寫；past 是以前寫過的，舊的在前。 */
+export interface Bond { name: string; feeling: string; at: number; past?: { name: string; at: number }[] }
+/** 你們的小本子裡的一件事。 */
+export interface Note { id: string; text: string; by: 'him' | 'me'; at: number; done?: boolean }
+
 /** 一段對話。角色的名字、頭像、人設都不存在這裡，讀出時照 characterId 的角色卡換上。 */
 export interface ChatContact {
   id: string; name: string; seed: number; status: string; avatarId?: string
@@ -14,11 +19,13 @@ export interface ChatContact {
   presetId?: string
   /** 他記得的事。 */
   memory?: string
+  bond?: Bond
+  notes?: Note[]
   /** 和其他 App 的關聯開關，沒記的照功能預設。 */
   links?: LinkChoices
   pinned?: boolean
 }
-export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'nickname' | 'presetId' | 'memory' | 'links' | 'pinned'>>
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'nickname' | 'presetId' | 'memory' | 'bond' | 'notes' | 'links' | 'pinned'>>
 export interface ChatLast { text: string; at: number; image?: boolean }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
 export interface ChatMessage {

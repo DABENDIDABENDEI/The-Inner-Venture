@@ -1,22 +1,27 @@
 <script setup lang="ts">
 // 聊天設定：東西長什麼樣就畫成什麼樣，不用點開就看得到。
-// 小手機（稱呼、身分、提示詞、置頂）→ 貼紙捷徑 → 便條（他記得的事）→ 書架（世界書）→ 燈（他會知道、他可以做）。
+// 小手機（稱呼、身分、提示詞、置頂）→ 貼紙捷徑 → 他怎麼看你們 → 你們的小本子 → 便條（他記得的事）→ 書架（世界書）→ 燈（他會知道、他可以做）。
 import { computed, ref } from 'vue'
 import { isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, ChoiceSheet, EmptyState, IdentitySheet, ModalDialog } from '@/ui'
+import BondCard from '../components/BondCard.vue'
+import BondSheet from '../components/BondSheet.vue'
 import BookShelf from '../components/BookShelf.vue'
 import LampGrid from '../components/LampGrid.vue'
 import MemoryNotes from '../components/MemoryNotes.vue'
 import MemorySheet from '../components/MemorySheet.vue'
+import NoteBook from '../components/NoteBook.vue'
 import PocketPhone from '../components/PocketPhone.vue'
 import QuickStickers from '../components/QuickStickers.vue'
+import { useBond } from '../composables/useBond'
 import { useChatSettings } from '../composables/useChatSettings'
 import { useMyFace } from '../composables/useMyFace'
 
 const { t } = useI18n()
 const { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe } = useChatSettings()
 const { me, choosing, become } = useMyFace(contact)
+const { bond, notes, busy, ask, writeBond, addNote, toggleNote, removeNote } = useBond(id)
 const back = `/app/chat/room?id=${encodeURIComponent(id)}`
 
 const presets = computed(() => [{ id: '', label: t('chat.settings.follow') }, ...options.value.presets])
@@ -29,6 +34,7 @@ const groups = computed(() => (['knows', 'actions'] as const).map((kind) => {
 
 const presetOpen = ref(false)
 const memoryOpen = ref(false)
+const bondOpen = ref(false)
 const asking = ref<'clear' | 'remove'>()
 const confirming = computed({ get: () => !!asking.value, set: (v) => { if (!v) asking.value = undefined } })
 function toggle(key: string, on: boolean): void {
@@ -49,6 +55,13 @@ function toggle(key: string, on: boolean): void {
           <QuickStickers :chat-id="id" :character-id="contact.characterId" />
         </div>
         <div class="part">
+          <template v-if="contact.characterId">
+            <section><h3>{{ t('chat.bond.title') }}</h3><BondCard :bond="bond" :busy="busy === 'bond'" @edit="bondOpen = true" /></section>
+            <section>
+              <h3>{{ t('chat.notes.title') }}</h3>
+              <NoteBook :chat-id="id" :notes="notes" :busy="busy === 'notes'" @add="addNote" @toggle="toggleNote" @remove="removeNote" @ask="ask('notes')" />
+            </section>
+          </template>
           <section><h3>{{ t('chat.memory.title') }}</h3><MemoryNotes :text="form.memory" @edit="memoryOpen = true" /></section>
           <section v-if="isUsable('worldbook')"><h3>{{ t('chat.settings.books') }}</h3><BookShelf :books="options.books" /></section>
           <section v-for="(g, i) in groups" :key="g.kind">
@@ -64,7 +77,8 @@ function toggle(key: string, on: boolean): void {
     </AsyncBlock>
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
     <ChoiceSheet v-model:open="presetOpen" :model-value="form.presetId" :title="t('chat.settings.preset')" :options="presets" @update:model-value="save({ presetId: $event })" />
-    <MemorySheet v-model:open="memoryOpen" :text="form.memory" :thinking="thinking" @type="type({ memory: $event })" @organize="remember" />
+    <BondSheet v-model:open="bondOpen" :chat-id="id" :bond="bond" :busy="busy === 'bond'" @save="writeBond" @ask="ask('bond')" />
+    <MemorySheet v-model:open="memoryOpen" :chat-id="id" :text="form.memory" :thinking="thinking" @type="type({ memory: $event })" @organize="remember" />
     <ModalDialog v-model:open="confirming" :title="t(`chat.settings.${asking ?? 'clear'}Confirm`)" :message="t('chat.settings.wipeHint')" danger @confirm="wipe(asking === 'remove')" />
   </AppScreen>
 </template>

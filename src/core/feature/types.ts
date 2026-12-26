@@ -45,9 +45,8 @@ export interface LinkDef {
   defaultOn: boolean
 }
 
-/** 哪一段對話要資料。群聊或沒綁角色卡的對話沒有 characterId。 */
-/** personaId：你在這段對話裡是誰。 */
-export interface ChatLinkContext { chatId: string; characterId?: string; personaId?: string; charName: string }
+/** 哪一段對話要資料。群聊或沒綁角色卡的對話沒有 characterId。personaId／userName：你在這段對話裡是誰、他怎麼叫你。 */
+export interface ChatLinkContext { chatId: string; characterId?: string; personaId?: string; charName: string; userName: string }
 
 /** 分享到聊天的一張小卡。title／note 給人看，text 給 AI 看。 */
 export interface ShareCard {
@@ -70,6 +69,15 @@ export interface ChatExtension {
   actions?: { tag: string; label: string; short: string; icon: string; guide: string; defaultOn: boolean; run: (text: string, ctx: ChatLinkContext) => Promise<void> }[]
 }
 
+/** 一段使用者可以改的提示詞。key 是語言檔 key；vars 是內文裡的 {變數}，要一個不漏地列出來。 */
+export interface PromptText { key: string; label: string; vars?: string[] }
+
+/** 聊天提示詞裡的一段資料。寫成 {{name}} 就能放進任何一組提示詞；使用者沒放時自動補在 place 的位置。回傳空字串就不放。 */
+export interface PromptSlot { name: string; label: string; place: 'before' | 'after'; build: (ctx: ChatLinkContext) => Promise<string> }
+
+/** 這個功能的提示詞接口。 */
+export interface PromptExtension { slots?: PromptSlot[]; texts?: PromptText[] }
+
 export interface FeatureManifest {
   id: string
   /** 語言檔 key */
@@ -91,5 +99,5 @@ export interface FeatureManifest {
   links?: LinkDef[]
   emits?: string[]
   ai?: { slots: string[] }
-  prompts?: { id: string; version: number; text: Record<Locale, string> }[]
+  prompts?: PromptExtension
 }

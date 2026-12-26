@@ -80,7 +80,7 @@ async function photos() {
 async function crowd() {
   answer.text = (body) => {
     const ask = askOf(body)
-    if (!ask.includes('2 到 5 个路人')) return ask.includes('云朵收藏家') && ask.includes('请你回这一句') ? '你也听得到吗？' : '像你。'
+    if (!ask.includes('2 到 5 个路人')) return ask.includes('云朵收藏家') && ask.includes('你回的是这一句') ? '你也听得到吗？' : '像你。'
     return `好的：${JSON.stringify({ comments: [{ name: '云朵收藏家', bio: '每天拍一朵', text: '这片海有声音', to: '暹罗' }, { name: '小林', bio: '', text: '冒充的', to: '' }, { name: '薄荷汽水不加冰', bio: '', text: '想去', to: '云朵收藏家' }], likes: 9, lookers: ['半夜的猫头鹰'] })}`
   }
   await find('button.compose').click()
@@ -106,7 +106,7 @@ async function crowd() {
   answer.text = '听得到，很小声。'
   await say('真的吗')
   await comments.getByText('听得到，很小声。').waitFor()
-  assert.match(systemOf(sent.at(-1)), /昵称是「云朵收藏家」/)
+  assert.match(systemOf(sent.at(-1)), /昵称「云朵收藏家」/)
   assert.match(askOf(sent.at(-1)), /真的吗/)
   await page.reload()
   // 回覆多了先收起來。

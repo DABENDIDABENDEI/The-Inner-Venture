@@ -64,8 +64,73 @@ async function settings() {
   answer.text = '好。'
   await say('嗯')
   await until('好。')
-  assert.match(systemOf(sent.at(-1)), /你记得的事：\n答应过去看海/)
+  assert.match(systemOf(sent.at(-1)), /你还记得：\n答应过去看海/)
   assert.doesNotMatch(systemOf(sent.at(-1)), /小雨/)
+}
+/** 他自己改關係、記小本子；總結和「想一想」都照你改過的提示詞。 */
+async function bond() {
+  await go('chat/room?id=him')
+  answer.text = '那就冬天去。\n<bond>想一起过冬的人\n说出口之后，反而睡得着了。</bond>\n<plan>冬天去看海\n完成：听那张旧唱片</plan>'
+  await say('一起去看海吧')
+  await until('那就冬天去。')
+  await until('他重新想了想你们、在小本子上记了一笔')
+  assert.match(systemOf(sent.at(-1)), /你心里是这样看你和.*\n会留一盏灯给你的人\n/)
+  assert.match(systemOf(sent.at(-1)), /- 下雨天一起听那张旧唱片\n- 小猫写的：把蓝色的伞还给他（已经做到了）/)
+  await go('chat/settings?id=him')
+  const card = find('[data-set=bond]')
+  await card.getByText('想一起过冬的人').waitFor()
+  assert.match(await card.innerText(), /常一起回家的人\s*会留一盏灯给你的人/)
+  const notes = find('[data-set=notes]')
+  await notes.getByRole('checkbox', { name: '做到了：下雨天一起听那张旧唱片', checked: true }).waitFor()
+  await notes.locator('input').fill('学做蛋糕')
+  await page.keyboard.press('Enter')
+  await notes.getByRole('checkbox', { name: '做到了：学做蛋糕' }).click()
+  await notes.getByRole('checkbox', { name: '做到了：学做蛋糕', checked: true }).waitFor()
+  answer.text = '会绕路的人\n还是有点怕。'
+  await card.click()
+  await find('[data-act=ask]').last().click()
+  await card.getByText('会绕路的人').waitFor()
+  assert.match(sent.at(-1).messages.at(-1).content, /你们是什么关系/)
+  await page.keyboard.press('Escape')
+  await find('[data-set=memory] button').last().click()
+  await page.getByRole('link', { name: '改这段提示词' }).last().click()
+  await find('[data-screen=prompt-texts]').waitFor()
+  const box = find('[aria-modal=true] textarea')
+  assert.match(await box.inputValue(), /^你就是\{char\}。/)
+  await box.fill('替{char}记三件事')
+  await find('[aria-modal=true] .warn').getByText('你的称呼').waitFor()
+  await find('[aria-modal=true] .btns button').last().click()
+  await find('[data-text="chat.memory.system"][data-state=on]').waitFor()
+  await find('[data-back]').click()
+  await find('[data-set=memory] button').last().click()
+  answer.text = '冬天要去看海'
+  await find('[aria-modal=true] footer button').click()
+  await find('[data-set=memory]').getByText('冬天要去看海').waitFor()
+  assert.match(sent.at(-1).messages[0].content, /^替他记三件事$/)
+  await page.keyboard.press('Escape')
+}
+/** 互動模式：整段放在一個氣泡，留言時還是線上的樣子。 */
+async function interact() {
+  await go('chat/settings?id=him')
+  await find('[data-set=preset]').click()
+  await page.getByRole('radio', { name: '互动模式' }).click()
+  await go('chat/room?id=him')
+  answer.text = '他把伞往你那边斜了一点。\n\n「走慢点。」'
+  await say('下雨了')
+  await find('.log').getByText('他把伞往你那边斜了一点。').waitFor()
+  assert.ok((await bubbles()).some((b) => b.includes('斜了一点。\n\n「走慢点。」')))
+  assert.match(systemOf(sent.at(-1)), /在同一个地方/)
+  answer.text = '看到了。'
+  await go('space/home')
+  await find('article[data-author=him]').filter({ hasText: '他' }).first().locator('[data-act=comment]').click()
+  await say('你看')
+  await find('.comments').getByText('看到了。').waitFor()
+  assert.match(systemOf(sent.at(-1)), /正拿着手机/)
+  assert.doesNotMatch(systemOf(sent.at(-1)), /第三人称/)
+  await page.keyboard.press('Escape')
+  await go('chat/settings?id=him')
+  await find('[data-set=preset]').click()
+  await page.getByRole('radio', { name: '线上' }).click()
 }
 async function cards() {
   await go('character/edit?id=c1')
@@ -100,7 +165,7 @@ async function cards() {
   const { messages } = sent.at(-1)
   assert.equal(messages.at(-1).content, '每句都很短。')
   assert.equal(messages.filter((m) => m.content.includes('你们约好冬天去看海。')).length, 1)
-  assert.match(systemOf(sent.at(-1)), /说话方式的示例.*\n小猫：今天好累。/)
+  assert.match(systemOf(sent.at(-1)), /平常说话就是这个味道.*\n小猫：今天好累。/)
 }
 async function draft() {
   await go('character/edit')
@@ -282,5 +347,5 @@ async function kept() {
   await find('.panel [type=submit]').click()
   await find('.panel').getByText('专心。').waitFor()
 }
-const steps = [withoutApi, setApi, reply, redo, away, settings, cards, draft, prompts, links, switching, space, kept]
-await runSteps(steps, 'Chat, retry, regenerate, background reply, memory, card files, drafts, presets, app links and switching passed')
+const steps = [withoutApi, setApi, reply, redo, away, settings, bond, interact, cards, draft, prompts, links, switching, space, kept]
+await runSteps(steps, 'Chat, retry, regenerate, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links and switching passed')

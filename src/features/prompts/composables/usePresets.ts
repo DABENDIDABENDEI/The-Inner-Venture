@@ -4,6 +4,7 @@ import { loadRepo, useRepoQuery } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { newId } from '@/core/storage'
 import { showToast, useDraft } from '@/ui'
+import { builtin, fingerprint } from '../data/builtin'
 import type { PromptsRepo } from '../data/repo'
 import type { PromptBlock, PromptPreset } from '../types'
 
@@ -25,8 +26,17 @@ export function usePresets() {
     const from = preset.value
     if (from) await act(async (r) => r.setActive(await r.copyPreset(from.id, t('prompts.copyName', { name: from.name }))))
   }
+  /** 內建的那兩組改過了，才需要「恢復默認」。 */
+  const restorable = computed(() => {
+    const fresh = preset.value && builtin(preset.value.id)
+    return !!fresh && fingerprint(fresh.blocks) !== fingerprint(preset.value!.blocks)
+  })
+  async function restore(): Promise<void> {
+    await act((r) => r.restore(active.value))
+    showToast(t('prompts.restored'))
+  }
   const remove = (): Promise<void> => act((r) => r.removePreset(active.value))
-  return { data, loading, error, reload, preset, active, update, savePreset, copy, remove }
+  return { data, loading, error, reload, preset, active, update, savePreset, copy, remove, restorable, restore }
 }
 
 export function useBlockForm(blocks: () => PromptBlock[], update: (b: PromptBlock[]) => Promise<void>) {

@@ -1,5 +1,6 @@
 import { defineFeature } from '@/core/feature'
 import { chat } from './chat'
+import { prompts } from './prompts'
 
 export default defineFeature({
   id: 'chat',
@@ -17,6 +18,7 @@ export default defineFeature({
     { name: 'chat_messages', version: 1, backup: 'stream', sync: true, count: 'chat.count.messages' },
   ],
   chat,
+  prompts,
   emits: ['chat:changed', 'chat:reply-finished'],
   ai: { slots: ['chat-reply', 'chat-summary'] },
 })

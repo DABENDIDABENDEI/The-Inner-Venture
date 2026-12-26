@@ -1,6 +1,7 @@
 // 請 AI 寫角色卡：給一個想法，回來一份各欄位的內容。只填進表單，要不要保存由使用者決定。
 import { i18n } from '@/core/i18n'
 import { askOnce } from '@/core/prompt'
+import { wording } from '@/core/wording'
 import type { CardInput } from '../types'
 
 const KEYS = ['name', 'tagline', 'tags', 'description', 'personality', 'scenario', 'greeting', 'greetings', 'examples'] as const
@@ -38,5 +39,5 @@ export async function writeDraft(card: CardInput, idea: string, onlyBlank: boole
     Object.keys(now).length ? `${t('current')}\n${JSON.stringify(now, null, 2)}` : '',
     t(onlyBlank ? 'fillTask' : 'rewriteTask'),
   ].filter(Boolean).join('\n\n')
-  return mergeDraft(card, parseDraft(await askOnce(t('system'), content)), onlyBlank)
+  return mergeDraft(card, parseDraft(await askOnce(`${wording('character.draft.system')}\n\n${t('format')}`, content)), onlyBlank)
 }

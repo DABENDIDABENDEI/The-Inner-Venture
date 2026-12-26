@@ -4,8 +4,9 @@ import type { ChatMessage } from '../types'
 
 const MAX = 12
 
-/** 一行一個氣泡。模型有時會在開頭寫自己的名字，拿掉。太多行時剩下的併成最後一個。 */
-export function splitBubbles(text: string, names: string[] = []): string[] {
+/** 一行一個氣泡。模型有時會在開頭寫自己的名字，拿掉。太多行時剩下的併成最後一個。whole：互動模式寫的是一段敘述，不拆開。 */
+export function splitBubbles(text: string, names: string[] = [], whole = false): string[] {
+  if (whole) return text.trim() ? [text.trim()] : []
   const lines = text.split(/\n+/).map((l) => {
     const line = l.trim()
     const name = names.find((n) => n && (line.startsWith(`${n}：`) || line.startsWith(`${n}:`)))

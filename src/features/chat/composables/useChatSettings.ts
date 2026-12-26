@@ -8,7 +8,7 @@ import { chatLinks } from '@/core/links'
 import { showToast } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { cancel } from '../logic/engine'
-import { summarize } from '../logic/memory'
+import { tidy } from '../logic/memory'
 import type { ChatContact, ContactPatch } from '../types'
 
 export interface Option { id: string; label: string }
@@ -120,7 +120,7 @@ export function useChatSettings() {
     thinking.value = true
     try {
       const thread = await (await repo()).getThread(id)
-      if (thread) await save({ memory: await summarize(thread) })
+      if (thread) await save((await tidy('memory', thread))(thread.contact))
       showToast(t('chat.memory.done'))
     } catch (err) {
       console.warn('[chat] summarize failed', err)

@@ -107,6 +107,8 @@ const repo: ChatRepo = {
     return id
   },
   update: (id, patch) => patchRow(id, (row) => { Object.assign(row.contact, plain(patch)) }),
+  change: (id, run) => patchRow(id, (row) => { Object.assign(row.contact, plain(run(row.contact))) }),
+  getContact: async (id) => (await threads.list()).find((r) => r.contact.id === id)?.contact,
   async shareTo(characterId, card) {
     const id = (await repo.latestWith(characterId))?.contact.id ?? await repo.create({ characterId, greeting: (await greetingsOf(characterId))[0] })
     await repo.add(id, [{ from: 'me', state: 'sent', text: '', share: card }])

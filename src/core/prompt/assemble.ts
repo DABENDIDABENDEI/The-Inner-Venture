@@ -1,6 +1,6 @@
-import type { Decision, Position, PromptContext, PromptLine, Role, SlotName } from './types'
+import type { Decision, Position, PromptContext, PromptLine, Role } from './types'
 import { triggered } from './triggers'
-import { hasSlot, substitute } from './slots'
+import { hasSlot, slotList, substitute, type Place } from './slots'
 
 function entryLine(decision: Decision, ctx: PromptContext): PromptLine {
   const { role, content } = decision.entry
@@ -36,15 +36,15 @@ function timeline(ctx: PromptContext, active: Decision[]): PromptLine[] {
 }
 
 /** 預設組完全沒寫到的內容自動補上；寫了但關掉的，尊重使用者不放。 */
-function extras(ctx: PromptContext, slots: SlotName[]): PromptLine[] {
-  return slots.flatMap((slot) => {
+function extras(ctx: PromptContext, place: Place): PromptLine[] {
+  return slotList().filter((s) => s.place === place).flatMap(({ name: slot }) => {
     const content = (ctx.variables[slot] ?? '').trim()
     return content && !hasSlot(ctx.blocks, slot) ? [{ role: 'system' as const, content, slot }] : []
   })
 }
 
 function build(ctx: PromptContext, active: Decision[]): PromptLine[] {
-  const out: PromptLine[] = extras(ctx, ['card_system'])
+  const out: PromptLine[] = extras(ctx, 'start')
   const insert = inserter(ctx, active, out)
   let placed = false
   function add(raw: string, role: Role, block: string): void {
@@ -56,9 +56,9 @@ function build(ctx: PromptContext, active: Decision[]): PromptLine[] {
     placed = true
     // 預設組沒有角色卡佔位時，兩側條目仍留在歷史之前。
     if (!hasSlot(ctx.blocks, 'char_card', true)) { insert('beforeCard'); insert('afterCard') }
-    out.push(...extras(ctx, ['examples', 'memory', 'life', 'time', 'abilities']))
+    out.push(...extras(ctx, 'before'))
     insert('beforeChat')
-    out.push(...timeline(ctx, active))
+    out.push(...timeline(ctx, active), ...extras(ctx, 'after'))
   }
   for (const block of ctx.blocks) {
     if (!block.on) continue
@@ -73,7 +73,7 @@ function build(ctx: PromptContext, active: Decision[]): PromptLine[] {
     }
   }
   history()
-  return [...out, ...extras(ctx, ['card_final'])]
+  return [...out, ...extras(ctx, 'end')]
 }
 
 export function assemblePrompt(ctx: PromptContext) {

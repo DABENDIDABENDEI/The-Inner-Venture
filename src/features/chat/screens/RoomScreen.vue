@@ -5,6 +5,7 @@ import { aiReady } from '@/core/ai'
 import type { ShareCard } from '@/core/feature'
 import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
+import { callMe } from '@/core/identity'
 import { AppScreen, AsyncBlock, AvatarBlob, ChatBubble, ChatComposer, EmptyState, GlassButton, Icon, IdentitySheet } from '@/ui'
 import MessageItem from '../components/MessageItem.vue'
 import MessageSheet from '../components/MessageSheet.vue'
@@ -29,7 +30,7 @@ const plus = ref(false)
 const greetings = ref<string[]>([])
 const words = computed(() => ({ today: t('chat.today'), yesterday: t('chat.yesterday') }))
 const groups = computed(() => groupByDay(messages.value))
-const context = computed(() => ({ chatId: id.value, characterId: contact.value?.characterId, personaId: me.value?.id, charName: contact.value?.name ?? '' }))
+const context = computed(() => ({ chatId: id.value, characterId: contact.value?.characterId, personaId: me.value?.id, charName: contact.value?.name ?? '', userName: callMe(me.value) }))
 const swappable = computed(() => messages.value.length === 1 && messages.value[0].from === 'them' && greetings.value.length > 1)
 watch(() => contact.value?.characterId, async (card) => { greetings.value = await greetingsOf(card).catch(() => []) })
 

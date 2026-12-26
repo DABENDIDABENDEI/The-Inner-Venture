@@ -1,6 +1,7 @@
 // 聊天和其他功能的關聯：從每個開著的功能的 manifest `chat` 收集「他知道的」「可以分享的」「他能做的」。
 import { installed, isUsable, type ChatExtension, type ChatLinkContext, type FeatureManifest } from '@/core/feature'
 import { i18n } from '@/core/i18n'
+import { wording } from '@/core/wording'
 
 const t = (key: string): string => i18n.global.t(key)
 
@@ -43,7 +44,7 @@ function openActions(ctx: ChatLinkContext, choices: LinkChoices) {
 export function abilityText(ctx: ChatLinkContext, choices: LinkChoices = {}): string {
   const list = openActions(ctx, choices)
   if (!list.length) return ''
-  return [t('prompt.abilities'), ...list.map((a) => `<${a.tag}>…</${a.tag}> ${t(a.guide)}`)].join('\n')
+  return [wording('prompt.abilities', { user: ctx.userName }), ...list.map((a) => `<${a.tag}>…</${a.tag}> ${wording(a.guide, { user: ctx.userName })}`)].join('\n')
 }
 
 /** 執行回覆裡的標籤，回傳做了哪些事（顯示用的文字）。 */

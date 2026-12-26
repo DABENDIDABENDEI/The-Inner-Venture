@@ -61,6 +61,10 @@ export default defineFeature({
   - `actions`：他能做的事。`{ tag, label, short, icon, guide, defaultOn, run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。
   - 要在你的畫面裡把東西拿去問某位角色：`loadRepo('chat')` 的 `shareTo(角色, card)` 會放進對話並回傳對話 id，再開 `featureRoute('chat', 'room', { id, ask: '1' })`，他就會接著說話。
   - 例子：`features/space/chat.ts`、`features/music/chat.ts`。
+- `prompts`：這個功能的提示詞接口，寫在自己的 `prompts.ts` 再放進 manifest。例子：`features/chat/prompts.ts`、`features/space/prompts.ts`。
+  - `slots`：聊天提示詞裡的一段資料。`{ name, label, place, build(ctx) }`，使用者就能在提示詞組裡寫 `{{name}}`；沒寫時自動補在聊天記錄之前（`before`）或之後（`after`）。也要放進內建的兩組（`features/prompts/data/builtin.ts`）。可以和 `chat.actions` 配成一對：他用標記寫、下次從這裡讀回來（像 `bond`）。
+  - `texts`：請 AI 做一件事用的提示詞。`{ key, label, vars }`，內文寫在語言檔，問 AI 時用 `wording(key, { 變數 })` 拿，不要用 `t()`。登記之後使用者就能在提示詞 App 改。`vars` 的每個名字在 `src/core/i18n/locales` 的 `prompt.args` 要有中文名稱。固定的輸出格式（JSON 之類）不要放進去，另外接在後面，才不會被改壞。
+  - 提示詞怎麼寫：對他說「你」，對方用 `{user}`；講具體要做什麼，別堆規則；不要「扮演」「請以……身份」這種口氣。
 - `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
 
 每個資料表都**必須**寫 `backup` 和 `sync`，`name` 要和 `collection()` 的名字一樣，這樣就會自動進備份；`tests/registry.test.ts` 會檢查有沒有漏掉的（見 [backup.md](backup.md)）。

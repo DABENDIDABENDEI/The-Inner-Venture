@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 列表列：左邊頭像或圖示、中間標題和副標、右邊時間或開關。state=highlight 用來標示未讀。
-withDefaults(defineProps<{ title: string; subtitle?: string; state?: 'normal' | 'highlight' | 'muted'; as?: string }>(), {
+withDefaults(defineProps<{ title: string; subtitle?: string; state?: 'normal' | 'highlight' | 'muted'; as?: string | object }>(), {
   state: 'normal', as: 'div',
 })
 </script>

@@ -2,19 +2,21 @@
 // 提示詞：上面選預設組，下面是這一組的區塊（排順序、開關、點開編輯、新增），最下面看組好的樣子和大概多長。
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
+import { RouterLink } from 'vue-router'
 import { featureRoute, isUsable } from '@/core/feature'
-import { AppScreen, AsyncBlock, GlassButton, GlassCard, Icon, ModalDialog, SegmentTabs, TextField } from '@/ui'
+import { AppScreen, AsyncBlock, GlassButton, GlassCard, Icon, ListRow, ModalDialog, SegmentTabs, TextField } from '@/ui'
 import BlockRow from '../components/BlockRow.vue'
 import BlockSheet from '../components/BlockSheet.vue'
 import { useBlockForm, usePresets } from '../composables/usePresets'
 import { assemble, estimateTokens, move } from '../logic/blocks'
 
 const { t } = useI18n()
-const { data, loading, error, reload, preset, active, update, savePreset, copy, remove } = usePresets()
+const { data, loading, error, reload, preset, active, update, savePreset, copy, remove, restorable, restore } = usePresets()
 const { editing, form, dirty, open, save: saveBlock, remove: removeBlock } = useBlockForm(() => preset.value?.blocks ?? [], update)
 const tabs = computed(() => (data.value?.presets ?? []).map((p) => ({ id: p.id, label: p.name })))
 const preview = computed(() => assemble(preset.value?.blocks ?? []))
 const removing = ref(false)
+const restoring = ref(false)
 const renaming = ref(false)
 const name = ref('')
 function rename(): void {
@@ -32,10 +34,15 @@ function saveName(): void {
       <GlassButton variant="round" :aria-label="t('prompts.newBlock')" @click="open()"><Icon name="plus" /></GlassButton>
     </template>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
+      <ListRow :as="RouterLink" class="texts" :to="featureRoute('prompts', 'texts')" :title="t('prompts.texts.title')" :subtitle="t('prompts.texts.sub')">
+        <template #lead><Icon name="edit" :size="22" /></template>
+        <template #trail><Icon name="forward" :size="18" /></template>
+      </ListRow>
       <SegmentTabs v-model="active" :items="tabs" :label="t('prompts.presets')" />
       <div class="tools">
         <GlassButton variant="ghost" size="sm" @click="copy">{{ t('prompts.copy') }}</GlassButton>
         <GlassButton variant="ghost" size="sm" @click="rename">{{ t('prompts.rename') }}</GlassButton>
+        <GlassButton v-if="restorable" variant="ghost" size="sm" @click="restoring = true">{{ t('prompts.restore') }}</GlassButton>
         <GlassButton v-if="tabs.length > 1" variant="ghost" size="sm" @click="removing = true">{{ t('prompts.removePreset') }}</GlassButton>
       </div>
       <div v-if="preset" class="list">
@@ -53,6 +60,7 @@ function saveName(): void {
     </AsyncBlock>
     <BlockSheet v-model:open="editing" :form="form" :dirty="dirty" :is-new="!form.id" @save="saveBlock" @remove="removeBlock" />
     <ModalDialog v-model:open="removing" :title="t('prompts.removeConfirm', { name: preset?.name })" :message="t('prompts.removeHint')" danger @confirm="remove" />
+    <ModalDialog v-model:open="restoring" :title="t('prompts.restoreConfirm', { name: preset?.name })" :message="t('prompts.restoreHint')" @confirm="restore" />
     <ModalDialog v-model:open="renaming" :title="t('prompts.rename')" :confirm-text="t('common.save')" @confirm="saveName">
       <TextField v-model="name" :label="t('prompts.fields.title')" />
     </ModalDialog>
@@ -61,6 +69,7 @@ function saveName(): void {
 
 <style scoped>
 @layer features {
+  .texts { margin-bottom: 14px; color: inherit; text-decoration: none; }
   .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .list { margin-top: 14px; display: flex; flex-direction: column; gap: var(--space-3); }
   .pv { margin: 16px 0 24px; }

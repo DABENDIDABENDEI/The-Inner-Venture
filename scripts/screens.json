@@ -150,6 +150,10 @@
     "hash": "/app/prompts/preview"
   },
   {
+    "name": "prompts-texts",
+    "hash": "/app/prompts/texts"
+  },
+  {
     "name": "prompts",
     "hash": "/app/prompts/home"
   },

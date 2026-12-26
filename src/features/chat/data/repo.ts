@@ -13,6 +13,10 @@ export interface ChatRepo {
   /** 開一段新對話，開場白當作他說的第一句。 */
   create(input: { characterId: string; greeting?: string }): Promise<string>
   update(id: string, patch: ContactPatch): Promise<void>
+  /** 照現在存著的內容改，例如他在小本子上多寫一件。 */
+  change(id: string, run: (contact: ChatContact) => ContactPatch): Promise<void>
+  /** 只要對話的設定，不讀訊息。 */
+  getContact(id: string): Promise<ChatContact | undefined>
   /** 換成另一個身分繼續聊。還沒開始聊時，開場白裡叫你的名字也跟著改。 */
   switchMe(id: string, personaId: string): Promise<void>
   remove(id: string): Promise<void>

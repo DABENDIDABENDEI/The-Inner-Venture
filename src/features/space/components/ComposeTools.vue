@@ -36,7 +36,7 @@ async function onFiles(): Promise<void> {
 }
 async function listCards(list: (typeof sources)[number]['list']): Promise<void> {
   try {
-    cards.value = (await list({ chatId: '', charName: '' })).slice(0, 12)
+    cards.value = (await list({ chatId: '', charName: '', userName: '' })).slice(0, 12)
     if (!cards.value.length) showToast(t('common.empty'))
   } catch { showToast(t('common.error'), 'error') }
 }

@@ -77,7 +77,9 @@ async function preview() {
   await find('.timeline').waitFor()
   await find('textarea').fill('白帆')
   await row.waitFor()
-  assert.equal(await row.evaluate(el => el.nextElementSibling === null), true)
+  // 深度 0 接在最後一則訊息後面，再來只剩預設組寫在聊天記錄之後的那段。
+  assert.match(await row.evaluate(el => el.previousElementSibling.textContent), /白帆/)
+  assert.equal(await row.evaluate(el => el.parentElement.lastElementChild === el.nextElementSibling), true)
   await page.goto(base + '#/app/chat/room?id=him')
   await find('[data-part=bubble]').first().waitFor()
   assert.doesNotMatch(await find('.log').innerText(), /白帆|今晚乘船/)
