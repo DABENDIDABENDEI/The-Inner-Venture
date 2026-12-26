@@ -6,6 +6,7 @@ import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, AvatarBlob, EmptyState, GlassButton, GlassCard, IdentitySheet, ModalDialog, SegmentTabs, TextField, ToggleSwitch } from '@/ui'
 import BookList from '../components/BookList.vue'
+import FoldSection from '../components/FoldSection.vue'
 import { useChatSettings } from '../composables/useChatSettings'
 import { useMyFace } from '../composables/useMyFace'
 
@@ -15,6 +16,7 @@ const { me, choosing, become } = useMyFace(contact)
 const back = `/app/chat/room?id=${encodeURIComponent(id)}`
 const follow = computed(() => ({ id: '', label: t('chat.settings.follow') }))
 const groups = computed(() => (['knows', 'actions'] as const).map((kind) => ({ kind, items: links.value.filter((l) => l.kind === kind) })).filter((g) => g.items.length))
+const books = computed(() => options.value.books.map((b) => ({ label: b.name, on: b.on })))
 const asking = ref<'clear' | 'remove'>()
 const confirming = computed({ get: () => !!asking.value, set: (v) => { if (!v) asking.value = undefined } })
 function toggle(key: string, on: boolean): void {
@@ -46,10 +48,11 @@ function toggle(key: string, on: boolean): void {
           <GlassButton v-if="aiReady" variant="ghost" :disabled="thinking" @click="remember">{{ thinking ? t('chat.memory.working') : t('chat.memory.run') }}</GlassButton>
           <p v-else class="hint">{{ t('chat.memory.needApi') }}</p>
         </GlassCard>
-        <section v-if="isUsable('worldbook')"><h3>{{ t('chat.settings.books') }}</h3><BookList :books="options.books" /></section>
-        <GlassCard v-for="g in groups" :key="g.kind" radius="card" pad="16px 18px" class="card">
-          <h3>{{ t(`chat.settings.${g.kind}`) }}</h3>
-          <div v-for="l in g.items" :key="l.key" class="row" :data-link="l.key"><span>{{ l.label }}<small>{{ l.app }}</small></span><ToggleSwitch :model-value="l.on" :label="l.label" @update:model-value="toggle(l.key, $event)" /></div>
+        <GlassCard v-if="isUsable('worldbook') || groups.length" radius="card" pad="4px 18px">
+          <FoldSection v-if="isUsable('worldbook')" id="books" :title="t('chat.settings.books')" :items="books"><BookList :books="options.books" /></FoldSection>
+          <FoldSection v-for="g in groups" :id="g.kind" :key="g.kind" :title="t(`chat.settings.${g.kind}`)" :items="g.items">
+            <div v-for="l in g.items" :key="l.key" class="row" :data-link="l.key"><span>{{ l.label }}<small>{{ l.app }}</small></span><ToggleSwitch :model-value="l.on" :label="l.label" @update:model-value="toggle(l.key, $event)" /></div>
+          </FoldSection>
         </GlassCard>
         <div class="end">
           <GlassButton variant="ghost" block @click="asking = 'clear'">{{ t('chat.settings.clear') }}</GlassButton>
@@ -72,7 +75,6 @@ function toggle(key: string, on: boolean): void {
   .links a { min-height: 38px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); color: inherit; font-size: 13px; text-decoration: none; }
   .links a:hover { border-color: currentColor; }
   .card { display: flex; flex-direction: column; gap: 14px; }
-  .card > h3 { margin: 0; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
   .row small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-soft); }
   .me { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 6px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); font-size: 13px; }
