@@ -362,8 +362,8 @@
       "size": "贴图大小",
       "slice": "边角范围",
       "edge": "边框宽度",
-      "frameHint": "建议使用透明背景的图片，支持 GIF 动图。",
-      "badFrame": "无法读取图片，支持 12 MB 以内的 JPG、PNG、WebP，或 5 MB 以内的 GIF",
+      "imageHint": "建议使用透明背景的图片，支持 GIF 动图。",
+      "badImage": "无法读取图片，支持 12 MB 以内的 JPG、PNG、WebP，或 5 MB 以内的 GIF",
       "scale": "大小",
       "x": "水平位置",
       "y": "垂直位置"

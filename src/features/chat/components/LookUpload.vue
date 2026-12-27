@@ -16,7 +16,7 @@ async function upload(): Promise<void> {
   const picked = file.value?.files?.[0]
   if (!picked) return
   file.value!.value = ''
-  try { emit('pick', await prepareImage(picked, props.edge, props.gif)) } catch { showToast(t(props.gif ? 'chat.look.mine.badFrame' : 'common.badImage'), 'error') }
+  try { emit('pick', await prepareImage(picked, props.edge, props.gif)) } catch { showToast(t(props.gif ? 'chat.look.mine.badImage' : 'common.badImage'), 'error') }
 }
 </script>
 
