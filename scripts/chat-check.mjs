@@ -558,6 +558,17 @@ async function switching() {
   assert.match(systemOf(sent.at(-1)), /波斯小猫猫/)
   await go('chat/home')
   assert.equal(await find('.mask').count(), 1)
+  // 列表最上面是目前身分：換了名字跟著換，標記換到用別的身分聊的那幾段。
+  const rows = await find('.list a').count()
+  await find('.search input').fill('小林')
+  await find('.list a').nth(1).waitFor({ state: 'detached' })
+  await find('.search .clear').click()
+  await find('.list a').nth(rows - 1).waitFor()
+  for (const name of ['画画的我', '波斯小猫猫']) {
+    await identity(name)
+    await find('h1').getByText(name, { exact: true }).waitFor()
+    assert.equal(await find('.list a[href*="id=cat"] .mask').count(), name === '画画的我' ? 0 : 1)
+  }
   await page.getByRole('button', { name: '新对话' }).click()
   await find('[data-character=c3]').click()
   await find('[data-role=me][aria-label*="画画的我"]').waitFor()

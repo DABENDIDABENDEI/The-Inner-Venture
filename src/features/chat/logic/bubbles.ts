@@ -31,10 +31,12 @@ export function dayLabel(at: number, words: { today: string; yesterday: string }
   return days === 1 ? words.yesterday : formatMonthDayWeekday(new Date(at))
 }
 
-/** 列表上：今天只寫時間，更早的寫日期。 */
+/** 列表上：今天只寫時間，昨天寫「昨天」和時間，更早的寫日期。 */
 export function listTime(at: number, words: { today: string; yesterday: string }, now = Date.now()): string {
   const day = dayLabel(at, words, now)
-  return day === words.today ? formatTime(new Date(at)) : day
+  const time = formatTime(new Date(at))
+  if (day === words.today) return time
+  return day === words.yesterday ? `${day} ${time}` : day
 }
 
 const PAUSE = 5 * 60_000

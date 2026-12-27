@@ -39,6 +39,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--glass-blur` | 浮在內容上面的東西（輸入列、彈窗、抽屜）背後的模糊 |
 | `--card-blur` | 卡片背後的模糊，預設沒有。卡片一多手機就會卡，要用請先在手機上試 |
 | `--frost-bg`、`--frost-blur` | 整頁背後那片毛玻璃的顏色和模糊（`AppScreen` 加 `frost` 才有，例如聊天設定）；其他套組只模糊、不加顏色 |
+| `--veil-bg` | 桌布不模糊、字直接放在上面的頁（聊天列表）蓋的那層色；其他套組不加顏色 |
 | `--pill-bg`、`--pill-text`、`--pill-glow` | 主要按鈕 |
 | `--ghost-bg`、`--ghost-border` | 次要按鈕 |
 | `--row-bg`、`--row-border`、`--hairline` | 列表 |
@@ -97,7 +98,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 
 `tests` 會檢查每一款都有名字和樣子。預設氣泡和素色背景跟著套組走；玻璃套組的顏色是 `--room-*`（在 `tokens-light.css`、`tokens-dark.css`），其他套組用自己的 `--bubble-*`、`--pack-paper`。
 
-使用者的 CSS 可以用 `[data-part='chat-row'][data-side='me']`（你的那一列）、`[data-part='chat-face']`（頭像）、`[data-part='chat-backdrop']`（背景）、`[data-part='chat-status']`（名字下面那行，回覆時是 `[data-state='typing']`）選到。
+使用者的 CSS 可以用 `[data-part='chat-row'][data-side='me']`（你的那一列）、`[data-part='chat-face']`（頭像）、`[data-part='chat-backdrop']`（背景）、`[data-screen='chat-list'] [data-part='list-row']`（列表的每一列，置頂的多一個 `data-pinned`）、`[data-part='chat-status']`（名字下面那行，回覆時是 `[data-state='typing']`）選到。
 
 ## 掛鉤（給使用者 CSS 用的選擇器）
 

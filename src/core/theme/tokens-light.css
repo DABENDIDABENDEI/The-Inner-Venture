@@ -25,6 +25,8 @@
     /* 整頁背後的毛玻璃（AppScreen 的 frost）。 */
     --frost-blur: blur(28px) saturate(130%);
     --frost-bg: rgba(58, 82, 138, 0.5);
+    /* 桌布不模糊、字直接放在上面的頁（聊天列表）蓋的那層色。 */
+    --veil-bg: rgba(48, 68, 122, 0.72);
     --glass-solid: rgba(88, 120, 170, 0.92);
 
     --icon-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayLabel, lastTurn, splitBubbles, withStamps } from '../logic/bubbles'
+import { dayLabel, lastTurn, listTime, splitBubbles, withStamps } from '../logic/bubbles'
 import type { ChatMessage } from '../types'
 
 const msg = (id: string, from: 'me' | 'them', turn?: string, at = 0): ChatMessage => ({ id, from, text: id, at, turn })
@@ -27,6 +27,13 @@ describe('日期', () => {
     expect(dayLabel(new Date(2026, 0, 2, 0, 1).getTime(), words, now)).toBe('T')
     expect(dayLabel(new Date(2026, 0, 1, 23, 59).getTime(), words, now)).toBe('Y')
     expect(dayLabel(new Date(2025, 11, 31, 12).getTime(), words, now)).not.toMatch(/^[TY]$/)
+  })
+  it('列表上今天只寫時間，昨天加上「昨天」，更早的寫日期', () => {
+    const at = (day: number, hour: number) => listTime(new Date(2026, 0, day, hour, 1).getTime(), words, now)
+    expect(at(2, 0)).not.toContain('T')
+    expect(at(2, 0)).toMatch(/0:01/)
+    expect(at(1, 22)).toMatch(/^Y .*:01/)
+    expect(at(0, 22)).not.toMatch(/^Y|:01/)
   })
   it('隔五分鐘或換一天才放時間，不是今天的帶上日期', () => {
     const at = [now - 600_000, now - 120_000, now, now + 60_000, now + 400_000]
