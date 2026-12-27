@@ -10,7 +10,9 @@ describe('陪伴第幾天', () => {
     expect(dayCount(at(1), at(31))).toBe(31)
   })
   it('下一個紀念日', () => {
-    expect(nextMark(1)).toEqual({ day: 100, left: 99 })
+    expect(nextMark(1)).toEqual({ day: 52, left: 51 })
+    expect(nextMark(52)).toEqual({ day: 52, left: 0 })
+    expect(nextMark(53)).toEqual({ day: 100, left: 47 })
     expect(nextMark(100)).toEqual({ day: 100, left: 0 })
     expect(nextMark(501)).toEqual({ day: 520, left: 19 })
     expect(nextMark(1301)).toEqual({ day: 1314, left: 13 })

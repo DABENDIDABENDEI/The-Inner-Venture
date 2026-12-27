@@ -166,7 +166,7 @@ async function look() {
 async function days() {
   await go('chat/settings?id=him')
   await find('[data-open=days]').filter({ hasText: '第 46 天' }).click()
-  await find('[data-set=days]').getByText('再过 54 天，就是第 100 天').waitFor()
+  await find('[data-set=days]').getByText('再过 6 天，就是第 52 天').waitFor()
   const input = find('[data-set=days] input')
   const save = page.getByRole('button', { name: '保存' })
   await input.fill('2999-01-01')
@@ -179,6 +179,21 @@ async function days() {
   await save.click()
   await page.reload()
   await find('[data-open=days]').filter({ hasText: '第 100 天' }).waitFor()
+  // 他也知道今天是紀念日；關掉就不說了。
+  await go('chat/room?id=him')
+  answer.text = '一百天了。'
+  await say('今天有什么特别的吗')
+  await until('一百天了。')
+  assert.match(systemOf(sent.at(-1)), /第 100 天，是值得记住的日子/)
+  await go('chat/settings?id=him')
+  await find('[data-open=knows]').click()
+  await find('[data-link="chat/days"]').click()
+  await page.keyboard.press('Escape')
+  await go('chat/room?id=him')
+  answer.text = '没什么。'
+  await say('真的吗')
+  await until('没什么。')
+  assert.doesNotMatch(systemOf(sent.at(-1)), /第 100 天/)
   // 從第一句話算起；清空記錄再聊，也不歸零。
   await go('chat/settings?id=cat')
   const value = () => find('[data-open=days] .value').innerText()
@@ -191,6 +206,7 @@ async function days() {
   answer.text = '喵？'
   await say('我又来了')
   await until('喵？')
+  assert.match(systemOf(sent.at(-1)), /不用特地报天数/)
   await go('chat/settings?id=cat')
   assert.equal(await value(), before)
 }

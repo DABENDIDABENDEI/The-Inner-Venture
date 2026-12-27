@@ -7,6 +7,7 @@ import { useI18n } from '@/core/i18n'
 import { chatLinks } from '@/core/links'
 import { showToast } from '@/ui'
 import type { ChatRepo } from '../data/repo'
+import { sinceOf } from '../logic/days'
 import { cancel } from '../logic/engine'
 import { fromText } from '../logic/memoryItems'
 import { tidy } from '../logic/memory'
@@ -98,8 +99,8 @@ export function useChatSettings() {
       const thread = await (await repo()).getThread(id)
       const found = thread?.contact
       contact.value = found
-      if (!found) return
-      Object.assign(form, formOf(found), { since: found.since ?? thread?.messages[0]?.at })
+      if (!thread || !found) return
+      Object.assign(form, formOf(found), { since: sinceOf(found, thread.messages) })
       options.value = await optionsFor(found)
     } catch (err) { error.value = err } finally { loading.value = false }
   }
