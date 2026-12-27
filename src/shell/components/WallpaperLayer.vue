@@ -1,20 +1,22 @@
 <script setup lang="ts">
 // 桌布：一片素色，沒有裝飾圖案；玻璃是漸層加幾道柔光。放了自己的照片就用照片。顏色全部來自主題變數，使用者可以用 CSS 換掉。
 import { computed } from 'vue'
-import { resolvedTheme } from '@/core/theme'
-import { packAt, wallpaper } from '../customize/store'
-import type { PackPlace } from '../packs/packs'
+import { packAt, photoAt, showsPhoto, wallpaper } from '../customize/store'
+import { PACK_PLACES, type PackPlace } from '../packs/packs'
 
 const props = defineProps<{ place: PackPlace }>()
 const pack = computed(() => packAt(props.place))
-const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night : wallpaper.day))
-/** 照片只放在使用者要的地方。藏起來而不是拿掉，回桌面時才不用重新解碼。 */
-const off = computed(() => props.place !== 'home' && !wallpaper[props.place])
+/** 照片只放在使用者要的地方；不放的地方，底下留著桌面那張。 */
+const off = computed(() => !showsPhoto(props.place))
+const photo = computed(() => photoAt(off.value ? 'home' : props.place))
+/** 每個地方可能是不同的照片。藏起來而不是拿掉，換地方時才不用重新解碼。 */
+const photos = computed(() => [...new Set(PACK_PLACES.filter(showsPhoto).map(photoAt))].filter(Boolean))
+const blur = computed(() => (wallpaper.blur ? `blur(${wallpaper.blur}px)` : undefined))
 </script>
 
 <template>
   <div data-part="wallpaper" class="wall" :class="{ off }" aria-hidden="true">
-    <span v-if="photo" class="photo" :style="{ backgroundImage: `url(&quot;${photo}&quot;)`, filter: wallpaper.blur ? `blur(${wallpaper.blur}px)` : undefined }" />
+    <span v-for="p in photos" :key="p" class="photo" :class="{ spare: p !== photo }" :style="{ backgroundImage: `url(&quot;${p}&quot;)`, filter: blur }" />
     <template v-if="pack === 'glass'">
       <span class="glow g1" /><span class="glow g2" /><span class="glow g3" />
       <span class="beam b1" /><span class="beam b2" />
@@ -29,6 +31,7 @@ const off = computed(() => props.place !== 'home' && !wallpaper[props.place])
   /* 自己一層、內容不受外面影響：模糊只畫一次，捲動時不重畫。 */
   .wall { position: absolute; inset: 0; z-index: 0; overflow: hidden; contain: strict; transform: translateZ(0); background: var(--wallpaper-image), var(--pack-paper, var(--wallpaper)); background-size: cover; pointer-events: none; }
   .photo { position: absolute; inset: -40px; background: center / cover no-repeat; }
+  .spare { visibility: hidden; }
   /* 其他套組：一張素色的紙。放了自己的照片時紙變半透明，字還看得清楚。 */
   .paper { position: absolute; inset: 0; background: var(--pack-paper); }
   .veil { opacity: var(--paper-veil, 0.86); }

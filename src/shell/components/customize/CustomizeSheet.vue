@@ -4,6 +4,8 @@ import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { Icon, OverlayLayer, SegPick, useEscape, type IconName } from '@/ui'
 import { PACKS, type PackId } from '../../packs/packs'
+import { known, myPacks } from '../../packs/mine'
+import { usePackName } from '../../packs/usePack'
 import StyleFields from './StyleFields.vue'
 import IconFields from './IconFields.vue'
 import CssFields from './CssFields.vue'
@@ -24,9 +26,10 @@ const value = computed<ItemStyle>(() => ({ ...baseStyle(), ...ownStyle(props.ite
 const look = useItemLook(() => props.itemKey)
 const tabs = computed(() => (['style', 'icon', 'css'] as CustomTab[]).map((v) => ({ v, label: t(`shell.edit.tabs.${v}`) })))
 const set = (patch: Partial<ItemStyle>): void => setItemStyle(props.itemKey, patch)
+const packName = usePackName()
 type PackChoice = PackId | 'auto'
-const packs = computed(() => (['auto', ...PACKS] as PackChoice[]).map((v) => ({ v, label: t(v === 'auto' ? 'shell.packs.auto' : `shell.packs.short.${v}`) })))
-const pack = computed<PackChoice>({ get: () => value.value.pack ?? 'auto', set: (v) => set({ pack: v === 'auto' ? undefined : v }) })
+const packs = computed(() => (['auto', ...PACKS, ...myPacks.value.map((p) => p.id)] as PackChoice[]).map((v) => ({ v, label: v === 'auto' ? t('shell.packs.auto') : packName(v, true) })))
+const pack = computed<PackChoice>({ get: () => (value.value.pack ? known(value.value.pack) : 'auto'), set: (v) => set({ pack: v === 'auto' ? undefined : v }) })
 const rename = (e: Event): void => set({ name: (e.target as HTMLInputElement).value })
 </script>
 
@@ -80,6 +83,9 @@ const rename = (e: Event): void => set({ name: (e.target as HTMLInputElement).va
   .pv { display: flex; align-items: center; gap: 16px; }
   .field { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; font-size: 12px; }
   .field input { width: 100%; height: 40px; padding: 0 14px; border: 1px solid var(--ghost-border); border-radius: 14px; background: var(--ghost-bg); color: inherit; font-size: 16px; }
+  /* 自製的美化包可能很多：換行，再多就在裡面捲。 */
+  .field :deep([data-part='segment']) { max-width: 100%; max-height: 98px; flex-wrap: wrap; overflow-y: auto; scrollbar-width: none; }
+  .field :deep([data-part='segment'] button) { white-space: nowrap; }
   .tile.art { border-color: transparent; background: var(--art-plate, none); box-shadow: none; }
   .tile .drawn { width: 92%; height: 92%; }
   .tile {

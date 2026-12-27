@@ -14,6 +14,8 @@ import { FEATURES } from '@/features/registry'
 import { tidyUndo } from './backup/useBackup'
 import { upgradeWide } from './layout/layoutStore'
 import { mountUserCss } from './customize/userCss'
+import { picks } from './customize/store'
+import { loadMyPacks, mountMyPacks } from './packs/mine'
 import zhCN from './locales/zh-CN.json'
 import zhTW from './locales/zh-TW.json'
 
@@ -22,8 +24,10 @@ export async function setupShell(): Promise<void> {
   registerMessages('zh-TW', zhTW)
   restoreLocale()
   restoreTheme()
+  mountMyPacks()
   mountUserCss()
-  await installFeatures(FEATURES)
+  const { home, chat, apps } = picks
+  await Promise.all([installFeatures(FEATURES), loadMyPacks([home, chat, apps]).catch((err) => console.warn('[packs] load failed', err))])
   upgradeWide()
   void platform.requestPersistentStorage()
   void tidyUndo().catch((err) => console.warn('[backup] tidy failed', err))

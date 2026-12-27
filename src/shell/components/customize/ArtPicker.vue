@@ -6,12 +6,14 @@ import { ICON_NAMES, Icon } from '@/ui'
 import { ART_SETS, artTone, artUrl, packArts } from '../../packs/packs'
 
 const model = defineModel<string>({ required: true })
+/** auto：不換圖示的那個按鈕叫什麼。 */
+defineProps<{ auto?: string }>()
 const { t } = useI18n()
 const groups = computed(() => ART_SETS.map((id) => ({ id, arts: packArts(id) })))
 </script>
 
 <template>
-  <button type="button" class="auto" :aria-pressed="!model" :data-state="model ? 'off' : 'on'" @click="model = ''">{{ t('shell.edit.artAuto') }}</button>
+  <button type="button" class="auto" :aria-pressed="!model" :data-state="model ? 'off' : 'on'" @click="model = ''">{{ auto ?? t('shell.edit.artAuto') }}</button>
   <section v-for="g in groups" :key="g.id">
     <h3>{{ t(`shell.packs.names.${g.id}`) }}</h3>
     <div class="arts">

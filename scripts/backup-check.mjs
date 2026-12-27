@@ -77,6 +77,16 @@ async function fill() {
   await page.getByRole('button', { name: '发布', exact: true }).click()
   await find('article').getByText('搬家前的最后一张').waitFor()
   await page.waitForTimeout(1500)
+  // 自製的美化包：圖示和桌布的圖片要一起搬過去。
+  await page.goto(`${base}#/beautify`)
+  await find('[data-part=pack-new]').click()
+  await find('[data-preset=pink]').click()
+  await find('[data-part=pack-tabs] button').nth(2).click()
+  await find('.fields .slot input').first().setInputFiles({ name: 'w.png', mimeType: 'image/png', buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 200, height: 200 } }) })
+  await find('.fields .slot .mini').waitFor()
+  await find('.show .name').fill('搬家的美化包')
+  await find('[data-screen=pack-edit] [data-part=top-bar] .save').click()
+  await find('[data-screen=theme-studio]').waitFor()
   // 其他每一張登記過的表都放一筆，確定沒有漏掉的。
   await page.evaluate(async () => {
     const { installed } = await import('/src/core/feature/index.ts')
@@ -115,6 +125,7 @@ async function move() {
   await row.getByText('备份：3 张角色卡').waitFor()
   await row.getByText('当前：3 张角色卡').waitFor()
   await fresh.page.locator('[data-part=sheet] [data-item=chat]').getByText(/备份：\d+ 段对话、\d+ 条消息/).waitFor()
+  await fresh.page.locator('[data-part=sheet] [data-item=my_packs]').getByText('自制美化包').waitFor()
   await confirm(fresh)
   const after = await dump(fresh.page)
   assert.deepEqual(after.content, before.content)
@@ -122,6 +133,8 @@ async function move() {
   assert.match(after.settings['baby:api.profiles'], /sk-new/)
   const plain = ({ 'baby:api.profiles': _, ...rest }) => rest
   assert.deepEqual(plain(after.settings), plain(before.settings))
+  await fresh.page.goto(`${base}#/beautify`)
+  await fresh.page.locator('[data-place=home]').getByText('搬家的美化包').waitFor()
   await fresh.go('character/home')
   await fresh.page.getByText('搬家的他').first().waitFor()
   await fresh.go('chat/room?id=him')
@@ -146,8 +159,8 @@ async function part() {
   assert.deepEqual(now.content.characters, files.mine.content.characters)
   assert.deepEqual(now.settings, files.mine.settings)
   assert.ok(now.content['chat_messages:him'].some((m) => m.text === '记得带伞。'))
-  // 只有空間的照片和聊天的頭像框；沒還原的角色卡用的頭像不會跟著進來。
-  assert.equal(Object.keys(now.content).filter((k) => k.startsWith('image:')).length, 2)
+  // 只有空間的照片、聊天的頭像框、美化包的桌布；沒還原的角色卡用的頭像不會跟著進來。
+  assert.equal(Object.keys(now.content).filter((k) => k.startsWith('image:')).length, 3)
   await choose(fresh, files.keys)
   await confirm(fresh)
   assert.match((await dump(page)).settings['baby:api.profiles'], /sk-old/)

@@ -13,6 +13,7 @@ export const router = createRouter({
     { path: '/app/:feature/:screen?', name: 'feature', component: FeatureScreenHost },
     { path: '/settings', name: 'settings', component: () => import('../screens/SettingsScreen.vue') },
     { path: '/beautify', name: 'theme-studio', component: () => import('../screens/ThemeStudioScreen.vue') },
+    { path: '/beautify/pack/:id', name: 'pack-edit', component: () => import('../screens/PackEditScreen.vue') },
     { path: '/settings/theme', redirect: '/beautify' },
     { path: '/settings/api', name: 'settings-api', component: () => import('../screens/ApiProfilesScreen.vue') },
     { path: '/settings/api/:id', name: 'settings-api-edit', component: () => import('../screens/ApiProfileEditScreen.vue') },

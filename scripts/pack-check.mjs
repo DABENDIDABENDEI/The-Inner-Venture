@@ -1,4 +1,4 @@
-// 套組：在「美化」替桌面、聊天、其他 App 各挑一套、只換圖示、放桌布照片、單獨換圖示和名字、重新整理後還在、版面不溢出。用法同 mobile-check.mjs。
+// 套組：在「美化」替桌面、聊天、其他 App 各挑一套、只換圖示、放桌布照片、單獨換圖示和名字、自己製作一套（套用、編輯、刪除）、重新整理後還在、版面不溢出。用法同 mobile-check.mjs。
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 
@@ -109,6 +109,91 @@ async function flow(width, height, wide) {
   await page.waitForFunction(() => location.hash.includes('/app/chat'))
 }
 
+const stored = (page) => page.evaluate(async () => {
+  const db = await new Promise((ok) => { const q = indexedDB.open('baby-content'); q.onsuccess = () => ok(q.result) })
+  const store = db.transaction('records').objectStore('records')
+  const [packs, keys] = await Promise.all([store.get('my_packs'), store.getAllKeys()].map((q) => new Promise((ok) => { q.onsuccess = () => ok(q.result) })))
+  db.close()
+  return { packs: packs ?? [], images: keys.filter((k) => k.startsWith('image:')).length }
+})
+// 自己做一套：從「聊天」進去做，存好就用在聊天；預覽和實際的顏色一樣；沒存就離開要先問；刪掉回到純色、圖片也清掉。
+async function maker(width, height) {
+  const page = await open(width, height)
+  const editor = page.locator('[data-screen=pack-edit]')
+  const studio = page.locator('[data-screen=theme-studio]')
+  const tab = (i) => page.locator('[data-part=pack-tabs] button').nth(i).click()
+  const paint = (key, value) => page.locator(`[data-color=${key}] .hex`).fill(value).then(() => page.locator(`[data-color=${key}] .hex`).press('Enter'))
+  const paper = (at) => page.locator(at).first().evaluate((el) => getComputedStyle(el).getPropertyValue('--pack-paper').trim())
+  const drawn = await page.screenshot({ clip: { x: 0, y: 0, width: 200, height: 300 } })
+  const upload = (at) => page.locator(at).first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: drawn })
+  await page.goto(`${base}#/beautify`)
+  await page.locator('[data-place=chat]').click()
+  await page.locator('[data-part=pack-new]').click()
+  await page.locator('[data-preset=green]').click()
+  await paint('paper', 'fff0e0')
+  await paint('card', '不是色號')
+  assert.equal(await page.locator('[data-color=card] .hex').inputValue(), '#E2EFDD', '看不懂的色號要還原')
+  assert.equal(await paper('[data-part=pack-preview] .mini'), '#FFF0E0', '預覽')
+  await tab(1)
+  await page.locator('[data-icon-set=ink]').click()
+  await page.locator('[data-icon-of=chat]').click()
+  await upload('[data-part=sheet] input[type=file]')
+  await page.locator('[data-icon-of=chat] img.own').waitFor()
+  await page.locator('[data-part=sheet] .close').click()
+  await tab(2)
+  await upload('.fields .slot input')
+  await page.locator('.fields .slot .mini').waitFor()
+  await page.locator('.show .name').fill('我的绿色')
+  if (shots) await page.screenshot({ path: `${shots}/p-maker${width}.png` })
+  await page.locator('[data-part=top-bar] .save').click()
+  await studio.waitFor()
+  const mine = page.locator('[data-pack-id^=my-]')
+  assert.equal(await page.locator('[data-place=chat]').getAttribute('aria-pressed'), 'true', '回來還停在聊天')
+  assert.equal(await mine.getAttribute('aria-pressed'), 'true', '存好就用上')
+  assert.match(await page.locator('[data-place=chat]').innerText(), /我的绿色/)
+  await page.locator('[data-place=home]').click()
+  assert.equal(await mine.getAttribute('aria-pressed'), 'false', '桌面不受影響')
+  await mine.click()
+  await page.reload()
+  await page.waitForSelector('[data-place=home]')
+  assert.deepEqual(await stored(page).then((x) => [x.packs.length, x.images]), [1, 2])
+  await visit(page, '/app/chat/home', 'chat-list')
+  assert.match(await look(page), /^my-/)
+  assert.equal(await paper('[data-screen=chat-list]'), '#FFF0E0')
+  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#FFF0E0')
+  await visit(page, '/', 'home')
+  assert.equal(await page.locator('.wall .photo').evaluate((el) => getComputedStyle(el).visibility), 'visible', '桌面用自帶的照片')
+  assert.match(await page.locator('[data-app="app:chat"] img').first().getAttribute('src'), /^blob:/)
+  // 改到一半離開要先問；選「不保存」就不變。
+  await page.goto(`${base}#/beautify`)
+  for (const leave of [() => page.locator('[data-back]').click(), () => page.goBack()]) {
+    await page.locator('.cell .edit').click()
+    await editor.waitFor()
+    await paint('paper', '#112233')
+    await leave()
+    await page.locator('[role=alertdialog] button').nth(1).click()
+    await studio.waitFor()
+  }
+  assert.equal(await stored(page).then((x) => x.packs[0].light.paper), '#FFF0E0')
+  // 改了顏色，正在用的地方馬上跟著變。
+  await page.locator('.cell .edit').click()
+  await paint('paper', '#E0F0FF')
+  await page.locator('[data-part=top-bar] .save').click()
+  await studio.waitFor()
+  await visit(page, '/app/chat/home', 'chat-list')
+  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#E0F0FF')
+  await page.goto(`${base}#/beautify`)
+  await page.locator('.cell .edit').click()
+  await page.locator('.remove').click()
+  await page.locator('[role=alertdialog] button').last().click()
+  await studio.waitFor()
+  assert.equal(await mine.count(), 0)
+  assert.deepEqual(await stored(page), { packs: [], images: 0 }, '圖片一起清掉')
+  await visit(page, '/app/chat/home', 'chat-list')
+  assert.equal(await look(page), 'plain', '刪掉以後是純色')
+  await page.context().close()
+}
+
 async function fits(pack, width, height) {
   const page = await open(width, height, pack)
   await page.waitForTimeout(900)
@@ -124,13 +209,13 @@ async function fits(pack, width, height) {
   return bad.map((b) => `${pack} ${width}x${height} ${b}`)
 }
 try {
-  await Promise.all([flow(390, 844, false), flow(1220, 700, true)])
+  await Promise.all([flow(390, 844, false), flow(1220, 700, true), maker(390, 844), maker(1220, 700)])
   const bad = []
   for (const size of [[320, 568], [375, 667], [390, 844], [430, 932], [1220, 523], [1920, 1080]]) {
     bad.push(...(await Promise.all(['plain', 'glass', 'cookie', 'blob', 'ink', 'plush'].map((p) => fits(p, ...size)))).flat())
   }
   assert.deepEqual(bad.filter((b) => !b.startsWith('glass')), [], `玻璃：${bad.filter((b) => b.startsWith('glass'))}`)
-  console.log('Pack switching, icon, name, widget style, reload and layout passed')
+  console.log('Pack switching, icon, name, widget style, custom packs, reload and layout passed')
 } finally {
   await browser.close()
 }

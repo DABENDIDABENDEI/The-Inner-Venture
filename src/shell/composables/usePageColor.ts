@@ -2,9 +2,10 @@
 import { nextTick, watch, type Ref } from 'vue'
 import { resolvedTheme } from '@/core/theme'
 import type { PackId } from '../packs/packs'
+import { myPack } from '../packs/mine'
 
 export function usePageColor(phone: Ref<HTMLElement | undefined>, pack: Ref<PackId>): void {
-  watch([resolvedTheme, pack, phone], async () => {
+  watch([resolvedTheme, pack, phone, () => myPack(pack.value)], async () => {
     await nextTick()
     if (!phone.value) return
     const color = getComputedStyle(phone.value).getPropertyValue('--page-color').trim()

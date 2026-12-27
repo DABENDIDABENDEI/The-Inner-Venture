@@ -89,6 +89,10 @@
     "hash": "/beautify"
   },
   {
+    "name": "pack-edit",
+    "hash": "/beautify/pack/new"
+  },
+  {
     "name": "photo-wall",
     "hash": "/app/photo-wall/home"
   },

@@ -3,6 +3,8 @@ import { ref, watch } from 'vue'
 import { setThemeMode, themeMode } from '@/core/theme'
 import { readSetting, writeSetting } from '@/core/storage'
 import { desk, globalStyle, picks, saveUserCss, userCss } from './store'
+import { known } from '../packs/mine'
+import { PACK_PLACES } from '../packs/packs'
 import { picksOf, type ThemeSnapshot } from './themeCode'
 
 export const savedThemes = ref<ThemeSnapshot[]>(readSetting<ThemeSnapshot[]>('themes.saved', []))
@@ -20,6 +22,8 @@ export function saveCurrentAsTheme(name: string): void {
 export function applyTheme(t: ThemeSnapshot): void {
   setThemeMode(t.mode)
   Object.assign(picks, picksOf(t))
+  // 用到的自製美化包已經刪掉，或是別人的，就用純色。
+  for (const place of PACK_PLACES) picks[place] = known(picks[place])
   for (const k of Object.keys(globalStyle)) delete globalStyle[k as keyof typeof globalStyle]
   Object.assign(globalStyle, t.global)
   Object.assign(desk, t.desk)

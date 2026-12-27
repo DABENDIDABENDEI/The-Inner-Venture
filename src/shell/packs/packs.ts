@@ -2,20 +2,25 @@
 // 圖檔名稱：App 用功能 id（外殼的 App 用 settings、beautify），其他名字是可以自由換上去的小圖。
 import { ICON_NAMES, type IconName } from '@/ui'
 
-export type PackId = 'plain' | 'glass' | 'cookie' | 'blob' | 'ink' | 'plush'
-export const PACKS: PackId[] = ['plain', 'glass', 'cookie', 'blob', 'ink', 'plush']
+export type BuiltinPack = 'plain' | 'glass' | 'cookie' | 'blob' | 'ink' | 'plush'
+/** 使用者自己做的（見 mine.ts）。 */
+export type MyPackId = `my-${string}`
+export type PackId = BuiltinPack | MyPackId
+export const PACKS: BuiltinPack[] = ['plain', 'glass', 'cookie', 'blob', 'ink', 'plush']
 /** 每一套的底色，白天和夜間；和各套 css 裡的 --pack-paper 一樣，給要同時畫兩種的預覽用。玻璃是漸層。 */
-export const PAPERS: Record<PackId, { day: string; night: string; auto?: string }> = {
+export const PAPERS: Record<BuiltinPack, { day: string; night: string }> = {
   plain: { day: '#FFFFFF', night: '#000000' },
-  glass: { day: 'linear-gradient(180deg, #4C7DB2 0%, #8790B8 70%, #B48BA8 100%)', night: 'linear-gradient(180deg, #0E1433 0%, #2B3A78 80%, #3A4B8E 100%)', auto: 'linear-gradient(135deg, #4C7DB2 0%, #B48BA8 49%, #18224E 51%, #3A4B8E 100%)' },
+  glass: { day: 'linear-gradient(180deg, #4C7DB2 0%, #8790B8 70%, #B48BA8 100%)', night: 'linear-gradient(180deg, #0E1433 0%, #2B3A78 80%, #3A4B8E 100%)' },
   cookie: { day: '#FFFBF3', night: '#352B33' },
   blob: { day: '#FAF6F1', night: '#2D302D' },
   ink: { day: '#FDFCF9', night: '#1E1D20' },
   plush: { day: '#F3F6EA', night: '#222A25' },
 }
 /** 沒選套組，或桌面只換圖示時的樣子。 */
-export const BASE_PACK: PackId = 'plain'
-export const isPack = (v: unknown): v is PackId => PACKS.includes(v as PackId)
+export const BASE_PACK: BuiltinPack = 'plain'
+/** 編號會寫進樣式的選擇器，格式要嚴格。 */
+export const isMine = (v: unknown): v is MyPackId => typeof v === 'string' && /^my-[0-9a-f]{32}$/.test(v)
+export const isPack = (v: unknown): v is PackId => PACKS.includes(v as BuiltinPack) || isMine(v)
 
 /** 可以各自挑套組的地方：桌面（含鎖屏）、聊天、其他 App（含設定）。 */
 export type PackPlace = 'home' | 'chat' | 'apps'
@@ -61,8 +66,6 @@ const TONES: Record<Tone, string[]> = {
 }
 const tones = new Map(Object.entries(TONES).flatMap(([tone, names]) => names.map((n) => [urls.get(`plush/${n}`), tone as Tone] as const)))
 export const artTone = (url: string): Tone | undefined => tones.get(url)
-/** 有自己畫的圖示，才有「只換圖示」可以選。 */
-export const hasArts = (pack: PackId): boolean => packArts(pack).length > 0
 export const packArts = (pack: string): ArtId[] => [...urls.keys()].filter((k) => k.startsWith(`${pack}/`)).sort()
 /** 時鐘旁邊的小插圖。 */
 export const mascotOf = (pack: PackId): string => artUrl(MASCOTS[pack] ?? '')
@@ -71,7 +74,7 @@ export function lineIcon(id: ArtId): IconName | '' {
   return ICON_NAMES.includes(name as IconName) ? (name as IconName) : ''
 }
 
-/** 桌面鍵（app:chat、shell:settings）在某一套裡的圖；那一套沒有畫就回空字串，改用線條圖示。 */
-export function artOf(pack: PackId, key: string): string {
-  return artUrl(`${pack}/${key.slice(key.indexOf(':') + 1)}`)
-}
+/** 桌面鍵（app:chat、shell:settings）去掉前面的種類，就是圖檔名稱。 */
+export const iconName = (key: string): string => key.slice(key.indexOf(':') + 1)
+/** 桌面鍵在某一套裡的圖；那一套沒有畫就回空字串，改用線條圖示。 */
+export const artOf = (pack: PackId, key: string): string => artUrl(`${pack}/${iconName(key)}`)

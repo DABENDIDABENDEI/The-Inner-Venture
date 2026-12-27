@@ -2,11 +2,11 @@
 // 圖示和排版分頁上方的桌面預覽：兩排圖示加底部欄，照目前的樣式、大小、間距畫。往下捲時停在上面。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { resolvedTheme } from '@/core/theme'
 import { Icon, type IconName } from '@/ui'
-import { artOf, artTone } from '../../packs/packs'
+import { iconIn } from '../../packs/mine'
+import { artSet, artTone } from '../../packs/packs'
 import { usePack } from '../../packs/usePack'
-import { desk, globalStyle, picks, wallpaper } from '../../customize/store'
+import { desk, globalStyle, photoAt, picks } from '../../customize/store'
 import { styleVars, tileAttrs } from '../../customize/styleModel'
 
 const APPS: [string, IconName][] = [
@@ -17,10 +17,10 @@ const { deskPack, paper } = usePack()
 const { t } = useI18n()
 const vars = computed(() => styleVars({ ...globalStyle }))
 const plain = computed(() => !Object.keys(vars.value).length)
-const draw = ([id, icon]: [string, IconName]) => ({ id, icon, art: artOf(picks.home, `app:${id}`) })
+const draw = ([id, icon]: [string, IconName]) => ({ id, icon, ...iconIn(picks.home, id) })
 const apps = computed(() => APPS.slice(0, desk.cols * 2).map(draw))
 const dock = computed(() => DOCK.map(draw))
-const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night : wallpaper.day))
+const photo = computed(() => photoAt('home'))
 const size = computed(() => ({
   '--tile': `${desk.iconSize * 0.72}px`, '--space': `${desk.gap * 0.72}px`, gridTemplateColumns: `repeat(${desk.cols}, minmax(0, 1fr))`,
 }))
@@ -31,13 +31,13 @@ const size = computed(() => ({
     <div class="icons" :style="size">
       <span v-for="a in apps" :key="a.id" class="ic">
         <span class="tile" :class="{ pic: a.art && plain }" v-bind="tileAttrs(globalStyle, artTone(a.art), !!a.art)" :style="vars">
-          <img v-if="a.art" :src="a.art" :data-art-set="picks.home" alt=""><Icon v-else :name="a.icon" :size="Math.round(desk.iconSize * 0.33)" />
+          <img v-if="a.img || a.art" :class="{ own: a.img }" :src="a.img || a.art" :data-art-set="artSet(a.art)" alt=""><Icon v-else :name="a.line || a.icon" :size="Math.round(desk.iconSize * 0.33)" />
         </span>
         <span v-if="desk.labels" class="lbl" />
       </span>
     </div>
     <div v-if="desk.dock" class="dock">
-      <span v-for="a in dock" :key="a.id" class="spot"><img v-if="a.art" :src="a.art" :data-art-set="picks.home" alt=""><Icon v-else :name="a.icon" :size="16" /></span>
+      <span v-for="a in dock" :key="a.id" class="spot"><img v-if="a.img || a.art" :class="{ own: a.img }" :src="a.img || a.art" :data-art-set="artSet(a.art)" alt=""><Icon v-else :name="a.line || a.icon" :size="16" /></span>
     </div>
   </div>
 </template>
@@ -62,6 +62,8 @@ const size = computed(() => ({
   .dock { width: min(100%, 300px); height: 38px; align-self: center; display: flex; align-items: center; justify-content: space-evenly; border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass-bg); }
   .spot { width: 26px; height: 26px; display: grid; place-items: center; }
   .spot img { width: 100%; height: 100%; }
+  .hero .own { border-radius: inherit; object-fit: cover; }
+  .spot .own { border-radius: 8px; }
   /* 矮螢幕：預覽跟著捲走；再矮就不放。 */
   @container phone (max-height: 640px) { .hero { position: relative; } }
   @container phone (max-height: 520px) { .hero { display: none; } }

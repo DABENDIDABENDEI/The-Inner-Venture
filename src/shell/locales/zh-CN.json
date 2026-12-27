@@ -129,6 +129,7 @@
       "nothing": "暂无内容，仅备份设置",
       "contents": "备份内容",
       "settings": "设置与美化",
+      "packs": "自制美化包",
       "other": "其他",
       "items": "{n} 项",
       "images": "包含图片",
@@ -362,7 +363,7 @@
       "importCode": "导入主题码",
       "exportCode": "导出主题码",
       "code": "主题码",
-      "codeHint": "粘贴以 BABY1: 开头的主题码。主题码不包含图片。",
+      "codeHint": "粘贴以 BABY1: 开头的主题码。主题码不包含图片和自制的美化包。",
       "codeCopied": "主题码已复制",
       "codeBad": "主题码无效",
       "codeApplied": "已应用「{name}」",
@@ -387,14 +388,65 @@
       "safeOff": "已关闭安全模式",
       "help": {
         "intro": "自定义桌面、聊天和其他 App 的外观。",
-        "tips": "更改立即生效\n主题：先点上方要更改的位置，再选择美化包\n长按桌面可进入编辑模式，移动图标或调整组件大小"
+        "tips": "更改立即生效\n主题：先点上方要更改的位置，再选择美化包\n点击「制作美化包」可自选颜色、图标和壁纸\n长按桌面可进入编辑模式，移动图标或调整组件大小"
       },
       "mode": "深浅色",
       "mine": "我的主题",
       "choosePhoto": "选择照片",
       "photoFor": "{name}壁纸",
       "wallInChat": "聊天也显示壁纸",
-      "wallInApps": "其他 App 也显示壁纸"
+      "wallInApps": "其他 App 也显示壁纸",
+      "wallOwn": "当前显示「{name}」自带的壁纸"
+    },
+    "maker": {
+      "title": "制作美化包",
+      "edit": "编辑美化包",
+      "editNamed": "编辑美化包「{name}」",
+      "name": "美化包名称",
+      "untitled": "我的美化包 {n}",
+      "preview": "美化包预览",
+      "tabs": {
+        "color": "颜色",
+        "icon": "图标",
+        "photo": "壁纸"
+      },
+      "presets": "配色",
+      "preset": {
+        "white": "白色",
+        "cream": "奶油",
+        "pink": "粉色",
+        "blue": "蓝色",
+        "green": "绿色",
+        "purple": "紫色"
+      },
+      "colors": {
+        "paper": "背景",
+        "text": "文字",
+        "card": "卡片",
+        "button": "按钮",
+        "accent": "强调色",
+        "mine": "我的气泡",
+        "his": "对方的气泡"
+      },
+      "hex": "{name}色号",
+      "weak": "与文字颜色太接近，文字可能看不清",
+      "weakAccent": "与背景颜色太接近，可能看不清",
+      "autoDark": "自动搭配深色",
+      "iconSet": "整套替换",
+      "changeIcon": "更换{name}的图标",
+      "defaultIcon": "默认图标",
+      "onePhoto": "只选择一张时，浅色和深色共用",
+      "veil": "背景色遮罩",
+      "saved": "美化包已保存",
+      "remove": "删除美化包",
+      "removeTitle": "删除「{name}」？",
+      "removeHint": "删除后无法恢复，正在使用的位置会改为纯色。",
+      "removed": "美化包已删除",
+      "missing": "找不到此美化包",
+      "help": {
+        "intro": "自选颜色、图标和壁纸。",
+        "tips": "保存后可在「美化」中应用到桌面、聊天或其他 App\n可直接输入色号\n图标建议使用正方形图片"
+      }
     },
     "packs": {
       "names": {

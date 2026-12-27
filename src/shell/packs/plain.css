@@ -1,7 +1,8 @@
-/* 純色（預設）：白天純白、夜間純黑，卡片是一塊淺灰或深灰，沒有光暈和裝飾；只有強調色是粉紅。 */
+/* 純色（預設）：白天純白、夜間純黑，卡片是一塊淺灰或深灰，沒有光暈和裝飾；只有強調色是粉紅。
+   自製的美化包（my-…）也從這裡開始，顏色由 mine.ts 蓋上去。 */
 @layer tokens {
-  [data-look='plain'],
-  [data-look='plain'] [data-screen][data-feature] {
+  :is([data-look='plain'], [data-look^='my-']),
+  :is([data-look='plain'], [data-look^='my-']) [data-screen][data-feature] {
     --pack-paper: #FFFFFF;
     /* 放了自己的桌布時，這張紙有多濃（見 WallpaperLayer）。 */
     --paper-veil: 0.62;
@@ -85,8 +86,8 @@
     --space-cover: linear-gradient(#ECECEF, #ECECEF);
     color: var(--text);
   }
-  [data-theme='dark'] [data-look='plain'],
-  [data-theme='dark'] [data-look='plain'] [data-screen][data-feature] {
+  [data-theme='dark'] :is([data-look='plain'], [data-look^='my-']),
+  [data-theme='dark'] :is([data-look='plain'], [data-look^='my-']) [data-screen][data-feature] {
     --pack-paper: #000000;
     --text: #F5F5F7;
     --text-soft: #C4C4CA;

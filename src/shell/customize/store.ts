@@ -1,7 +1,9 @@
 // 自訂外觀的狀態：每個 App／組件自己的設定、全局預設、桌面排版選項、進階 CSS。改了就存。
 import { computed, reactive, ref, watch } from 'vue'
 import { readSetting, writeSetting } from '@/core/storage'
-import { BASE_PACK, hasArts, readPicks, type PackId, type PackPicks, type PackPlace } from '../packs/packs'
+import { resolvedTheme } from '@/core/theme'
+import { hasIcons, known, photoIn } from '../packs/mine'
+import { BASE_PACK, readPicks, type PackId, type PackPicks, type PackPlace } from '../packs/packs'
 import type { ItemKind, ItemStyle } from './styleModel'
 
 export type Overrides = Record<string, Partial<ItemStyle>>
@@ -27,9 +29,15 @@ export const desk = reactive<DeskOptions>({ cols: 4, iconSize: 56, gap: 12, dock
 /** 桌面、聊天、其他 App 各用哪一套。 */
 export const picks = reactive<PackPicks>(readPicks(readSetting('home.packs', null), { pack: readSetting('home.pack', null), scope: readSetting('home.packScope', null) }))
 /** 桌面和組件用哪一套（只換圖示時是純色）；桌面圖示一律用 picks.home。 */
-export const deskPack = computed<PackId>(() => (picks.icons && hasArts(picks.home) ? BASE_PACK : picks.home))
-export const packAt = (place: PackPlace): PackId => (place === 'home' ? deskPack.value : picks[place])
+export const deskPack = computed<PackId>(() => (picks.icons && hasIcons(picks.home) ? BASE_PACK : known(picks.home)))
+export const packAt = (place: PackPlace): PackId => (place === 'home' ? deskPack.value : known(picks[place]))
 export const wallpaper = reactive<WallpaperOptions>({ day: '', night: '', blur: 0, dim: 0, chat: false, apps: true, ...readSetting('home.wallpaper', {}) })
+/** 這個地方現在的桌布照片：美化包自己帶的優先，沒有才用「桌布」裡選的。要不要顯示另外看 wallpaper.chat、apps。 */
+export function photoAt(place: PackPlace): string {
+  const dark = resolvedTheme.value === 'dark'
+  return photoIn(packAt(place), dark) || (dark ? wallpaper.night : wallpaper.day)
+}
+export const showsPhoto = (place: PackPlace): boolean => place === 'home' || wallpaper[place]
 export const userCss = ref<string>(readSetting('css.global', ''))
 export const userCssPrev = ref<string>(readSetting('css.global.prev', ''))
 export const safeMode = ref<boolean>(readSetting('css.safe', false))
