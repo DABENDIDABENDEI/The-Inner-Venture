@@ -10,10 +10,12 @@ import { callMe } from '@/core/identity'
 import { AppScreen, AsyncBlock, AvatarBlob, ChatBubble, EmptyState, Icon, IdentitySheet } from '@/ui'
 import ChatBackdrop from '../components/ChatBackdrop.vue'
 import ChatRow from '../components/ChatRow.vue'
+import IdeaPanel from '../components/IdeaPanel.vue'
+import IdeaSheet from '../components/IdeaSheet.vue'
 import MessageItem from '../components/MessageItem.vue'
 import MessageSheet from '../components/MessageSheet.vue'
 import PlusPanel from '../components/PlusPanel.vue'
-import RoomComposer from '../components/RoomComposer.vue'
+import RoomComposer, { type Drawer } from '../components/RoomComposer.vue'
 import RoomNotice from '../components/RoomNotice.vue'
 import ShareSheet from '../components/ShareSheet.vue'
 import StatusLine from '../components/StatusLine.vue'
@@ -23,6 +25,7 @@ import { useChatLook } from '../composables/useChatLook'
 import { provideLookArt } from '../composables/useLookArt'
 import { useChatRoom } from '../composables/useChatRoom'
 import { useMyFace } from '../composables/useMyFace'
+import { useIdeas } from '../composables/useIdeas'
 import { useStatusLine } from '../composables/useStatusLine'
 import { useMessageMenu } from '../composables/useMessageMenu'
 import { withStamps } from '../logic/bubbles'
@@ -42,9 +45,11 @@ provideLookArt(() => look.value)
 const menu = useMessageMenu(room)
 const { open: menuOpen, message: picked, isLast, isLastTurn } = menu
 const draft = ref('')
-/** 輸入列下面展開的（表情或「＋」），和從「＋」選了要分享哪一種。 */
-const drawer = ref<'' | 'emoji' | 'plus'>('')
+/** 輸入列下面展開的（回覆建議、表情或「＋」），和從「＋」選了要分享哪一種。 */
+const drawer = ref<Drawer>('')
 const source = ref('')
+const { list: ideas, state: ideaState, refresh: newIdeas, fill } = useIdeas(room, drawer, draft)
+const ideaOpen = ref(false)
 const greetings = ref<string[]>([])
 const words = computed(() => ({ today: t('chat.today'), yesterday: t('chat.yesterday') }))
 const rows = computed(() => withStamps(messages.value, words.value))
@@ -67,6 +72,10 @@ function share(card: ShareCard): void {
   source.value = ''
   drawer.value = ''
   void send({ text: '', share: card })
+}
+function speak(): void {
+  drawer.value = ''
+  if (!writing.value) void again()
 }
 async function image({ id: imageId, release }: { id: string; release: () => void }): Promise<void> {
   await send({ text: '', imageId })
@@ -105,13 +114,15 @@ function swap(): void {
     </AsyncBlock>
     <template #bottom>
       <div v-if="contact" class="bottom">
-        <RoomComposer v-model="draft" v-model:drawer="drawer" :writing="!!writing" @send="submit" @stop="stop" @speak="again()" @image="image">
-          <template #plus><PlusPanel :chat-id="id" @pick="source = $event" /></template>
+        <RoomComposer v-model="draft" v-model:drawer="drawer" :writing="!!writing" :has-ideas="ideas.length > 0" @send="submit" @stop="stop" @image="image">
+          <template #ideas><IdeaPanel :list="ideas" :state="ideaState" @pick="fill" @send="send({ text: $event })" @refresh="newIdeas" @settings="ideaOpen = true" /></template>
+          <template #plus><PlusPanel :chat-id="id" @pick="source = $event" @speak="speak" /></template>
         </RoomComposer>
       </div>
     </template>
     <ShareSheet v-model:source="source" :context="context" @share="share" />
     <StatusSheet v-model:open="statusOpen" :contact="contact" @save="act((r) => r.update(id, $event))" />
+    <IdeaSheet v-model:open="ideaOpen" :chat-id="id" />
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
     <MessageSheet v-model:open="menuOpen" :message="picked" :is-last="isLast" :is-last-turn="isLastTurn" @act="menu.onAct" @edit="menu.onEdit" />
   </AppScreen>

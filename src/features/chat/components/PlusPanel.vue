@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 輸入列下面的「＋」：一頁兩排、每排四個，放不下時左右滑到下一頁。寬螢幕排成一排。
+// 輸入列下面的「＋」：讓角色先說話、從其他 App 挑東西分享、換裝扮。一頁兩排、每排四個，放不下時左右滑到下一頁。寬螢幕排成一排。
 import { computed, ref } from 'vue'
 import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
@@ -7,11 +7,13 @@ import { shareSources } from '@/core/links'
 import { Icon, type IconName } from '@/ui'
 
 const props = defineProps<{ chatId: string }>()
-const emit = defineEmits<{ pick: [source: string] }>()
+const emit = defineEmits<{ pick: [source: string]; speak: [] }>()
 const { t } = useI18n()
 const PAGE = 8
+const SPEAK = 'speak'
 const pages = computed(() => {
   const all = [
+    { key: SPEAK, label: t('chat.letHim'), icon: 'chat' as IconName, to: undefined },
     ...shareSources().map((s) => ({ key: s.key, label: s.label, icon: s.icon as IconName, to: undefined })),
     { key: 'look', label: t('chat.look.title'), icon: 'palette' as const, to: featureRoute('chat', 'look', { id: props.chatId }) },
   ]
@@ -30,7 +32,7 @@ function onScroll(e: Event): void {
       <div v-for="(page, i) in pages" :key="i" class="page">
         <template v-for="item in page" :key="item.key">
           <RouterLink v-if="item.to" class="tile" :data-go="item.key" :to="item.to"><span class="ic"><Icon :name="item.icon" :size="26" /></span>{{ item.label }}</RouterLink>
-          <button v-else type="button" class="tile" :data-source="item.key" @click="emit('pick', item.key)"><span class="ic"><Icon :name="item.icon" :size="26" /></span>{{ item.label }}</button>
+          <button v-else type="button" class="tile" :data-source="item.key" @click="item.key === SPEAK ? emit('speak') : emit('pick', item.key)"><span class="ic"><Icon :name="item.icon" :size="26" /></span>{{ item.label }}</button>
         </template>
       </div>
     </div>

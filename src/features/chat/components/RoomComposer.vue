@@ -1,17 +1,19 @@
 <script setup lang="ts">
-// 聊天室最下面：上面一整條輸入框，下面一排按鈕（圖片、拍照、讓他先說、表情、更多）。
-// 表情和「＋」照 QQ，在按鈕下面展開，把訊息往上推，不蓋住聊天。
+// 聊天室最下面：上面一整條輸入框，下面一排按鈕（圖片、拍照、回覆建議、表情、更多）。
+// 回覆建議、表情和「＋」照 QQ，在按鈕下面展開，把訊息往上推，不蓋住聊天。
 import { nextTick, ref } from 'vue'
 import { prepareImage } from '@/core/assets'
 import { useI18n } from '@/core/i18n'
 import { Icon, showToast, useSendKey } from '@/ui'
 import EmojiPanel from './EmojiPanel.vue'
 
+export type Drawer = '' | 'ideas' | 'emoji' | 'plus'
 const draft = defineModel<string>({ required: true })
 /** 按鈕下面展開的是哪一個；空的就是收起來。 */
-const drawer = defineModel<'' | 'emoji' | 'plus'>('drawer', { default: '' })
-defineProps<{ writing: boolean }>()
-const emit = defineEmits<{ send: []; stop: []; speak: []; image: [picked: { id: string; release: () => void }] }>()
+const drawer = defineModel<Drawer>('drawer', { default: '' })
+/** hasIdeas：有想好的回覆，按鈕上放一個小點。 */
+defineProps<{ writing: boolean; hasIdeas: boolean }>()
+const emit = defineEmits<{ send: []; stop: []; image: [picked: { id: string; release: () => void }] }>()
 const { t } = useI18n()
 const onKey = useSendKey(() => emit('send'))
 const field = ref<HTMLTextAreaElement>()
@@ -19,7 +21,7 @@ const album = ref<HTMLInputElement>()
 const camera = ref<HTMLInputElement>()
 
 /** 打開時收起鍵盤，兩個不會疊在一起。 */
-function toggle(which: 'emoji' | 'plus'): void {
+function toggle(which: Drawer): void {
   drawer.value = drawer.value === which ? '' : which
   if (drawer.value) field.value?.blur()
 }
@@ -51,14 +53,14 @@ function insert(e: string): void {
     <div class="tools" role="toolbar" :aria-label="t('chat.tools')">
       <button type="button" :aria-label="t('chat.sendImage')" @click="album?.click()"><Icon name="image" :size="26" /></button>
       <button type="button" :aria-label="t('chat.camera')" @click="camera?.click()"><Icon name="camera" :size="26" /></button>
-      <button type="button" :aria-label="t('chat.letHim')" :disabled="writing" @click="emit('speak')"><Icon name="chat-spark" :size="26" /></button>
+      <button type="button" :aria-label="t('chat.ideas.title')" :aria-expanded="drawer === 'ideas'" :data-dot="hasIdeas || undefined" @click="toggle('ideas')"><Icon name="chat-spark" :size="26" /></button>
       <button type="button" :aria-label="t('chat.emoji')" :aria-expanded="drawer === 'emoji'" @click="toggle('emoji')"><Icon name="smile" :size="26" /></button>
       <button type="button" class="more" :aria-label="t('chat.plus')" :aria-expanded="drawer === 'plus'" @click="toggle('plus')"><Icon name="plus-circle" :size="26" /></button>
     </div>
     <Transition name="drawer">
       <div v-if="drawer" class="drawer" :data-kind="drawer">
         <EmojiPanel v-if="drawer === 'emoji'" @pick="insert" />
-        <slot v-else name="plus" />
+        <slot v-else :name="drawer" />
       </div>
     </Transition>
   </form>
@@ -81,6 +83,7 @@ function insert(e: string): void {
   .tools button:disabled { opacity: 0.4; }
   .tools button[aria-expanded='true'] { color: var(--accent); }
   .tools button:enabled:hover { background: var(--hairline); }
+  .tools button[data-dot]::before { content: ''; position: absolute; top: 5px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .more :deep(svg) { transition: transform 0.2s; }
   .more[aria-expanded='true'] :deep(svg) { transform: rotate(45deg); }
   /* 底色和聊天背景一樣，往左右和下面鋪滿，和上面的按鈕分開。 */
@@ -88,6 +91,7 @@ function insert(e: string): void {
     --under: var(--room-bg, var(--pack-paper, var(--bar-bg))); height: min(204px, 38vh); margin-top: 4px; overflow: hidden; background: var(--under);
     box-shadow: 0 0 0 100vmax var(--under); clip-path: inset(0 -100vmax calc(var(--foot) * -1));
   }
+  .drawer[data-kind='ideas'] { height: min(252px, 42vh); }
   @container phone (min-width: 600px) { .drawer[data-kind='plus'] { height: 112px; } }
   .drawer-enter-active, .drawer-leave-active { transition: height 0.2s ease-out, margin-top 0.2s ease-out; }
   .drawer.drawer-enter-from, .drawer.drawer-leave-to { height: 0; margin-top: 0; }

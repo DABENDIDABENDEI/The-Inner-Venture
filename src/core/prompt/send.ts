@@ -1,5 +1,5 @@
 // 真的問 AI：把組好的提示詞裁到長度內送出去。沒有設定 API 時呼叫的人要先用 aiReady 判斷。
-import { activeProfile, chat, type AiMessage, type ChatOptions } from '@/core/ai'
+import { activeProfile, chat, type AiMessage, type ApiProfile, type ChatOptions } from '@/core/ai'
 import { isUsable, loadRepo } from '@/core/feature'
 import { knownTags, parseReply } from '@/core/links'
 import { wording } from '@/core/wording'
@@ -41,16 +41,17 @@ export function budgetedLines(ctx: PromptContext): PromptLine[] {
   return fitLines(assemblePrompt(ctx).lines, Math.max(1000, contextLength - maxTokens)).lines
 }
 
-/** 讓他接著說。上一句是他自己說的（或還沒人說話）時，補一句請他主動開口。 */
-export async function askReply(ctx: PromptContext, options?: ChatOptions): Promise<string> {
+/** 讓他接著說。上一句是他自己說的（或還沒人說話）時，補一句請他主動開口。also：最後再交代一件事（例如順便寫回覆建議）。 */
+export async function askReply(ctx: PromptContext, { also, ...options }: ChatOptions & { also?: string } = {}): Promise<string> {
   const messages = await toMessages(ctx, budgetedLines(ctx))
   if (ctx.history.at(-1)?.role !== 'user') messages.push({ role: 'user', content: wording('prompt.goOn', { char: ctx.variables.char, user: ctx.variables.user }) })
+  if (also) messages.push({ role: 'system', content: also })
   return chat(activeProfile.value!, messages, options)
 }
 
-/** 單純交代一件事（整理記憶、寫角色卡），不帶聊天的提示詞。imageIds：要給它看的圖片。 */
-export const askOnce = async (system: string, content: string, options?: ChatOptions, imageIds?: string[]): Promise<string> =>
-  chat(activeProfile.value!, [{ role: 'system', content: system }, { role: 'user', content, ...await pictures(imageIds) }], options)
+/** 單純交代一件事（整理記憶、寫角色卡），不帶聊天的提示詞。imageIds：要給它看的圖片。profile：不用主要的那組時指定。 */
+export const askOnce = async (system: string, content: string, { profile, ...options }: ChatOptions & { profile?: ApiProfile } = {}, imageIds?: string[]): Promise<string> =>
+  chat(profile ?? activeProfile.value!, [{ role: 'system', content: system }, { role: 'user', content, ...await pictures(imageIds) }], options)
 
 /** 帶著一段對話的來龍去脈，請他做一件事。一律用線上那組。回傳文字和他寫的標記，要不要照標記做由呼叫的人決定。 */
 export async function askAs(thread: PromptThread, task: string, imageIds?: string[]): Promise<ReturnType<typeof parseReply>> {

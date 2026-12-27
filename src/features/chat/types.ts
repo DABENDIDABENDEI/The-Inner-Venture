@@ -30,6 +30,8 @@ export interface ChatContact {
   mood?: Mood
   /** 沒設過就用所有對話共用的那份。 */
   statusBar?: StatusBar
+  /** 替你想的回覆。for 是當時的最後一則訊息，之後又有人說話就過期。 */
+  ideas?: { for: string; list: string[] }
   bond?: Bond
   notes?: Note[]
   /** 和其他 App 的關聯開關，沒記的照功能預設。 */
@@ -38,7 +40,7 @@ export interface ChatContact {
   /** 陪伴從哪天算起。第一次說話時記下來，清空記錄也留著；你可以自己改。 */
   since?: number
 }
-export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since'>>
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since'>>
 export interface ChatLast { text: string; at: number; image?: boolean }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
 export interface ChatMessage {

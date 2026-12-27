@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  activeProfile, createProfile, duplicateProfile, endpointHost, fetchModelIds, geminiModelsUrl, maskKey,
-  parseEndpointAndKey, parseModelList, profiles, removeProfile, setActiveProfile, testConnection,
+  activeProfile, backupId, backupReady, createProfile, duplicateProfile, endpointHost, fetchModelIds, geminiModelsUrl, maskKey,
+  parseEndpointAndKey, parseModelList, profileFor, profiles, removeProfile, setActiveProfile, testConnection,
 } from '@/core/ai'
 
 afterEach(() => { vi.unstubAllGlobals(); profiles.splice(0) })
@@ -65,5 +65,17 @@ describe('配置', () => {
     expect(c?.params).not.toBe(b.params)
     removeProfile(b.id)
     expect(activeProfile.value?.id).toBe(a.id)
+  })
+  it('備用的沒設定好就用主要的；刪掉那組時清空', () => {
+    const [main, spare] = [createProfile('主'), createProfile('備')]
+    setActiveProfile(main.id)
+    backupId.value = spare.id
+    expect(profileFor('backup')?.id).toBe(main.id)
+    Object.assign(profiles.find((p) => p.id === spare.id)!, { endpoint: 'https://o.example/v1', apiKey: 'k', model: 'm' })
+    expect(backupReady.value).toBe(true)
+    expect(profileFor('backup')?.id).toBe(spare.id)
+    expect(profileFor('main')?.id).toBe(main.id)
+    removeProfile(spare.id)
+    expect(backupId.value).toBe('')
   })
 })

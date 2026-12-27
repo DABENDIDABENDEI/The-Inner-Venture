@@ -308,6 +308,74 @@ async function statusLine() {
   assert.equal(await find('[data-field=typing] textarea').inputValue(), '{{char}}在偷偷打字')
   await page.keyboard.press('Escape')
 }
+/** 回覆建議：跟著回覆一起寫、換一批、備用 API、失敗重試。 */
+async function ideas() {
+  const items = find('.ideas li .text')
+  const key = page.getByRole('button', { name: '回复建议', exact: true })
+  const shown = (text) => items.filter({ hasText: text }).first().waitFor()
+  const field = find('form textarea')
+  await go('chat/room?id=him')
+  answer.text = '刚到家。\n<options>\n1. 辛苦啦\n「吃了吗？」\n想你了\n早点休息\n</options>'
+  let asked = sent.length
+  await say('到家没')
+  await until('刚到家。')
+  await find('.tools [data-dot]').waitFor()
+  assert.equal(sent.length, asked + 1)
+  assert.match(systemOf(sent.at(-1)), /再替.+想四句/)
+  assert.ok(!(await bubbles()).join().includes('辛苦啦'))
+  await key.click()
+  await shown('辛苦啦')
+  assert.deepEqual(await items.allInnerTexts(), ['辛苦啦', '吃了吗？', '想你了', '早点休息'])
+  await items.nth(0).click()
+  await items.nth(1).click()
+  assert.equal(await field.inputValue(), '吃了吗？')
+  await field.fill('')
+  await key.click()
+  answer.text = '换个话题\n明天见'
+  await find('.ideas [data-act=refresh]').click()
+  await shown('换个话题')
+  assert.match(sent.at(-1).messages.at(-1).content, /已经想过了[^]*想你了/)
+  answer.text = '好呀。'
+  await find('.ideas li').filter({ hasText: '明天见' }).locator('.go').click()
+  await until('明天见')
+  await until('好呀。')
+  // 主 API 這次沒寫，面板開著也不會自己多問；按了才問。
+  answer.status = 500
+  await find('.ideas .note button').click()
+  await find('.ideas [role=alert]').waitFor()
+  Object.assign(answer, { status: 200, text: '再试一次' })
+  await find('.ideas .note button').click()
+  await shown('再试一次')
+  // 換成備用 API：回覆裡不再順便寫，回完後用備用的另外問一次。
+  await page.evaluate(() => {
+    const list = JSON.parse(localStorage.getItem('baby:api.profiles'))
+    localStorage.setItem('baby:api.profiles', JSON.stringify([list[0], { ...list[0], id: 'spare', name: 'spare', model: 'spare-1' }]))
+  })
+  await page.reload()
+  await page.evaluate(() => { location.hash = '/settings/api' })
+  await find('[data-set=backup]').click()
+  await page.getByRole('radio', { name: /spare/ }).click()
+  await find('[data-set=backup]').getByText('spare').waitFor()
+  await go('chat/room?id=him')
+  await key.click()
+  await page.getByRole('button', { name: '回复建议设置' }).click()
+  await find('[data-set=ideas]').getByRole('button', { name: '备用 API' }).click()
+  await page.keyboard.press('Escape')
+  await find('[data-set=ideas]').waitFor({ state: 'detached' })
+  asked = sent.length
+  answer.text = (body) => (body.model === 'spare-1' ? '备用想的' : '我在。')
+  await say('在不在')
+  await until('我在。')
+  // 打字時面板會收起來，再打開就是備好的。
+  await find('.tools [data-dot]').waitFor()
+  await key.click()
+  await shown('备用想的')
+  assert.deepEqual(sent.slice(asked).map((b) => b.model), ['fake-1', 'spare-1'])
+  assert.doesNotMatch(systemOf(sent[asked]), /再替.+想四句/)
+  // 後面的步驟只看聊天本身的請求。
+  await page.evaluate(() => localStorage.setItem('baby:chat.ideas', '{"when":"manual","api":"main"}'))
+  await page.reload()
+}
 /** 輸入列：表情放在游標處；「＋」在按鈕下面展開，和表情互換，點訊息或輸入框就收起來；圖片訊息沒有氣泡底。 */
 async function composer() {
   await go('chat/room?id=lin')
@@ -572,5 +640,5 @@ async function kept() {
   await find('.panel [type=submit]').click()
   await find('.panel').getByText('专心。').waitFor()
 }
-const steps = [withoutApi, setApi, reply, redo, away, settings, look, mine, statusLine, composer, bond, interact, cards, draft, prompts, links, switching, space, days, kept]
-await runSteps(steps, 'Chat, retry, regenerate, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links and switching passed')
+const steps = [withoutApi, setApi, reply, redo, away, settings, look, mine, statusLine, ideas, composer, bond, interact, cards, draft, prompts, links, switching, space, days, kept]
+await runSteps(steps, 'Chat, retry, regenerate, reply ideas, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links and switching passed')

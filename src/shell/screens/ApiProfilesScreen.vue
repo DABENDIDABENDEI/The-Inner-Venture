@@ -1,9 +1,10 @@
 <script setup lang="ts">
-// API 配置清單：點左邊切換目前用的，點右邊的箭頭編輯；最下面新建一組。
+// API 配置清單：點左邊切換目前用的，點右邊的箭頭編輯，下面新建一組；最下面挑一組當備用。
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
-import { activeProfile, endpointHost, profiles, providerInfo, setActiveProfile } from '@/core/ai'
-import { AppScreen, Icon, showToast } from '@/ui'
+import { activeProfile, backupId, backupProfile, endpointHost, profiles, providerInfo, setActiveProfile } from '@/core/ai'
+import { AppScreen, ChoiceSheet, Icon, showToast } from '@/ui'
 import SettingsGroup from '../components/SettingsGroup.vue'
 import SettingsRow from '../components/settings/SettingsRow.vue'
 import { useNewProfile } from '../composables/useNewProfile'
@@ -16,6 +17,8 @@ function use(id: string): void {
   setActiveProfile(id)
   showToast(t('shell.settings.switched'))
 }
+const choosing = ref(false)
+const backups = computed(() => [{ id: '', label: t('shell.api.backupNone') }, ...profiles.map((p) => ({ id: p.id, label: p.name || t('shell.api.untitled'), sub: p.model || t('shell.api.noModel') }))])
 const add = useNewProfile()
 const edit = (id: string) => router.push({ name: 'settings-api-edit', params: { id } })
 </script>
@@ -40,6 +43,10 @@ const edit = (id: string) => router.push({ name: 'settings-api-edit', params: { 
       </div>
       <SettingsRow icon="plus" tint="blue" :title="t('shell.api.add')" action @action="add" />
     </SettingsGroup>
+    <SettingsGroup v-if="profiles.length" :note="t('shell.api.backupNote')">
+      <SettingsRow icon="swap" tint="purple" data-set="backup" :title="t('shell.api.backup')" :value="backupProfile ? backupProfile.name || t('shell.api.untitled') : t('shell.api.backupNone')" action @action="choosing = true" />
+    </SettingsGroup>
+    <ChoiceSheet v-model:open="choosing" v-model="backupId" :title="t('shell.api.backup')" :options="backups" />
   </AppScreen>
 </template>
 

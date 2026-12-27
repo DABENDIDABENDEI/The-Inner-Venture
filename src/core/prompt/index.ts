@@ -1,6 +1,6 @@
 export { entrySettings } from './settings'
 export { assemblePrompt } from './assemble'
-export { loadPromptContext, contextFor, previewTarget, historyLine, type PromptThread, type PromptCard } from './context'
+export { loadPromptContext, contextFor, getCard, previewTarget, historyLine, type PromptThread, type PromptCard } from './context'
 export { askReply, askOnce, askAs, speakAs, budgetedLines } from './send'
 export { estimateTokens, fitLines } from './tokens'
 export { fillNames, usableSlots, unknownSlots, slotList, hasSlot, CORE_SLOTS, type SlotInfo } from './slots'
