@@ -163,6 +163,37 @@ async function look() {
   await find('[data-screen=chat-room][data-backdrop=photo]').waitFor()
 }
 /** 輸入列：表情放在游標處；圖片訊息沒有氣泡底。 */
+async function days() {
+  await go('chat/settings?id=him')
+  await find('[data-open=days]').filter({ hasText: '第 46 天' }).click()
+  await find('[data-set=days]').getByText('再过 54 天，就是第 100 天').waitFor()
+  const input = find('[data-set=days] input')
+  const save = page.getByRole('button', { name: '保存' })
+  await input.fill('2999-01-01')
+  await find('[data-set=days] [role=alert]').waitFor()
+  assert.ok(await save.isDisabled())
+  const d = new Date()
+  d.setDate(d.getDate() - 99)
+  await input.fill([d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'))
+  await find('[data-set=days]').getByText('今天是第 100 天').first().waitFor()
+  await save.click()
+  await page.reload()
+  await find('[data-open=days]').filter({ hasText: '第 100 天' }).waitFor()
+  // 從第一句話算起；清空記錄再聊，也不歸零。
+  await go('chat/settings?id=cat')
+  const value = () => find('[data-open=days] .value').innerText()
+  const before = await value()
+  assert.notEqual(before, '第 1 天')
+  await page.getByRole('button', { name: '清空聊天记录' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: '确定' }).click()
+  await page.getByText('清空了').waitFor()
+  await go('chat/room?id=cat')
+  answer.text = '喵？'
+  await say('我又来了')
+  await until('喵？')
+  await go('chat/settings?id=cat')
+  assert.equal(await value(), before)
+}
 async function composer() {
   await go('chat/room?id=lin')
   await find('form textarea').fill('晚安')
@@ -415,5 +446,5 @@ async function kept() {
   await find('.panel [type=submit]').click()
   await find('.panel').getByText('专心。').waitFor()
 }
-const steps = [withoutApi, setApi, reply, redo, away, settings, look, composer, bond, interact, cards, draft, prompts, links, switching, space, kept]
+const steps = [withoutApi, setApi, reply, redo, away, settings, look, composer, bond, interact, cards, draft, prompts, links, switching, space, days, kept]
 await runSteps(steps, 'Chat, retry, regenerate, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links and switching passed')

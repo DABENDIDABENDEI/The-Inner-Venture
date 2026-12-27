@@ -12,11 +12,13 @@ import BookShelf from '../components/BookShelf.vue'
 import LampGrid from '../components/LampGrid.vue'
 import MemorySheet from '../components/MemorySheet.vue'
 import NoteBook from '../components/NoteBook.vue'
+import DaysSheet from '../components/DaysSheet.vue'
 import InfoRow from '../components/InfoRow.vue'
 import QuickStickers from '../components/QuickStickers.vue'
 import { useBond } from '../composables/useBond'
 import { useChatSettings } from '../composables/useChatSettings'
 import { useMyFace } from '../composables/useMyFace'
+import { dayCount } from '../logic/days'
 
 const { t } = useI18n()
 const { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe } = useChatSettings()
@@ -35,6 +37,7 @@ const groups = computed(() => (['knows', 'actions'] as const).map((kind) => {
 const presetOpen = ref(false)
 const memoryOpen = ref(false)
 const bondOpen = ref(false)
+const daysOpen = ref(false)
 const asking = ref<'clear' | 'remove'>()
 const confirming = computed({ get: () => !!asking.value, set: (v) => { if (!v) asking.value = undefined } })
 function toggle(key: string, on: boolean): void {
@@ -82,6 +85,7 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
         <QuickStickers :character-id="contact.characterId" :pinned="form.pinned" @pin="save({ pinned: !form.pinned })" />
         <h2><span>01</span>{{ t('chat.settings.story') }}</h2>
         <section>
+          <InfoRow icon="calendar" data-open="days" :label="t('chat.days.title')" :value="form.since ? t('chat.days.nth', { n: dayCount(form.since) }) : t('chat.days.none')" @click="daysOpen = true" />
           <InfoRow v-if="contact.characterId" icon="heart" data-open="bond" :label="t('chat.bond.title')" @click="bondOpen = true" />
           <InfoRow icon="archive" data-set="memory" :label="t('chat.memory.title')" :value="t('chat.settings.count', { n: form.memoryItems.length })" :preview="form.memoryItems[0]?.text" @click="memoryOpen = true" />
           <InfoRow v-if="contact.characterId" icon="book" data-open="notes" :label="t('chat.notes.title')" :value="t('chat.settings.pending', { n: notes.filter(n => !n.done).length })" @click="notebook = true" />
@@ -120,6 +124,7 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
     <ChoiceSheet v-model:open="presetOpen" :model-value="form.presetId" :title="t('chat.settings.preset')" :options="presets" @update:model-value="save({ presetId: $event })" />
     <BondSheet v-model:open="bondOpen" :chat-id="id" :bond="bond" :busy="busy === 'bond'" @save="writeBond" @ask="ask('bond')" />
+    <DaysSheet v-model:open="daysOpen" :since="form.since" @save="save({ since: $event })" />
     <MemorySheet v-model:open="memoryOpen" :chat-id="id" :items="form.memoryItems" :thinking="thinking" :organize="remember" @change="save({ memoryItems: $event, memory: $event.map(item => item.text).join('\n') })" />
     <ModalDialog v-model:open="confirming" :title="t(`chat.settings.${asking ?? 'clear'}Confirm`)" :message="t('chat.settings.wipeHint')" danger @confirm="wipe(asking === 'remove')" />
   </AppScreen>

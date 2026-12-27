@@ -1,0 +1,24 @@
+// 陪伴第幾天：開始那天算第 1 天，過了半夜就多一天。純函式。
+const DAY = 86_400_000
+const SPECIAL = [520, 1314]
+const midnight = (at: number): number => new Date(at).setHours(0, 0, 0, 0)
+
+export function dayCount(since: number, now = Date.now()): number {
+  return Math.max(1, Math.round((midnight(now) - midnight(since)) / DAY) + 1)
+}
+/** 今天或接下來最近的紀念日：每一百天、520、1314。left 是 0 就是今天。 */
+export function nextMark(day: number): { day: number; left: number } {
+  const mark = Math.min(Math.ceil(day / 100) * 100, ...SPECIAL.filter((d) => d >= day))
+  return { day: mark, left: mark - day }
+}
+/** 日期輸入框用的 YYYY-MM-DD，照手機的時區。 */
+export function toInput(at: number): string {
+  const d = new Date(at)
+  return [String(d.getFullYear()).padStart(4, '0'), ...[d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0'))].join('-')
+}
+/** 沒填完或還沒到的日子不算數。 */
+export function fromInput(text: string, now = Date.now()): number | undefined {
+  const [, y, m, d] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text) ?? []
+  const at = y ? new Date(Number(y), Number(m) - 1, Number(d)).getTime() : NaN
+  return Number.isNaN(at) || at > now || toInput(at) !== text ? undefined : at
+}

@@ -3,7 +3,7 @@ import type { ChatContact, ChatMessage } from '../types'
 
 export const CONTACTS: ChatContact[] = [
   {
-    id: 'him', name: '他', seed: 1, status: '在线', pinned: true, characterId: 'c1',
+    id: 'him', name: '他', seed: 1, status: '在线', pinned: true, characterId: 'c1', since: Date.now() - 45 * 86_400_000,
     bond: { name: '会留一盏灯给你的人', feeling: '还没说破。但听到你说到家了，我才会真的去睡。', at: Date.now() - 86_400_000, past: [{ name: '常一起回家的人', at: Date.now() - 20 * 86_400_000 }] },
     notes: [
       { id: 'n1', text: '下雨天一起听那张旧唱片', by: 'him', at: Date.now() - 2 * 86_400_000 },

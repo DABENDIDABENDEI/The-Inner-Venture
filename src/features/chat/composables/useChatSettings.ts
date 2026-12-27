@@ -51,9 +51,9 @@ function useTyping(save: (patch: ContactPatch) => Promise<void>) {
 }
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
-const emptyForm = () => ({ nickname: '', memory: '', memoryItems: fromText('', []), presetId: '', pinned: false, links: {} as Record<string, boolean> })
-function formOf({ nickname = '', memory = '', memoryItems, presetId = '', pinned = false, links }: ChatContact): ReturnType<typeof emptyForm> {
-  return { nickname, memory, memoryItems: memoryItems ?? fromText(memory, []), presetId, pinned, links: { ...links } }
+const emptyForm = () => ({ nickname: '', memory: '', memoryItems: fromText('', []), presetId: '', pinned: false, links: {} as Record<string, boolean>, since: undefined as number | undefined })
+function formOf({ nickname = '', memory = '', memoryItems, presetId = '', pinned = false, links, since }: ChatContact): ReturnType<typeof emptyForm> {
+  return { nickname, memory, memoryItems: memoryItems ?? fromText(memory, []), presetId, pinned, links: { ...links }, since }
 }
 async function optionsFor(contact: ChatContact): Promise<Options> {
   const [list, books] = await Promise.all([presets(), booksFor(contact)])
@@ -95,10 +95,11 @@ export function useChatSettings() {
     loading.value = true
     error.value = null
     try {
-      const found = (await (await repo()).getThread(id))?.contact
+      const thread = await (await repo()).getThread(id)
+      const found = thread?.contact
       contact.value = found
       if (!found) return
-      Object.assign(form, formOf(found))
+      Object.assign(form, formOf(found), { since: found.since ?? thread?.messages[0]?.at })
       options.value = await optionsFor(found)
     } catch (err) { error.value = err } finally { loading.value = false }
   }

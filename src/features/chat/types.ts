@@ -27,8 +27,10 @@ export interface ChatContact {
   /** 和其他 App 的關聯開關，沒記的照功能預設。 */
   links?: LinkChoices
   pinned?: boolean
+  /** 陪伴從哪天算起。第一次說話時記下來，清空記錄也留著；你可以自己改。 */
+  since?: number
 }
-export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned'>>
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since'>>
 export interface ChatLast { text: string; at: number; image?: boolean }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
 export interface ChatMessage {

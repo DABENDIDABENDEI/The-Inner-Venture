@@ -31,10 +31,15 @@ async function patchRow(id: string, change: (row: Row) => void): Promise<void> {
 }
 /** 改訊息，並讓列表上的最後一則跟著更新。 */
 async function editLog<R>(id: string, change: (rows: ChatMessage[]) => R, unread = 0): Promise<R> {
-  const { result, last } = await log(id).update((rows) => ({ result: change(rows), last: lastOf(rows) }))
+  const { result, last, first } = await log(id).update((rows) => {
+    const before = rows[0]?.at
+    const result = change(rows)
+    return { result, last: lastOf(rows), first: before ?? rows[0]?.at }
+  })
   await patchRow(id, (row) => {
     row.last = last
     row.unread += unread
+    if (first) row.contact.since ??= first
   })
   return result
 }
