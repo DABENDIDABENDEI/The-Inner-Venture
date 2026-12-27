@@ -362,7 +362,8 @@
       "size": "貼圖大小",
       "slice": "邊角範圍",
       "edge": "邊框寬度",
-      "frameHint": "建議使用透明背景的 PNG 或 WebP 圖片。",
+      "frameHint": "建議使用透明背景的圖片，支援 GIF 動圖。",
+      "badFrame": "無法讀取圖片，支援 12 MB 以內的 JPG、PNG、WebP，或 5 MB 以內的 GIF",
       "scale": "大小",
       "x": "水平位置",
       "y": "垂直位置"

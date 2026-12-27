@@ -2,10 +2,25 @@ import { ref, watch } from 'vue'
 import { readImage, stageImage } from '@/core/storage'
 
 const maxEdge = 768
+const MB = 1024 * 1024
+const GIF_MAX = 5 * MB
 
-/** 先在記憶體預覽，儲存角色或書時才將去除原始中繼資料的圖寫入資料庫。edge：最長邊縮到多少，鋪滿整個畫面的圖要大一點。 */
-export async function prepareImage(file: File, edge = maxEdge) {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {
+async function keep(blob: Blob) {
+  const digest = crypto.subtle && await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())
+  const bytes = digest ? new Uint8Array(digest) : crypto.getRandomValues(new Uint8Array(16))
+  const id = Array.from(bytes, (n) => n.toString(16).padStart(2, '0')).join('')
+  return { id, release: stageImage(id, blob) }
+}
+
+/** 先在記憶體預覽，儲存角色或書時才將去除原始中繼資料的圖寫入資料庫。edge：最長邊縮到多少，鋪滿整個畫面的圖要大一點。gif：也收 GIF，原檔留著才會動，所以不能超過 5 MB。 */
+export async function prepareImage(file: File, edge = maxEdge, gif = false) {
+  if (gif && file.type === 'image/gif') {
+    if (file.size > GIF_MAX) throw new Error('Invalid file')
+    // 打得開才收。
+    ;(await createImageBitmap(file)).close()
+    return keep(new Blob([await file.arrayBuffer()], { type: file.type }))
+  }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 12 * MB) {
     throw new Error('Invalid file')
   }
   const bitmap = await createImageBitmap(file)
@@ -21,10 +36,7 @@ export async function prepareImage(file: File, edge = maxEdge) {
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((out) => out ? resolve(out) : reject(new Error('Image encoding failed')), 'image/webp', 0.88)
   })
-  const digest = crypto.subtle && await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())
-  const bytes = digest ? new Uint8Array(digest) : crypto.getRandomValues(new Uint8Array(16))
-  const id = Array.from(bytes, (n) => n.toString(16).padStart(2, '0')).join('')
-  return { id, release: stageImage(id, blob) }
+  return keep(blob)
 }
 
 export function useAssetUrl(getId: () => string | undefined) {

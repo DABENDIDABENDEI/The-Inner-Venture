@@ -40,7 +40,7 @@ function pick(id: string): void {
     <button v-if="kind === 'bubble' && !made" type="button" class="cell" data-act="make-mine" @click="emit('make')">
       <span class="show"><span class="blank pill"><Icon name="plus" :size="20" /></span></span><span class="name">{{ t('chat.look.mine.title') }}</span>
     </button>
-    <LookUpload v-else-if="kind === 'frame' && !made" :edge="512" class="cell" data-act="make-mine" @pick="emit('make', $event)">
+    <LookUpload v-else-if="kind === 'frame' && !made" :edge="512" gif class="cell" data-act="make-mine" @pick="emit('make', $event)">
       <span class="show"><span class="blank round"><Icon name="plus" :size="20" /></span></span><span class="name">{{ t('chat.look.mine.title') }}</span>
     </LookUpload>
     <button v-for="id in cells" :key="id" type="button" role="radio" class="cell" :aria-checked="current === id" :data-choice="id" @click="pick(id)">

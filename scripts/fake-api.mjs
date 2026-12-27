@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 
+/** 兩格的小動圖：紅圈、藍圈輪流。 */
+export const tinyGif = { name: 'move.gif', mimeType: 'image/gif', buffer: Buffer.from('R0lGODlhGAAYAIEAAAAAAP8AAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQJFAAAACwAAAAAGAAYAAAIZwABCBxIsKDBgwUDKFyIEOHChwwbCoRIMeLBihgDXIRokGLHhw5BEuTYkOREiyUtipR4UmFLjSxfyowJQORKljZRSszpkubKmyF7voQZVOjQokQHekxocmTGpRufGkXaNCZUmlgHBgQAIfkECRQAAAAsAAAAABgAGACBAAAAAAD/AAAAAAAACGcAAQgcSLCgwYMFAyhciBDhwocMGwqESDHiwYoYA1yEaJBix4cOQRLk2JDkRIslLYqUeFJhS40sX8qMCUDkSpY2UUrM6ZLmypshe76EGVTo0KJEB3pMaHJkxqUbnxpF2jQmVJpYBwYEADs=', 'base64') }
 export async function openWithFakeApi(base) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })

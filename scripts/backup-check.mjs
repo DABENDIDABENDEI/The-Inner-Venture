@@ -1,7 +1,7 @@
 // 備份與還原：一台裝置存好東西、下載備份，另一台還原後逐筆比對；再試退回、只還原一部分、壞檔、舊格式。不會連到真的服務。
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { openWithFakeApi } from './fake-api.mjs'
+import { tinyGif, openWithFakeApi } from './fake-api.mjs'
 
 const base = process.argv[2] ?? 'http://localhost:5173/'
 const [old, fresh] = await Promise.all([openWithFakeApi(base), openWithFakeApi(base)])
@@ -57,6 +57,13 @@ async function fill() {
   await page.waitForTimeout(400)
   await find('.save').click()
   await find('[data-screen=character-list]').waitFor()
+  await go('chat/look?id=him')
+  await find('.bottom .line').getByRole('tab', { name: '头像框' }).click()
+  await find('.bottom input[type=file]').setInputFiles(tinyGif)
+  await find('[data-set=mine-frame]').waitFor()
+  await page.getByRole('button', { name: '保存', exact: true }).first().click()
+  await page.getByRole('radio', { name: /仅此对话/ }).click()
+  await find('[data-screen=chat-look]').waitFor({ state: 'detached' })
   answer.text = '记得带伞。'
   await go('chat/room?id=him')
   await say('要出门了')
@@ -117,6 +124,9 @@ async function move() {
   await fresh.page.getByText('搬家的他').first().waitFor()
   await fresh.go('chat/room?id=him')
   await fresh.until('记得带伞。')
+  // 會動的頭像框搬過去還是 GIF。
+  assert.ok(Object.values(after.content).some((v) => v?.type === 'image/gif'))
+  await fresh.find('.log [data-side=me] .frame').first().waitFor()
 }
 async function undo() {
   const { page } = fresh
@@ -134,8 +144,8 @@ async function part() {
   assert.deepEqual(now.content.characters, files.mine.content.characters)
   assert.deepEqual(now.settings, files.mine.settings)
   assert.ok(now.content['chat_messages:him'].some((m) => m.text === '记得带伞。'))
-  // 沒還原的角色卡用的頭像也不會跟著進來。
-  assert.equal(Object.keys(now.content).filter((k) => k.startsWith('image:')).length, 1)
+  // 只有空間的照片和聊天的頭像框；沒還原的角色卡用的頭像不會跟著進來。
+  assert.equal(Object.keys(now.content).filter((k) => k.startsWith('image:')).length, 2)
   await choose(fresh, files.keys)
   await confirm(fresh)
   assert.match((await dump(page)).settings['baby:api.profiles'], /sk-old/)
