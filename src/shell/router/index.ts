@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { getFeature } from '@/core/feature'
+import { trackPages } from '@/ui'
 import FeatureScreenHost from '../screens/FeatureScreenHost.vue'
 import { loadScreen } from './loadedScreens'
 
@@ -22,6 +23,8 @@ export const router = createRouter({
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
+
+trackPages(router)
 
 /** 點開 App 時先把畫面載好再換過去，才不會先露出空桌布。網路慢時最多等這麼久就先過去，改成顯示載入中。 */
 const LONGEST_WAIT = 400

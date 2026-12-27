@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // 單獨一則動態和全部留言（從動靜、格子牆、聊天點進來）。
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, EmptyState } from '@/ui'
+import { AppScreen, AsyncBlock, EmptyState, useBack } from '@/ui'
 import CommentBox from '../components/CommentBox.vue'
 import CommentThread from '../components/CommentThread.vue'
 import PostCard from '../components/PostCard.vue'
@@ -21,6 +21,13 @@ const { now, loading, error, reload } = space
 const comments = useComments(id, space)
 const { post } = comments
 const actions = usePostActions()
+const back = useBack(() => '/app/space/home')
+/** 在這裡刪掉或拉黑以後，這一則就不在了：退回上一頁，也跳過被拉黑那位的主頁。 */
+watch(post, (now, was) => {
+  if (!was || now) return
+  const known = !was.passerId || space.passers.value.some((p) => p.id === was.passerId)
+  void back(was.id, ...(known ? [] : [was.passerId!]))
+})
 const write = (): void => { document.querySelector<HTMLElement>('[data-screen=space-post] form[data-part=input] textarea')?.focus() }
 </script>
 

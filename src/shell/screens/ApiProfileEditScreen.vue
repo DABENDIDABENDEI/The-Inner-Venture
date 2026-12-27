@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import { activeProfile, duplicateProfile, getProfile, isNetworkError, removeProfile, setActiveProfile, testConnection } from '@/core/ai'
-import { AppScreen, EmptyState, GlassButton, Icon, ModalDialog, showToast } from '@/ui'
+import { AppScreen, EmptyState, GlassButton, Icon, ModalDialog, showToast, useBack } from '@/ui'
 import SettingsGroup from '../components/SettingsGroup.vue'
 import SettingsRow from '../components/settings/SettingsRow.vue'
 import ConnectionFields from '../components/settings/api/ConnectionFields.vue'
@@ -14,7 +14,7 @@ import ParamFields from '../components/settings/api/ParamFields.vue'
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const backTo = window.history.state?.back === '/settings' ? '/settings' : '/settings/api'
+const back = useBack(() => '/settings/api')
 const profile = computed(() => getProfile(String(route.params.id)))
 const inUse = computed(() => !!profile.value && activeProfile.value?.id === profile.value.id)
 const testing = ref(false)
@@ -46,13 +46,15 @@ function copy(): void {
   if (p) void router.replace({ name: 'settings-api-edit', params: { id: p.id } })
 }
 function remove(): void {
-  if (profile.value) removeProfile(profile.value.id)
-  void router.replace({ name: 'settings-api' })
+  const id = profile.value?.id
+  if (!id) return
+  removeProfile(id)
+  void back(id)
 }
 </script>
 
 <template>
-  <AppScreen screen="settings-api-edit" :title="profile?.name || t('shell.api.untitled')" :back-to="backTo">
+  <AppScreen screen="settings-api-edit" :title="profile?.name || t('shell.api.untitled')" back-to="/settings/api">
     <EmptyState v-if="!profile" :text="t('shell.api.missing')" />
     <template v-else>
       <SettingsGroup :title="t('shell.api.connection')">

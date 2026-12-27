@@ -5,6 +5,8 @@
   "write": "新增隨筆",
   "remove": "刪除隨筆",
   "removeConfirm": "刪除這篇隨筆？",
+  "needText": "請填寫標題或內容",
+  "saveFailed": "儲存失敗，請重試",
   "moodLabel": "天氣",
   "mood": {
     "rainy": "雨天",

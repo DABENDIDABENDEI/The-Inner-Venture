@@ -1,9 +1,8 @@
 <script setup lang="ts">
 // 桌面美化：預覽＋五個分頁（桌布、主題、全局樣式、排版、進階 CSS），左右滑或點分頁切換。改了立刻生效。
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, Icon, showToast, type IconName } from '@/ui'
+import { AppScreen, Icon, showToast, useBack, type IconName } from '@/ui'
 import StudioHero from '../components/studio/StudioHero.vue'
 import WallpaperPanel from '../components/studio/WallpaperPanel.vue'
 import ThemesPanel from '../components/studio/ThemesPanel.vue'
@@ -13,7 +12,7 @@ import CssPanel from '../components/studio/CssPanel.vue'
 import { usePager } from '../composables/usePager'
 
 const { t } = useI18n()
-const router = useRouter()
+const back = useBack()
 const TABS: { v: string; icon: IconName }[] = [
   { v: 'wall', icon: 'image' }, { v: 'theme', icon: 'palette' }, { v: 'style', icon: 'sparkle' }, { v: 'layout', icon: 'puzzle' }, { v: 'css', icon: 'code' },
 ]
@@ -23,7 +22,7 @@ const { active, onScroll, goTo } = usePager(track, 0)
 const radius = computed(() => (active.value === 0 ? '0 26px 26px 26px' : active.value === TABS.length - 1 ? '26px 0 26px 26px' : '26px'))
 function save(): void {
   showToast(t('shell.studio.saved'))
-  router.back()
+  void back()
 }
 </script>
 

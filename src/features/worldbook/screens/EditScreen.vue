@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { featureRoute, loadRepo, useRepoQuery } from '@/core/feature'
 import { listCharacters, listChats } from '@/core/identity'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, GlassButton, ModalDialog, showToast } from '@/ui'
+import { AppScreen, AsyncBlock, GlassButton, ModalDialog, showToast, useBack } from '@/ui'
 import type { WorldbookRepo } from '../data/repo'
 import type { BookDetails } from '../types'
 import { newBook } from '../books'
@@ -14,7 +14,8 @@ const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const id = typeof route.query.id === 'string' ? route.query.id : undefined
-const back = id ? '/app/worldbook/book?id=' + encodeURIComponent(id) : '/app/worldbook/home'
+const backTo = id ? '/app/worldbook/book?id=' + encodeURIComponent(id) : '/app/worldbook/home'
+const back = useBack(() => backTo)
 const confirming = ref(false)
 const saving = ref(false)
 const busy = ref(false)
@@ -38,12 +39,12 @@ async function commit(book?: BookDetails) {
     if (book) {
       const saved = await repo.saveBook(book, id)
       await finish()
-      if (id && window.history.state?.back === back) router.back()
+      if (id) await back()
       else await router.replace(featureRoute('worldbook', 'book', { id: saved.id }))
     } else if (id) {
       await repo.removeBook(id)
       await finish()
-      await router.replace(featureRoute('worldbook'))
+      await back(id)
     }
   } catch { showToast(t('common.error'), 'error') }
   finally { saving.value = false }
@@ -51,7 +52,7 @@ async function commit(book?: BookDetails) {
 </script>
 
 <template>
-  <AppScreen screen="worldbook-edit" feature="worldbook" :title="t(id ? 'worldbook.manage' : 'worldbook.newBook')" :back-to="back">
+  <AppScreen screen="worldbook-edit" feature="worldbook" :title="t(id ? 'worldbook.manage' : 'worldbook.newBook')" :back-to="backTo">
     <template #end>
       <GlassButton form="book-form" type="submit" size="sm" :disabled="!data || busy || saving">{{ t('common.save') }}</GlassButton>
     </template>

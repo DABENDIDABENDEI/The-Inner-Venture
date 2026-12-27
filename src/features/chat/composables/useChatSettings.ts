@@ -1,11 +1,11 @@
 // 聊天設定：改了就存（文字停下來半秒後存）。世界書只列出來看，範圍在世界書或角色卡那邊改。
 import { computed, onMounted, onUnmounted, reactive, ref, shallowRef } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { featureRoute, isUsable, loadRepo } from '@/core/feature'
+import { useRoute } from 'vue-router'
+import { isUsable, loadRepo } from '@/core/feature'
 import { listCharacters, matchesBinding, type Binding } from '@/core/identity'
 import { useI18n } from '@/core/i18n'
 import { chatLinks } from '@/core/links'
-import { showToast } from '@/ui'
+import { showToast, useBack } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { sinceOf } from '../logic/days'
 import { cancel } from '../logic/engine'
@@ -64,7 +64,7 @@ async function optionsFor(contact: ChatContact): Promise<Options> {
 /** 清空或刪除。 */
 function useWipe(id: string, before: () => void) {
   const { t } = useI18n()
-  const router = useRouter()
+  const back = useBack(() => '/app/chat/home')
   return async (remove: boolean): Promise<void> => {
     cancel(id)
     try {
@@ -76,7 +76,7 @@ function useWipe(id: string, before: () => void) {
       }
       before()
       await r.remove(id)
-      await router.replace(featureRoute('chat'))
+      await back(id)
     } catch { showToast(t('common.error'), 'error') }
   }
 }

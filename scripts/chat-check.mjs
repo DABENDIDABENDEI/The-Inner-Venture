@@ -45,10 +45,14 @@ async function redo() {
   await until('在。')
 }
 async function away() {
-  answer.text = '你去哪了？'
+  await go('chat/home')
+  const him = find('.list a[href*="id=him"]')
+  await him.click()
+  // 離開以後才回，所以要有未讀。
+  answer.text = () => new Promise((done) => { setTimeout(done, 600, '你去哪了？') })
   await say('先走了')
   await find('[data-back]').click()
-  await find('.list [data-part=badge]').first().waitFor()
+  await him.locator('[data-part=badge]').waitFor()
   assert.match(await find('.list a').first().innerText(), /你去哪了？/)
 }
 async function settings() {
@@ -424,6 +428,7 @@ async function interact() {
   await page.getByRole('radio', { name: '线上' }).click()
 }
 async function cards() {
+  await go('character/home')
   await go('character/edit?id=c1')
   await find('.save:enabled').waitFor()
   await page.getByRole('tab', { name: '世界书' }).click()
@@ -434,6 +439,7 @@ async function cards() {
   await find('[aria-modal=true] textarea').fill('你们约好冬天去看海。')
   await find('[aria-modal=true] .btns button').last().click()
   await find('.card .title').waitFor()
+  await go('character/home')
   await go('character/edit?id=c1')
   await page.getByRole('tab', { name: '进阶' }).click()
   await find('.fields textarea').nth(1).fill('每句都很短。')
@@ -459,6 +465,7 @@ async function cards() {
   assert.match(systemOf(sent.at(-1)), /平常说话就是这个味道.*\n小猫：今天好累。/)
 }
 async function draft() {
+  await go('character/home')
   await go('character/edit')
   await find('.field input').first().fill('阿澄')
   await find('.foot button').click()
@@ -519,6 +526,7 @@ async function links() {
   await find('.comments').getByText('因为你也在听。').waitFor()
   assert.match(systemOf(sent.at(-1)), /高冷/)
   await page.keyboard.press('Escape')
+  await go('character/home')
   await go('character/edit?id=c3')
   await page.getByRole('link', { name: '查看手机' }).click()
   await find('.shelf [aria-checked=true]').filter({ hasText: '暹罗' }).waitFor()
@@ -617,6 +625,7 @@ async function kept() {
   await go(`calendar/day?date=${date}`)
   await page.getByRole('radio', { name: '生气' }).click()
   await find('[role=radio][aria-checked=true][aria-label="生气"]').waitFor()
+  await go('notes/home')
   await go('notes/edit')
   await page.getByLabel('标题').fill('留下来的随笔')
   await page.getByRole('button', { name: '保存' }).click()
@@ -626,6 +635,13 @@ async function kept() {
   await page.getByText('已添加照片').waitFor()
   await page.reload()
   await page.getByRole('button', { name: 'sea' }).waitFor()
+  // 刪掉一張，重新整理後也不在了。
+  await page.getByRole('button', { name: '雨天的窗' }).click()
+  await find('[data-part=dialog] [data-role=danger]').click()
+  await page.getByRole('button', { name: '雨天的窗' }).waitFor({ state: 'detached' })
+  await page.reload()
+  await page.getByRole('button', { name: 'sea' }).waitFor()
+  assert.equal(await page.getByRole('button', { name: '雨天的窗' }).count(), 0)
   await go('notes/home')
   await page.getByText('留下来的随笔').first().waitFor()
   await go('chat/room?id=him')

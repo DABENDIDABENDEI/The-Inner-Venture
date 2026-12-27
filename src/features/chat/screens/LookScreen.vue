@@ -1,10 +1,9 @@
 <script setup lang="ts">
 // 聊天裝扮：上面是預覽，下面挑字體大小、氣泡、頭像框、背景。保存時選只有這段對話，還是所有對話。
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { featureRoute } from '@/core/feature'
+import { useRoute } from 'vue-router'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, ChoiceSheet, EmptyState, SegmentTabs, UnsavedDialog, showToast, useLeaveGuard } from '@/ui'
+import { AppScreen, AsyncBlock, ChoiceSheet, EmptyState, SegmentTabs, UnsavedDialog, showToast, useBack, useLeaveGuard } from '@/ui'
 import ChatBackdrop from '../components/ChatBackdrop.vue'
 import LookMine from '../components/LookMine.vue'
 import LookOptions, { type Kind } from '../components/LookOptions.vue'
@@ -14,8 +13,9 @@ import { useLookDraft, type Scope } from '../composables/useLookDraft'
 import { lookVars, MINE, NEW_BUBBLE, NEW_FRAME, type Side } from '../looks'
 
 const { t } = useI18n()
-const router = useRouter()
 const id = String(useRoute().query.id ?? '')
+const backTo = `/app/chat/room?id=${encodeURIComponent(id)}`
+const back = useBack(() => backTo)
 const { look, own, contact, me, loading, error, dirty, load, keep, usePhoto, save } = useLookDraft(id)
 const { asking, discard } = useLeaveGuard(() => dirty.value)
 const tab = ref<'size' | Kind>('size')
@@ -45,14 +45,13 @@ async function apply(scope: string): Promise<void> {
   try {
     await save(scope as Scope)
     showToast(t('chat.look.saved'))
-    if (window.history.state?.back) router.back()
-    else await router.replace(featureRoute('chat', 'room', { id }))
+    await back()
   } catch { showToast(t('common.error'), 'error') }
 }
 </script>
 
 <template>
-  <AppScreen screen="chat-look" feature="chat" :title="t('chat.look.title')" help="" :scroll="false" bleed :back-to="`/app/chat/room?id=${encodeURIComponent(id)}`" :style="lookVars(look)" :data-backdrop="look.backdrop">
+  <AppScreen screen="chat-look" feature="chat" :title="t('chat.look.title')" help="" :scroll="false" bleed :back-to="backTo" :style="lookVars(look)" :data-backdrop="look.backdrop">
     <template #end><div v-if="contact" class="actions"><button type="button" class="save" @click="choosing = true">{{ t('common.save') }}</button></div></template>
     <template #top><ChatBackdrop :look="look" /></template>
     <AsyncBlock :loading="loading" :error="error" @retry="load">

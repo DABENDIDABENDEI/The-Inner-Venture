@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // 音樂首頁＝搜尋：歌手卡、單曲列表、相關搜尋。
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
-import { AsyncBlock, EmptyState, Icon, showToast } from '@/ui'
+import { AsyncBlock, EmptyState, Icon, showToast, useKeepScroll } from '@/ui'
 import SearchBar from '../components/SearchBar.vue'
 import CategoryTabs from '../components/CategoryTabs.vue'
 import ArtistCard from '../components/ArtistCard.vue'
@@ -17,6 +17,8 @@ const route = useRoute()
 const router = useRouter()
 const { query, cat, result, recent, loading, error, reload, toggleFav } = useMusicSearch(String(route.query.q ?? ''))
 const pb = usePlayback()
+const body = ref<HTMLElement>()
+useKeepScroll(body)
 const showArtist = computed(() => (cat.value === 'all' || cat.value === 'artists') && !!result.value?.artist)
 const showSongs = computed(() => (cat.value === 'all' || cat.value === 'songs') && !!result.value?.tracks.length)
 const nothing = computed(() => !!query.value.trim() && !showArtist.value && !showSongs.value)
@@ -36,7 +38,7 @@ const soon = (): void => showToast(t('music.soon'))
   <div data-screen="music-search" data-feature="music" class="screen">
     <SearchBar v-model="query" :avatar="7" />
     <CategoryTabs v-model="cat" />
-    <main class="body">
+    <main ref="body" class="body">
       <AsyncBlock :loading="loading && !result" :error="error" @retry="reload">
         <template v-if="!query.trim()">
           <div class="h3">{{ t('music.recent') }}</div>

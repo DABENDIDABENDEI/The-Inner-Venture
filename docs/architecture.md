@@ -179,6 +179,15 @@ node scripts/desktop-check.mjs http://localhost:5199/
 - 很快就好的載入不顯示「載入中」（`LoadingState` 過 0.3 秒才出現）。
 - App 的畫面在桌面出現後趁空檔先載好（`useWarmScreens`），點開時載好才換過去、直接畫（`router/loadedScreens.ts`），中間不會露出空桌布。
 
+很長的內容也要順：
+
+- 聊天室只畫最後 60 則，往上翻到快頂時再接 60 則，畫面上的字留在原地（`features/chat/composables/useStick.ts`）。
+- 同一張圖用 `useAssetUrl` 拿，只會讀一次、大家共用；沒人用 30 秒後才放掉。
+
+## 返回
+
+`src/ui/composables/usePages.ts` 用瀏覽器歷史的位置記住走過的每一頁，和離開時的樣子（捲到哪裡、停在哪個分頁）。返回一律退一步，不看網址的上下層；重新點進來就從頭開始。寫新畫面時怎麼用見 [adding-a-feature.md](adding-a-feature.md)，改完用 `node scripts/back-check.mjs <dev 網址>` 檢查。
+
 手機主畫面怎麼排進一屏由 `layout/fitPlan.ts` 計算，`useFitPages.ts` 只負責量和寫。兩條規則，違反了 iPhone 上整個桌面會每一幀跳動：
 
 - 只能量、只能監看**不會被排版結果改變**的尺寸（看不見的 `.probe` 時鐘、各組件自己的大小、頁面的 `--gap`），不可以「改樣式 → 量 → 改回去」。

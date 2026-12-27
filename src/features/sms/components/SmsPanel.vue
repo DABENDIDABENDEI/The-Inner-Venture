@@ -1,13 +1,16 @@
 <script setup lang="ts">
 // 分頁下面的面板：說明、黏在頂部的日期標題、訊息列。
+import { ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { EmptyState, Icon } from '@/ui'
+import { EmptyState, Icon, useKeepScroll } from '@/ui'
 import ThreadRow from './ThreadRow.vue'
 import type { DayGroup } from '../logic/groupByDay'
 
 defineProps<{ groups: DayGroup[]; note?: string; blocked: boolean; first: boolean }>()
 const emit = defineEmits<{ open: [string]; unblock: [string] }>()
 const { t } = useI18n()
+const scroller = ref<HTMLElement>()
+useKeepScroll(scroller)
 
 function dayLabel(g: DayGroup): string {
   if (g.kind === 'date') return ''
@@ -17,7 +20,7 @@ function dayLabel(g: DayGroup): string {
 
 <template>
   <section role="tabpanel" class="panel" :class="{ first }">
-    <div class="scroll">
+    <div ref="scroller" class="scroll">
       <div v-if="note" class="note"><Icon :name="blocked ? 'shield' : 'info'" :size="16" /><span>{{ note }}</span></div>
       <template v-for="g in groups" :key="g.key">
         <div class="day"><span class="date">{{ g.month }}/{{ g.day }}</span><span class="dname">{{ dayLabel(g) }}</span></div>

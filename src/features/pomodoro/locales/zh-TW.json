@@ -7,6 +7,8 @@
   "remaining": "剩餘 {time}",
   "modeRunning": "專注中 · 第 {n} 輪",
   "modePaused": "已暫停 · 第 {n} 輪",
+  "restRunning": "休息中",
+  "restPaused": "休息已暫停",
   "noise": {
     "rain": "雨聲",
     "waves": "海浪聲",

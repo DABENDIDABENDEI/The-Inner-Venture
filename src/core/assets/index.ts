@@ -1,5 +1,6 @@
-import { ref, watch } from 'vue'
-import { readImage, stageImage } from '@/core/storage'
+import { stageImage } from '@/core/storage'
+
+export { useAssetUrl } from './url'
 
 const maxEdge = 768
 const MB = 1024 * 1024
@@ -37,28 +38,4 @@ export async function prepareImage(file: File, edge = maxEdge, gif = false) {
     canvas.toBlob((out) => out ? resolve(out) : reject(new Error('Image encoding failed')), 'image/webp', 0.88)
   })
   return keep(blob)
-}
-
-export function useAssetUrl(getId: () => string | undefined) {
-  const url = ref('')
-  watch(getId, async (id, _, cleanup) => {
-    url.value = ''
-    if (!id) return
-    let active = true
-    let src = ''
-    cleanup(() => {
-      active = false
-      if (src) URL.revokeObjectURL(src)
-    })
-    try {
-      const blob = await readImage(id)
-      if (!active || !blob) return
-      src = URL.createObjectURL(blob)
-      const img = new Image()
-      img.src = src
-      await img.decode()
-      if (active) url.value = src
-    } catch { /* 圖片無法讀取時保留預設封面或漸層。 */ }
-  }, { immediate: true })
-  return url
 }

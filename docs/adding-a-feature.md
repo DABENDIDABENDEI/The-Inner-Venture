@@ -109,6 +109,8 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 </style>
 ```
 
+- 頂欄返回、滑動返回和系統返回都是退回上一頁，從哪裡進來就回到哪裡。`back-to` 只在直接打開這一頁、前面沒有東西時才用。存好或刪掉以後要離開時用 `useBack(() => 備用的頁)`，不要自己 `router.push` 到固定的頁；刪掉東西時把它的 id 傳進去（`back(id)`），和它有關的頁會跳過。
+- 分頁、選了哪一天這類返回時要還在的狀態，用 `useKept('名字', 初始值)` 代替 `ref`；`AppScreen` 的捲動位置會自己還原，自己捲動的區塊用 `useKeepScroll(el)`。用 `node scripts/back-check.mjs http://localhost:5173/` 檢查。
 - 畫面網址是 `/app/<功能 id>/<畫面>`，參數放 query：`featureRoute('space', 'post', { id })`。
 - `AppScreen` 會加上 `data-screen`、`data-feature`，使用者的美化 CSS 靠這些選到你的畫面。
 - 在語言檔加 `help: { intro, tips }`，標題旁就會出現「?」說明（見 [features.md](features.md)）。文字要短：一句話說是做什麼的，再列兩三條怎麼用。寫法和固定用詞見 [copywriting.md](copywriting.md)。
@@ -137,5 +139,5 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 - 功能裡有「一位角色陪你」時，不要另外做設定：用 `companionFor('<功能>')` 取得他、`meFor({ characterId })` 取得他認識的你，畫面上點頭像開 `<CompanionSheet place="<功能>" @pick="重讀">`。要讓使用者換自己的身分就用 `<IdentitySheet>`，選了之後要改哪裡由功能決定，`hint` 說清楚影響範圍。
 - `chat.ts` 的 `knows`、`actions` 會收到 `ctx.personaId`（這段對話裡的你）。資料有分身分的話，只給他看這個身分的。
 - 在 `BottomSheet` 裡編輯東西時，用 `useDraft(() => form)`：填好初始值後呼叫 `mark()`，再把 `:dirty` 和 `@save` 傳給抽屜。使用者用任何方式關抽屜都會先問要不要保存；存好後由功能自己把 `open` 設成 `false`。
-- 整頁的編輯畫面用 `useLeaveGuard(() => dirty.value)` 配 `UnsavedDialog`，返回時會先問；存好或刪掉後先 `mark()` 再換頁。用 `node scripts/leave-check.mjs http://localhost:5173/` 檢查。
+- 整頁的編輯畫面用 `useLeaveGuard(() => dirty.value)` 配 `UnsavedDialog`，返回時會先問；存好或刪掉後先 `mark()` 再換頁。頁面上有連結可以點走時，提醒裡的「保存」要接 `leave`，存好後才會去使用者點的地方（例子見 `useCardEditor.ts`）。用 `node scripts/leave-check.mjs http://localhost:5173/` 檢查。
 - 捲軸統一寫在 `src/core/theme/base.css`。功能裡只能用 `scrollbar-width: none` 藏起來，不要另外設粗細和顏色。

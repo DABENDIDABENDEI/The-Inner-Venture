@@ -242,7 +242,7 @@ async function checkProfiles() {
   await screen('settings')
   await click('.actions a')
   await screen('settings-api')
-  await click('button[data-part=list-row]')
+  await click('button[data-part=list-row]:not([data-set])')
   await screen('settings-api-edit')
   await name.fill('B')
   await back()

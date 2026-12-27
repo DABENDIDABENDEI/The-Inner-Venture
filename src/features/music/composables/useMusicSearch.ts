@@ -1,12 +1,13 @@
 // 搜尋頁的狀態：關鍵字（停打 250ms 才查）、分類、結果。
 import { ref, shallowRef, watch } from 'vue'
 import { loadRepo } from '@/core/feature'
+import { useKept } from '@/ui'
 import type { MusicRepo } from '../data/repo'
 import type { SearchCat, SearchResult } from '../types'
 
 export function useMusicSearch(initial: string) {
-  const query = ref(initial)
-  const cat = ref<SearchCat>('all')
+  const query = useKept('query', initial)
+  const cat = useKept<SearchCat>('cat', 'all')
   const result = shallowRef<SearchResult>()
   const recent = ref<string[]>([])
   const loading = ref(true)

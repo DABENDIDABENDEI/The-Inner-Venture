@@ -30,8 +30,8 @@ const C = 2 * Math.PI * 45
         <div v-if="data" class="sub">{{ t('pomodoro.widget.today', { done: data.done, minutes: data.minutes }) }}</div>
       </div>
       <div class="btns">
-        <RouterLink class="pill" :to="featureRoute('pomodoro', 'home')">{{ t('pomodoro.widget.start') }}</RouterLink>
-        <RouterLink class="ghost" :to="featureRoute('pomodoro', 'home')">{{ t('pomodoro.widget.rest', { n: 5 }) }}</RouterLink>
+        <RouterLink class="pill" :to="featureRoute('pomodoro', 'home', { mode: 'focus' })">{{ t('pomodoro.widget.start') }}</RouterLink>
+        <RouterLink class="ghost" :to="featureRoute('pomodoro', 'home', { mode: 'rest' })">{{ t('pomodoro.widget.rest', { n: 5 }) }}</RouterLink>
       </div>
     </div>
   </GlassCard>

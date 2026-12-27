@@ -36,7 +36,7 @@ const { t } = useI18n()
 const router = useRouter()
 const scroller = ref<HTMLElement | null>(null)
 const room = useChatRoom(scroller)
-const { id, contact, messages, loading, error, writing, failure, reload, act, send, again, stop, toBottom } = room
+const { id, contact, messages, start, loading, error, writing, failure, reload, act, send, again, stop, settle } = room
 const { me, choosing, become } = useMyFace(contact)
 const look = useChatLook(id)
 const { text: statusText, typing } = useStatusLine(contact, writing, () => callMe(me.value))
@@ -52,7 +52,7 @@ const { list: ideas, state: ideaState, refresh: newIdeas, fill } = useIdeas(room
 const ideaOpen = ref(false)
 const greetings = ref<string[]>([])
 const words = computed(() => ({ today: t('chat.today'), yesterday: t('chat.yesterday') }))
-const rows = computed(() => withStamps(messages.value, words.value))
+const rows = computed(() => withStamps(messages.value, words.value, start.value))
 /** 已讀只寫在你最後那句下面。 */
 const lastRead = computed(() => { const m = messages.value.filter((x) => x.from === 'me').at(-1); return m?.state === 'read' ? m.id : undefined })
 const infoRoute = computed(() => featureRoute('chat', 'settings', { id: id.value }))
@@ -60,7 +60,7 @@ const context = computed(() => ({ chatId: id.value, characterId: contact.value?.
 const swappable = computed(() => messages.value.length === 1 && messages.value[0].from === 'them' && greetings.value.length > 1)
 watch(() => contact.value?.characterId, async (card) => { greetings.value = await greetingsOf(card).catch(() => []) })
 // 裝扮比訊息晚讀到時，高度會變，再捲一次到底。
-watch(look, toBottom)
+watch(look, settle)
 
 async function submit(): Promise<void> {
   const text = draft.value.trim()
@@ -135,7 +135,7 @@ function swap(): void {
   .actions :deep([data-part='avatar']) { border: 0; box-shadow: none; }
   .actions > *::after { content: ''; position: absolute; inset: -2px 0; }
   .actions > :hover { opacity: 0.8; }
-  .log { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 18px; padding: 16px 14px 18px; }
+  .log { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; overflow-anchor: none; scrollbar-width: none; display: flex; flex-direction: column; gap: 18px; padding: 16px 14px 18px; }
   .log::-webkit-scrollbar { display: none; }
   .stamp { align-self: center; font-size: 12.5px; line-height: 1.5; color: var(--text-soft); }
   .log > :deep(.system) { color: var(--text-soft); }

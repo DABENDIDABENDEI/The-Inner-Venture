@@ -66,8 +66,14 @@ async function storageCounts(expected) {
   assert.deepEqual(refs, expected)
 }
 
+/** 存檔、刪除後退回進來的地方，所以要從列表點進去。 */
+async function openCard() {
+  await go('character/home')
+  await click('a[href*="character/edit?id=c1"]')
+}
+
 async function setAvatar(color) {
-  await go('character/edit?id=c1')
+  await openCard()
   await find('.save:enabled').waitFor()
   await field().fill('小雨')
   await upload(color, '.ava [data-part=avatar]')
@@ -137,7 +143,7 @@ async function checkOverrides() {
   await verifyImage(preview, 'lime')
   await save()
   await storageCounts([1])
-  await go('character/edit?id=c1')
+  await openCard()
   await click('.end button')
   await click('[data-role=danger]')
   await screen('character-list')
@@ -162,6 +168,7 @@ async function checkOverrides() {
 
 async function checkNewCard() {
   await page.setViewportSize({ width: 360, height: 740 })
+  await go('character/home')
   await go('character/edit')
   await field().fill('Aster')
   await upload('red', '.ava [data-part=avatar]')

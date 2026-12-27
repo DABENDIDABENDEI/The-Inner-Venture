@@ -1,6 +1,7 @@
 // 月檢視的狀態：看誰的、哪一個月、選中哪一天。
 import { computed, ref, shallowRef, watch, onMounted } from 'vue'
 import { loadRepo } from '@/core/feature'
+import { useKept } from '@/ui'
 import type { CalendarRepo } from '../data/repo'
 import type { MonthData, Owner } from '../types'
 import { buildMonthCells, dateKey, shiftMonth } from '../logic/monthCells'
@@ -8,9 +9,10 @@ import { buildMonthCells, dateKey, shiftMonth } from '../logic/monthCells'
 export function useCalendarMonth() {
   const today = new Date()
   const owners = shallowRef<Owner[]>([])
-  const ownerId = ref('me')
-  const ym = ref({ year: today.getFullYear(), month: today.getMonth() + 1 })
-  const selected = ref(today.getDate())
+  // 看完某一天的計畫返回時，還停在同一個月、同一天。
+  const ownerId = useKept('owner', 'me')
+  const ym = useKept('month', { year: today.getFullYear(), month: today.getMonth() + 1 })
+  const selected = useKept('day', today.getDate())
   const data = shallowRef<MonthData>()
   const loading = ref(true)
   const error = ref<unknown>(null)

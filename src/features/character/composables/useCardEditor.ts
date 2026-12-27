@@ -1,10 +1,10 @@
 // 寫卡：讀出舊卡或開新卡、儲存、刪除。標籤用逗號或頓號分開。
 // 頭像圖片只是表單草稿，按儲存且成功後才寫進角色卡。
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { featureRoute, isUsable, loadRepo } from '@/core/feature'
+import { useRoute } from 'vue-router'
+import { isUsable, loadRepo } from '@/core/feature'
 import { listChats } from '@/core/identity'
-import { useDraft, useLeaveGuard } from '@/ui'
+import { useBack, useDraft, useLeaveGuard } from '@/ui'
 import type { CharacterRepo } from '../data/repo'
 import { emptyCard, splitTags } from '../logic/card'
 import type { Draft } from '../logic/draft'
@@ -15,18 +15,21 @@ export type CardForm = Omit<CardInput, 'id' | 'tags'> & { tags: string }
 
 const repo = (): Promise<CharacterRepo> => loadRepo<CharacterRepo>('character')
 
-/** 連同和他的對話一起刪。 */
-async function removeChats(characterId: string): Promise<void> {
-  if (isUsable('chat')) await (await loadRepo<{ removeWith(id: string): Promise<void> }>('chat')).removeWith(characterId)
+/** 連同和他的對話一起刪，回傳刪了哪幾段。 */
+async function removeChats(characterId: string): Promise<string[]> {
+  if (!isUsable('chat')) return []
+  const ids = (await listChats()).filter((x) => x.characterId === characterId).map((x) => x.id)
+  await (await loadRepo<{ removeWith(id: string): Promise<void> }>('chat')).removeWith(characterId)
+  return ids
 }
 
 export function useCardEditor() {
   const { query } = useRoute()
-  const router = useRouter()
+  const back = useBack(() => '/app/character/home')
   const id = typeof query.id === 'string' ? query.id : undefined
   const form = reactive<CardForm>({ ...emptyCard(), seed: Math.floor(Math.random() * 6), avatarId: undefined, tags: '' })
   const { dirty, mark } = useDraft(() => form)
-  const { asking, discard } = useLeaveGuard(() => dirty.value)
+  const { asking, discard, leave } = useLeaveGuard(() => dirty.value)
   const loaded = ref(!id)
   const saving = ref(false)
   const loadError = ref(false)
@@ -46,21 +49,23 @@ export function useCardEditor() {
       chats.value = (await listChats()).filter((x) => x.characterId === id).length
     } catch { loadError.value = !loaded.value }
   })
-  async function save(): Promise<SaveResult> {
+  /** 存好以後退回上一頁；在提醒裡選「保存」時去本來要去的地方。 */
+  async function save(next: () => unknown = back): Promise<SaveResult> {
     if (!card.value.name) return 'needName'
     if (saving.value) return 'ok'
     saving.value = true
     try { await (await repo()).save(card.value) } catch { return 'failed' } finally { saving.value = false }
     mark()
-    await router.replace(featureRoute('character'))
+    await next()
     return 'ok'
   }
   async function remove(withChats: boolean): Promise<void> {
-    if (id && withChats) await removeChats(id)
-    if (id) await (await repo()).remove(id)
+    if (!id) return
+    const chatIds = withChats ? await removeChats(id) : []
+    await (await repo()).remove(id)
     mark()
-    await router.replace(featureRoute('character'))
+    await back(id, ...chatIds)
   }
   const fill = ({ tags, ...rest }: Draft): void => { Object.assign(form, rest, tags ? { tags: tags.join('、') } : {}) }
-  return { id, isNew: !id, form, card, loaded, saving, save, remove, chats, fill, loadError, asking, discard }
+  return { id, isNew: !id, form, card, loaded, saving, save, remove, chats, fill, loadError, asking, discard, leave }
 }

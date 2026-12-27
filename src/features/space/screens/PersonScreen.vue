@@ -1,11 +1,10 @@
 <script setup lang="ts">
 // 別人的主頁：封面、簡單的數字、你們說過的話、他的動態。角色可以去聊天、叫他發一則；路人可以關注或不看。
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { readSetting } from '@/core/storage'
-import { AppScreen, AsyncBlock, EmptyState, GlassButton, Icon, ModalDialog } from '@/ui'
+import { AppScreen, AsyncBlock, EmptyState, GlassButton, Icon, ModalDialog, useBack } from '@/ui'
 import Face from '../components/Face.vue'
 import PostGrid from '../components/PostGrid.vue'
 import PostList from '../components/PostList.vue'
@@ -18,14 +17,14 @@ import { usePersonPage } from '../composables/usePersonPage'
 import { usePostActions } from '../composables/usePostActions'
 
 const { t } = useI18n()
-const router = useRouter()
+const back = useBack(() => '/app/space/home')
 const { space, id, characterId, by, cards, passer, who, posts, talks, stats, cover, busyPosting, urge, follow, blocking } = usePersonPage()
 const { loading, error, reload } = space
 const actions = usePostActions()
 const view = ref(readSetting<'grid' | 'list'>('space.view.person', 'list'))
 async function block(): Promise<void> {
   await actions.block(id)
-  router.back()
+  await back(id)
 }
 </script>
 

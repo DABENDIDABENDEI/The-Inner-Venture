@@ -5,6 +5,8 @@
   "write": "新建随笔",
   "remove": "删除随笔",
   "removeConfirm": "删除这篇随笔？",
+  "needText": "请填写标题或内容",
+  "saveFailed": "保存失败，请重试",
   "moodLabel": "天气",
   "mood": {
     "rainy": "雨天",

@@ -53,7 +53,7 @@ onMounted(() => load())
         <p v-else-if="result === 'wrong'" class="no">{{ t('games.guess.wrong') }}</p>
         <form v-if="result !== 'right'" class="form" @submit.prevent="check">
           <input v-model="input" class="in" :placeholder="t('games.guess.placeholder')" :aria-label="t('games.guess.placeholder')" enterkeyhint="done">
-          <GlassButton type="submit">{{ t('games.guess.check') }}</GlassButton>
+          <GlassButton type="submit" :disabled="!input.trim()">{{ t('games.guess.check') }}</GlassButton>
         </form>
         <div class="row">
           <GlassButton v-if="result === 'right'" block @click="load(level.no + 1)">{{ t('games.guess.next') }}</GlassButton>

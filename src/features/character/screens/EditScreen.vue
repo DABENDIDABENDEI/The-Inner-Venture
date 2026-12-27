@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { estimateTokens } from '@/core/prompt'
-import { AppScreen, GlassButton, GlassCard, Icon, ModalDialog, SegmentTabs, UnsavedDialog, showToast } from '@/ui'
+import { AppScreen, GlassButton, GlassCard, Icon, ModalDialog, SegmentTabs, UnsavedDialog, showToast, useKept } from '@/ui'
 import CardTop from '../components/CardTop.vue'
 import DraftSheet from '../components/DraftSheet.vue'
 import TabBooks from '../components/TabBooks.vue'
@@ -14,8 +14,8 @@ import { useCardEditor } from '../composables/useCardEditor'
 import { promptText } from '../logic/card'
 
 const { t } = useI18n()
-const { id, isNew, form, card, loaded, saving, save, remove, chats, fill, loadError, asking, discard } = useCardEditor()
-const tab = ref('persona')
+const { id, isNew, form, card, loaded, saving, save, remove, chats, fill, loadError, asking, discard, leave } = useCardEditor()
+const tab = useKept('tab', 'persona')
 const tabs = ['persona', 'talk', 'books', 'more'].map((x) => ({ id: x, label: t(`character.tabs.${x}`) }))
 const tokens = computed(() => estimateTokens(promptText(card.value)))
 const busy = ref(false)
@@ -24,8 +24,8 @@ const confirming = ref(false)
 async function onRemove(withChats = false): Promise<void> {
   try { await remove(withChats) } catch { showToast(t('common.error'), 'error') }
 }
-async function onSave(): Promise<void> {
-  const r = await save()
+async function onSave(next?: () => unknown): Promise<void> {
+  const r = await save(next)
   if (r === 'needName') showToast(t('character.needName'))
   else if (r === 'failed') showToast(t('character.saveFailed'))
 }
@@ -52,14 +52,14 @@ async function onSave(): Promise<void> {
           <GlassButton variant="ghost" size="sm" @click="drafting = true"><Icon name="sparkle" :size="16" />{{ t('character.draft.title') }}</GlassButton>
         </div>
       </div>
-      <GlassButton block size="lg" class="save" :disabled="!loaded || busy || saving" @click="onSave">{{ t('common.save') }}</GlassButton>
+      <GlassButton block size="lg" class="save" :disabled="!loaded || busy || saving" @click="onSave()">{{ t('common.save') }}</GlassButton>
     </div>
     <DraftSheet v-model:open="drafting" :card="card" @draft="fill" />
     <ModalDialog
       v-model:open="confirming" :title="t('character.removeConfirm', { name: form.name })" :message="t('character.removeHint')" danger
       :confirm-text="t('character.removeCard')" :extra-text="chats ? t('character.removeChats', { n: chats }) : undefined" @confirm="onRemove()" @extra="onRemove(true)"
     />
-    <UnsavedDialog v-model:open="asking" @save="onSave" @discard="discard" />
+    <UnsavedDialog v-model:open="asking" @save="onSave(leave)" @discard="discard" />
   </AppScreen>
 </template>
 

@@ -21,7 +21,7 @@ const me = computed(() => ({ seed: session.value?.self.avatarSeed ?? 0, assetId:
     <template #end>
       <div class="ends">
         <ThemeFlipButton />
-        <GlassButton variant="round" :aria-label="t('pomodoro.history')"><Icon name="checklist" /></GlassButton>
+        <GlassButton disabled variant="round" :aria-label="t('pomodoro.history')"><Icon name="checklist" /></GlassButton>
       </div>
     </template>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
@@ -31,7 +31,7 @@ const me = computed(() => ({ seed: session.value?.self.avatarSeed ?? 0, assetId:
           :him="him" :me="me" :swapped="swapped" @swap="swapped = !swapped" @pick="choosing = true"
         />
         <FocusRing
-          :left="timer.left.value" :total="timer.total.value" :running="timer.running.value"
+          :left="timer.left.value" :total="timer.total.value" :running="timer.running.value" :rest="timer.mode.value === 'rest'"
           :round="session.round" :task="session.task" :noise="noiseOn ? t(`pomodoro.noise.${session.noise}`) : undefined"
         />
         <PeekLines :lines="theirLines" :seed="session.companion.avatarSeed" :asset-id="session.companion.avatarId" :unread="unread" @open="openChat" />

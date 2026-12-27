@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // 應用商城：今日推薦、三個分頁（應用／美化包／即將推出）。應用的開關直接改功能註冊表。
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { featureRoute, loadRepo, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock, GlassCard, SegmentTabs } from '@/ui'
+import { AppScreen, AsyncBlock, GlassCard, SegmentTabs, useKept } from '@/ui'
 import AppTile from '../components/AppTile.vue'
 import StoreAppRow from '../components/StoreAppRow.vue'
 import PackCard from '../components/PackCard.vue'
@@ -14,7 +14,7 @@ import type { StoreTab } from '../types'
 
 const { t } = useI18n()
 const { apps, toApp, setOn } = useCatalog()
-const tab = ref<StoreTab>('apps')
+const tab = useKept<StoreTab>('tab', 'apps')
 const tabs = computed(() => (['apps', 'packs', 'soon'] as const).map((id) => ({ id, label: t(`store.tabs.${id}`) })))
 const { data, loading, error, reload } = useRepoQuery('store', async (r: StoreRepo) => ({ featured: await r.featured(), packs: await r.packs(), soon: await r.soon() }))
 const hero = computed(() => (data.value ? toApp(data.value.featured.featureId) : undefined))

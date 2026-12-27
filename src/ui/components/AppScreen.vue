@@ -1,17 +1,20 @@
 <script setup lang="ts">
 // App 內頁的標準外框：頂欄＋可捲動內容。data-screen、data-feature 是美化用的掛鉤。
-import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { topLayer } from '../composables/useEscape'
+import { useBack, useKeepScroll } from '../composables/usePages'
 import TopBar from './TopBar.vue'
 
 // bleed：內容貼到螢幕兩邊和底部（動態這種要滿版看的），左右留白由內容自己決定；手機上整頁換成實心的底（--read-bg）。
 // frost：整頁背後墊一片毛玻璃，桌布的星星、魚和格線不會跟文字搶。整頁只有一層，內容再多也不會變慢。
+// backTo：返回一律退回上一頁；只有直接打開這一頁、前面沒有東西時才去這裡（不給就回主畫面）。
 // help：說明文字在語言檔裡的位置（{ intro, tips }）。不給時用「功能 id.help」，有這個 key 才顯示「?」。
 const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; sub?: string; scroll?: boolean; backTo?: string; help?: string; bleed?: boolean; frost?: boolean }>(), { scroll: true })
 const emit = defineEmits<{ back: [] }>()
-const router = useRouter()
+const back = useBack(() => props.backTo)
+const body = ref<HTMLElement>()
+useKeepScroll(body)
 const { te } = useI18n()
 const helpKey = computed(() => {
   const key = props.help ?? (props.feature ? `${props.feature}.help` : '')
@@ -25,9 +28,7 @@ function goBack(): void {
     return
   }
   emit('back')
-  if (props.backTo && window.history.state?.back?.split('?')[0] !== props.backTo) router.replace(props.backTo)
-  else if (window.history.state?.back) router.back()
-  else router.replace('/')
+  void back()
 }
 </script>
 
@@ -39,7 +40,7 @@ function goBack(): void {
       <template #end><slot name="end" /></template>
     </TopBar>
     <slot name="top" />
-    <main class="body" :class="{ scroll, bleed }"><slot /></main>
+    <main ref="body" class="body" :class="{ scroll, bleed }"><slot /></main>
     <slot name="bottom" />
   </div>
 </template>

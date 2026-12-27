@@ -1,9 +1,8 @@
 <script setup lang="ts">
 // 我的音樂：個人卡、收藏／歌單／最近三個分頁、底部迷你播放器。
-import { ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { featureRoute, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock, GlassButton, Icon, showToast } from '@/ui'
+import { AppScreen, AsyncBlock, GlassButton, Icon, showToast, useKept } from '@/ui'
 import LibraryProfile from '../components/LibraryProfile.vue'
 import LibraryTabs from '../components/LibraryTabs.vue'
 import CollectionRow from '../components/CollectionRow.vue'
@@ -14,7 +13,7 @@ import type { MusicRepo } from '../data/repo'
 import type { LibTab } from '../types'
 
 const { t } = useI18n()
-const tab = ref<LibTab>('favs')
+const tab = useKept<LibTab>('tab', 'favs')
 const pb = usePlayback()
 const { data, loading, error, reload } = useRepoQuery('music', async (r: MusicRepo) => {
   const [profile, favs, playlists, recent] = await Promise.all([r.getProfile(), r.listCollections(), r.listPlaylists(), r.listRecent()])

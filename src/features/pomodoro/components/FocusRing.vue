@@ -5,11 +5,15 @@ import { useI18n } from '@/core/i18n'
 import { Icon } from '@/ui'
 import { buildTicks, mmss, ringOffset } from '../logic/clock'
 
-const props = defineProps<{ left: number; total: number; running: boolean; round: number; task: string; noise?: string }>()
+const props = defineProps<{ left: number; total: number; running: boolean; rest: boolean; round: number; task: string; noise?: string }>()
 const { t } = useI18n()
 const C = 2 * Math.PI * 118
 const ticks = buildTicks()
 const time = computed(() => mmss(props.left))
+const status = computed(() => {
+  if (props.rest) return t(props.running ? 'pomodoro.restRunning' : 'pomodoro.restPaused')
+  return t(props.running ? 'pomodoro.modeRunning' : 'pomodoro.modePaused', { n: props.round })
+})
 const offset = computed(() => ringOffset(props.left, props.total, C))
 </script>
 
@@ -25,8 +29,8 @@ const offset = computed(() => ringOffset(props.left, props.total, C))
     </svg>
     <div class="disc">
       <span class="time">{{ time }}</span>
-      <span class="mode"><Icon :name="running ? 'timer' : 'pause'" :size="13" />{{ t(running ? 'pomodoro.modeRunning' : 'pomodoro.modePaused', { n: round }) }}</span>
-      <span class="task">{{ task }}</span>
+      <span class="mode"><Icon :name="running ? 'timer' : 'pause'" :size="13" />{{ status }}</span>
+      <span v-if="!rest" class="task">{{ task }}</span>
       <span v-if="noise" class="noise"><Icon name="music" :size="11" />{{ noise }}</span>
     </div>
   </div>

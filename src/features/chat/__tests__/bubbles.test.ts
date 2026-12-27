@@ -30,10 +30,14 @@ describe('日期', () => {
   })
   it('隔五分鐘或換一天才放時間，不是今天的帶上日期', () => {
     const at = [now - 600_000, now - 120_000, now, now + 60_000, now + 400_000]
-    const stamps = withStamps(at.map((x, i) => msg(`${i}`, 'me', undefined, x)), words, now).map((r) => r.stamp)
+    const stamps = withStamps(at.map((x, i) => msg(`${i}`, 'me', undefined, x)), words, 0, now).map((r) => r.stamp)
     expect(stamps[0]).toMatch(/^Y .*23:55/)
     // 00:03 離上一則超過五分鐘；00:05、00:06 接著說；00:11 又隔了一陣子。
     expect(stamps.slice(1).map((s) => !!s)).toEqual([true, false, false, true])
     expect(stamps[1]).not.toMatch(/T|Y/)
+  })
+  it('只要後半段時，時間照樣跟前一則比', () => {
+    const rows = [now - 60_000, now, now + 60_000].map((x, i) => msg(`${i}`, 'me', undefined, x))
+    expect(withStamps(rows, words, 1, now).map((r) => [r.message.id, !!r.stamp])).toEqual([['1', false], ['2', false]])
   })
 })

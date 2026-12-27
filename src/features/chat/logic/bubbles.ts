@@ -39,10 +39,10 @@ export function listTime(at: number, words: { today: string; yesterday: string }
 
 const PAUSE = 5 * 60_000
 
-/** 隔了五分鐘或換了一天，才在中間放一次時間。 */
-export function withStamps(messages: ChatMessage[], words: { today: string; yesterday: string }, now = Date.now()): { message: ChatMessage; stamp?: string }[] {
-  return messages.map((message, i) => {
-    const before = messages[i - 1]
+/** 隔了五分鐘或換了一天，才在中間放一次時間。start：從第幾則開始要；更早的只拿來比時間。 */
+export function withStamps(messages: ChatMessage[], words: { today: string; yesterday: string }, start = 0, now = Date.now()): { message: ChatMessage; stamp?: string }[] {
+  return messages.slice(start).map((message, i) => {
+    const before = messages[start + i - 1]
     if (before && message.at - before.at < PAUSE && dayOf(message.at) === dayOf(before.at)) return { message }
     const day = dayLabel(message.at, words, now)
     const time = formatTime(new Date(message.at))

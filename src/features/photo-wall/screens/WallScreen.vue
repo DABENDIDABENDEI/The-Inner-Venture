@@ -30,10 +30,13 @@ async function onFile(e: Event): Promise<void> {
   } catch { showToast(t('common.badImage'), 'error') }
 }
 async function remove(): Promise<void> {
-  if (!viewing.value) return
-  await (await loadRepo<PhotoRepo>('photo-wall')).remove(viewing.value.id)
-  viewing.value = null
-  await reload()
+  // 按下確認時彈窗會先關掉、清掉 viewing，所以先記住是哪一張。
+  const id = viewing.value?.id
+  if (!id) return
+  try {
+    await (await loadRepo<PhotoRepo>('photo-wall')).remove(id)
+    await reload()
+  } catch { showToast(t('common.error'), 'error') }
 }
 </script>
 

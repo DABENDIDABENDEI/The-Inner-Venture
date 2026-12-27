@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// 一個人的頭像，點了去他的主頁。路人沒有照片，用名字的第一個字分辨。
+// 一個人的頭像，點了去他的主頁；已經在他的主頁就只是頭像。路人沒有照片，用名字的第一個字分辨。
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import { AvatarBlob } from '@/ui'
 import { passerTone, personRoute } from '../logic/look'
@@ -8,7 +9,12 @@ import type { Someone, SpacePerson } from '../types'
 
 const props = withDefaults(defineProps<{ who: SpacePerson; by: Someone; size?: number; still?: boolean }>(), { size: 40 })
 const { t } = useI18n()
-const to = computed(() => (props.still ? undefined : personRoute(props.by)))
+const router = useRouter()
+const here = router.currentRoute.value.fullPath
+const to = computed(() => {
+  const home = props.still ? undefined : personRoute(props.by)
+  return home && router.resolve(home).fullPath !== here ? home : undefined
+})
 const letter = computed(() => (props.by.author === 'passer' ? [...props.who.name][0] : ''))
 </script>
 

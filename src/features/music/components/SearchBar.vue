@@ -2,16 +2,17 @@
 // 搜尋頁頂端：回桌面、搜尋框、我的音樂（頭像）。
 import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
-import { HelpButton, Icon } from '@/ui'
+import { HelpButton, Icon, useBack } from '@/ui'
 import { coverOf } from '../logic/covers'
 const query = defineModel<string>({ required: true })
 defineProps<{ avatar: number }>()
 const { t } = useI18n()
+const back = useBack()
 </script>
 
 <template>
   <div class="bar" data-part="search-bar">
-    <RouterLink data-back class="round" to="/" :aria-label="t('music.backHome')"><Icon name="back" :size="18" /></RouterLink>
+    <button type="button" data-back class="round" :aria-label="t('common.back')" @click="back()"><Icon name="back" :size="18" /></button>
     <label class="field">
       <Icon name="search" :size="18" />
       <input v-model="query" type="search" enterkeyhint="search" :aria-label="t('music.search')" :placeholder="t('music.searchPlaceholder')">

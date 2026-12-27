@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { loadRepo, featureRoute } from '@/core/feature'
+import { useKept } from '@/ui'
 import type { SmsRepo } from '../data/repo'
 import type { SmsProfile, SmsThread } from '../types'
 import { groupByDay } from '../logic/groupByDay'
@@ -11,7 +12,7 @@ export type SmsTab = 'all' | 'unread' | 'blocked'
 export function useSmsHome() {
   const route = useRoute()
   const router = useRouter()
-  const tab = ref<SmsTab>((route.query.tab as SmsTab) || 'all')
+  const tab = useKept<SmsTab>('tab', (route.query.tab as SmsTab) || 'all')
   const threads = shallowRef<SmsThread[]>([])
   const profile = shallowRef<SmsProfile>()
   const loading = ref(true)

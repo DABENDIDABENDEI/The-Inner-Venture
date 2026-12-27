@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { baseStyle, hexA, sanitizeDecls, sanitizeSheet, styleVars, tileAttrs } from '../customize/styleModel'
+import zh from '../locales/zh-CN.json'
+import { baseStyle, SWATCHES, hexA, sanitizeDecls, sanitizeSheet, styleVars, tileAttrs } from '../customize/styleModel'
 
 describe('styleModel', () => {
+  it('每個色票都有名稱，讀屏才唸得出來', () => {
+    const names = Object.keys(zh.shell.edit.colors)
+    expect(Object.values(SWATCHES).flat().filter((c) => !names.includes(c.slice(1)))).toEqual([])
+  })
   it('hexA 轉成 rgba，壞掉的顏色當白色', () => {
     expect(hexA('#FFC6DD', 0.5)).toBe('rgba(255, 198, 221, 0.5)')
     expect(hexA('oops', 2)).toBe('rgba(255, 255, 255, 1)')
