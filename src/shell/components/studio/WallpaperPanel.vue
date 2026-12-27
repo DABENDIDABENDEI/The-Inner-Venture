@@ -1,9 +1,8 @@
 <script setup lang="ts">
 // 桌布：白天／夜間各一張（可換、可拿掉），模糊、暗度。
 import { useI18n } from '@/core/i18n'
-import { showToast } from '@/ui'
+import { RangeField, showToast } from '@/ui'
 import PanelHead from './PanelHead.vue'
-import RangeField from '../customize/RangeField.vue'
 import { wallpaper } from '../../customize/store'
 import { shrinkImage } from '../../customize/images'
 

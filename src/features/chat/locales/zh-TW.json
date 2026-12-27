@@ -292,7 +292,18 @@
       "cat": "貓耳",
       "note": "便條",
       "night": "星夜",
-      "sprout": "小芽"
+      "sprout": "小芽",
+      "bear": "小熊",
+      "rabbit": "兔子",
+      "berry": "草莓",
+      "cloud": "雲朵",
+      "heart": "愛心",
+      "wave": "海浪",
+      "pixel": "像素",
+      "neon": "霓虹",
+      "mail": "信封",
+      "grid": "方格紙",
+      "film": "膠片"
     },
     "frames": {
       "none": "無",
@@ -302,7 +313,18 @@
       "moon": "月亮",
       "flower": "花環",
       "sprout": "小芽",
-      "wings": "翅膀"
+      "wings": "翅膀",
+      "bear": "小熊",
+      "rabbit": "兔子",
+      "berry": "草莓",
+      "cloud": "雲朵",
+      "heart": "愛心",
+      "star": "星星",
+      "crown": "皇冠",
+      "headphone": "耳機",
+      "wave": "海浪",
+      "pixel": "像素",
+      "neon": "霓虹"
     },
     "backdrops": {
       "plain": "預設",
@@ -310,6 +332,40 @@
       "dusk": "晚霞",
       "mint": "薄荷",
       "night": "夜空"
+    },
+    "talk": {
+      "first": "你好",
+      "me": "今天天氣怎麼樣？",
+      "last": "多雲，氣溫 18 到 24 度，下午可能有小雨，出門記得帶傘。"
+    },
+    "mine": {
+      "title": "自訂",
+      "bubble": "編輯自訂氣泡",
+      "frame": "編輯自訂頭像框",
+      "back": "返回",
+      "reset": "恢復預設",
+      "bg": "背景",
+      "text": "文字",
+      "line": "邊框",
+      "radius": "圓角",
+      "art": "圖片用途",
+      "corner": "角落貼圖",
+      "full": "整張底圖",
+      "fullHint": "圖片四角保持原樣，中間隨文字拉伸。",
+      "place": "貼圖位置",
+      "corners": {
+        "tl": "左上",
+        "tr": "右上",
+        "bl": "左下",
+        "br": "右下"
+      },
+      "size": "貼圖大小",
+      "slice": "邊角範圍",
+      "edge": "邊框寬度",
+      "frameHint": "建議使用透明背景的 PNG 或 WebP 圖片。",
+      "scale": "大小",
+      "x": "水平位置",
+      "y": "垂直位置"
     }
   }
 }

@@ -3,10 +3,9 @@
 import { computed, defineAsyncComponent, ref } from 'vue'
 import { type FeatureManifest, type WidgetDef, type WidgetSize } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { ErrorState, GlassButton, Icon, LoadingState, type IconName } from '@/ui'
+import { ErrorState, GlassButton, Icon, LoadingState, SegPick, type IconName } from '@/ui'
 import PackDecor from '../../packs/PackDecor.vue'
 import { deskPack } from '../../customize/store'
-import SegPick from '../customize/SegPick.vue'
 import { sizesOf } from '../../composables/useHomeItems'
 
 const props = defineProps<{ feature: FeatureManifest; widget: WidgetDef; count: number }>()

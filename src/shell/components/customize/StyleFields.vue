@@ -2,9 +2,8 @@
 // 「樣式」分頁：圖示的質感和透明度、邊框粗細、發光、底色濃度、圓角、三種顏色、底色樣式、顯示名稱。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import RangeField from './RangeField.vue'
+import { RangeField, SegPick } from '@/ui'
 import SwatchRow from './SwatchRow.vue'
-import SegPick from './SegPick.vue'
 import { FADE_MAX, MATERIALS, SWATCHES, type ItemStyle } from '../../customize/styleModel'
 
 const props = defineProps<{ value: ItemStyle; hideLabel?: boolean; widget?: boolean }>()

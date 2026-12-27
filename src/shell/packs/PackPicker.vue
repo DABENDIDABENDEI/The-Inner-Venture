@@ -2,8 +2,7 @@
 // 首頁套組的選擇卡：小小一塊桌面，點了整個首頁一起換。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { Icon, type IconName } from '@/ui'
-import SegPick from '../components/customize/SegPick.vue'
+import { Icon, SegPick, type IconName } from '@/ui'
 import { homePack, packScope } from '../customize/store'
 import { PACKS, PACK_SCOPES, artOf, artTone } from './packs'
 

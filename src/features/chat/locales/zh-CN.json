@@ -292,7 +292,18 @@
       "cat": "猫耳",
       "note": "便条",
       "night": "星夜",
-      "sprout": "小芽"
+      "sprout": "小芽",
+      "bear": "小熊",
+      "rabbit": "兔子",
+      "berry": "草莓",
+      "cloud": "云朵",
+      "heart": "爱心",
+      "wave": "海浪",
+      "pixel": "像素",
+      "neon": "霓虹",
+      "mail": "信封",
+      "grid": "方格纸",
+      "film": "胶片"
     },
     "frames": {
       "none": "无",
@@ -302,7 +313,18 @@
       "moon": "月亮",
       "flower": "花环",
       "sprout": "小芽",
-      "wings": "翅膀"
+      "wings": "翅膀",
+      "bear": "小熊",
+      "rabbit": "兔子",
+      "berry": "草莓",
+      "cloud": "云朵",
+      "heart": "爱心",
+      "star": "星星",
+      "crown": "皇冠",
+      "headphone": "耳机",
+      "wave": "海浪",
+      "pixel": "像素",
+      "neon": "霓虹"
     },
     "backdrops": {
       "plain": "默认",
@@ -310,6 +332,40 @@
       "dusk": "晚霞",
       "mint": "薄荷",
       "night": "夜空"
+    },
+    "talk": {
+      "first": "你好",
+      "me": "今天天气怎么样？",
+      "last": "多云，气温 18 到 24 度，下午可能有小雨，出门记得带伞。"
+    },
+    "mine": {
+      "title": "自定义",
+      "bubble": "编辑自定义气泡",
+      "frame": "编辑自定义头像框",
+      "back": "返回",
+      "reset": "恢复默认",
+      "bg": "背景",
+      "text": "文字",
+      "line": "边框",
+      "radius": "圆角",
+      "art": "图片用途",
+      "corner": "角落贴图",
+      "full": "整张底图",
+      "fullHint": "图片四角保持原样，中间随文字拉伸。",
+      "place": "贴图位置",
+      "corners": {
+        "tl": "左上",
+        "tr": "右上",
+        "bl": "左下",
+        "br": "右下"
+      },
+      "size": "贴图大小",
+      "slice": "边角范围",
+      "edge": "边框宽度",
+      "frameHint": "建议使用透明背景的 PNG 或 WebP 图片。",
+      "scale": "大小",
+      "x": "水平位置",
+      "y": "垂直位置"
     }
   }
 }

@@ -162,7 +162,55 @@ async function look() {
   await keep(/跟随全局/)
   await find('[data-screen=chat-room][data-backdrop=photo]').waitFor()
 }
-/** 輸入列：表情放在游標處；圖片訊息沒有氣泡底。 */
+/** 自訂頭像框和氣泡：用自己的圖，保存後重新整理還在，換成別的款式再換回來也在。 */
+async function mine() {
+  const tab = (name) => find('.bottom .line').getByRole('tab', { name }).click()
+  const image = async () => find('.bottom input[type=file]').setInputFiles({ name: 'art.png', mimeType: 'image/png', buffer: await find('[data-part=chat-face]').first().screenshot() })
+  const save = async () => {
+    await page.getByRole('button', { name: '保存', exact: true }).first().click()
+    await page.getByRole('radio', { name: /仅此对话/ }).click()
+    await find('[data-screen=chat-look]').waitFor({ state: 'detached' })
+  }
+  await go('chat/look?id=him')
+  await tab('头像框')
+  await image()
+  await find('[data-set=mine-frame] [data-field=scale] input').fill('120')
+  await tab('气泡')
+  await find('[data-act=make-mine]').click()
+  await image()
+  await find('[data-set=mine-bubble] [data-field=bg]').fill('#ffeecc')
+  await find('[data-set=mine-bubble]').getByText('右上').click()
+  await save()
+  await go('chat/room?id=him')
+  await page.reload()
+  const row = find('.log [data-side=me][data-bubble=mine][data-art=corner][data-corner=tr]').first()
+  await row.waitFor()
+  const seen = await row.evaluate((el) => {
+    const bubble = el.querySelector('[data-part=bubble]')
+    const [face, frame] = [el.querySelector('[data-part=chat-face]'), el.querySelector('.frame')].map((x) => x.getBoundingClientRect().width)
+    return { bg: getComputedStyle(bubble).backgroundColor, art: getComputedStyle(bubble, '::before').backgroundImage, ratio: frame / face }
+  })
+  assert.equal(seen.bg, 'rgb(255, 238, 204)')
+  assert.match(seen.art, /^url\("blob:/)
+  assert.ok(Math.abs(seen.ratio - 1.8) < 0.02)
+  assert.equal(await find('.log [data-side=him][data-bubble=mine]').count(), 0)
+  await go('chat/look?id=him')
+  await tab('气泡')
+  await find('[data-choice=mail]').click()
+  await find('[data-choice=mine]').click()
+  await find('[data-act=edit-mine]').click()
+  await find('[data-set=mine-bubble]').getByText('整张底图').click()
+  await find('.preview [data-side=me][data-art=full]').waitFor()
+  await tab('头像框')
+  await find('[data-act=edit-mine]').click()
+  await find('[data-act=mine-clear]').click()
+  await find('[data-choice=none][aria-checked=true]').waitFor()
+  await save()
+  await go('chat/room?id=him')
+  await find('.log [data-side=me][data-art=full]').first().waitFor()
+  assert.equal(await find('.log [data-side=me] .frame').count(), 0)
+}
+/** 陪伴天數。 */
 async function days() {
   await go('chat/settings?id=him')
   await find('[data-open=days]').filter({ hasText: '第 46 天' }).click()
@@ -210,6 +258,7 @@ async function days() {
   await go('chat/settings?id=cat')
   assert.equal(await value(), before)
 }
+/** 輸入列：表情放在游標處；圖片訊息沒有氣泡底。 */
 async function composer() {
   await go('chat/room?id=lin')
   await find('form textarea').fill('晚安')
@@ -407,7 +456,7 @@ async function switching() {
 }
 async function space() {
   await go('space/home')
-  await page.getByRole('button', { name: '发布动态', exact: true }).click()
+  await find('button.compose').click()
   await page.getByRole('textbox', { name: '发布动态' }).fill('写到一半')
   await find('.as').click()
   await page.getByRole('radio', { name: '画画的我' }).click()
@@ -462,5 +511,5 @@ async function kept() {
   await find('.panel [type=submit]').click()
   await find('.panel').getByText('专心。').waitFor()
 }
-const steps = [withoutApi, setApi, reply, redo, away, settings, look, composer, bond, interact, cards, draft, prompts, links, switching, space, days, kept]
+const steps = [withoutApi, setApi, reply, redo, away, settings, look, mine, composer, bond, interact, cards, draft, prompts, links, switching, space, days, kept]
 await runSteps(steps, 'Chat, retry, regenerate, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links and switching passed')

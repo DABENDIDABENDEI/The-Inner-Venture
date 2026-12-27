@@ -6,12 +6,14 @@ import { ChatBubble } from '@/ui'
 import type { ChatLook } from '../looks'
 import ChatRow, { type Face } from './ChatRow.vue'
 
-defineProps<{ look: ChatLook; me?: Face; him?: Face }>()
+/** 調字體大小時說明滑桿，其他時候放一般的對話，長短都有。 */
+const props = defineProps<{ sizing: boolean; look: ChatLook; me?: Face; him?: Face }>()
 const { t } = useI18n()
+const say = (key: string): string => t(`chat.look.${props.sizing ? 'sample' : 'talk'}.${key}`)
 const lines = computed(() => [
-  { side: 'him' as const, text: t('chat.look.sample.first') },
-  { side: 'me' as const, text: t('chat.look.sample.me') },
-  { side: 'him' as const, text: t('chat.look.sample.last') },
+  { side: 'him' as const, text: say('first') },
+  { side: 'me' as const, text: say('me') },
+  { side: 'him' as const, text: say('last') },
 ])
 </script>
 

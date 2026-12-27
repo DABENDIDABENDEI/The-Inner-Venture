@@ -1,5 +1,6 @@
 /* 氣泡款式。一款一段，只管氣泡本身；字體大小、寬度由 ChatRow 給。
-   小裝飾用 ::before、::after，放在離頭像遠的那一側（--far 是那一側的距離）。 */
+   小裝飾用 ::before、::after，放在離頭像遠的那一側（--far 是那一側的距離）。
+   邊框比 1px 粗時設 --bubble-line，上下要多留空時設 --bubble-pad，ChatRow 會照著算高度。 */
 @layer features {
   [data-bubble] [data-part='bubble'] { --skin-text: var(--text); background: var(--room-him, var(--bubble-bg)); color: var(--skin-text); border: 1px solid transparent; border-radius: 14px; box-shadow: none; text-shadow: none; }
   [data-bubble] [data-part='bubble']::before, [data-bubble] [data-part='bubble']::after { position: absolute; pointer-events: none; background: center / contain no-repeat; }
@@ -30,4 +31,52 @@
 
   [data-bubble='sprout'] [data-part='bubble'] { --skin-text: #2F4A33; background: #E3F3D6; border: 1.6px solid #5F8A5C; border-radius: 18px; }
   [data-bubble='sprout'] [data-part='bubble']::before { content: ''; left: var(--far-left); right: var(--far-right); top: -16px; width: 26px; height: 17px; background-image: url('./stickers/sprout.svg'); }
+
+  [data-bubble='bear'] [data-part='bubble'] { --skin-text: #5A3A25; background: #FBEBD7; border: 1.6px solid #6B432C; border-radius: 18px; }
+  [data-bubble='bear'] [data-part='bubble']::before { content: ''; left: var(--far-left); right: var(--far-right); top: -12px; width: 44px; height: 14px; background-image: url('./stickers/bear-ears.svg'); }
+  [data-bubble='bear'] [data-part='bubble']::after { content: ''; left: var(--far-left); right: var(--far-right); bottom: -8px; width: 40px; height: 12px; background-image: url('./stickers/bear-paws.svg'); }
+
+  [data-bubble='rabbit'] [data-part='bubble'] { --skin-text: #57436A; background: #FFFFFF; border: 1.6px solid #7D6488; border-radius: 18px; }
+  [data-bubble='rabbit'] [data-part='bubble']::before { content: ''; left: var(--far-left); right: var(--far-right); top: -18px; width: 40px; height: 20px; background-image: url('./stickers/rabbit-ears.svg'); }
+
+  [data-bubble='berry'] [data-part='bubble'] { --skin-text: #7A2233; background: #FFE6EA; border: 1.6px solid #E48A9A; border-radius: 18px; --far-left: -10px; --far-right: auto; }
+  [data-side='him'][data-bubble='berry'] [data-part='bubble'] { --far-left: auto; --far-right: -10px; }
+  [data-bubble='berry'] [data-part='bubble']::before { content: ''; left: var(--far-left); right: var(--far-right); bottom: -9px; width: 26px; height: 26px; background-image: url('./stickers/berry.svg'); }
+  [data-bubble='berry'] [data-part='bubble']::after { content: ''; left: var(--far-left); right: var(--far-right); top: -10px; width: 18px; height: 18px; background-image: url('./stickers/berry-flower.svg'); }
+
+  [data-bubble='cloud'] [data-part='bubble'] { --skin-text: #2F4A6B; background: linear-gradient(180deg, #F6FBFF, #DCEBFB); border-color: #A9C6E6; border-radius: 20px; }
+  [data-bubble='cloud'] [data-part='bubble']::before { content: ''; left: var(--far-left); right: var(--far-right); top: -15px; width: 40px; height: 24px; background-image: url('./stickers/sun-cloud.svg'); }
+
+  [data-bubble='heart'] [data-part='bubble'] { --skin-text: #7A2B4B; background: linear-gradient(135deg, #FFE3EC, #FFC9DA); border-color: #F59DB8; border-radius: 18px; }
+  [data-bubble='heart'] [data-part='bubble']::before { content: ''; left: var(--far-left); right: var(--far-right); top: -13px; width: 34px; height: 20px; background-image: url('./stickers/hearts.svg'); }
+
+  [data-bubble='wave'] [data-part='bubble'] { --skin-text: #17465C; background: url('./stickers/wave.svg') 0 calc(100% + 1px) / 30px 10px repeat-x, #E9F7FC; border: 1.6px solid #2F6F97; border-radius: 16px; --bubble-pad: 3px; }
+  [data-bubble='wave'] [data-part='bubble']::before { content: ''; left: var(--far-left); right: var(--far-right); top: -11px; width: 28px; height: 18px; background-image: url('./stickers/fish.svg'); }
+
+  [data-bubble='pixel'] [data-part='bubble'] { --skin-text: #2B2B45; margin: 3px; background: #FFFFFF; border: 0; border-radius: 0; --bubble-line: 3px; box-shadow: 0 -3px #2B2B45, 0 3px #2B2B45, -3px 0 #2B2B45, 3px 0 #2B2B45, inset 0 -3px #C9D6FF; }
+  [data-bubble='pixel'] [data-part='bubble']::before { content: ''; left: var(--far-left); right: var(--far-right); top: -11px; width: 21px; height: 18px; background-image: url('./stickers/pixel-heart.svg'); }
+
+  [data-bubble='neon'] [data-part='bubble'] { --skin-text: #F1F6FF; background: #17152F; border: 1.5px solid #6FE3F5; border-radius: 16px; box-shadow: 0 0 9px rgb(111 227 245 / 60%), inset 0 0 9px rgb(255 111 208 / 45%); }
+
+  [data-bubble='mail'] [data-part='bubble'] {
+    --skin-text: #3A3F55; --bubble-line: 5px; border: 5px solid transparent; border-radius: 8px;
+    background: linear-gradient(#FFFDF8, #FFFDF8) padding-box, repeating-linear-gradient(-45deg, #DE5B66 0 8px, #FFFDF8 8px 14px, #4A7BC0 14px 22px, #FFFDF8 22px 28px) border-box; box-shadow: 0 1px 4px rgb(58 63 85 / 24%);
+  }
+
+  [data-bubble='grid'] [data-part='bubble'] { --skin-text: #3A3F55; background: linear-gradient(#DCE4F2 1px, transparent 1px) 0 -1px / 12px 12px, linear-gradient(90deg, #DCE4F2 1px, transparent 1px) -1px 0 / 12px 12px, #FFFEFA; border-color: #AEB9D0; border-radius: 4px; box-shadow: 0 2px 4px rgb(58 63 85 / 16%); --far-left: -3px; --far-right: auto; }
+  [data-side='him'][data-bubble='grid'] [data-part='bubble'] { --far-left: auto; --far-right: -3px; }
+  [data-bubble='grid'] [data-part='bubble']::before { content: ''; left: var(--far-left); right: var(--far-right); top: -10px; width: 12px; height: 26px; background-image: url('./stickers/clip.svg'); transform: rotate(8deg); }
+
+  [data-bubble='film'] [data-part='bubble'] { --skin-text: #F5F1E8; --bubble-pad: 6px; background: url('./stickers/film-holes.svg') 0 0 / 14px 8px repeat-x, url('./stickers/film-holes.svg') 0 100% / 14px 8px repeat-x, #26252C; border-radius: 5px; }
+
+  /* 自訂：變數由 ChatRow 給，見 mine.ts。貼圖在底色上面、文字下面；整張底圖用九宮格拉長。 */
+  [data-bubble='mine'] [data-part='bubble'] { --skin-text: var(--my-text); isolation: isolate; background: var(--my-bg); border-color: var(--my-line); border-radius: var(--my-radius); }
+  [data-bubble='mine'][data-art='corner'] [data-part='bubble']::before { content: ''; z-index: -1; width: var(--my-size); height: var(--my-size); background-image: var(--my-art); }
+  [data-bubble='mine'][data-art='corner'][data-corner^='t'] [data-part='bubble']::before { top: calc(var(--my-size) * -0.35); background-position: center top; }
+  [data-bubble='mine'][data-art='corner'][data-corner^='b'] [data-part='bubble']::before { bottom: calc(var(--my-size) * -0.12); background-position: center bottom; }
+  [data-bubble='mine'][data-art='corner'][data-corner$='l'] [data-part='bubble'] { --pad-left: calc(var(--my-size) * 0.45); }
+  [data-bubble='mine'][data-art='corner'][data-corner$='l'] [data-part='bubble']::before { left: calc(var(--my-size) * -0.35); }
+  [data-bubble='mine'][data-art='corner'][data-corner$='r'] [data-part='bubble'] { --pad-right: calc(var(--my-size) * 0.45); }
+  [data-bubble='mine'][data-art='corner'][data-corner$='r'] [data-part='bubble']::before { right: calc(var(--my-size) * -0.35); }
+  [data-bubble='mine'][data-art='full'] [data-part='bubble'] { --bubble-line: var(--my-edge); background: none; border: var(--my-edge) solid transparent; border-radius: 0; border-image: var(--my-art) var(--my-slice) fill / var(--my-edge) stretch; }
 }

@@ -17,6 +17,7 @@ import RoomComposer from '../components/RoomComposer.vue'
 import RoomNotice from '../components/RoomNotice.vue'
 import TypingDots from '../components/TypingDots.vue'
 import { useChatLook } from '../composables/useChatLook'
+import { provideLookArt } from '../composables/useLookArt'
 import { useChatRoom } from '../composables/useChatRoom'
 import { useMyFace } from '../composables/useMyFace'
 import { useMessageMenu } from '../composables/useMessageMenu'
@@ -31,6 +32,7 @@ const room = useChatRoom(scroller)
 const { id, contact, messages, loading, error, writing, failure, reload, act, send, again, stop, toBottom } = room
 const { me, choosing, become } = useMyFace(contact)
 const look = useChatLook(id)
+provideLookArt(() => look.value)
 const menu = useMessageMenu(room)
 const { open: menuOpen, message: picked, isLast, isLastTurn } = menu
 const draft = ref('')

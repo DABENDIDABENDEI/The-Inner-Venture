@@ -2,9 +2,8 @@
 // 自訂外觀面板：預覽、樣式／圖示／CSS 三個分頁、跟隨全局、套用到全部。改了立刻生效。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { Icon, OverlayLayer, useEscape, type IconName } from '@/ui'
+import { Icon, OverlayLayer, SegPick, useEscape, type IconName } from '@/ui'
 import { PACKS, type PackId } from '../../packs/packs'
-import SegPick from './SegPick.vue'
 import StyleFields from './StyleFields.vue'
 import IconFields from './IconFields.vue'
 import CssFields from './CssFields.vue'

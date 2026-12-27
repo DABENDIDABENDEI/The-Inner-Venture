@@ -3,8 +3,7 @@
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import type { GenParams } from '@/core/ai'
-import { ToggleSwitch } from '@/ui'
-import RangeField from '../../customize/RangeField.vue'
+import { RangeField, ToggleSwitch } from '@/ui'
 
 const props = defineProps<{ params: GenParams }>()
 const { t } = useI18n()

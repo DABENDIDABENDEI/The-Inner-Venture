@@ -1,10 +1,10 @@
 // 裝扮存在哪：所有對話共用一份（id 是 all），有另外設的對話自己一份。
 import { collection } from '@/core/storage'
-import { tidyLook, type ChatLook } from '../looks'
+import { lookImages, tidyLook, type ChatLook } from '../looks'
 
 interface Row { id: string; look: ChatLook }
 const ALL = 'all'
-const looks = collection<Row>('chat_looks', [], (row) => row.look.photoId)
+const looks = collection<Row>('chat_looks', [], (row) => lookImages(row.look))
 
 /** own：這段對話有自己的一份。 */
 export async function getLook(chatId: string): Promise<{ look: ChatLook; own: boolean }> {

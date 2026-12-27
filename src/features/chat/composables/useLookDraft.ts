@@ -6,6 +6,7 @@ import { useDraft } from '@/ui'
 import { getLook, saveLook } from '../data/looks'
 import type { ChatRepo } from '../data/repo'
 import { PHOTO, tidyLook, type ChatLook } from '../looks'
+import { provideLookArt } from './useLookArt'
 import type { ChatContact } from '../types'
 
 export type Scope = Parameters<typeof saveLook>[1]
@@ -18,8 +19,10 @@ export function useLookDraft(id: string) {
   const loading = ref(true)
   const error = ref<unknown>(null)
   const { dirty, mark } = useDraft(() => look.value)
-  let release: (() => void) | undefined
-  onUnmounted(() => release?.())
+  provideLookArt(() => look.value)
+  /** 挑過的圖先留在記憶體，離開時才放掉。 */
+  const staged: (() => void)[] = []
+  onUnmounted(() => staged.forEach((release) => release()))
 
   async function load(): Promise<void> {
     loading.value = true
@@ -33,15 +36,12 @@ export function useLookDraft(id: string) {
       mark()
     } catch (err) { error.value = err } finally { loading.value = false }
   }
-  function usePhoto(picked: { id: string; release: () => void }): void {
-    release?.()
-    release = picked.release
-    look.value = { ...look.value, backdrop: PHOTO, photoId: picked.id }
-  }
+  const keep = (release: () => void): void => { staged.push(release) }
+  function usePhoto(photoId: string): void { look.value = { ...look.value, backdrop: PHOTO, photoId } }
   async function save(scope: Scope): Promise<void> {
     await saveLook(id, scope, look.value)
     mark()
   }
   onMounted(load)
-  return { look, own, contact, me, loading, error, dirty, load, usePhoto, save }
+  return { look, own, contact, me, loading, error, dirty, load, keep, usePhoto, save }
 }

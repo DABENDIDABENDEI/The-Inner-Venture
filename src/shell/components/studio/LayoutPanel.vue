@@ -2,10 +2,8 @@
 // 排版：每排幾個 App、圖示大小、間距、要不要底部常用列和 App 名稱。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { showToast, ToggleSwitch } from '@/ui'
+import { RangeField, SegPick, ToggleSwitch, showToast } from '@/ui'
 import PanelHead from './PanelHead.vue'
-import SegPick from '../customize/SegPick.vue'
-import RangeField from '../customize/RangeField.vue'
 import { desk } from '../../customize/store'
 import { resetLayout } from '../../layout/layoutStore'
 

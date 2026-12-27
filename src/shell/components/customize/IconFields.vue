@@ -2,10 +2,8 @@
 // 「圖示」分頁：線條圖示或自訂圖片、上傳、填滿／置中、透明度。
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { Icon, showToast } from '@/ui'
-import RangeField from './RangeField.vue'
+import { Icon, RangeField, SegPick, showToast } from '@/ui'
 import ArtPicker from './ArtPicker.vue'
-import SegPick from './SegPick.vue'
 import { shrinkImage } from '../../customize/images'
 import type { ItemStyle } from '../../customize/styleModel'
 
