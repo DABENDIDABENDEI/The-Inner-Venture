@@ -258,13 +258,24 @@ async function days() {
   await go('chat/settings?id=cat')
   assert.equal(await value(), before)
 }
-/** 輸入列：表情放在游標處；圖片訊息沒有氣泡底。 */
+/** 輸入列：表情放在游標處；「＋」在按鈕下面展開，和表情互換，點訊息或輸入框就收起來；圖片訊息沒有氣泡底。 */
 async function composer() {
   await go('chat/room?id=lin')
   await find('form textarea').fill('晚安')
   await page.getByRole('button', { name: '表情' }).click()
   await find('.emoji').getByText('🌙').click()
   assert.equal(await find('form textarea').inputValue(), '晚安🌙')
+  const more = page.getByRole('button', { name: '更多功能' })
+  await more.click()
+  await find('.plus [data-go=look]').waitFor()
+  assert.equal(await find('.emoji').count(), 0)
+  assert.equal(await page.locator('[aria-modal=true]').count(), 0)
+  await find('.log').click({ position: { x: 4, y: 4 } })
+  await find('.plus').waitFor({ state: 'detached' })
+  await more.click()
+  await find('.plus').waitFor()
+  await find('form textarea').click()
+  await find('.plus').waitFor({ state: 'detached' })
   await find('form textarea').fill('')
   answer.text = '好看。'
   await find('form input[type=file]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: await page.screenshot() })

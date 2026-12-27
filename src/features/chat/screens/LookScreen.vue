@@ -80,7 +80,7 @@ async function apply(scope: string): Promise<void> {
 <style scoped>
 @layer features {
   .actions { display: flex; }
-  .save { min-width: 56px; min-height: 44px; font-size: 16px; color: var(--accent); font-weight: var(--weight-medium); }
+  .save { min-width: 56px; min-height: 40px; font-size: 16px; color: var(--accent); font-weight: var(--weight-medium); }
   .bottom { border-top: 1px solid var(--hairline); }
   .panel { height: min(254px, 38vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-top: 8px; }
   .panel::-webkit-scrollbar { display: none; }

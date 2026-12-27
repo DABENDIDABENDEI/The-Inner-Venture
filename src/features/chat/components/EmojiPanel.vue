@@ -15,7 +15,7 @@ const EMOJI = '😀 😂 🥹 😊 😍 🥰 😘 😋 😜 🤭 🫣 🤔 😏 
 
 <style scoped>
 @layer features {
-  .emoji { height: min(206px, 32vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); align-content: start; padding-top: 6px; }
+  .emoji { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); align-content: start; padding-top: 6px; }
   .emoji::-webkit-scrollbar { display: none; }
   button { height: 44px; font-size: 25px; line-height: 1; border-radius: 12px; }
   button:hover { background: var(--hairline); }

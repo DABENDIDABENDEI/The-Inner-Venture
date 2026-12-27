@@ -12,9 +12,10 @@ import ChatBackdrop from '../components/ChatBackdrop.vue'
 import ChatRow from '../components/ChatRow.vue'
 import MessageItem from '../components/MessageItem.vue'
 import MessageSheet from '../components/MessageSheet.vue'
-import PlusSheet from '../components/PlusSheet.vue'
+import PlusPanel from '../components/PlusPanel.vue'
 import RoomComposer from '../components/RoomComposer.vue'
 import RoomNotice from '../components/RoomNotice.vue'
+import ShareSheet from '../components/ShareSheet.vue'
 import TypingDots from '../components/TypingDots.vue'
 import { useChatLook } from '../composables/useChatLook'
 import { provideLookArt } from '../composables/useLookArt'
@@ -36,7 +37,9 @@ provideLookArt(() => look.value)
 const menu = useMessageMenu(room)
 const { open: menuOpen, message: picked, isLast, isLastTurn } = menu
 const draft = ref('')
-const plus = ref(false)
+/** 輸入列下面展開的（表情或「＋」），和從「＋」選了要分享哪一種。 */
+const drawer = ref<'' | 'emoji' | 'plus'>('')
+const source = ref('')
 const greetings = ref<string[]>([])
 const words = computed(() => ({ today: t('chat.today'), yesterday: t('chat.yesterday') }))
 const rows = computed(() => withStamps(messages.value, words.value))
@@ -56,7 +59,8 @@ async function submit(): Promise<void> {
   if (!await send({ text })) draft.value = text
 }
 function share(card: ShareCard): void {
-  plus.value = false
+  source.value = ''
+  drawer.value = ''
   void send({ text: '', share: card })
 }
 async function image({ id: imageId, release }: { id: string; release: () => void }): Promise<void> {
@@ -82,7 +86,7 @@ function swap(): void {
     <template v-if="look" #top><ChatBackdrop :look="look" /></template>
     <AsyncBlock :loading="loading || (!look && !!contact)" :error="error" @retry="reload">
       <EmptyState v-if="!contact || !look" :text="t('chat.missing')" />
-      <div v-else ref="scroller" class="log" role="log" :aria-label="t('chat.log')">
+      <div v-else ref="scroller" class="log" role="log" :aria-label="t('chat.log')" @click="drawer = ''">
         <template v-for="{ message: m, stamp } in rows" :key="m.id">
           <p v-if="stamp" class="stamp chip">{{ stamp }}</p>
           <MessageItem v-if="m.from === 'me'" :message="m" :look="look" :face="me" :face-label="t('chat.me.open', { name: me?.name ?? '' })" :read="m.id === lastRead" @open="menu.show(m)" @face="choosing = true" />
@@ -95,10 +99,12 @@ function swap(): void {
     </AsyncBlock>
     <template #bottom>
       <div v-if="contact" class="bottom">
-        <RoomComposer v-model="draft" :writing="!!writing" @send="submit" @stop="stop" @speak="again()" @plus="plus = true" @image="image" />
+        <RoomComposer v-model="draft" v-model:drawer="drawer" :writing="!!writing" @send="submit" @stop="stop" @speak="again()" @image="image">
+          <template #plus><PlusPanel :chat-id="id" @pick="source = $event" /></template>
+        </RoomComposer>
       </div>
     </template>
-    <PlusSheet v-model:open="plus" :context="context" @share="share" />
+    <ShareSheet v-model:source="source" :context="context" @share="share" />
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
     <MessageSheet v-model:open="menuOpen" :message="picked" :is-last="isLast" :is-last-turn="isLastTurn" @act="menu.onAct" @edit="menu.onEdit" />
   </AppScreen>
@@ -107,8 +113,9 @@ function swap(): void {
 <style scoped>
 @layer features {
   .actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-  .actions > * { width: 44px; height: 44px; display: grid; place-items: center; color: inherit; border-radius: 50%; }
+  .actions > * { position: relative; width: 44px; height: 40px; display: grid; place-items: center; color: inherit; border-radius: 50%; }
   .actions :deep([data-part='avatar']) { border: 0; box-shadow: none; }
+  .actions > *::after { content: ''; position: absolute; inset: -2px 0; }
   .actions > :hover { opacity: 0.8; }
   .log { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 18px; padding: 16px 14px 18px; }
   .log::-webkit-scrollbar { display: none; }
