@@ -165,7 +165,13 @@ async function look() {
 /** 自訂頭像框和氣泡：用自己的圖，保存後重新整理還在，換成別的款式再換回來也在。 */
 async function mine() {
   const tab = (name) => find('.bottom .line').getByRole('tab', { name }).click()
-  const image = async () => find('.bottom input[type=file]').setInputFiles({ name: 'art.png', mimeType: 'image/png', buffer: await find('[data-part=chat-face]').first().screenshot() })
+  const upload = (file) => find('.bottom input[type=file]').setInputFiles(file)
+  /** GIF 存的是原檔，在聊天室裡真的會動。 */
+  const moves = async (part) => {
+    const looks = new Set()
+    for (let i = 0; i < 12 && looks.size < 2; i++) { looks.add((await part.screenshot()).toString('base64')); await page.waitForTimeout(90) }
+    assert.ok(looks.size >= 2)
+  }
   const save = async () => {
     await page.getByRole('button', { name: '保存', exact: true }).first().click()
     await page.getByRole('radio', { name: /仅此对话/ }).click()
@@ -173,7 +179,6 @@ async function mine() {
   }
   await go('chat/look?id=him')
   await tab('头像框')
-  const upload = (file) => find('.bottom input[type=file]').setInputFiles(file)
   await upload({ ...tinyGif, buffer: Buffer.concat([tinyGif.buffer, Buffer.alloc(5 * 1024 * 1024)]) })
   await page.getByText('5 MB 以内的 GIF').waitFor()
   assert.equal(await find('[data-set=mine-frame]').count(), 0)
@@ -181,7 +186,7 @@ async function mine() {
   await find('[data-set=mine-frame] [data-field=scale] input').fill('120')
   await tab('气泡')
   await find('[data-act=make-mine]').click()
-  await image()
+  await upload(tinyGif)
   await find('[data-set=mine-bubble] [data-field=bg]').fill('#ffeecc')
   await find('[data-set=mine-bubble]').getByText('右上').click()
   await save()
@@ -194,10 +199,10 @@ async function mine() {
     const [face, frame] = [el.querySelector('[data-part=chat-face]'), el.querySelector('.frame')].map((x) => x.getBoundingClientRect().width)
     return { bg: getComputedStyle(bubble).backgroundColor, art: getComputedStyle(bubble, '::before').backgroundImage, ratio: frame / face }
   })
-  // GIF 存的是原檔，在聊天室裡真的會動。
-  const looks = new Set()
-  for (let i = 0; i < 12 && looks.size < 2; i++) { looks.add((await row.locator('.frame').screenshot()).toString('base64')); await page.waitForTimeout(90) }
-  assert.ok(looks.size >= 2)
+  await moves(row.locator('.frame'))
+  // 頭像框會蓋到氣泡邊緣，先藏起來才知道動的是氣泡上的貼圖。
+  await row.locator('.frame').evaluate((el) => { el.style.visibility = 'hidden' })
+  await moves(row.locator('[data-part=bubble]'))
   assert.equal(seen.bg, 'rgb(255, 238, 204)')
   assert.match(seen.art, /^url\("blob:/)
   assert.ok(Math.abs(seen.ratio - 1.8) < 0.02)
@@ -216,6 +221,7 @@ async function mine() {
   await save()
   await go('chat/room?id=him')
   await find('.log [data-side=me][data-art=full]').first().waitFor()
+  await moves(find('.log [data-side=me][data-art=full] [data-part=bubble]').first())
   assert.equal(await find('.log [data-side=me] .frame').count(), 0)
 }
 /** 陪伴天數。 */
