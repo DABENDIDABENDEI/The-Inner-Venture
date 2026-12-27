@@ -77,7 +77,7 @@ async function bond() {
   answer.text = '那就冬天去。\n<bond>想一起过冬的人\n说出口之后，反而睡得着了。</bond>\n<plan>冬天去看海\n完成：听那张旧唱片</plan>'
   await say('一起去看海吧')
   await until('那就冬天去。')
-  await until('他重新想了想你们、在小本子上记了一笔')
+  await until('他更新了你们的关系、在小本子上记了一件事')
   assert.match(systemOf(sent.at(-1)), /你心里是这样看你和.*\n会留一盏灯给你的人\n/)
   assert.match(systemOf(sent.at(-1)), /- 下雨天一起听那张旧唱片\n- 小猫写的：把蓝色的伞还给他（已经做到了）/)
   await go('chat/settings?id=him')
@@ -88,11 +88,11 @@ async function bond() {
   await page.keyboard.press('Escape')
   await find('[data-open=notes]').click()
   const notes = find('[data-set=notes]')
-  await notes.getByRole('checkbox', { name: '做到了：下雨天一起听那张旧唱片', checked: true }).waitFor()
+  await notes.getByRole('checkbox', { name: '完成：下雨天一起听那张旧唱片', checked: true }).waitFor()
   await notes.locator('input').fill('学做蛋糕')
   await page.keyboard.press('Enter')
-  await notes.getByRole('checkbox', { name: '做到了：学做蛋糕' }).click()
-  await notes.getByRole('checkbox', { name: '做到了：学做蛋糕', checked: true }).waitFor()
+  await notes.getByRole('checkbox', { name: '完成：学做蛋糕' }).click()
+  await notes.getByRole('checkbox', { name: '完成：学做蛋糕', checked: true }).waitFor()
   answer.text = '会绕路的人\n还是有点怕。'
   await page.keyboard.press('Escape')
   await find('[data-open=bond]').click()
@@ -159,14 +159,14 @@ async function look() {
   await find('[data-screen=chat-room][data-backdrop=photo]').waitFor()
   await go('chat/look?id=lin')
   await find('input[type=range]').waitFor()
-  await keep(/不单独设了/)
+  await keep(/和其他对话一样/)
   await find('[data-screen=chat-room][data-backdrop=photo]').waitFor()
 }
 /** 輸入列：表情放在游標處；圖片訊息沒有氣泡底。 */
 async function days() {
   await go('chat/settings?id=him')
   await find('[data-open=days]').filter({ hasText: '第 46 天' }).click()
-  await find('[data-set=days]').getByText('再过 6 天，就是第 52 天').waitFor()
+  await find('[data-set=days]').getByText('离第 52 天还有 6 天').waitFor()
   const input = find('[data-set=days] input')
   const save = page.getByRole('button', { name: '保存' })
   await input.fill('2999-01-01')
@@ -184,7 +184,7 @@ async function days() {
   answer.text = '一百天了。'
   await say('今天有什么特别的吗')
   await until('一百天了。')
-  assert.match(systemOf(sent.at(-1)), /第 100 天，是值得记住的日子/)
+  assert.match(systemOf(sent.at(-1)), /第 100 天，是纪念日/)
   await go('chat/settings?id=him')
   await find('[data-open=knows]').click()
   await find('[data-link="chat/days"]').click()
@@ -206,7 +206,7 @@ async function days() {
   answer.text = '喵？'
   await say('我又来了')
   await until('喵？')
-  assert.match(systemOf(sent.at(-1)), /不用特地报天数/)
+  assert.match(systemOf(sent.at(-1)), /不用主动提/)
   await go('chat/settings?id=cat')
   assert.equal(await value(), before)
 }
