@@ -19,5 +19,6 @@
 
 - 先讀 `docs/architecture.md`（分層、桌面排版版本）、`docs/adding-a-feature.md`、`docs/theming.md`、`docs/features.md`。
 - 改完跑 `npm run lint` 和 `npm test`（pre-commit 也會跑）；版面用 `node scripts/mobile-check.mjs <dev 網址>` 檢查各種手機尺寸。
+- 介面文案照 `docs/copywriting.md` 寫（一般手機 App 的用語，不擬人、不文藝、不多餘解釋）。
 - 文字只寫在 `zh-CN` 語言檔，再跑 `npm run i18n:tw` 產生繁體。
 - 推到 `claude/baby-phone-ui` 會自動部署到 GitHub Pages；推之前先 fetch，那個分支可能有作者自己的新提交，要合併不要蓋掉。

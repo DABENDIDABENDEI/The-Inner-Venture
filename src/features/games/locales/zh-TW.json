@@ -1,43 +1,42 @@
 {
   "name": "小遊戲",
-  "whisper": "play a little, then rest",
-  "soon": "這個遊戲還在做",
+  "soon": "此遊戲即將開放",
   "soonTag": "即將開放",
   "progress": "第 {level} 關 / 共 {total} 關",
   "list": {
     "guess": {
       "name": "猜詞",
-      "desc": "他出謎題，你來猜"
+      "desc": "根據提示猜出答案"
     },
     "draw": {
       "name": "你畫我猜",
-      "desc": "畫給他看，看他猜不猜得到"
+      "desc": "畫圖讓對方猜"
     },
     "truth": {
       "name": "真心話",
-      "desc": "輪流問一個問題"
+      "desc": "輪流回答問題"
     },
     "twenty": {
       "name": "二十問",
-      "desc": "只能回答是或不是"
+      "desc": "透過是非題猜出答案"
     }
   },
   "guess": {
-    "level": "LEVEL {n}",
-    "from": "他出的題",
-    "placeholder": "你的答案",
-    "check": "猜",
-    "right": "答對了！",
-    "wrong": "不對哦，再想想",
-    "askHint": "再給點提示",
+    "level": "第 {n} 關",
+    "from": "題目",
+    "placeholder": "輸入答案",
+    "check": "提交",
+    "right": "回答正確",
+    "wrong": "回答錯誤，請重試",
+    "askHint": "取得提示",
     "next": "下一關"
   },
   "widget": {
-    "last": "上次玩到：{game} 第 {level} 關",
+    "last": "{game} · 第 {level} 關",
     "continue": "繼續"
   },
   "help": {
-    "intro": "和他玩的小遊戲。",
-    "tips": "點一張卡開始玩\n標「即將開放」的還在做"
+    "intro": "與角色一起玩的小遊戲。",
+    "tips": "點擊卡片開始遊戲"
   }
 }

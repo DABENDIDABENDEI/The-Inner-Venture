@@ -17,11 +17,10 @@ const title = computed(() => (props.isToday ? `${t('calendar.month.today')} · `
 const meta = computed(() => {
   const r = props.record
   const mood = r.mood ? t(self.value ? 'calendar.month.moodSelf' : 'calendar.month.moodChar', { mood: t(`calendar.moods.${r.mood}`), name: name.value })
-    : t(props.isFuture ? 'calendar.month.notYet' : 'calendar.month.noMood')
+    : t('calendar.month.noMood')
   return self.value && r.phase !== 'none' ? `${mood} · ${t(`calendar.phases.${r.phase}`)}` : mood
 })
-const note = computed(() => props.record.note
-  ?? (props.isFuture ? t('calendar.month.noteFuture') : self.value ? t('calendar.month.noteSelfEmpty') : t('calendar.month.noteCharEmpty', { name: name.value })))
+const note = computed(() => props.record.note ?? t('calendar.month.noNote'))
 const planDate = computed(() => `${props.year}-${props.month}-${props.record.day}`)
 </script>
 
@@ -44,7 +43,7 @@ const planDate = computed(() => `${props.year}-${props.month}-${props.record.day
     <li v-for="k in record.tasks" :key="k.id" class="task" :data-state="k.done ? 'done' : isFuture || isToday ? 'todo' : 'late'">
       <i class="dot" aria-hidden="true" /><span class="name">{{ k.name }}</span><span class="dur">{{ k.duration }}</span>
     </li>
-    <li v-if="!record.tasks.length" class="task empty">{{ t(isFuture ? 'calendar.month.noTasksFuture' : 'calendar.month.noTasks') }}</li>
+    <li v-if="!record.tasks.length" class="task empty">{{ t('calendar.month.noTasks') }}</li>
   </ul>
 </template>
 

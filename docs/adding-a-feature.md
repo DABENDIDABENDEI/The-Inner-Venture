@@ -56,7 +56,7 @@ export default defineFeature({
 - `links`：和其他功能的連動（使用者可以在應用商城的應用詳情裡開關）。
 - `tools`：給 AI 用的工具。
 - `chat`：和聊天的關聯，寫在功能自己的 `chat.ts` 再放進 manifest。三種都是選填，使用者可以按對話開關。`knows`、`actions` 在聊天設定裡是一格一盞燈，`short` 是燈上的名字（四個字內），`icon` 是圖示：
-  - `knows`：他會知道的事。`{ id, label, short, icon, defaultOn, build(ctx) }`，`build` 回傳一小段文字，空字串就不放。私密的內容 `defaultOn` 寫 `false`。
+  - `knows`：AI 可取得的資訊。`{ id, label, short, icon, defaultOn, build(ctx) }`，`build` 回傳一小段文字，空字串就不放。私密的內容 `defaultOn` 寫 `false`。
   - `shares`：「＋」裡可以分享的東西。`{ id, label, icon, list(ctx) }`，回傳 `ShareCard[]`（`title`／`note` 給人看，`text` 給 AI 看，`link` 點開回到你的畫面）。
   - `actions`：他能做的事。`{ tag, label, short, icon, guide, defaultOn, run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。
   - 要在你的畫面裡把東西拿去問某位角色：`loadRepo('chat')` 的 `shareTo(角色, card)` 會放進對話並回傳對話 id，再開 `featureRoute('chat', 'room', { id, ask: '1' })`，他就會接著說話。
@@ -111,7 +111,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 
 - 畫面網址是 `/app/<功能 id>/<畫面>`，參數放 query：`featureRoute('space', 'post', { id })`。
 - `AppScreen` 會加上 `data-screen`、`data-feature`，使用者的美化 CSS 靠這些選到你的畫面。
-- 在語言檔加 `help: { intro, tips }`，標題旁就會出現「?」說明（見 [features.md](features.md)）。文字要短：一句話說是做什麼的，再列兩三條怎麼用。
+- 在語言檔加 `help: { intro, tips }`，標題旁就會出現「?」說明（見 [features.md](features.md)）。文字要短：一句話說是做什麼的，再列兩三條怎麼用。寫法和固定用詞見 [copywriting.md](copywriting.md)。
 - 內容要貼滿螢幕兩邊時（照片、一整張的列表）用 `<AppScreen bleed>`，左右留白由內容自己決定。分頁很寬、下面緊接列表時用 `<SegmentTabs look="line">`。
 - 頂部的裝飾（封面、推薦卡、簽名）加起來不要超過螢幕高度的四分之一，留位置給真正有用的內容。
 - 樣式一定包在 `@layer features { }` 裡，不能用 `!important`。

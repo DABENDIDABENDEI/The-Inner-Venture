@@ -21,7 +21,7 @@ async function pick(k: 'day' | 'night', e: Event): Promise<void> {
 </script>
 
 <template>
-  <PanelHead :title="t('shell.studio.tabs.wall')" whisper="wallpaper" />
+  <PanelHead :title="t('shell.studio.tabs.wall')" />
   <div class="two">
     <div v-for="s in SLOTS" :key="s.k" class="slot">
       <span class="pic" :style="{ background: wallpaper[s.k] ? `url(&quot;${wallpaper[s.k]}&quot;) center / cover` : s.bg }" aria-hidden="true" />

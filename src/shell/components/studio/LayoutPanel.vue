@@ -19,7 +19,7 @@ function reset(): void {
 </script>
 
 <template>
-  <PanelHead :title="t('shell.studio.tabs.layout')" whisper="layout" />
+  <PanelHead :title="t('shell.studio.tabs.layout')" />
   <div class="row"><span>{{ t('shell.studio.cols') }}</span><SegPick v-model="cols" :options="colOpts" :label="t('shell.studio.cols')" /></div>
   <RangeField v-model="desk.iconSize" :label="t('shell.studio.iconSize')" :min="44" :max="72" unit=" px" />
   <RangeField v-model="desk.gap" :label="t('shell.studio.gap')" :min="4" :max="28" unit=" px" />

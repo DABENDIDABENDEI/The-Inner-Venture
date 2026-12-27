@@ -17,7 +17,7 @@ const APPS: { id: HisAppId; icon: IconName }[] = [
 
 <template>
   <div class="home">
-    <div class="bar"><span>{{ formatTime(new Date()) }}</span><span class="serif">{{ t('his-phone.whisper') }}</span></div>
+    <div class="bar"><span>{{ formatTime(new Date()) }}</span></div>
     <div class="grid">
       <RouterLink v-for="a in APPS" :key="a.id" :to="featureRoute('his-phone', 'app', { id: a.id })" class="app" :data-app="a.id">
         <span class="tile"><Icon :name="a.icon" :size="26" :stroke-width="1.3" /></span>
@@ -32,7 +32,6 @@ const APPS: { id: HisAppId; icon: IconName }[] = [
 @layer features {
   .home { height: 100%; display: flex; flex-direction: column; padding: 18px 20px 22px; color: rgb(var(--his-ink-rgb)); }
   .bar { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; }
-  .bar .serif { font-size: 14px; }
   .grid { margin-top: 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; }
   .app { display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
   .tile {

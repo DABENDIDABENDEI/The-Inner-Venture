@@ -33,7 +33,7 @@ const conversation: Omit<SmsMessage, 'at'>[] = [
 
 const repo: SmsRepo = {
   async getProfile() {
-    return { motto: 'someone is thinking of you', avatarSeed: 4 }
+    return { avatarSeed: 4 }
   },
   async listThreads() {
     return threads.map((t) => ({ ...t }))

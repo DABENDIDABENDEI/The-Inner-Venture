@@ -9,11 +9,10 @@
     "soon": "即將推出"
   },
   "open": "開啟",
-  "needsFirst": "要先開啟：{deps}",
-  "missing": "找不到這個應用",
-  "wishLabel": "想要「{name}」",
-  "whisper": "everything here is free, like love should be",
-  "offNote": "關掉之後桌面上的圖示和組件會先藏起來，資料不會刪掉，再開就回來了。",
+  "needsFirst": "需要先啟用：{deps}",
+  "missing": "找不到此應用",
+  "wishLabel": "加入願望清單：{name}",
+  "offNote": "停用後，圖示和組件會從桌面隱藏，資料不會刪除。",
   "packState": {
     "using": "使用中",
     "free": "免費",
@@ -23,28 +22,28 @@
     "on": "啟用",
     "screens": "頁面",
     "widgets": "桌面組件",
-    "needs": "還需要先開",
-    "link": "連動"
+    "needs": "需要先啟用",
+    "link": "關聯功能"
   },
   "blurbs": {
-    "default": "baby機裡的小工具",
-    "calendar": "紀念日、他的生日、一起記住的日子",
-    "sms": "像普通手機一樣收發短信",
-    "pomodoro": "他陪你專心二十五分鐘",
-    "music": "聽歌、看歌詞，和他一起聽",
-    "photo-wall": "把喜歡的照片貼在桌面上",
-    "notes": "隨手寫下今天的心情",
-    "games": "和他玩猜詞之類的小遊戲",
-    "chat": "和他聊天的地方",
-    "character": "寫他的角色卡",
-    "persona": "你在故事裡是誰",
-    "worldbook": "你們世界裡的設定和規則",
-    "prompts": "調整他說話的方式",
-    "space": "他和你的動態",
-    "his-phone": "偷偷看一眼他的手機"
+    "default": "內建工具",
+    "calendar": "記錄心情、待辦和經期",
+    "sms": "收發短信",
+    "pomodoro": "專注計時",
+    "music": "播放音樂，查看歌詞",
+    "photo-wall": "在桌面展示照片",
+    "notes": "撰寫和儲存隨筆",
+    "games": "與角色一起玩小遊戲",
+    "chat": "與角色聊天",
+    "character": "建立和管理角色卡",
+    "persona": "管理個人身分",
+    "worldbook": "管理世界觀設定",
+    "prompts": "管理 AI 提示詞",
+    "space": "瀏覽和發布動態",
+    "his-phone": "查看角色的手機內容"
   },
   "help": {
-    "intro": "開啟或關掉 App、換美化包。",
-    "tips": "「應用」裡可以開關每個 App，關掉的會從桌面藏起來\n「美化包」換整套外觀\n「即將推出」可以點想要"
+    "intro": "啟用或停用應用，更換美化包。",
+    "tips": "停用的應用會從桌面隱藏，資料不會刪除\n美化包可更換圖示、組件和頁面樣式"
   }
 }

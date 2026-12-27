@@ -24,7 +24,6 @@ function pick(): void {
       <RouterLink :to="featureRoute('character', 'edit')" data-part="button" data-state="round" :aria-label="t('character.new')"><Icon name="plus" /></RouterLink>
     </template>
     <div class="lead">
-      <p class="serif">{{ t('character.whisper') }}</p>
       <input ref="input" hidden type="file" accept="image/png,application/json,.json" :aria-label="t('character.file.import')" @change="pick">
       <GlassButton variant="ghost" size="sm" :disabled="busy" @click="input?.click()">{{ busy ? t('common.loading') : t('character.file.import') }}</GlassButton>
     </div>
@@ -49,8 +48,7 @@ function pick(): void {
 
 <style scoped>
 @layer features {
-  .lead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-  .lead p { min-width: 0; font-size: 17px; opacity: 0.85; }
+  .lead { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 14px; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); padding-bottom: var(--space-4); }
   .item { position: relative; min-width: 0; }
   .link { display: block; height: 100%; color: inherit; text-decoration: none; }

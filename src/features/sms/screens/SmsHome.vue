@@ -14,7 +14,7 @@ const sub = computed(() => {
   if (blocked.value) return t('sms.subBlocked', { n: blockedList.value.length })
   return unreadTotal.value ? t('sms.subUnread', { n: unreadTotal.value, people: unreadList.value.length }) : t('sms.subRead')
 })
-const note = computed(() => (tab.value === 'unread' ? t('sms.noteUnread') : blocked.value ? t('sms.noteBlocked', { n: blockedList.value.length }) : ''))
+const note = computed(() => (blocked.value ? t('sms.noteBlocked') : ''))
 </script>
 
 <template>
@@ -29,7 +29,7 @@ const note = computed(() => (tab.value === 'unread' ? t('sms.noteUnread') : bloc
       </template>
       <template #top>
         <ProfileBanner
-          :motto="blocked ? t('sms.blockedMotto') : profile?.motto ?? ''" :sub="sub"
+          :sub="sub"
           :avatar-seed="profile?.avatarSeed ?? 0" :muted="blocked"
         />
         <FolderTabs v-model="tab" :unread="unreadTotal" class="tabs" />

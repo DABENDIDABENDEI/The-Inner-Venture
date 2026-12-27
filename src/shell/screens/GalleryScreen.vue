@@ -75,7 +75,7 @@ const localeTabs = [{ id: 'zh-CN', label: '简体' }, { id: 'zh-TW', label: '繁
       </div>
 
       <h2 class="h">{{ t('shell.gallery.states') }}</h2>
-      <GlassCard pad="0"><EmptyState :whisper="t('shell.gallery.emptyWhisper')" /></GlassCard>
+      <GlassCard pad="0"><EmptyState /></GlassCard>
       <GlassCard pad="0"><LoadingState /></GlassCard>
       <GlassCard pad="0"><ErrorState :detail="t('shell.gallery.errorDetail')" /></GlassCard>
 

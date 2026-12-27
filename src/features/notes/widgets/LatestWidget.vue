@@ -2,7 +2,6 @@
 // 主畫面的隨筆：天氣小字、最新一篇的英文句子、日期。拉成整排（4x2）時句子可以多一行。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { resolvedTheme } from '@/core/theme'
 import { featureRoute, useRepoQuery, type WidgetSize } from '@/core/feature'
 import { GlassCard, Icon } from '@/ui'
 import type { NotesRepo } from '../data/repo'
@@ -11,7 +10,7 @@ defineProps<{ size?: WidgetSize }>()
 const { t } = useI18n()
 const { data } = useRepoQuery('notes', (r: NotesRepo) => r.list())
 const latest = computed(() => data.value?.[0])
-const kicker = computed(() => t(`notes.kicker.${latest.value?.mood ?? 'rainy'}.${resolvedTheme.value === 'dark' ? 'night' : 'day'}`))
+const kicker = computed(() => (latest.value ? t(`notes.mood.${latest.value.mood}`) : t('notes.widget.label')))
 </script>
 
 <template>

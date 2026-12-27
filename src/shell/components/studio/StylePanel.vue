@@ -18,7 +18,7 @@ function reset(): void {
 </script>
 
 <template>
-  <PanelHead :title="t('shell.studio.tabs.style')" whisper="all icons" />
+  <PanelHead :title="t('shell.studio.tabs.style')" />
   <p class="note">{{ t('shell.studio.styleNote') }}</p>
   <StyleFields :value="value" hide-label @set="set" />
   <button type="button" class="reset" @click="reset">{{ t('shell.studio.styleReset') }}</button>

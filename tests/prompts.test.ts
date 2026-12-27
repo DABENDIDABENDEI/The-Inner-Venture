@@ -91,6 +91,7 @@ describe('存著的舊提示詞組', () => {
     const [kept] = upgrade(mine)
     expect(kept).toMatchObject({ name: '互动模式', mode: 'interact' })
     expect(kept.blocks[0].text).toBe('我自己写的')
+    expect(kept.blocks[3].title).toBe('用户资料')
     expect(upgrade([kept])).toEqual([kept])
   })
   it('自己另存、取過名字的不動', () => {

@@ -194,7 +194,6 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
   .home[data-state='editing'] :is(.page.tight, .page[data-fit='tighter']) > header, .home[data-state='editing'] .page > header.drawn { opacity: 0; }
   @container desktop-pages (max-height: 520px) { .home[data-state='editing'] .page > header { opacity: 0; } }
   /* 放不下時收緊時鐘（見 useFitPages）。 */
-  :is(.page[data-fit] > header, .probe > [data-fit^='tight']) :deep([data-part='tagline']) { display: none; }
   :is(.page[data-fit] > header, .probe > [data-fit^='tight']) :deep([data-part='clock']) { font-size: 52px; }
   :is(.page[data-fit='tighter'] > header, .probe > [data-fit='tighter']) :deep([data-part='date-line']) { display: none; }
   :is(.page[data-fit='tighter'] > header, .probe > [data-fit='tighter']) :deep([data-part='clock']) { font-size: 44px; }

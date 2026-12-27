@@ -20,7 +20,6 @@ const back = query.chat ? `/app/chat/settings?id=${encodeURIComponent(String(que
 <template>
   <AppScreen screen="prompt-texts" feature="prompts" :title="t('prompts.texts.title')" :back-to="back" frost>
     <div class="page">
-      <p class="hint">{{ t('prompts.texts.hint') }}</p>
       <GlassCard v-for="g in groups" :key="g.id" radius="card" pad="6px var(--card-inset)" class="group">
         <h2><Icon :name="g.icon as IconName" :size="18" />{{ g.name }}</h2>
         <button v-for="x in g.items" :key="x.key" type="button" :data-text="x.key" :data-state="isChanged(x.key) ? 'on' : 'off'" @click="editing = x">
@@ -36,7 +35,6 @@ const back = query.chat ? `/app/chat/settings?id=${encodeURIComponent(String(que
 <style scoped>
 @layer features {
   .page { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 2px 0 24px; }
-  .hint { margin: 0 4px; font-size: 13px; line-height: 1.6; color: var(--text-soft); }
   h2 { display: flex; align-items: center; gap: 8px; padding: 12px 0 8px; font-size: 14.5px; font-weight: var(--weight-regular); letter-spacing: 1px; }
   .group button { width: 100%; min-height: 60px; padding: 11px 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; border-top: 1px solid var(--hairline); color: inherit; text-align: start; }
   .group button:hover b { text-decoration: underline; }

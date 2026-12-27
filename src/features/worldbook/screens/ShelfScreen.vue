@@ -28,7 +28,6 @@ async function toggle(id: string, on: boolean): Promise<void> {
     <template #end>
       <RouterLink data-part="button" data-state="round" :to="featureRoute('worldbook', 'edit')" :aria-label="t('worldbook.newBook')"><Icon name="plus" /></RouterLink>
     </template>
-    <p class="serif lead">{{ t('worldbook.whisper') }}</p>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <div class="list">
         <GlassCard v-for="b in data?.books" :key="b.id" radius="card" pad="0" class="card" :data-state="b.on ? 'on' : 'off'">
@@ -48,7 +47,6 @@ async function toggle(id: string, on: boolean): Promise<void> {
 
 <style scoped>
 @layer features {
-  .lead { font-size: 17px; opacity: 0.85; margin-bottom: 14px; }
   .list { display: flex; flex-direction: column; gap: var(--space-4); }
   .card { display: flex; align-items: center; padding-inline-end: var(--card-inset); }
   .card[data-state='off'] .spine { opacity: 0.7; }

@@ -27,16 +27,9 @@ onMounted(() => { if (!owner) router.replace(featureRoute('his-phone')) })
 
 <template>
   <AppScreen :screen="`his-phone-${id}`" feature="his-phone" :title="t(`his-phone.apps.${id}`)" back-to="/app/his-phone/home">
-    <p class="lead">{{ t(`his-phone.leads.${id}`) }}</p>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <EmptyState v-if="data && !data.length" :text="t('his-phone.empty')" />
       <component :is="VIEWS[id]" v-else-if="data" :items="data" />
     </AsyncBlock>
   </AppScreen>
 </template>
-
-<style scoped>
-@layer features {
-  .lead { font-size: 12px; opacity: 0.7; margin: -4px 4px 14px; letter-spacing: 1px; }
-}
-</style>

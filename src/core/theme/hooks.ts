@@ -2,7 +2,7 @@
 // tests/theming.test.ts 會檢查每個 data-part 都真的出現在某個元件裡。
 export const PUBLIC_PARTS = [
   'app-icon', 'app-label', 'dock', 'dock-item', 'page-dots', 'widget', 'wallpaper',
-  'clock', 'date-line', 'tagline',
+  'clock', 'date-line',
   'glass-card', 'top-bar', 'button', 'list-row', 'switch', 'input', 'sheet', 'dialog',
   'bubble', 'empty', 'loading', 'error', 'toast', 'tabs', 'badge', 'avatar',
   'chat-row', 'chat-face', 'chat-backdrop',

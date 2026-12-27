@@ -18,7 +18,6 @@ const options = computed(() => order.map((id) => ({ id, label: t('worldbook.posi
   <section class="placement">
     <h3 class="name">{{ t('worldbook.fields.position') }}</h3>
     <ChoicePills v-model="position" :options="options" :label="t('worldbook.fields.position')" />
-    <p class="hint">{{ t('worldbook.positionHints.' + position) }}</p>
     <div v-if="position === 'depth'" class="depth">
       <div class="depth-head">
         <span class="depth-name">{{ t('worldbook.fields.depth') }}</span>

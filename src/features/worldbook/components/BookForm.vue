@@ -82,7 +82,7 @@ function save() {
     <GlassCard pad="clamp(16px, 3cqw, 24px)" class="group" radius="card">
       <div class="intro">
         <BookCover class="preview" :book="preview" :cards="cards" />
-        <div><h2>{{ t('worldbook.cover') }}</h2><p>{{ t('worldbook.hints.' + coverChoice.kind) }}</p></div>
+        <div><h2>{{ t('worldbook.cover') }}</h2><p v-if="coverChoice.kind === 'auto' || coverChoice.kind === 'character'">{{ t('worldbook.hints.' + coverChoice.kind) }}</p></div>
       </div>
       <div class="choices modes" role="group" :aria-label="t('worldbook.cover')">
         <button

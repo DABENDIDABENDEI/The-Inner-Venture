@@ -30,7 +30,6 @@ const style = computed(() => ({
     <Icon name="lock" :size="22" class="pad" />
     <div data-part="date-line" class="date">{{ date }}</div>
     <time data-part="clock" class="clock">{{ time }}</time>
-    <div class="serif tagline">{{ t('shell.home.taglineDay') }}</div>
     <button type="button" class="hint" @click="swipe.leave">
       <Icon name="up" :size="20" class="chev" />
       <span>{{ t('shell.lock.hint') }}</span>
@@ -52,7 +51,6 @@ const style = computed(() => ({
   .pad { opacity: 0.9; }
   .date { margin-top: 18px; font-size: 15px; letter-spacing: 1px; white-space: pre; }
   .clock { display: block; margin-top: 4px; font-size: 84px; font-weight: var(--weight-light); line-height: 1.05; letter-spacing: 2px; text-shadow: var(--text-glow); }
-  .tagline { margin-top: 4px; font-size: 17px; opacity: 0.85; }
   .hint { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 20px; font-size: 13px; letter-spacing: 2px; opacity: 0.9; }
   @media (prefers-reduced-motion: reduce) { .lock { transition: none; } }
 }

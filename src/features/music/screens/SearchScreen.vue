@@ -44,7 +44,7 @@ const soon = (): void => showToast(t('music.soon'))
             <button v-for="r in recent" :key="r" type="button" class="chip" @click="query = r">{{ r }}</button>
           </div>
         </template>
-        <EmptyState v-else-if="nothing" :whisper="t('music.noResultWhisper')" :text="t('music.noResult')" />
+        <EmptyState v-else-if="nothing" :text="t('music.noResult')" />
         <template v-else-if="result">
           <ArtistCard v-if="showArtist && result.artist" :artist="result.artist" @play="playAll" />
           <template v-if="showSongs">

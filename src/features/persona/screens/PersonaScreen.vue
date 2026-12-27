@@ -40,7 +40,6 @@ async function use(id: string): Promise<void> {
     <template #end>
       <GlassButton variant="round" :aria-label="t('persona.new')" @click="open()"><Icon name="plus" /></GlassButton>
     </template>
-    <p class="serif lead">{{ t('persona.whisper') }}</p>
     <p class="hint">{{ t('persona.scope') }}</p>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <div v-if="data" class="list">
@@ -82,8 +81,7 @@ async function use(id: string): Promise<void> {
 
 <style scoped>
 @layer features {
-  .lead { font-size: 17px; opacity: 0.85; margin-bottom: 14px; }
-  .hint { margin: -8px 0 14px; font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
+  .hint { margin: 0 0 14px; font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
   .known { display: flex; align-items: center; gap: 10px; font-size: 12.5px; opacity: 0.9; }
   .faces { flex: none; display: flex; }
   .faces > * + * { margin-inline-start: -8px; }

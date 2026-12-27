@@ -19,6 +19,5 @@ export interface SmsMessage {
 }
 
 export interface SmsProfile {
-  motto: string
   avatarSeed: number
 }

@@ -43,7 +43,7 @@ async function remove(): Promise<void> {
       <label class="add"><Icon name="plus" /><span class="sr">{{ t('photo-wall.add') }}</span><input type="file" accept="image/*" @change="onFile"></label>
     </template>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
-      <EmptyState v-if="!data?.length" :whisper="t('photo-wall.emptyWhisper')" />
+      <EmptyState v-if="!data?.length" />
       <div v-else class="cols">
         <div v-for="(col, c) in cols" :key="c" class="col">
           <button v-for="(p, i) in col" :key="p.id" type="button" class="card" :aria-label="p.caption" @click="viewing = p">

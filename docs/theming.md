@@ -59,9 +59,9 @@ App 自己的樣式全部放在 CSS layer 裡：
 
 共用色號只寫 R G B 三個數字，要半透明就在用的地方加：`rgb(var(--ink-rgb) / 0.2)`。改一個色號，所有深淺會一起變。
 
-### 套組
+### 美化包（套組）
 
-「美化 → 主題 → 套組」一次換掉圖示、組件、時鐘、底色和 App 裡面的顏色。「套用到」可以選整個小手機、只換桌面、只換圖示（`home.packScope`）。程式在 `src/shell/packs/`，元件用 `usePack()`：`homePack` 是圖示、`deskPack` 是桌面、`appPack` 是 App 裡面。
+「美化 → 主題 → 美化包」一次換掉圖示、組件、時鐘、底色和 App 裡面的顏色。「套用範圍」可以選全部、僅桌面、僅圖示（`home.packScope`）。程式在 `src/shell/packs/`，元件用 `usePack()`：`homePack` 是圖示、`deskPack` 是桌面、`appPack` 是 App 裡面。
 
 加一套要做：
 
@@ -73,7 +73,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 
 ### 圖示的質感和透明度
 
-「樣式」分頁可以選圖示質感（跟隨套組、平面、水滴、霧面）和透明度，全部一起改或單獨改一個都行。值存在 `ItemStyle` 的 `mat`、`fade`，由 `tileAttrs()` 變成底板上的 `data-mat`、`data-tone` 和 `opacity`，樣子寫在 `src/shell/packs/tile.css`。要加新質感：`MATERIALS` 加名字、`tile.css` 加一段、語言檔 `shell.edit.mats` 補文字。
+「樣式」分頁可以選圖示質感（跟隨美化包、平面、水滴、霧面）和透明度，全部一起改或單獨改一個都行。值存在 `ItemStyle` 的 `mat`、`fade`，由 `tileAttrs()` 變成底板上的 `data-mat`、`data-tone` 和 `opacity`，樣子寫在 `src/shell/packs/tile.css`。要加新質感：`MATERIALS` 加名字、`tile.css` 加一段、語言檔 `shell.edit.mats` 補文字。
 
 選了哪一套存在 `home.pack`；每個項目自己的名字、圖示和組件風格存在 `home.styles`（`name`、`art`、`pack`）。圖都要是自己畫的或授權允許的。
 
@@ -111,7 +111,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `data-state` | `[data-state="active"]` | 狀態（開／關、選中、未讀……） |
 | `data-home-key` | `[data-home-key="app:music"]`、`[data-home-key="widget:music/now-playing"]` | 主畫面上的某一格 |
 
-公開的 `data-part`：app-icon、app-label、dock、dock-item、page-dots、widget、wallpaper、clock、date-line、tagline、glass-card、top-bar、button、list-row、switch、input、sheet、dialog、bubble、empty、loading、error、toast、tabs、badge、avatar、chat-row、chat-face、chat-backdrop。
+公開的 `data-part`：app-icon、app-label、dock、dock-item、page-dots、widget、wallpaper、clock、date-line、glass-card、top-bar、button、list-row、switch、input、sheet、dialog、bubble、empty、loading、error、toast、tabs、badge、avatar、chat-row、chat-face、chat-backdrop。
 
 例子：
 

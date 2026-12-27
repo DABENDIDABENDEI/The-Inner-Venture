@@ -28,7 +28,7 @@ const items = computed<Item[]>(() => {
 <template>
   <BottomSheet v-model:open="menu" :title="t('space.menu.title')">
     <div class="menu">
-      <button v-for="x in items" :key="x.id" type="button" class="item" :data-act="x.id" @click="x.run()"><Icon :name="x.icon" :size="20" /><span class="main"><span>{{ t(`space.menu.${x.id}`) }}</span><small v-if="x.id === 'share' || x.id === 'call'">{{ t(`space.menu.${x.id}Hint`) }}</small></span></button>
+      <button v-for="x in items" :key="x.id" type="button" class="item" :data-act="x.id" @click="x.run()"><Icon :name="x.icon" :size="20" /><span class="main"><span>{{ t(`space.menu.${x.id}`) }}</span></span></button>
     </div>
   </BottomSheet>
   <CompanionSheet v-model:open="sharing" place="space-share" :title="t('space.menu.share')" @pick="shareTo" />

@@ -118,7 +118,6 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
     </BottomSheet>
     <BottomSheet v-model:open="shelf" :title="t('chat.settings.books')"><BookShelf :books="options.books" /></BottomSheet>
     <BottomSheet v-model:open="lamps" :title="active && t(`chat.settings.${active.kind}`)">
-      <p class="hint">{{ t('chat.settings.lampHint') }}</p>
       <LampGrid v-if="active" :items="active.items" :label="t(`chat.settings.${active.kind}`)" @toggle="toggle" />
     </BottomSheet>
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
@@ -165,6 +164,5 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
   .end button { color: var(--danger); min-height: 46px; font-size: 16px; }
   .profile { gap: 18px; overflow-wrap: anywhere; }
   .profile a { color: inherit; min-height: 44px; }
-  .hint { margin-bottom: 12px; color: var(--text-soft); }
 }
 </style>

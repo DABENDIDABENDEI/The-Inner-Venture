@@ -1,26 +1,25 @@
 {
-  "name": "使用者",
-  "title": "使用者",
-  "whisper": "who are you in this story",
-  "new": "新身份",
-  "edit": "编辑",
-  "use": "换成这个",
-  "active": "现在的我",
-  "switched": "换好了",
-  "needName": "先填名字",
-  "calledAs": "他叫你「{name}」",
-  "changeColor": "点头像换颜色",
-  "nickPh": "他平常怎么叫你",
+  "name": "我的身份",
+  "title": "我的身份",
+  "new": "新建身份",
+  "edit": "编辑身份",
+  "use": "设为当前身份",
+  "active": "当前身份",
+  "switched": "已切换",
+  "needName": "请填写名字",
+  "calledAs": "称呼：{name}",
+  "changeColor": "点击头像更换颜色",
+  "nickPh": "角色对你的称呼",
   "fields": {
     "name": "名字",
     "nickname": "称呼",
-    "bio": "关于你"
+    "bio": "个人简介"
   },
   "help": {
-    "intro": "你在故事里是谁。",
-    "tips": "可以建好几个身份\n点「换成这个」切换现在的我\n聊天室右上角的头像，可以只换那一段对话\n他会用你填的称呼叫你"
+    "intro": "管理你在对话和空间中使用的身份。",
+    "tips": "可创建多个身份\n在聊天室点击自己的头像，可单独切换该对话的身份"
   },
-  "scope": "空间，和第一次聊天的人，会用「现在的我」。聊过的人记得当时的你，要换就到聊天室右上角换。",
-  "knownBy": "{names}认识这个你 | {names}等 {n} 位认识这个你",
-  "pickAvatar": "选一张头像"
+  "scope": "当前身份用于空间和新对话，已有对话保留原来的身份。",
+  "knownBy": "与{names}的对话正在使用 | 与{names}等 {n} 位角色的对话正在使用",
+  "pickAvatar": "选择头像"
 }

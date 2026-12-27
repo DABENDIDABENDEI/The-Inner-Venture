@@ -1,26 +1,25 @@
 {
-  "name": "使用者",
-  "title": "使用者",
-  "whisper": "who are you in this story",
-  "new": "新身分",
-  "edit": "編輯",
-  "use": "換成這個",
-  "active": "現在的我",
-  "switched": "換好了",
-  "needName": "先填名字",
-  "calledAs": "他叫你「{name}」",
-  "changeColor": "點頭像換顏色",
-  "nickPh": "他平常怎麼叫你",
+  "name": "我的身分",
+  "title": "我的身分",
+  "new": "新增身分",
+  "edit": "編輯身分",
+  "use": "設為目前身分",
+  "active": "目前身分",
+  "switched": "已切換",
+  "needName": "請填寫名字",
+  "calledAs": "稱呼：{name}",
+  "changeColor": "點擊頭像更換顏色",
+  "nickPh": "角色對你的稱呼",
   "fields": {
     "name": "名字",
     "nickname": "稱呼",
-    "bio": "關於你"
+    "bio": "個人簡介"
   },
   "help": {
-    "intro": "你在故事裡是誰。",
-    "tips": "可以建好幾個身分\n點「換成這個」切換現在的我\n聊天室右上角的頭像，可以只換那一段對話\n他會用你填的稱呼叫你"
+    "intro": "管理你在對話和空間中使用的身分。",
+    "tips": "可建立多個身分\n在聊天室點擊自己的頭像，可單獨切換該對話的身分"
   },
-  "scope": "空間，和第一次聊天的人，會用「現在的我」。聊過的人記得當時的你，要換就到聊天室右上角換。",
-  "knownBy": "{names}認識這個你 | {names}等 {n} 位認識這個你",
-  "pickAvatar": "選一張頭像"
+  "scope": "目前身分用於空間和新對話，已有對話保留原來的身分。",
+  "knownBy": "與{names}的對話正在使用 | 與{names}等 {n} 位角色的對話正在使用",
+  "pickAvatar": "選擇頭像"
 }

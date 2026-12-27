@@ -47,10 +47,10 @@ function importCode(): void {
 </script>
 
 <template>
-  <PanelHead :title="t('shell.packs.title')" whisper="home sets" />
+  <PanelHead :title="t('shell.packs.title')" />
   <PackPicker />
   <p class="note">{{ t('shell.packs.note') }}</p>
-  <PanelHead :title="t('shell.studio.tabs.theme')" whisper="themes" />
+  <PanelHead :title="t('shell.studio.tabs.theme')" />
   <div class="cards">
     <button v-for="b in BUILTIN" :key="b.v" type="button" class="card" :aria-pressed="themeMode === b.v" :data-state="themeMode === b.v ? 'on' : 'off'" @click="setThemeMode(b.v)">
       <span class="sw" :style="{ background: b.bg }" aria-hidden="true" />{{ t(`shell.settings.${b.key}`) }}

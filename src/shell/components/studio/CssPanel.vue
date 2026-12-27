@@ -28,7 +28,7 @@ function restore(): void {
 </script>
 
 <template>
-  <PanelHead :title="t('shell.studio.tabs.css')" whisper="for the brave" />
+  <PanelHead :title="t('shell.studio.tabs.css')" />
   <pre class="code" data-part="code">{{ userCss || SAMPLE }}</pre>
   <div class="two">
     <button type="button" class="pill" @click="open">{{ t('shell.studio.openEditor') }}</button>

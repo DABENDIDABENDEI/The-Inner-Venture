@@ -41,7 +41,7 @@ async function confirm({ page }, off = []) {
   await sheet.waitFor()
   for (const id of off) await sheet.locator(`[data-item=${id}]`).getByRole('switch').click()
   await Promise.all([page.waitForEvent('load'), sheet.getByRole('button', { name: '还原', exact: true }).click()])
-  await page.getByText('还原前的资料还留着').waitFor()
+  await page.getByText('还原前的数据').waitFor()
 }
 
 async function fill() {
@@ -65,8 +65,8 @@ async function fill() {
   await find('button.compose').click()
   await find('input[type=file][multiple]').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 300, height: 300 } }) })
   await find('.photos [data-part=photo]').waitFor()
-  await page.getByRole('textbox', { name: '发动态' }).fill('搬家前的最后一张')
-  await page.getByRole('button', { name: '发布' }).click()
+  await page.getByRole('textbox', { name: '发布动态' }).fill('搬家前的最后一张')
+  await page.getByRole('button', { name: '发布', exact: true }).click()
   await find('article').getByText('搬家前的最后一张').waitFor()
   await page.waitForTimeout(1500)
   // 其他每一張登記過的表都放一筆，確定沒有漏掉的。
@@ -103,9 +103,9 @@ async function move() {
   files.mine = await dump(fresh.page)
   await choose(fresh, files.full)
   const row = fresh.page.locator('[data-part=sheet] [data-item=character]')
-  await row.getByText('备份里：3 张角色卡').waitFor()
-  await row.getByText('现在：3 张角色卡').waitFor()
-  await fresh.page.locator('[data-part=sheet] [data-item=chat]').getByText(/备份里：\d+ 段对话、\d+ 条消息/).waitFor()
+  await row.getByText('备份：3 张角色卡').waitFor()
+  await row.getByText('当前：3 张角色卡').waitFor()
+  await fresh.page.locator('[data-part=sheet] [data-item=chat]').getByText(/备份：\d+ 段对话、\d+ 条消息/).waitFor()
   await confirm(fresh)
   const after = await dump(fresh.page)
   assert.deepEqual(after.content, before.content)
@@ -121,8 +121,8 @@ async function move() {
 async function undo() {
   const { page } = fresh
   await openPage(fresh)
-  await page.getByRole('button', { name: '退回' }).click()
-  await Promise.all([page.waitForEvent('load'), page.locator('[data-part=dialog]').getByRole('button', { name: '退回' }).click()])
+  await page.getByRole('button', { name: '撤销还原' }).click()
+  await Promise.all([page.waitForEvent('load'), page.locator('[data-part=dialog]').getByRole('button', { name: '撤销还原' }).click()])
   await page.locator('[data-act=export]').waitFor()
   assert.deepEqual(await dump(page), files.mine)
 }
@@ -142,27 +142,27 @@ async function part() {
   // 同一台裝置用沒有圖片的備份還原，原本的圖片還在。
   const whole = await dump(page)
   await choose(fresh, files.light)
-  await page.getByText('这份备份没有图片').waitFor()
+  await page.getByText('此备份不含图片').waitFor()
   await confirm(fresh)
   assert.deepEqual((await dump(page)).content, whole.content)
-  await page.getByRole('button', { name: '不用留了' }).click()
-  await page.locator('[data-part=dialog]').getByRole('button', { name: '不用留了' }).click()
-  await page.getByText('已删掉').waitFor()
+  await page.getByRole('button', { name: '删除' }).click()
+  await page.locator('[data-part=dialog]').getByRole('button', { name: '删除' }).click()
+  await page.getByText('已删除').waitFor()
   assert.equal((await dump(page)).undo, 0)
 }
 async function bad() {
   const { page } = fresh
   const before = await dump(page)
   await choose(fresh, files.full.subarray(0, files.full.length - 400))
-  await page.getByText('可能没有下载完').waitFor()
+  await page.getByText('备份文件不完整').waitFor()
   await choose(fresh, Buffer.from('{"spec":"chara_card_v2"}'))
-  await page.getByText('这不是 baby机 的备份文件').waitFor()
+  await page.getByText('不是有效的 baby机 备份文件').waitFor()
   // 目錄還在、內容壞了：開始換之前就會發現。
   const broken = Buffer.from(files.full)
   broken[broken.indexOf('记得带伞')] ^= 1
   await choose(fresh, broken)
   await page.locator('[data-part=sheet]').getByRole('button', { name: '还原', exact: true }).click()
-  await page.getByText('可能没有下载完').waitFor()
+  await page.getByText('备份文件不完整').waitFor()
   assert.deepEqual(await dump(page), before)
   // 以前只有設定的備份檔。
   await choose(fresh, Buffer.from(JSON.stringify({ app: 'baby', format: 1, createdAt: 1, secrets: false, settings: { theme: 'dark' } })))

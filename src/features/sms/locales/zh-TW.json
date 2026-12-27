@@ -7,21 +7,18 @@
   "tabs": {
     "all": "全部",
     "unread": "未讀",
-    "blocked": "已拉黑"
+    "blocked": "已封鎖"
   },
-  "blockedMotto": "out of sight, out of mind",
-  "subUnread": "{n} 則未讀 · {people} 位角色在等你回覆",
-  "subRead": "短信都看完了",
-  "subBlocked": "已拉黑 {n} 位角色",
-  "noteUnread": "按時間排序，最新的在最上面。點開對話就會自動標為已讀。",
-  "noteBlocked": "被拉黑的角色不會再出現在全部和未讀裡，發來的短信會靜靜攔在這裡，不會通知你。目前 {n} 位。",
-  "floatUnread": "則未讀，看看誰在找你",
+  "subUnread": "{n} 則未讀，來自 {people} 位角色",
+  "subRead": "暫無未讀短信",
+  "subBlocked": "已封鎖 {n} 位角色",
+  "noteBlocked": "已封鎖的角色發來的短信不會通知你。",
+  "floatUnread": "則未讀",
   "markAll": "全部標為已讀",
   "unblock": "解除封鎖",
-  "blockedAt": "{date} 拉黑",
+  "blockedAt": "{date} 封鎖",
   "unreadAria": "{n} 則未讀",
-  "allRead": "都看完了",
-  "allReadWhisper": "nothing left unread",
+  "allRead": "暫無短信",
   "day": {
     "today": "今天",
     "yesterday": "昨天",
@@ -39,7 +36,7 @@
   },
   "widget": {
     "title": "未讀短信",
-    "count": "{n} unread",
+    "count": "{n} 則未讀",
     "empty": "沒有新短信"
   },
   "thread": {
@@ -48,7 +45,7 @@
     "read": "已讀"
   },
   "help": {
-    "intro": "像普通手機一樣收發短信，角色也會主動發給你。",
-    "tips": "點一個對話進去回覆\n上方切換全部、未讀、已拉黑\n拉黑的角色發來的短信會靜靜攔下"
+    "intro": "收發短信。",
+    "tips": "點擊對話查看和回覆短信\n已封鎖的角色發來的短信不會通知你"
   }
 }

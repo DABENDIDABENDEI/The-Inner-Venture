@@ -13,7 +13,6 @@ const ICONS: Record<GameId, IconName> = { guess: 'bulb', draw: 'edit', truth: 'h
 
 <template>
   <AppScreen screen="games-hub" feature="games" :title="t('games.name')" back-to="/">
-    <p class="serif lead">{{ t('games.whisper') }}</p>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <div class="grid">
         <component
@@ -36,7 +35,6 @@ const ICONS: Record<GameId, IconName> = { guess: 'bulb', draw: 'edit', truth: 'h
 
 <style scoped>
 @layer features {
-  .lead { font-size: 14px; line-height: 1.3; opacity: 0.75; margin-bottom: 8px; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .link { color: inherit; text-decoration: none; text-align: left; }
   .card { height: 100%; min-height: 132px; display: flex; flex-direction: column; gap: 4px; }

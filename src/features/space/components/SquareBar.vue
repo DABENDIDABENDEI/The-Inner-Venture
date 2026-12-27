@@ -22,7 +22,7 @@ async function go(): Promise<void> {
 
 <template>
   <div class="bar">
-    <span class="note" role="status">{{ busy.square ? t('space.square.busy') : waiting ? t('space.square.waiting', { n: waiting }) : t('space.square.quiet') }}</span>
+    <span class="note" role="status">{{ busy.square ? t('space.square.busy') : waiting ? t('space.square.waiting', { n: waiting }) : '' }}</span>
     <GlassButton data-act="liven" :disabled="busy.square" @click="go"><Icon name="sparkle" :size="16" />{{ t('space.square.liven') }}</GlassButton>
   </div>
   <div v-if="topics.length > 1" class="topics" role="group" :aria-label="t('space.square.topics')">

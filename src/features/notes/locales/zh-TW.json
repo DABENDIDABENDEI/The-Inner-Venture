@@ -1,51 +1,32 @@
 {
   "name": "隨筆",
   "title": "隨筆",
-  "new": "新的一篇",
-  "write": "寫一篇",
-  "remove": "刪除這篇",
-  "removeConfirm": "確定要刪除這篇隨筆嗎？",
-  "emptyWhisper": "write something small",
-  "moodLabel": "今天的天氣",
+  "new": "新增隨筆",
+  "write": "新增隨筆",
+  "remove": "刪除隨筆",
+  "removeConfirm": "刪除這篇隨筆？",
+  "moodLabel": "天氣",
   "mood": {
-    "rainy": "雨",
-    "cloudy": "陰",
-    "sunny": "晴",
-    "starry": "星夜"
-  },
-  "kicker": {
-    "rainy": {
-      "day": "RAINY DAY",
-      "night": "RAINY NIGHT"
-    },
-    "cloudy": {
-      "day": "CLOUDY DAY",
-      "night": "CLOUDY NIGHT"
-    },
-    "sunny": {
-      "day": "SUNNY DAY",
-      "night": "CLEAR NIGHT"
-    },
-    "starry": {
-      "day": "QUIET DAY",
-      "night": "STARRY NIGHT"
-    }
+    "rainy": "雨天",
+    "cloudy": "陰天",
+    "sunny": "晴天",
+    "starry": "晴夜"
   },
   "titlePh": "標題",
-  "bodyPh": "今天想寫點什麼…",
-  "whisperPh": "a little line for the home screen",
-  "whisperLabel": "主畫面顯示的一句話",
+  "bodyPh": "輸入內容",
+  "whisperPh": "桌面顯示文字（選填）",
+  "whisperLabel": "桌面顯示文字",
   "widget": {
     "label": "隨筆",
-    "empty": "write something",
+    "empty": "暫無隨筆",
     "foot": "{date} · 隨筆"
   },
   "help": {
-    "intro": "隨手寫下今天的心情。",
-    "tips": "點「寫一篇」開始寫\n可以選今天的天氣\n最新一篇會顯示在桌面組件上"
+    "intro": "撰寫和儲存隨筆。",
+    "tips": "可為每篇隨筆選擇天氣\n桌面組件顯示最新一篇"
   },
   "links": {
-    "recent": "你最近的隨筆",
+    "recent": "最近的隨筆",
     "recentText": "最近寫的隨筆：",
     "share": "隨筆",
     "shareText": "[分享了一篇隨筆「{title}」]\n{body}",

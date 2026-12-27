@@ -2,45 +2,45 @@
   "name": "番茄钟",
   "title": "番茄钟",
   "history": "专注记录",
-  "together": "和{name}一起专注了",
+  "together": "与{name}共同专注",
   "swap": "交换位置",
   "remaining": "剩余 {time}",
   "modeRunning": "专注中 · 第 {n} 轮",
   "modePaused": "已暂停 · 第 {n} 轮",
   "noise": {
     "rain": "雨声",
-    "waves": "海浪",
-    "fire": "炉火"
+    "waves": "海浪声",
+    "fire": "炉火声"
   },
   "controls": "计时控制",
   "whiteNoise": "白噪音",
   "reset": "重新计时",
   "pause": "暂停",
   "resume": "继续",
-  "finish": "结束并记到今日计划",
+  "finish": "结束并记录到今日计划",
   "chatOpen": "聊天，{n} 条新消息",
   "peekOpen": "打开聊天，{n} 条新消息",
   "chat": {
-    "with": "和{name}聊天",
-    "status": "陪你专注中 · 看得到你的倒数",
-    "close": "收起聊天",
-    "placeholder": "专注中也可以回他一句…",
+    "with": "与{name}聊天",
+    "status": "专注中",
+    "close": "关闭聊天",
+    "placeholder": "输入消息…",
     "reply": "回复{name}",
     "send": "发送",
-    "room": "去聊天室"
+    "room": "进入聊天室"
   },
   "widget": {
     "label": "番茄钟",
-    "minutes": "minutes",
-    "today": "今日已完成 {done} 个 · {minutes} 分钟",
+    "minutes": "分钟",
+    "today": "今日完成 {done} 个 · {minutes} 分钟",
     "start": "开始专注",
     "rest": "休息 {n} 分钟"
   },
   "help": {
-    "intro": "他陪你专心二十五分钟。",
-    "tips": "点中间的按钮开始或暂停\n点他的头像换人陪你，点自己的头像交换左右\n可以开白噪音\n专注时也能和他聊两句，结束后会记到今日计划"
+    "intro": "专注计时，每轮 25 分钟。",
+    "tips": "点击中间的按钮开始或暂停\n点击角色头像更换角色，点击自己的头像交换位置\n专注结束后会记录到今日计划"
   },
   "ask": "（你正陪着{user}专注。{user}在做「{task}」，还剩 {minutes} 分钟。现在{user}抬头跟你说了一句，你小声回一两句就好，别把人聊到分心。）\n{text}",
-  "changeWho": "换谁陪你",
-  "askLabel": "专注时小声说话"
+  "changeWho": "选择角色",
+  "askLabel": "专注时的聊天"
 }

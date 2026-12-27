@@ -15,7 +15,7 @@
   },
   "artist": {
     "kicker": "歌手",
-    "meta": "歌曲 {songs} · 專輯 {albums} · 收藏過 {faved} 首",
+    "meta": "歌曲 {songs} · 專輯 {albums} · 已收藏 {faved} 首",
     "play": "播放{name}的熱門歌曲"
   },
   "song": {
@@ -34,9 +34,8 @@
   "related": "相關搜尋",
   "artistChip": "歌手：{name}",
   "recent": "最近搜尋",
-  "noResult": "沒有找到相關的歌",
-  "noResultWhisper": "the sea is quiet tonight",
-  "soon": "這個功能還在做",
+  "noResult": "未找到相關歌曲",
+  "soon": "此功能即將開放",
   "fav": "收藏",
   "unfav": "取消收藏",
   "addTo": "加入收藏夾",
@@ -53,7 +52,7 @@
   "progress": "播放進度",
   "nowPlaying": "正在播放",
   "lyrics": "歌詞",
-  "inCollection": "收在「{name}」",
+  "inCollection": "收藏於「{name}」",
   "library": {
     "title": "我的音樂",
     "profile": "個人資料",
@@ -64,7 +63,7 @@
       "recent": "最近"
     },
     "count": "{n} 首",
-    "new": "新建收藏夾"
+    "new": "新增收藏夾"
   },
   "collection": {
     "title": "收藏夾",
@@ -81,10 +80,10 @@
   },
   "together": {
     "label": "正在一起聽 · {title}",
-    "invite": "換誰一起聽",
-    "session": "這次一起聽的時間",
-    "minutes": "已經一起聽了 {n} 分鐘",
-    "chat": "邊聽邊聊"
+    "invite": "選擇角色",
+    "session": "本次時長",
+    "minutes": "已一起聽 {n} 分鐘",
+    "chat": "聊天"
   },
   "mini": {
     "label": "迷你播放器",
@@ -97,14 +96,14 @@
     "position": "{name} · 第 {i} 首 / 共 {n} 首"
   },
   "help": {
-    "intro": "聽歌、看歌詞，也能和他一起聽同一首。",
-    "tips": "上方搜尋歌名、歌手或歌詞\n點歌曲播放，點下方小播放條進入歌詞頁\n「一起聽」會讓他陪你聽並聊幾句"
+    "intro": "播放音樂、查看歌詞，或與角色一起聽。",
+    "tips": "點擊歌曲播放，點擊底部播放條查看歌詞\n點擊「一起聽」可與角色聊天"
   },
   "links": {
-    "listening": "你正在聽的歌",
+    "listening": "正在聽的歌曲",
     "listeningText": "正在聽：《{title}》— {artist}",
     "song": "歌曲",
     "shareText": "[分享了一首歌：《{title}》— {artist}]",
-    "listeningShort": "在聽的歌"
+    "listeningShort": "正在聽"
   }
 }

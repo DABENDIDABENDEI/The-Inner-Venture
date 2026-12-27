@@ -51,7 +51,6 @@ async function wish(id: string): Promise<void> {
         <GlassCard v-else radius="card" pad="6px var(--card-inset)">
           <SoonRow v-for="s in data.soon" :key="s.id" :item="s" @wish="wish" />
         </GlassCard>
-        <p class="foot serif">{{ t('store.whisper') }}</p>
       </template>
     </AsyncBlock>
   </AppScreen>
@@ -74,6 +73,5 @@ async function wish(id: string): Promise<void> {
     .apps > :deep(:nth-child(2)) { border-top: 0; }
   }
   .note { margin-top: 12px; padding: 0 6px; font-size: 11.5px; line-height: 1.6; opacity: 0.7; }
-  .foot { text-align: center; margin-top: 22px; opacity: 0.6; font-size: 14px; }
 }
 </style>

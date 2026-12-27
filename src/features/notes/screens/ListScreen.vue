@@ -15,7 +15,7 @@ const { data, loading, error, reload } = useRepoQuery('notes', (r: NotesRepo) =>
       <RouterLink :to="featureRoute('notes', 'edit')" data-part="button" data-state="round" :aria-label="t('notes.write')"><Icon name="edit" /></RouterLink>
     </template>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
-      <EmptyState v-if="!data?.length" :whisper="t('notes.emptyWhisper')" />
+      <EmptyState v-if="!data?.length" :text="t('notes.widget.empty')" />
       <div v-else class="list">
         <RouterLink v-for="n in data" :key="n.id" :to="featureRoute('notes', 'edit', { id: n.id })" class="link">
           <GlassCard as="article" radius="card" pad="16px 18px" class="card">

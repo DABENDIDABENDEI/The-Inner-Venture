@@ -26,7 +26,6 @@ const name = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.settings.t
     <div class="txt">
       <span class="kicker">{{ t('shell.studio.previewOf', { name }) }}</span>
       <span class="time">{{ time }}</span>
-      <span class="serif tag">{{ t(resolvedTheme === 'dark' ? 'shell.home.taglineNight' : 'shell.home.taglineDay') }}</span>
     </div>
     <div class="icons" :style="{ gridTemplateColumns: `repeat(${desk.cols}, minmax(0, 1fr))` }">
       <span v-for="i in desk.cols * 2" :key="i" class="ic">
@@ -51,7 +50,6 @@ const name = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.settings.t
   .txt { position: relative; display: flex; flex-direction: column; }
   .kicker { font-size: 10px; letter-spacing: 2px; opacity: 0.8; }
   .time { font-size: 46px; font-weight: var(--weight-thin); line-height: 1.1; text-shadow: var(--text-glow); }
-  .tag { font-size: 14px; opacity: 0.85; }
   .icons { position: relative; flex: 1; display: grid; gap: 8px 6px; }
   .ic { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .tile {
