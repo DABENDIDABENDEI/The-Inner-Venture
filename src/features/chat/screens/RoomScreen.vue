@@ -16,11 +16,14 @@ import PlusPanel from '../components/PlusPanel.vue'
 import RoomComposer from '../components/RoomComposer.vue'
 import RoomNotice from '../components/RoomNotice.vue'
 import ShareSheet from '../components/ShareSheet.vue'
+import StatusLine from '../components/StatusLine.vue'
+import StatusSheet from '../components/StatusSheet.vue'
 import TypingDots from '../components/TypingDots.vue'
 import { useChatLook } from '../composables/useChatLook'
 import { provideLookArt } from '../composables/useLookArt'
 import { useChatRoom } from '../composables/useChatRoom'
 import { useMyFace } from '../composables/useMyFace'
+import { useStatusLine } from '../composables/useStatusLine'
 import { useMessageMenu } from '../composables/useMessageMenu'
 import { withStamps } from '../logic/bubbles'
 import { greetingsOf } from '../logic/cards'
@@ -33,6 +36,8 @@ const room = useChatRoom(scroller)
 const { id, contact, messages, loading, error, writing, failure, reload, act, send, again, stop, toBottom } = room
 const { me, choosing, become } = useMyFace(contact)
 const look = useChatLook(id)
+const { text: statusText, typing } = useStatusLine(contact, writing, () => callMe(me.value))
+const statusOpen = ref(false)
 provideLookArt(() => look.value)
 const menu = useMessageMenu(room)
 const { open: menuOpen, message: picked, isLast, isLastTurn } = menu
@@ -76,7 +81,8 @@ function swap(): void {
 </script>
 
 <template>
-  <AppScreen screen="chat-room" feature="chat" :title="contact?.name ?? ''" :sub="writing ? t('chat.typingNow') : contact?.status" :scroll="false" bleed help="" back-to="/app/chat/home" :style="look && lookVars(look)" :data-backdrop="look?.backdrop">
+  <AppScreen screen="chat-room" feature="chat" :title="contact?.name ?? ''" :scroll="false" bleed help="" back-to="/app/chat/home" :style="look && lookVars(look)" :data-backdrop="look?.backdrop">
+    <template v-if="statusText" #sub><StatusLine :text="statusText" :typing="typing" @open="statusOpen = true" /></template>
     <template #end>
       <div v-if="contact" class="actions">
         <button v-if="me" type="button" class="face" data-role="me" :aria-label="t('chat.me.open', { name: me.name })" @click="choosing = true"><AvatarBlob :seed="me.seed" :asset-id="me.avatarId" :size="30" shape="round" /></button>
@@ -105,6 +111,7 @@ function swap(): void {
       </div>
     </template>
     <ShareSheet v-model:source="source" :context="context" @share="share" />
+    <StatusSheet v-model:open="statusOpen" :contact="contact" @save="act((r) => r.update(id, $event))" />
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
     <MessageSheet v-model:open="menuOpen" :message="picked" :is-last="isLast" :is-last-turn="isLastTurn" @act="menu.onAct" @edit="menu.onEdit" />
   </AppScreen>

@@ -13,7 +13,8 @@ import type { NewMessage } from '../types'
 import { lastTurn, splitBubbles } from './bubbles'
 
 export type Failure = AiError['kind']
-export interface Live { bubbles: string[]; replacing: string[] }
+/** roll：每次回覆抽一次，決定「正在輸入」顯示哪一句。 */
+export interface Live { bubbles: string[]; replacing: string[]; roll: number }
 interface Job { abort: AbortController; raw: string; keep: boolean }
 
 /** 正在回覆的對話，和目前寫到哪裡。 */
@@ -60,7 +61,7 @@ export async function reply(chatId: string, again = false): Promise<void> {
   const job: Job = { abort: new AbortController(), raw: '', keep: false }
   jobs.set(chatId, job)
   delete failures[chatId]
-  live[chatId] = { bubbles: [], replacing: [] }
+  live[chatId] = { bubbles: [], replacing: [], roll: Math.random() }
   const current = (): boolean => jobs.get(chatId) === job
   try {
     const thread = await (await repo()).getThread(chatId)

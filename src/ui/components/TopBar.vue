@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 每個畫面最上面那一行：返回、標題、右邊的按鈕。高度和按鈕大小在 --bar-height、--bar-button。
-// lead 是標題前面的小圖（聊天室的頭像），sub 是標題下面的小字（在線、正在輸入）。
+// lead 是標題前面的小圖（聊天室的頭像），sub 是標題下面的小字；要能點或自己排版時用同名的 slot。
 import { useI18n } from '@/core/i18n'
 import GlassButton from './GlassButton.vue'
 import Icon from './Icon.vue'
@@ -18,7 +18,7 @@ const { t } = useI18n()
     </GlassButton>
     <div class="mid">
       <slot name="lead" />
-      <div class="words"><h1 class="title">{{ title }}</h1><p v-if="sub" class="sub" role="status">{{ sub }}</p></div>
+      <div class="words"><h1 class="title">{{ title }}</h1><div v-if="$slots.sub" class="sub own"><slot name="sub" /></div><p v-else-if="sub" class="sub" role="status">{{ sub }}</p></div>
       <HelpButton v-if="helpKey" :help-key="helpKey" :title="title" />
     </div>
     <div class="end">
@@ -42,6 +42,7 @@ const { t } = useI18n()
     border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: 0 0 10px var(--hairline);
   }
   .sub { font-size: 11px; line-height: 1.2; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .own { overflow: visible; }
   .words:has(.sub) .title { text-align: start; font-size: 15px; line-height: 1.25; }
   /* 看起來小，手指按得到的範圍還是 44px 高。 */
   .bar :deep([data-part='button'][data-state='round']) { position: relative; }

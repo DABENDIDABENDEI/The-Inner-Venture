@@ -4,6 +4,11 @@ import type { LinkChoices } from '@/core/links'
 
 /** 他怎麼看你們現在的關係。由他自己寫；past 是以前寫過的，舊的在前。 */
 export interface Bond { name: string; feeling: string; at: number; past?: { name: string; at: number }[] }
+/** 他現在的心情。name 是短短的心情（可以帶 emoji），line 是心情語。 */
+export interface Mood { name: string; line: string; at: number }
+export type StatusKind = 'status' | 'mood' | 'line' | 'days' | 'custom'
+/** 名字下面那一行：平常輪流顯示哪些、幾秒換一次（0＝他更新時才換）、回覆時寫什麼。custom、typing 一行一句。 */
+export interface StatusBar { show: StatusKind[]; custom: string; typing: string; every: number }
 /** 你們的小本子裡的一件事。 */
 export interface Note { id: string; text: string; by: 'him' | 'me'; at: number; done?: boolean }
 
@@ -22,6 +27,9 @@ export interface ChatContact {
   /** 他記得的事。 */
   memory?: string
   memoryItems?: MemoryItem[]
+  mood?: Mood
+  /** 沒設過就用所有對話共用的那份。 */
+  statusBar?: StatusBar
   bond?: Bond
   notes?: Note[]
   /** 和其他 App 的關聯開關，沒記的照功能預設。 */
@@ -30,7 +38,7 @@ export interface ChatContact {
   /** 陪伴從哪天算起。第一次說話時記下來，清空記錄也留著；你可以自己改。 */
   since?: number
 }
-export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since'>>
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since'>>
 export interface ChatLast { text: string; at: number; image?: boolean }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
 export interface ChatMessage {

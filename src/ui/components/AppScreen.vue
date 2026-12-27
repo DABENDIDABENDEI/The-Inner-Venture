@@ -35,6 +35,7 @@ function goBack(): void {
   <div :data-screen="screen" :data-feature="feature" class="screen" :class="{ frost }">
     <TopBar :title="title" :sub="sub" :help-key="helpKey" @back="goBack">
       <template #lead><slot name="lead" /></template>
+      <template v-if="$slots.sub" #sub><slot name="sub" /></template>
       <template #end><slot name="end" /></template>
     </TopBar>
     <slot name="top" />

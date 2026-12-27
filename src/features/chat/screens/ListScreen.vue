@@ -4,12 +4,15 @@ import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { on } from '@/core/events'
 import { useI18n } from '@/core/i18n'
 import { featureRoute, loadRepo, useRepoQuery } from '@/core/feature'
-import { listMe, type Me } from '@/core/identity'
+import { callMe, listMe, type Me } from '@/core/identity'
 import { AppScreen, AsyncBlock, AvatarBlob, CountBadge, GlassButton, EmptyState, Icon, ListRow } from '@/ui'
+import { fillNames } from '@/core/prompt'
 import NewChatSheet from '../components/NewChatSheet.vue'
 import type { ChatRepo } from '../data/repo'
+import { barOf } from '../data/statusBar'
 import { listTime } from '../logic/bubbles'
 import { live } from '../logic/engine'
+import { typingLine } from '../logic/statusBar'
 import type { ChatThread } from '../types'
 
 const { t } = useI18n()
@@ -21,15 +24,19 @@ const list = computed(() => {
   const word = q.value.trim().toLowerCase()
   return (data.value ?? []).filter((x) => !word || `${x.contact.name}\n${x.last?.text ?? ''}`.toLowerCase().includes(word))
 })
+const people = shallowRef<Me[]>([])
+const current = ref('')
 function preview({ contact, last }: ChatThread): string {
-  if (live[contact.id]) return t('chat.typingNow')
+  const now = live[contact.id]
+  if (now) return fillNames(typingLine(barOf(contact), now.roll, t('chat.typingNow')), { char: contact.name, user: callMe(people.value.find((p) => p.id === contact.personaId) ?? people.value.find((p) => p.id === current.value)) })
   return [last?.image ? t('chat.image') : '', last?.text].filter(Boolean).join(' ') || t('chat.noMessages')
 }
 /** 用別的身分聊的那幾段，在他的頭像角落放上那個你，才分得出來。 */
-const faces = shallowRef<Me[]>([])
+const faces = computed(() => people.value.filter((p) => p.id !== current.value))
 onMounted(async () => {
   const { items, activeId } = await listMe().catch(() => ({ items: [], activeId: '' }))
-  faces.value = items.filter((p) => p.id !== activeId)
+  people.value = items
+  current.value = activeId ?? ''
 })
 const mask = ({ contact }: ChatThread): Me | undefined => faces.value.find((p) => p.id === contact.personaId)
 const when = ({ last }: ChatThread): string => (last ? listTime(last.at, words.value) : '')

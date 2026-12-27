@@ -1,10 +1,11 @@
-// 聊天自己讓角色知道的事：今天是你們的第幾天。還有他能做的：改自己的狀態、重新想你們的關係、在小本子上記事。
+// 聊天自己讓角色知道的事：今天是你們的第幾天。他名字下面現在寫著什麼。還有他能做的：改自己的狀態和心情、重新想你們的關係、在小本子上記事。
 import { loadRepo, type ChatExtension } from '@/core/feature'
 import { newId } from '@/core/storage'
 import { wording } from '@/core/wording'
 import type { ChatRepo } from './data/repo'
 import { nextBond, nextNotes } from './logic/bond'
 import { dayCount, nextMark, sinceOf } from './logic/days'
+import { nextMood } from './logic/statusBar'
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
 
@@ -20,11 +21,23 @@ export const chat: ChatExtension = {
         return wording(nextMark(n).left ? 'chat.days.know' : 'chat.days.knowMark', { user, n })
       },
     },
+    {
+      id: 'status', label: 'chat.status.title', short: 'chat.status.title', icon: 'bolt', defaultOn: true,
+      build: async ({ chatId }) => {
+        const now = await (await repo()).getContact(chatId)
+        const text = [now?.status, now?.mood?.name, now?.mood?.line].filter(Boolean).join(' / ')
+        return text && now?.characterId ? wording('chat.status.know', { text }) : ''
+      },
+    },
   ],
   actions: [
     {
       tag: 'status', label: 'chat.links.status', short: 'chat.links.statusShort', icon: 'bolt', guide: 'chat.links.statusGuide', defaultOn: true,
       run: async (text, { chatId }) => (await repo()).update(chatId, { status: text.split('\n')[0].slice(0, 30) }),
+    },
+    {
+      tag: 'mood', label: 'chat.links.mood', short: 'chat.links.moodShort', icon: 'smile', guide: 'chat.links.moodGuide', defaultOn: true,
+      run: async (text, { chatId }) => (await repo()).change(chatId, ({ mood }) => ({ mood: nextMood(mood, text) })),
     },
     {
       tag: 'bond', label: 'chat.links.bond', short: 'chat.links.bondShort', icon: 'heart', guide: 'chat.links.bondGuide', defaultOn: true,

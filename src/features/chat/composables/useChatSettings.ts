@@ -109,7 +109,7 @@ export function useChatSettings() {
     try {
       const r = await repo()
       await r.update(id, patch)
-      if ('nickname' in patch || 'portraitId' in patch) contact.value = (await r.getThread(id))?.contact
+      if ('nickname' in patch || 'portraitId' in patch || 'status' in patch) contact.value = (await r.getThread(id))?.contact
     } catch { showToast(t('common.error'), 'error') }
   }
 

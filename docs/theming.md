@@ -97,7 +97,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 
 `tests` 會檢查每一款都有名字和樣子。預設氣泡和素色背景跟著套組走；玻璃套組的顏色是 `--room-*`（在 `tokens-light.css`、`tokens-dark.css`），其他套組用自己的 `--bubble-*`、`--pack-paper`。
 
-使用者的 CSS 可以用 `[data-part='chat-row'][data-side='me']`（你的那一列）、`[data-part='chat-face']`（頭像）、`[data-part='chat-backdrop']`（背景）選到。
+使用者的 CSS 可以用 `[data-part='chat-row'][data-side='me']`（你的那一列）、`[data-part='chat-face']`（頭像）、`[data-part='chat-backdrop']`（背景）、`[data-part='chat-status']`（名字下面那行，回覆時是 `[data-state='typing']`）選到。
 
 ## 掛鉤（給使用者 CSS 用的選擇器）
 

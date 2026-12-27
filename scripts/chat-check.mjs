@@ -21,7 +21,7 @@ async function reply() {
   await say('水族馆好漂亮')
   await until('早点睡。')
   await until('更新了状态')
-  assert.equal(await find('[data-part=top-bar] .sub').innerText(), '在等你')
+  await find('[data-part=top-bar] .sub').getByText('在等你', { exact: true }).waitFor()
   assert.ok(!(await bubbles()).join().includes('think'))
   const body = sent.at(-1)
   assert.match(systemOf(body), /安静、细心/)
@@ -233,6 +233,8 @@ async function days() {
   await input.fill([d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'))
   await find('[data-set=days]').getByText('今天是 100 天纪念日').first().waitFor()
   await save.click()
+  // 存進資料庫要一下子，馬上重新整理會來不及。
+  await page.waitForTimeout(200)
   await page.reload()
   await find('[data-open=days]').filter({ hasText: '第 100 天' }).waitFor()
   // 他也知道今天是紀念日；關掉就不說了。
@@ -265,6 +267,40 @@ async function days() {
   assert.match(systemOf(sent.at(-1)), /不用主动提/)
   await go('chat/settings?id=cat')
   assert.equal(await value(), before)
+}
+/** 名字下面那一行：回覆時顯示自訂的「正在輸入」，他換了心情就先顯示心情；點開可以改，套用到所有對話後別段也一樣。 */
+async function statusLine() {
+  const line = find('[data-part=chat-status]')
+  const shows = (text) => line.getByText(text, { exact: true }).waitFor()
+  await go('chat/room?id=him')
+  await line.click()
+  await find('[data-set=status] [data-field=typing] textarea').fill('{{char}}在偷偷打字')
+  await find('[data-set=status] [data-kind=days]').click()
+  await page.getByRole('button', { name: '更新时' }).click()
+  await find('[data-act=all]').click()
+  await find('[data-set=status]').waitFor({ state: 'detached' })
+  let free
+  const held = new Promise((r) => { free = r })
+  answer.text = () => held.then(() => '嗯，刚醒。\n<mood>😴 困\n再睡五分钟</mood>')
+  await say('醒了吗')
+  await find('[data-part=chat-status][data-state=typing]').getByText('在偷偷打字').waitFor()
+  free()
+  await until('嗯，刚醒。')
+  await shows('😴 困')
+  answer.text = '马上起。'
+  await say('起来吃早饭')
+  await until('马上起。')
+  assert.match(systemOf(sent.at(-1)), /名字下面现在写着：.*😴 困 \/ 再睡五分钟/)
+  await go('chat/settings?id=him')
+  await find('[data-open=status]').filter({ hasText: '😴 困' }).click()
+  await page.getByLabel('状态', { exact: true }).fill('赖床中')
+  await page.getByRole('button', { name: '保存', exact: true }).click()
+  await go('chat/room?id=him')
+  await shows('赖床中')
+  await go('chat/room?id=lin')
+  await line.click()
+  assert.equal(await find('[data-field=typing] textarea').inputValue(), '{{char}}在偷偷打字')
+  await page.keyboard.press('Escape')
 }
 /** 輸入列：表情放在游標處；「＋」在按鈕下面展開，和表情互換，點訊息或輸入框就收起來；圖片訊息沒有氣泡底。 */
 async function composer() {
@@ -530,5 +566,5 @@ async function kept() {
   await find('.panel [type=submit]').click()
   await find('.panel').getByText('专心。').waitFor()
 }
-const steps = [withoutApi, setApi, reply, redo, away, settings, look, mine, composer, bond, interact, cards, draft, prompts, links, switching, space, days, kept]
+const steps = [withoutApi, setApi, reply, redo, away, settings, look, mine, statusLine, composer, bond, interact, cards, draft, prompts, links, switching, space, days, kept]
 await runSteps(steps, 'Chat, retry, regenerate, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links and switching passed')

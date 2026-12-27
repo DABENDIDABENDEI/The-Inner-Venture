@@ -1,4 +1,4 @@
-// 測試用：打開 app，攔截送往假 API 的請求。sent 是送出的內容，answer.text 是要回的話（也可以是照請求內容決定的函式）。
+// 測試用：打開 app，攔截送往假 API 的請求。sent 是送出的內容，answer.text 是要回的話（也可以是照請求內容決定的函式，可以等一下再回）。
 import { createRequire } from 'node:module'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
@@ -22,7 +22,7 @@ export async function openWithFakeApi(base) {
     sent.push(asked)
     const { status } = answer
     if (status !== 200) return route.fulfill({ status, body: '{"error":{"message":"no"}}' })
-    const text = typeof answer.text === 'function' ? answer.text(asked) : answer.text
+    const text = typeof answer.text === 'function' ? await answer.text(asked) : answer.text
     const parts = text.match(/[\s\S]{1,6}/g) ?? []
     const body = [...parts.map((content) => ({ choices: [{ delta: { content } }] })), { choices: [{ delta: {}, finish_reason: 'stop' }] }]
       .map((d) => `data: ${JSON.stringify(d)}\n\n`).join('') + 'data: [DONE]\n\n'

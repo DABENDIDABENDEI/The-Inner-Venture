@@ -69,7 +69,7 @@ function useAct() {
 /** 正在寫的回覆，複製一份，才能比對變化。 */
 function liveCopy(id: string): Live | undefined {
   const now = live[id]
-  return now && { bubbles: [...now.bubbles], replacing: [...now.replacing] }
+  return now && { bubbles: [...now.bubbles], replacing: [...now.replacing], roll: now.roll }
 }
 
 export function useChatRoom(scroller: Ref<HTMLElement | null>) {

@@ -30,6 +30,7 @@ export const prompts: PromptExtension = {
     { key: 'chat.memory.system', label: 'chat.memory.promptLabel', vars: ['char', 'user'] },
     { key: 'chat.days.know', label: 'chat.days.knowLabel', vars: ['user', 'n'] },
     { key: 'chat.days.knowMark', label: 'chat.days.knowMarkLabel', vars: ['user', 'n'] },
+    { key: 'chat.status.know', label: 'chat.status.knowLabel', vars: ['text'] },
     { key: 'chat.bond.ask', label: 'chat.bond.askLabel', vars: ['user'] },
     { key: 'chat.bond.slot', label: 'chat.bond.slotLabel', vars: ['user', 'when'] },
     { key: 'chat.notes.ask', label: 'chat.notes.askLabel', vars: ['user'] },
