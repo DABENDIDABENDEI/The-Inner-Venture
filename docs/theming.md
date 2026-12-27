@@ -7,12 +7,12 @@ baby機 有**淺色**和**深色**，也可以跟隨系統。預設是「純色�
 1. **主畫面編輯模式**：長按主畫面 1 秒，或在電腦按右鍵，圖示會顯示移除按鈕。點一個圖示或組件可以單獨改顏色、圓角、邊框、陰影、圖示、CSS；也可以「套用到全部」。組件的尺寸是拖右下角的把手改，不在這裡。
    - 頁面太矮時組件會一起縮小：`WidgetSlot` 的 `.body` 用 `zoom: var(--widget-zoom)`，`HomeScreen.vue` 的 container query 依頁面高度設定這個值。
 2. **桌面上的「美化」App**（`/beautify`，和「設置」是兩個不同的 App）：
-   - 主題：淺色／深色／跟隨系統，也在這裡切換。
-   - 桌布：白天和夜間各一張，可以調模糊和變暗。
-   - 主題：把目前的美化存成主題，或貼上別人分享的主題碼（`BABY1:` 開頭）。
-   - 樣式：全部圖示和組件的預設樣式。
+   - 主題：淺色／深色／跟隨系統；上面三支小手機是桌面、聊天、其他 App 現在的樣子，點一支再從下面挑美化包，三個地方各用各的。也可以把目前的美化存成主題，或貼上別人分享的主題碼（`BABY1:` 開頭）。
+   - 桌布：淺色和深色各一張照片，可以選要不要也放在聊天（預設不放）和其他 App 後面，調模糊和暗度。
+   - 圖示：全部圖示和組件的預設樣式。
    - 排版：欄數、圖示大小、間距、Dock、是否顯示名稱。
    - CSS：進階自訂 CSS。
+   - 全部點了就生效，沒有儲存按鈕。
 
 ## 樣式分層
 
@@ -64,7 +64,12 @@ App 自己的樣式全部放在 CSS layer 裡：
 
 ### 美化包（套組）
 
-「美化 → 主題 → 美化包」一次換掉圖示、組件、時鐘、底色和 App 裡面的顏色。「套用範圍」可以選全部、僅桌面、僅圖示（`home.packScope`）。程式在 `src/shell/packs/`，元件用 `usePack()`：`homePack` 是圖示、`deskPack` 是桌面、`appPack` 是 App 裡面。沒套到的地方用 `BASE_PACK`（純色，`plain.css`）；玻璃一律整個套。背景不放圖案，只有底色（`--pack-paper`）或使用者的照片。
+「美化 → 主題」替三個地方各挑一套：`home` 桌面（含鎖屏）、`chat` 聊天、`apps` 其他 App（含設定）。存在 `home.packs`，程式裡是 `picks`；桌面另外有 `icons`（僅更換圖示，底色和組件用純色）。預設都是 `BASE_PACK`（純色，`plain.css`）。
+
+- 現在在哪裡由 `usePlace()` 判斷，`ShellRoot` 把那一套放在最外層的 `data-look`（玻璃不放），桌布和手機瀏覽器上下兩條的顏色跟著換。要知道某個地方用哪一套就用 `packAt(place)`，桌面用 `usePack()` 的 `deskPack`。
+- 背景不放圖案，只有底色（`--pack-paper`）或使用者的照片。
+- `packs/MiniPhone.vue` 是美化頁那些小手機示意圖，顏色直接用套組的變數，加新的一套不用另外畫。
+- 舊版只有一套加範圍（`home.pack`、`home.packScope`），由 `readPicks()` 換成現在的樣子；舊主題碼沒有分開記聊天，套用時聊天不動。
 
 加一套要做：
 
@@ -76,7 +81,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 
 ### 圖示的質感和透明度
 
-「樣式」分頁可以選圖示質感（跟隨美化包、平面、水滴、霧面）和透明度，全部一起改或單獨改一個都行。值存在 `ItemStyle` 的 `mat`、`fade`，由 `tileAttrs()` 變成底板上的 `data-mat`、`data-tone` 和 `opacity`，樣子寫在 `src/shell/packs/tile.css`。要加新質感：`MATERIALS` 加名字、`tile.css` 加一段、語言檔 `shell.edit.mats` 補文字。
+「圖示」分頁可以選圖示質感（預設、平面、水滴、霧面）和透明度，全部一起改或單獨改一個都行。值存在 `ItemStyle` 的 `mat`、`fade`，由 `tileAttrs()` 變成底板上的 `data-mat`、`data-tone` 和 `opacity`，樣子寫在 `src/shell/packs/tile.css`。要加新質感：`MATERIALS` 加名字、`tile.css` 加一段、語言檔 `shell.edit.mats` 補文字。
 
 選了哪一套存在 `home.pack`；每個項目自己的名字、圖示和組件風格存在 `home.styles`（`name`、`art`、`pack`）。圖都要是自己畫的或授權允許的。
 

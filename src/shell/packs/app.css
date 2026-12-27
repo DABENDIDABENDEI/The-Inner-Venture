@@ -1,4 +1,4 @@
-/* 套組套到整個小手機時，桌面以外的部分。data-look 放在最外層（ShellRoot），顏色在各套組自己的 css。 */
+/* 套組在桌面以外的部分。data-look 放在最外層（ShellRoot），桌面、聊天、其他 App 各換各的；顏色在各套組自己的 css。 */
 @layer tokens {
   /* 平塗的套組本來就是實心的底；亮色的紙上彩色要濃一點才看得出來。 */
   [data-look]:not([data-look='glass']) { --tint-fill: 45%; --lemon-under: transparent; }
@@ -9,6 +9,14 @@
   [data-theme='dark'] [data-look]:not([data-look='glass']) { --tint-fill: 20%; }
   /* 玻璃的預覽放在其他套組裡面時，底要回到桌布。 */
   [data-look='glass'] { --pack-paper: initial; --art-plate: rgb(255 246 232 / 94%); }
+  /* 玻璃放在其他套組裡面（預覽、單獨換風格的組件）時，字和按鈕也要換回玻璃的顏色。 */
+  [data-look]:not([data-look='glass']) [data-look='glass'] {
+    --text: #FFFFFF; --text-soft: rgb(255 255 255 / 85%); --text-faint: rgb(255 255 255 / 85%);
+    --ink-rgb: 255 255 255; --line-rgb: 200 215 255; --accent: #FFC6DD; --control: #FFFFFF;
+    --pill-bg: rgb(255 255 255 / 88%); --pill-text: #3B4A86; --track: rgb(255 255 255 / 35%);
+    --bubble-bg: rgb(44 62 117 / 56%); --bubble-border: rgb(237 244 255 / 42%); --bubble-user-bg: rgb(255 255 255 / 85%); --bubble-user-text: #3B4A86;
+    color: var(--text);
+  }
 }
 @layer components {
   [data-look]:not([data-look='glass']) [data-part='phone'] :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) {

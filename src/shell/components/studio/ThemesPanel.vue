@@ -1,21 +1,18 @@
 <script setup lang="ts">
-// 主題：淺色／深色／跟隨系統，加上自己存的主題；主題碼匯入匯出。
+// 主題：淺色／深色／跟隨系統，桌面、聊天、其他 App 各用哪一套美化包，自己存的主題；主題碼匯入匯出。
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { setThemeMode, themeMode, type ThemeMode } from '@/core/theme'
-import { Icon, ModalDialog, TextField, showToast } from '@/ui'
+import { Icon, ModalDialog, SegPick, TextField, showToast } from '@/ui'
 import PackPicker from '../../packs/PackPicker.vue'
-import { PAPERS } from '../../packs/packs'
+import MiniPhone from '../../packs/MiniPhone.vue'
 import PanelHead from './PanelHead.vue'
 import { applyTheme, removeTheme, saveCurrentAsTheme, savedThemes, snapshotNow } from '../../customize/themes'
-import { appPack } from '../../customize/store'
-import { decodeTheme, encodeTheme } from '../../customize/themeCode'
+import { decodeTheme, encodeTheme, type ThemeSnapshot } from '../../customize/themeCode'
 
 const { t } = useI18n()
-const builtin = computed((): { v: ThemeMode; key: string; bg: string }[] => {
-  const { day, night, auto } = PAPERS[appPack.value]
-  return [{ v: 'light', key: 'themeLight', bg: day }, { v: 'dark', key: 'themeDark', bg: night }, { v: 'auto', key: 'themeAuto', bg: auto ?? `linear-gradient(135deg, ${day} 50%, ${night} 50%)` }]
-})
+const modes = computed(() => ([['light', 'themeLight'], ['dark', 'themeDark'], ['auto', 'themeAuto']] as [ThemeMode, string][]).map(([v, key]) => ({ v, label: t(`shell.settings.${key}`) })))
+const mode = computed({ get: () => themeMode.value, set: setThemeMode })
 const naming = ref(false)
 const importing = ref(false)
 const name = ref('')
@@ -26,6 +23,10 @@ function save(): void {
   saveCurrentAsTheme(name.value.trim() || t('shell.studio.myTheme', { n: count.value + 1 }))
   name.value = ''
   showToast(t('shell.studio.themeSaved'))
+}
+function use(s: ThemeSnapshot): void {
+  applyTheme(s)
+  showToast(t('shell.studio.codeApplied', { name: s.name }))
 }
 async function exportCode(): Promise<void> {
   const text = encodeTheme(snapshotNow(t('shell.studio.myTheme', { n: count.value + 1 })))
@@ -48,16 +49,12 @@ function importCode(): void {
 </script>
 
 <template>
-  <PanelHead :title="t('shell.packs.title')" />
+  <SegPick v-model="mode" :options="modes" :label="t('shell.studio.mode')" block data-part="theme-mode" />
   <PackPicker />
-  <p class="note">{{ t('shell.packs.note') }}</p>
-  <PanelHead :title="t('shell.studio.tabs.theme')" />
-  <div class="cards">
-    <button v-for="b in builtin" :key="b.v" type="button" class="card" :aria-pressed="themeMode === b.v" :data-state="themeMode === b.v ? 'on' : 'off'" @click="setThemeMode(b.v)">
-      <span class="sw" :style="{ background: b.bg }" aria-hidden="true" />{{ t(`shell.settings.${b.key}`) }}
-    </button>
-    <div v-for="(s, i) in savedThemes" :key="`${s.name}-${i}`" class="card mine">
-      <button type="button" class="apply" @click="applyTheme(s)"><span class="sw custom" aria-hidden="true" />{{ s.name }}</button>
+  <PanelHead :title="t('shell.studio.mine')" class="mine-head" />
+  <div v-if="count" class="cards">
+    <div v-for="(s, i) in savedThemes" :key="`${s.name}-${i}`" class="card">
+      <button type="button" class="apply" @click="use(s)"><span class="sw"><MiniPhone place="home" :pack="s.pack ?? 'glass'" /></span>{{ s.name }}</button>
       <button type="button" class="x" :aria-label="t('shell.studio.removeTheme', { name: s.name })" @click="removeTheme(i)"><Icon name="close" :size="14" /></button>
     </div>
   </div>
@@ -76,13 +73,12 @@ function importCode(): void {
 
 <style scoped>
 @layer components {
-  .note { font-size: 11.5px; line-height: 1.6; opacity: 0.8; }
+  .mine-head { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--hairline); }
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: inherit; }
-  .sw { width: 100%; height: 120px; border-radius: 18px; border: 1px solid var(--glass-border); box-shadow: 0 0 8px rgb(var(--halo-rgb) / 0.35); }
-  .custom { background: var(--swatch-mine); }
-  .card[data-state='on'] .sw { box-shadow: 0 0 0 2px var(--glass-solid), 0 0 0 3.5px var(--text), 0 0 16px rgb(var(--halo-rgb) / 0.7); }
+  @container phone (min-width: 700px) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .card { position: relative; }
   .apply { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; font-size: 12px; }
+  .sw { width: 100%; max-width: 104px; height: 124px; }
   .x { position: absolute; right: -6px; top: -6px; width: 24px; height: 24px; border-radius: 50%; background: var(--glass-solid); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; color: inherit; }
   .wide { height: 40px; border: 1px dashed var(--ghost-border); border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: inherit; }
   .two { display: flex; gap: 10px; }

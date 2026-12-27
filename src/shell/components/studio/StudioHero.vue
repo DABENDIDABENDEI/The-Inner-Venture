@@ -1,39 +1,43 @@
 <script setup lang="ts">
-// 桌面美化頁上方的小預覽：目前主題的底色、時間、一排排用全局樣式畫的圖示。
+// 圖示和排版分頁上方的桌面預覽：兩排圖示加底部欄，照目前的樣式、大小、間距畫。往下捲時停在上面。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { resolvedTheme } from '@/core/theme'
-import { useNow } from '../../composables/useNow'
+import { Icon, type IconName } from '@/ui'
 import { artOf, artTone } from '../../packs/packs'
 import { usePack } from '../../packs/usePack'
-import { desk, globalStyle, homePack, wallpaper } from '../../customize/store'
+import { desk, globalStyle, picks, wallpaper } from '../../customize/store'
 import { styleVars, tileAttrs } from '../../customize/styleModel'
 
-const APPS = ['worldbook', 'prompts', 'character', 'persona', 'store', 'games', 'music', 'beautify', 'settings', 'chat']
+const APPS: [string, IconName][] = [
+  ['worldbook', 'book'], ['prompts', 'bulb'], ['character', 'edit'], ['persona', 'user'], ['store', 'bag'], ['games', 'gamepad'], ['music', 'music'], ['beautify', 'sparkle'], ['settings', 'gear'], ['space', 'star'],
+]
+const DOCK: [string, IconName][] = [['chat', 'chat'], ['sms', 'sms'], ['space', 'star'], ['his-phone', 'phone']]
 const { deskPack, paper } = usePack()
 const { t } = useI18n()
-const now = useNow()
-const time = computed(() => `${String(now.value.getHours()).padStart(2, '0')}:${String(now.value.getMinutes()).padStart(2, '0')}`)
 const vars = computed(() => styleVars({ ...globalStyle }))
-const arts = computed(() => APPS.map((id) => artOf(homePack.value, `app:${id}`)))
+const plain = computed(() => !Object.keys(vars.value).length)
+const draw = ([id, icon]: [string, IconName]) => ({ id, icon, art: artOf(picks.home, `app:${id}`) })
+const apps = computed(() => APPS.slice(0, desk.cols * 2).map(draw))
+const dock = computed(() => DOCK.map(draw))
 const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night : wallpaper.day))
-const name = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.settings.themeDark' : 'shell.settings.themeLight'))
+const size = computed(() => ({
+  '--tile': `${desk.iconSize * 0.72}px`, '--space': `${desk.gap * 0.72}px`, gridTemplateColumns: `repeat(${desk.cols}, minmax(0, 1fr))`,
+}))
 </script>
 
 <template>
   <div class="hero" :class="{ paper }" :data-look="deskPack" role="img" :aria-label="t('shell.studio.preview')" :style="photo ? { backgroundImage: `url(&quot;${photo}&quot;)` } : undefined">
-    <span class="beam" aria-hidden="true" />
-    <div class="txt">
-      <span class="kicker">{{ t('shell.studio.previewOf', { name }) }}</span>
-      <span class="time">{{ time }}</span>
-    </div>
-    <div class="icons" :style="{ gridTemplateColumns: `repeat(${desk.cols}, minmax(0, 1fr))` }">
-      <span v-for="i in desk.cols * 2" :key="i" class="ic">
-        <span class="tile" :class="{ pic: arts[i - 1] && !Object.keys(vars).length }" v-bind="tileAttrs(globalStyle, artTone(arts[i - 1]), !!arts[i - 1])" :style="vars">
-          <img v-if="arts[i - 1]" :src="arts[i - 1]" :data-art-set="homePack" alt="">
+    <div class="icons" :style="size">
+      <span v-for="a in apps" :key="a.id" class="ic">
+        <span class="tile" :class="{ pic: a.art && plain }" v-bind="tileAttrs(globalStyle, artTone(a.art), !!a.art)" :style="vars">
+          <img v-if="a.art" :src="a.art" :data-art-set="picks.home" alt=""><Icon v-else :name="a.icon" :size="Math.round(desk.iconSize * 0.33)" />
         </span>
         <span v-if="desk.labels" class="lbl" />
       </span>
+    </div>
+    <div v-if="desk.dock" class="dock">
+      <span v-for="a in dock" :key="a.id" class="spot"><img v-if="a.art" :src="a.art" :data-art-set="picks.home" alt=""><Icon v-else :name="a.icon" :size="16" /></span>
     </div>
   </div>
 </template>
@@ -41,23 +45,25 @@ const name = computed(() => t(resolvedTheme.value === 'dark' ? 'shell.settings.t
 <style scoped>
 @layer components {
   .hero {
-    margin-top: 12px; height: 168px; flex: none; padding: 14px 18px; position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px;
-    border: 1px solid var(--glass-border); border-radius: 28px; background: var(--wallpaper) center / cover; box-shadow: var(--glass-shadow);
+    position: sticky; top: 0; z-index: 3; flex: none; padding: 16px 14px 12px; overflow: hidden; display: flex; flex-direction: column; gap: 12px;
+    border: 1px solid var(--ghost-border); border-radius: 22px; background: var(--wallpaper) center / cover; color: var(--text); text-shadow: none;
   }
-  .paper { border-color: var(--ghost-border); background: var(--pack-paper); text-shadow: none; }
-  .paper .beam { display: none; }
-  .beam { position: absolute; left: 52%; top: -40%; width: 40px; height: 180%; transform: rotate(24deg); background: linear-gradient(180deg, var(--wallpaper-beam), transparent 85%); filter: blur(12px); opacity: 0.6; }
-  .txt { position: relative; display: flex; flex-direction: column; }
-  .kicker { font-size: 10px; letter-spacing: 2px; opacity: 0.8; }
-  .time { font-size: 46px; font-weight: var(--weight-thin); line-height: 1.1; text-shadow: var(--text-glow); }
-  .icons { position: relative; flex: 1; display: grid; gap: 8px 6px; }
-  .ic { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .paper { background: var(--pack-paper); }
+  .icons { width: min(100%, 420px); align-self: center; display: grid; row-gap: var(--space); }
+  .ic { display: flex; flex-direction: column; align-items: center; gap: 5px; }
   .tile {
-    width: 100%; max-width: 30px; aspect-ratio: 1; border-radius: calc(var(--it-radius, var(--radius-icon)) * 0.5);
+    width: var(--tile); max-width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: calc(var(--it-radius, var(--radius-icon)) * 0.72); color: var(--it-color, inherit);
     border: var(--it-bw, 1px) solid var(--it-bc, var(--glass-border)); background: var(--it-bg, var(--icon-bg)); box-shadow: var(--it-shadow, var(--icon-shadow));
   }
   .tile img { display: block; width: 100%; height: 100%; }
   .tile.pic { border-color: transparent; background: var(--art-plate, none); box-shadow: none; }
-  .lbl { width: 70%; height: 3px; border-radius: 2px; background: rgb(var(--ink-rgb) / 0.5); }
+  .tile.pic[data-tone] { background: var(--plate); }
+  .lbl { width: 26px; height: 3px; border-radius: 2px; background: rgb(var(--ink-rgb) / 0.5); }
+  .dock { width: min(100%, 300px); height: 38px; align-self: center; display: flex; align-items: center; justify-content: space-evenly; border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass-bg); }
+  .spot { width: 26px; height: 26px; display: grid; place-items: center; }
+  .spot img { width: 100%; height: 100%; }
+  /* 矮螢幕：預覽跟著捲走；再矮就不放。 */
+  @container phone (max-height: 640px) { .hero { position: relative; } }
+  @container phone (max-height: 520px) { .hero { display: none; } }
 }
 </style>

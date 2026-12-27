@@ -33,7 +33,7 @@
       "gallery": "組件展示",
       "help": {
         "intro": "管理 API、鎖屏、顯示和資料。",
-        "tips": "新增 API 配置並填寫端點、金鑰和模型後，即可使用 AI 功能\n桌布、主題和圖示在「桌面美化」中設定"
+        "tips": "新增 API 配置並填寫端點、金鑰和模型後，即可使用 AI 功能\n桌布、主題和圖示在「美化」中設定"
       },
       "sections": {
         "ai": "AI 與對話",
@@ -279,7 +279,7 @@
       "closePanel": "關閉自訂面板",
       "mat": "圖示材質",
       "mats": {
-        "auto": "跟隨美化包",
+        "auto": "預設",
         "flat": "平面",
         "drop": "水滴",
         "frost": "霧面"
@@ -338,21 +338,20 @@
       "nameHint": "預設名稱"
     },
     "studio": {
-      "title": "桌面美化",
+      "title": "美化",
       "tabsLabel": "美化設定",
       "preview": "桌面預覽",
-      "previewOf": "預覽 · {name}",
       "tabs": {
         "wall": "桌布",
         "theme": "主題",
-        "style": "樣式",
+        "style": "圖示",
         "layout": "排版",
         "css": "CSS"
       },
       "day": "淺色",
       "night": "深色",
       "change": "更換",
-      "useDefault": "使用預設",
+      "useDefault": "移除",
       "blur": "模糊",
       "dim": "暗度",
       "myTheme": "我的主題 {n}",
@@ -386,14 +385,18 @@
       "safeNote": "長按螢幕左下角 3 秒可切換安全模式。每次儲存會保留上一個版本。",
       "safeOn": "已開啟安全模式，自訂 CSS 已暫停",
       "safeOff": "已關閉安全模式",
-      "saved": "已儲存",
       "help": {
-        "intro": "自訂桌面外觀。",
-        "tips": "更改立即生效\n長按桌面可進入編輯模式，移動圖示或調整組件大小"
-      }
+        "intro": "自訂桌面、聊天和其他 App 的外觀。",
+        "tips": "更改立即生效\n主題：先點上方要更改的位置，再選擇美化包\n長按桌面可進入編輯模式，移動圖示或調整組件大小"
+      },
+      "mode": "深淺色",
+      "mine": "我的主題",
+      "choosePhoto": "選擇照片",
+      "photoFor": "{name}桌布",
+      "wallInChat": "聊天也顯示桌布",
+      "wallInApps": "其他 App 也顯示桌布"
     },
     "packs": {
-      "title": "美化包",
       "names": {
         "plain": "純色",
         "glass": "發光玻璃",
@@ -411,23 +414,21 @@
         "ink": "線稿",
         "plush": "毛絨"
       },
-      "lines": {
-        "plain": "白色或黑色背景、線條圖示",
-        "glass": "深色玻璃、發光邊框",
-        "cookie": "奶油色背景、表情圖示",
-        "blob": "米白色背景、細線圖示",
-        "ink": "白色背景、手繪線條",
-        "plush": "毛絨動物圖示"
-      },
-      "note": "更換圖示、組件、頁面顏色和字體，不影響排版。",
       "auto": "跟隨桌面",
       "widget": "組件風格",
-      "scope": {
-        "title": "套用範圍",
-        "all": "全部",
-        "home": "僅桌面",
-        "icons": "僅圖示"
-      }
+      "places": {
+        "home": "桌面",
+        "chat": "聊天",
+        "apps": "其他 App"
+      },
+      "where": "更改位置",
+      "of": {
+        "home": "桌面的美化包",
+        "chat": "聊天的美化包",
+        "apps": "其他 App 的美化包"
+      },
+      "iconsOnly": "僅更換圖示",
+      "everywhere": "全部使用「{name}」"
     }
   }
 }

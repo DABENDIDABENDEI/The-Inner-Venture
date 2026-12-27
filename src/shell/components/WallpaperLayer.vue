@@ -2,20 +2,25 @@
 // 桌布：一片素色，沒有裝飾圖案；玻璃是漸層加幾道柔光。放了自己的照片就用照片。顏色全部來自主題變數，使用者可以用 CSS 換掉。
 import { computed } from 'vue'
 import { resolvedTheme } from '@/core/theme'
-import { appPack, wallpaper } from '../customize/store'
+import { packAt, wallpaper } from '../customize/store'
+import type { PackPlace } from '../packs/packs'
 
+const props = defineProps<{ place: PackPlace }>()
+const pack = computed(() => packAt(props.place))
 const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night : wallpaper.day))
+/** 照片只放在使用者要的地方。藏起來而不是拿掉，回桌面時才不用重新解碼。 */
+const off = computed(() => props.place !== 'home' && !wallpaper[props.place])
 </script>
 
 <template>
-  <div data-part="wallpaper" class="wall" aria-hidden="true">
+  <div data-part="wallpaper" class="wall" :class="{ off }" aria-hidden="true">
     <span v-if="photo" class="photo" :style="{ backgroundImage: `url(&quot;${photo}&quot;)`, filter: wallpaper.blur ? `blur(${wallpaper.blur}px)` : undefined }" />
-    <template v-if="appPack === 'glass'">
+    <template v-if="pack === 'glass'">
       <span class="glow g1" /><span class="glow g2" /><span class="glow g3" />
       <span class="beam b1" /><span class="beam b2" />
     </template>
     <span v-if="wallpaper.dim" class="dim" :style="{ opacity: wallpaper.dim / 100 }" />
-    <span v-if="appPack !== 'glass'" class="paper" :class="{ photo: photo }" />
+    <span v-if="pack !== 'glass'" class="paper" :class="{ veil: photo }" />
   </div>
 </template>
 
@@ -26,7 +31,10 @@ const photo = computed(() => (resolvedTheme.value === 'dark' ? wallpaper.night :
   .photo { position: absolute; inset: -40px; background: center / cover no-repeat; }
   /* 其他套組：一張素色的紙。放了自己的照片時紙變半透明，字還看得清楚。 */
   .paper { position: absolute; inset: 0; background: var(--pack-paper); }
-  .paper.photo { inset: 0; opacity: var(--paper-veil, 0.86); }
+  .veil { opacity: var(--paper-veil, 0.86); }
+  /* 這裡不放照片。聊天背景選了「手機桌布」的那段對話例外。 */
+  .off:not(:has(~ .view [data-backdrop='wallpaper'])) .photo { visibility: hidden; }
+  .off:not(:has(~ .view [data-backdrop='wallpaper'])) .veil { opacity: 1; }
   .dim { position: absolute; inset: 0; background: var(--wallpaper-dim); }
   .glow { position: absolute; border-radius: 50%; filter: blur(60px); }
   .g1 { left: -20%; top: -7%; width: 82%; aspect-ratio: 1; background: var(--wallpaper-glow-1); }

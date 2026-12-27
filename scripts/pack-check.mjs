@@ -1,4 +1,4 @@
-// 套組：從「美化」換套組和範圍、單獨換圖示和名字、重新整理後還在、版面不溢出。用法同 mobile-check.mjs。
+// 套組：在「美化」替桌面、聊天、其他 App 各挑一套、只換圖示、放桌布照片、單獨換圖示和名字、重新整理後還在、版面不溢出。用法同 mobile-check.mjs。
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 
@@ -14,7 +14,7 @@ async function open(width, height, pack) {
   page.on('pageerror', (e) => { throw e })
   await page.addInitScript((p) => {
     localStorage.setItem('baby:lock.enabled', 'false')
-    if (p && !localStorage.getItem('baby:home.pack')) localStorage.setItem('baby:home.pack', JSON.stringify(p))
+    if (p && !localStorage.getItem('baby:home.packs')) localStorage.setItem('baby:home.packs', JSON.stringify({ home: p, chat: p, apps: p, icons: false }))
   }, pack)
   await page.goto(`${base}#/`)
   await page.waitForSelector('[data-part=widget] [data-part=glass-card]', { state: 'attached' })
@@ -26,34 +26,62 @@ const edit = async (page, spot) => {
 }
 const done = (page) => page.locator('[data-part=customize-sheet] .done').click()
 
-// 範圍：整個小手機 → 只換桌面 → 只換圖示，內頁和桌面底色要跟著進退。
-async function scopes(page) {
-  const card = () => page.evaluate(() => getComputedStyle(document.querySelector('[data-screen]')).getPropertyValue('--pill-bg').trim().toUpperCase())
-  const pick = async (scope, app, home) => {
-    await page.goto(`${base}#/beautify`)
-    await page.locator('[role=tab]').nth(1).click()
-    await page.locator('[role=tabpanel] [data-part=segment] button').nth(scope).click()
-    await page.goto(`${base}#/app/chat/home`)
-    await page.waitForSelector('[data-screen=chat-home], [data-screen^=chat]')
-    assert.equal(await card() === '#F2B441', app, `內頁 範圍${scope}`)
-    await page.goto(`${base}#/`)
-    await page.waitForSelector('[data-screen=home]')
-    assert.equal(await page.locator('[data-screen=home]').getAttribute('data-look'), home)
-    assert.ok(await page.locator('[data-app="app:chat"] img').count() > 0)
+const look = (page) => page.evaluate(() => document.querySelector('[data-part=phone]').parentElement.dataset.look ?? 'glass')
+const choose = async (page, place, pack) => {
+  await page.goto(`${base}#/beautify`)
+  await page.locator(`[data-place=${place}]`).click()
+  await page.locator(`[data-pack-id=${pack}]`).click()
+  assert.equal(await page.locator(`[data-pack-id=${pack}]`).getAttribute('aria-pressed'), 'true')
+}
+const visit = async (page, hash, screen) => {
+  await page.goto(`${base}#${hash}`)
+  await page.waitForSelector(`[data-screen=${screen}]`)
+}
+
+// 三個地方各挑一套，互不影響；聊天不顯示桌布照片，除非打開。
+async function places(page) {
+  await choose(page, 'home', 'glass')
+  await choose(page, 'apps', 'ink')
+  for (const [hash, screen, want] of [['/', 'home', 'glass'], ['/app/chat/home', 'chat-list', 'plain'], ['/app/chat/room?id=him', 'chat-room', 'plain'], ['/app/notes/home', 'notes-list', 'ink'], ['/settings', 'settings', 'ink']]) {
+    await visit(page, hash, screen)
+    assert.equal(await look(page), want, hash)
   }
-  await pick(2, false, 'plain')
-  await pick(1, false, 'cookie')
-  await pick(0, true, 'cookie')
+  await page.goto(`${base}#/beautify`)
+  await page.locator('[role=tab]').nth(1).click()
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+  await page.locator('.slot input').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
+  const photo = () => page.locator('.wall .photo').evaluate((el) => getComputedStyle(el).visibility)
+  await page.waitForSelector('.wall .photo', { state: 'attached' })
+  assert.equal(await photo(), 'visible', '其他 App')
+  await visit(page, '/app/chat/home', 'chat-list')
+  assert.equal(await photo(), 'hidden', '聊天')
+  await page.goto(`${base}#/beautify`)
+  await page.locator('[role=tab]').nth(1).click()
+  await page.locator('[role=tabpanel]').nth(1).locator('[role=switch]').first().click()
+  await visit(page, '/app/chat/home', 'chat-list')
+  assert.equal(await photo(), 'visible', '聊天開了桌布')
+  await page.goto(`${base}#/beautify`)
+  await page.locator('[role=tab]').nth(1).click()
+  await page.locator('[role=tabpanel]').nth(1).locator('.mini').click()
+  // 桌面只換圖示：底色回到純色，圖示還是餅乾的。
+  await choose(page, 'home', 'cookie')
+  await page.locator('[data-part=pack-icons] [role=switch]').click()
+  await visit(page, '/', 'home')
+  assert.equal(await page.locator('[data-screen=home]').getAttribute('data-look'), 'plain')
+  assert.ok(await page.locator('[data-app="app:chat"] img').count() > 0)
+  await page.goto(`${base}#/beautify`)
+  await page.locator('[data-part=pack-icons] [role=switch]').click()
+  await page.locator('[role=tabpanel] .all').click()
+  await visit(page, '/app/chat/home', 'chat-list')
+  assert.equal(await look(page), 'cookie', '全部使用')
 }
 
 async function flow(width, height, wide) {
   const page = await open(width, height)
-  await page.goto(`${base}#/beautify`)
-  await page.locator('[role=tab]').nth(1).click()
-  await page.locator('[data-pack-id=cookie]').click()
+  await choose(page, 'home', 'cookie')
   await page.waitForTimeout(500)
   if (shots) await page.screenshot({ path: `${shots}/p-studio${width}.png` })
-  await scopes(page)
+  await places(page)
   await page.goto(`${base}#/`)
   await page.waitForSelector('[data-screen=home][data-look=cookie]')
   const chat = wide ? '[data-page=wide] [data-app="app:chat"]' : '[data-part=dock-item][data-app="app:chat"]'

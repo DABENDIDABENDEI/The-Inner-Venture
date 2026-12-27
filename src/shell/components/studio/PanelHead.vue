@@ -9,6 +9,6 @@ defineProps<{ title: string }>()
 <style scoped>
 @layer components {
   .ph { display: flex; align-items: baseline; justify-content: space-between; }
-  .t { font-size: 14px; letter-spacing: 2px; }
+  .t { font-size: 14px; font-weight: var(--weight-medium); }
 }
 </style>

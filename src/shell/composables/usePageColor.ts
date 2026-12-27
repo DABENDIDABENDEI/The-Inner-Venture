@@ -1,10 +1,10 @@
 // 整頁最底下，和手機瀏覽器上下兩條的顏色，跟著目前的背景走。
 import { nextTick, watch, type Ref } from 'vue'
 import { resolvedTheme } from '@/core/theme'
-import { appPack } from '../customize/store'
+import type { PackId } from '../packs/packs'
 
-export function usePageColor(phone: Ref<HTMLElement | undefined>): void {
-  watch([resolvedTheme, appPack, phone], async () => {
+export function usePageColor(phone: Ref<HTMLElement | undefined>, pack: Ref<PackId>): void {
+  watch([resolvedTheme, pack, phone], async () => {
     await nextTick()
     if (!phone.value) return
     const color = getComputedStyle(phone.value).getPropertyValue('--page-color').trim()

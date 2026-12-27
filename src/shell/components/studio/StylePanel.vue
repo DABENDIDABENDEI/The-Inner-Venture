@@ -2,7 +2,7 @@
 // 全局樣式：所有 App 和組件的預設外觀；單獨自訂過的會優先。直接用和「自訂外觀」一樣的欄位。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import PanelHead from './PanelHead.vue'
+import StudioHero from './StudioHero.vue'
 import StyleFields from '../customize/StyleFields.vue'
 import { globalStyle } from '../../customize/store'
 import { baseStyle, type ItemStyle } from '../../customize/styleModel'
@@ -18,7 +18,7 @@ function reset(): void {
 </script>
 
 <template>
-  <PanelHead :title="t('shell.studio.tabs.style')" />
+  <StudioHero />
   <p class="note">{{ t('shell.studio.styleNote') }}</p>
   <StyleFields :value="value" hide-label @set="set" />
   <button type="button" class="reset" @click="reset">{{ t('shell.studio.styleReset') }}</button>

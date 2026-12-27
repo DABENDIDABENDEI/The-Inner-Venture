@@ -166,7 +166,7 @@ async function dialogs() {
     await checkDialog(route)
   }
   await go('/beautify')
-  for (const [index, selector] of [[1, '.wide'], [1, '.half'], [4, 'button.pill']]) {
+  for (const [index, selector] of [[0, '.wide'], [0, '.half'], [4, 'button.pill']]) {
     await page.getByRole('tab').nth(index).click()
     await pause(450)
     await page.getByRole('tabpanel').nth(index).locator(selector).first().click()

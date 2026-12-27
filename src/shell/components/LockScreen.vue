@@ -25,7 +25,7 @@ const style = computed(() => ({
     data-part="lock-screen" class="lock" :style="style" role="dialog" :aria-label="t('shell.lock.label')"
     @pointerdown="swipe.down" @pointermove="swipe.moveTo" @pointerup="swipe.up" @pointercancel="swipe.up" @wheel.passive="swipe.wheel"
   >
-    <WallpaperLayer />
+    <WallpaperLayer place="home" />
     <span class="shade" aria-hidden="true" />
     <Icon name="lock" :size="22" class="pad" />
     <div data-part="date-line" class="date">{{ date }}</div>

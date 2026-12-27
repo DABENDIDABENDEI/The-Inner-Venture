@@ -21,7 +21,7 @@ baby機 是一支「手機裡的手機」：一個桌面（主畫面）加上很
 src/
   core/       基礎服務：feature（功能註冊）、i18n、storage、theme、events、platform
   ui/         共用元件（玻璃卡片、按鈕、列表列、抽屜、彈窗、聊天泡泡……）
-  shell/      外殼：主畫面、編輯模式、桌面美化、設定、路由
+  shell/      外殼：主畫面、編輯模式、美化、設定、路由
   features/   每個功能一個資料夾，registry.ts 是功能清單
 scripts/      產生繁體語言檔、截圖
 tests/        跨模組的規則測試（語言檔、註冊表、美化掛鉤）

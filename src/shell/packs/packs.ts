@@ -13,14 +13,28 @@ export const PAPERS: Record<PackId, { day: string; night: string; auto?: string 
   ink: { day: '#FDFCF9', night: '#1E1D20' },
   plush: { day: '#F3F6EA', night: '#222A25' },
 }
-/** 沒選套組，或套組只套到一部分時，其他地方的樣子。 */
+/** 沒選套組，或桌面只換圖示時的樣子。 */
 export const BASE_PACK: PackId = 'plain'
 export const isPack = (v: unknown): v is PackId => PACKS.includes(v as PackId)
 
-/** 套組套到哪裡：all 整個小手機、home 只有桌面、icons 只換圖示。 */
-export type PackScope = 'all' | 'home' | 'icons'
-export const PACK_SCOPES: PackScope[] = ['all', 'home', 'icons']
-export const isScope = (v: unknown): v is PackScope => PACK_SCOPES.includes(v as PackScope)
+/** 可以各自挑套組的地方：桌面（含鎖屏）、聊天、其他 App（含設定）。 */
+export type PackPlace = 'home' | 'chat' | 'apps'
+export const PACK_PLACES: PackPlace[] = ['home', 'chat', 'apps']
+/** 每個地方用哪一套；icons 是桌面只換圖示，其他維持純色。 */
+export type PackPicks = Record<PackPlace, PackId> & { icons: boolean }
+
+/** 把存過的選擇補齊。舊版只有一套加一個範圍（all 整個、home 只有桌面、icons 只換圖示），聊天沒記過，用純色。 */
+export function readPicks(saved: unknown, old: { pack?: unknown; scope?: unknown } = {}): PackPicks {
+  if (saved && typeof saved === 'object') {
+    const s = saved as Partial<Record<keyof PackPicks, unknown>>
+    const at = (place: PackPlace) => (isPack(s[place]) ? s[place] : BASE_PACK)
+    return { home: at('home'), chat: at('chat'), apps: at('apps'), icons: s.icons === true }
+  }
+  // 玻璃是以前的預設，存著的不算自己選的，換成新的預設。
+  const home = isPack(old.pack) && old.pack !== 'glass' ? old.pack : BASE_PACK
+  const part = old.scope === 'home' || old.scope === 'icons'
+  return { home, chat: BASE_PACK, apps: part ? BASE_PACK : home, icons: old.scope === 'icons' }
+}
 
 const files = import.meta.glob<string>('./art/*/*.svg', { eager: true, query: '?url', import: 'default' })
 const urls = new Map(Object.entries(files).map(([path, url]) => [path.slice('./art/'.length, -'.svg'.length), url]))
@@ -47,6 +61,8 @@ const TONES: Record<Tone, string[]> = {
 }
 const tones = new Map(Object.entries(TONES).flatMap(([tone, names]) => names.map((n) => [urls.get(`plush/${n}`), tone as Tone] as const)))
 export const artTone = (url: string): Tone | undefined => tones.get(url)
+/** 有自己畫的圖示，才有「只換圖示」可以選。 */
+export const hasArts = (pack: PackId): boolean => packArts(pack).length > 0
 export const packArts = (pack: string): ArtId[] => [...urls.keys()].filter((k) => k.startsWith(`${pack}/`)).sort()
 /** 時鐘旁邊的小插圖。 */
 export const mascotOf = (pack: PackId): string => artUrl(MASCOTS[pack] ?? '')
