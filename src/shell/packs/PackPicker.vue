@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { Icon, SegPick, type IconName } from '@/ui'
 import { homePack, packScope } from '../customize/store'
-import { PACKS, PACK_SCOPES, artOf, artTone } from './packs'
+import { BASE_PACK, PACKS, PACK_SCOPES, artOf, artTone } from './packs'
 
 const { t } = useI18n()
 const scopes = computed(() => PACK_SCOPES.map((v) => ({ v, label: t(`shell.packs.scope.${v}`) })))
@@ -29,7 +29,7 @@ const SAMPLE: { key: string; icon: IconName }[] = [
       <span class="line">{{ t(`shell.packs.lines.${p}`) }}</span>
     </button>
   </div>
-  <div v-if="homePack !== 'glass'" class="scope" data-part="pack-scope"><span>{{ t('shell.packs.scope.title') }}</span><SegPick v-model="packScope" :options="scopes" :label="t('shell.packs.scope.title')" /></div>
+  <div v-if="homePack !== 'glass' && homePack !== BASE_PACK" class="scope" data-part="pack-scope"><span>{{ t('shell.packs.scope.title') }}</span><SegPick v-model="packScope" :options="scopes" :label="t('shell.packs.scope.title')" /></div>
 </template>
 
 <style scoped>

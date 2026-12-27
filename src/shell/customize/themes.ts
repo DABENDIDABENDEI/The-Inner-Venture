@@ -18,6 +18,7 @@ export function saveCurrentAsTheme(name: string): void {
 
 export function applyTheme(t: ThemeSnapshot): void {
   setThemeMode(t.mode)
+  // 沒記套組的是很早以前存的，那時候只有玻璃。
   homePack.value = t.pack ?? 'glass'
   packScope.value = t.packScope ?? 'all'
   for (const k of Object.keys(globalStyle)) delete globalStyle[k as keyof typeof globalStyle]

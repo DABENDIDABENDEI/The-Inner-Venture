@@ -41,7 +41,7 @@ async function scopes(page) {
     assert.equal(await page.locator('[data-screen=home]').getAttribute('data-look'), home)
     assert.ok(await page.locator('[data-app="app:chat"] img').count() > 0)
   }
-  await pick(2, false, 'glass')
+  await pick(2, false, 'plain')
   await pick(1, false, 'cookie')
   await pick(0, true, 'cookie')
 }
@@ -68,7 +68,7 @@ async function flow(width, height, wide) {
   await done(page)
   // 隨筆單獨換成色塊風格。
   await page.locator('[data-part=widget][data-feature=notes] .cover').click()
-  await page.locator('[data-part=customize-sheet] .field button').nth(3).click()
+  await page.locator('[data-part=customize-sheet] .field button').nth(4).click()
   if (shots) await page.screenshot({ path: `${shots}/p-widget${width}.png` })
   await done(page)
   await page.reload()
@@ -99,7 +99,7 @@ try {
   await Promise.all([flow(390, 844, false), flow(1220, 700, true)])
   const bad = []
   for (const size of [[320, 568], [375, 667], [390, 844], [430, 932], [1220, 523], [1920, 1080]]) {
-    bad.push(...(await Promise.all(['glass', 'cookie', 'blob', 'ink', 'plush'].map((p) => fits(p, ...size)))).flat())
+    bad.push(...(await Promise.all(['plain', 'glass', 'cookie', 'blob', 'ink', 'plush'].map((p) => fits(p, ...size)))).flat())
   }
   assert.deepEqual(bad.filter((b) => !b.startsWith('glass')), [], `玻璃：${bad.filter((b) => b.startsWith('glass'))}`)
   console.log('Pack switching, icon, name, widget style, reload and layout passed')

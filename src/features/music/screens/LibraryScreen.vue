@@ -60,7 +60,7 @@ const soon = (): void => showToast(t('music.soon'))
   .panel {
     flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 14px;
     border: 1px solid var(--glass-border); border-radius: 0 26px 26px 26px; background: var(--panel-bg);
-    box-shadow: 0 0 10px var(--hairline); display: flex; flex-direction: column; gap: 6px;
+    box-shadow: var(--soft-glow, 0 0 10px var(--hairline)); display: flex; flex-direction: column; gap: 6px;
   }
   .panel > [data-part="list-row"] { flex: none; }
   .new {

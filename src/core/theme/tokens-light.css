@@ -1,14 +1,15 @@
 /* 薄暮（亮色）。變數清單是公開介面，見 docs/theming.md。 */
 @layer tokens {
   :root {
+    /* 整頁最底下，和瀏覽器上下兩條的顏色；套組換掉時由 usePageColor 跟著改。 */
+    --page-bg: #FFFFFF;
+    --page-color: #4C7DB2;
     --wallpaper: linear-gradient(180deg, #4C7DB2 0%, #5A8CB0 34%, #6596B2 56%, #8790B8 70%, #A889B0 84%, #B48BA8 100%);
     --wallpaper-image: none;
     --wallpaper-glow-1: rgba(243, 201, 212, 0.32);
     --wallpaper-glow-2: rgba(168, 224, 236, 0.4);
     --wallpaper-glow-3: rgba(205, 239, 245, 0.38);
     --wallpaper-beam: rgba(255, 255, 255, 0.55);
-    --wallpaper-fish: rgba(255, 255, 255, 0.3);
-    --wallpaper-grain-opacity: 0.14;
 
     --text: #FFFFFF;
     --text-soft: rgba(255, 255, 255, 0.85);
@@ -67,7 +68,7 @@
 
   /* 內頁的文字直接疊在玻璃上，與桌面圖示和小工具分開調整。 */
   [data-screen][data-feature] {
-    /* 卡片沒有即時模糊，底色要夠實，後面的星星和魚才不會跟文字搶。 */
+    /* 卡片沒有即時模糊，底色要夠實，後面的照片才不會跟文字搶。 */
     --glass-bg: linear-gradient(135deg, rgb(58 85 134 / 84%), rgb(92 88 136 / 82%));
     --glass-border: rgb(236 244 255 / 46%);
     --glass-shadow: inset 0 1px rgb(255 255 255 / 10%), 0 3px 10px rgb(30 36 85 / 12%);
@@ -105,7 +106,7 @@
     --glass-blur: blur(10px);
   }
 
-  [data-part='phone']:not([data-look]) [data-screen='chat-settings'] {
+  :not([data-look]) > [data-part='phone'] [data-screen='chat-settings'] {
     --frost-bg: rgb(243 243 239 / 97%); --info-card: #fff; --text: #272631; --text-soft: #65646f;
     --accent: #62538f; --danger: #ac3547; --hairline: rgb(37 36 51 / 9%);
   }

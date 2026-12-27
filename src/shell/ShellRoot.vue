@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import PhoneFrame from './components/PhoneFrame.vue'
 import WallpaperLayer from './components/WallpaperLayer.vue'
@@ -15,12 +15,15 @@ import { useSafeModeGesture } from './composables/useSafeModeGesture'
 import { useViewport } from './composables/useViewport'
 import { useSwipeBack } from './composables/useSwipeBack'
 import { useOverscrollGuard } from './composables/useOverscrollGuard'
+import { usePageColor } from './composables/usePageColor'
 import { useWarmScreens } from './composables/useWarmScreens'
 
 useViewport()
 useSwipeBack()
 useOverscrollGuard()
 const { t } = useI18n()
+const frame = ref<InstanceType<typeof PhoneFrame>>()
+usePageColor(computed(() => frame.value?.$el as HTMLElement | undefined))
 const route = useRoute()
 /** 去過主畫面以後就一直留著它。 */
 const homeReady = ref(false)
@@ -33,7 +36,7 @@ useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studi
 </script>
 
 <template>
-  <PhoneFrame :data-look="appPack === 'glass' ? undefined : appPack">
+  <PhoneFrame ref="frame" :data-look="appPack === 'glass' ? undefined : appPack">
     <PackFilters />
     <WallpaperLayer />
     <div class="view" :inert="locked || undefined">

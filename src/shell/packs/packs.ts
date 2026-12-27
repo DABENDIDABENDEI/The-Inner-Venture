@@ -1,9 +1,20 @@
-// 首頁套組：一套圖示＋組件樣子＋配色。玻璃是原本的樣子；其他套組的圖放在 art/<套組>/，樣式在同名的 css。
+// 首頁套組：一套圖示＋組件樣子＋配色。純色是預設（白底或黑底、線條圖示）；其他套組的圖放在 art/<套組>/，樣式在同名的 css。
 // 圖檔名稱：App 用功能 id（外殼的 App 用 settings、beautify），其他名字是可以自由換上去的小圖。
 import { ICON_NAMES, type IconName } from '@/ui'
 
-export type PackId = 'glass' | 'cookie' | 'blob' | 'ink' | 'plush'
-export const PACKS: PackId[] = ['glass', 'cookie', 'blob', 'ink', 'plush']
+export type PackId = 'plain' | 'glass' | 'cookie' | 'blob' | 'ink' | 'plush'
+export const PACKS: PackId[] = ['plain', 'glass', 'cookie', 'blob', 'ink', 'plush']
+/** 每一套的底色，白天和夜間；和各套 css 裡的 --pack-paper 一樣，給要同時畫兩種的預覽用。玻璃是漸層。 */
+export const PAPERS: Record<PackId, { day: string; night: string; auto?: string }> = {
+  plain: { day: '#FFFFFF', night: '#000000' },
+  glass: { day: 'linear-gradient(180deg, #4C7DB2 0%, #8790B8 70%, #B48BA8 100%)', night: 'linear-gradient(180deg, #0E1433 0%, #2B3A78 80%, #3A4B8E 100%)', auto: 'linear-gradient(135deg, #4C7DB2 0%, #B48BA8 49%, #18224E 51%, #3A4B8E 100%)' },
+  cookie: { day: '#FFFBF3', night: '#352B33' },
+  blob: { day: '#FAF6F1', night: '#2D302D' },
+  ink: { day: '#FDFCF9', night: '#1E1D20' },
+  plush: { day: '#F3F6EA', night: '#222A25' },
+}
+/** 沒選套組，或套組只套到一部分時，其他地方的樣子。 */
+export const BASE_PACK: PackId = 'plain'
 export const isPack = (v: unknown): v is PackId => PACKS.includes(v as PackId)
 
 /** 套組套到哪裡：all 整個小手機、home 只有桌面、icons 只換圖示。 */

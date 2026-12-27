@@ -157,7 +157,7 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
   .signature { gap: 6px; align-items: flex-start; padding-top: 6px; color: var(--text-soft); font-size: 14px; line-height: 1.45; }
   .signature svg { flex: none; color: var(--accent); margin-top: 3px; }
   .tear { position: relative; margin-inline: -16px; height: 1px; background: repeating-linear-gradient(to right, color-mix(in srgb, var(--text-soft) 36%, transparent) 0 3px, transparent 3px 6px) center / calc(100% - 32px) 1px no-repeat; }
-  .tear::before, .tear::after { content: ''; position: absolute; top: -11px; width: 10px; height: 20px; background: var(--frost-bg); border: 1px solid var(--hairline); }
+  .tear::before, .tear::after { content: ''; position: absolute; top: -11px; width: 10px; height: 20px; background: var(--pack-paper, var(--frost-bg)); border: 1px solid var(--hairline); }
   .tear::before { left: 0; border-radius: 0 12px 12px 0; border-left: none; }
   .tear::after { right: 0; border-radius: 12px 0 0 12px; border-right: none; }
   h2 { gap: 10px; min-height: 46px; font-size: 16px; font-weight: 600; }

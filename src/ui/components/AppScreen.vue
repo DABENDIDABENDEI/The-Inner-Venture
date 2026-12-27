@@ -7,7 +7,7 @@ import { useBack, useKeepScroll } from '../composables/usePages'
 import TopBar from './TopBar.vue'
 
 // bleed：內容貼到螢幕兩邊和底部（動態這種要滿版看的），左右留白由內容自己決定；手機上整頁換成實心的底（--read-bg）。
-// frost：整頁背後墊一片毛玻璃，桌布的星星、魚和格線不會跟文字搶。整頁只有一層，內容再多也不會變慢。
+// frost：整頁背後墊一片毛玻璃，桌布的照片不會跟文字搶。整頁只有一層，內容再多也不會變慢。
 // backTo：返回一律退回上一頁；只有直接打開這一頁、前面沒有東西時才去這裡（不給就回主畫面）。
 // help：說明文字在語言檔裡的位置（{ intro, tips }）。不給時用「功能 id.help」，有這個 key 才顯示「?」。
 const props = withDefaults(defineProps<{ screen: string; feature?: string; title: string; sub?: string; scroll?: boolean; backTo?: string; help?: string; bleed?: boolean; frost?: boolean }>(), { scroll: true })

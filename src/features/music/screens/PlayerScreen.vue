@@ -61,7 +61,8 @@ const soon = (): void => showToast(t('music.soon'))
   .sub { font-size: 12px; opacity: 0.78; }
   .ly { min-height: 110px; margin-top: 12px; }
   .pg { margin-top: 14px; flex: none; }
-  .ctl { margin-top: 6px; flex: none; }
+  /* 播放鍵外面還有一圈，要留位置才不會被切掉。 */
+  .ctl { margin-top: 6px; padding-bottom: 7px; flex: none; }
   /* 電腦：左邊唱片和控制，右邊整塊歌詞。 */
   @container phone (min-width: 1000px) {
     .col { display: grid; grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }

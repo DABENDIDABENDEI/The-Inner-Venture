@@ -1,7 +1,7 @@
 // 自訂外觀的狀態：每個 App／組件自己的設定、全局預設、桌面排版選項、進階 CSS。改了就存。
 import { computed, reactive, ref, watch } from 'vue'
 import { readSetting, writeSetting } from '@/core/storage'
-import { isPack, isScope, type PackId, type PackScope } from '../packs/packs'
+import { BASE_PACK, isPack, isScope, type PackId, type PackScope } from '../packs/packs'
 import type { ItemKind, ItemStyle } from './styleModel'
 
 export type Overrides = Record<string, Partial<ItemStyle>>
@@ -23,14 +23,25 @@ export const itemStyles = reactive<Overrides>(dropLegacySize(readSetting<Overrid
 const { size: _legacy, ...savedGlobal } = readSetting<Partial<ItemStyle> & { size?: unknown }>('home.global', {})
 export const globalStyle = reactive<Partial<ItemStyle>>(savedGlobal)
 export const desk = reactive<DeskOptions>({ cols: 4, iconSize: 56, gap: 12, dock: true, labels: true, ...readSetting('home.desk', {}) })
-const savedPack = readSetting<unknown>('home.pack', 'glass')
-export const homePack = ref<PackId>(isPack(savedPack) ? savedPack : 'glass')
+/** 玻璃以前是預設。預設改成純色以前存的「玻璃」不算自己選的，換成新的預設，只換一次。 */
+export function firstPack(saved: unknown, moved: boolean): PackId {
+  return isPack(saved) && (moved || saved !== 'glass') ? saved : BASE_PACK
+}
+const moved = readSetting<boolean>('home.packMoved', false)
+const savedPack = readSetting<unknown>('home.pack', BASE_PACK)
+export const homePack = ref<PackId>(firstPack(savedPack, moved))
+if (!moved) {
+  writeSetting('home.packMoved', true)
+  if (savedPack !== homePack.value) writeSetting('home.pack', homePack.value)
+}
 const savedScope = readSetting<unknown>('home.packScope', 'all')
 export const packScope = ref<PackScope>(isScope(savedScope) ? savedScope : 'all')
-/** 桌面和組件用哪一套（只換圖示時是玻璃）；桌面圖示一律用 homePack。 */
-export const deskPack = computed<PackId>(() => (packScope.value === 'icons' ? 'glass' : homePack.value))
+/** 玻璃沒有自己的圖示，字又是白的，只套一部分會看不清楚，所以一律整個套。 */
+const scope = computed<PackScope>(() => (homePack.value === 'glass' ? 'all' : packScope.value))
+/** 桌面和組件用哪一套（只換圖示時是純色）；桌面圖示一律用 homePack。 */
+export const deskPack = computed<PackId>(() => (scope.value === 'icons' ? BASE_PACK : homePack.value))
 /** 桌面以外的頁面用哪一套。 */
-export const appPack = computed<PackId>(() => (packScope.value === 'all' ? homePack.value : 'glass'))
+export const appPack = computed<PackId>(() => (scope.value === 'all' ? homePack.value : BASE_PACK))
 export const wallpaper = reactive<WallpaperOptions>({ day: '', night: '', blur: 0, dim: 0, ...readSetting('home.wallpaper', {}) })
 export const userCss = ref<string>(readSetting('css.global', ''))
 export const userCssPrev = ref<string>(readSetting('css.global.prev', ''))

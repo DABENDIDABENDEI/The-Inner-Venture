@@ -2,17 +2,17 @@
 @layer tokens {
   /* 平塗的套組本來就是實心的底；亮色的紙上彩色要濃一點才看得出來。 */
   [data-look]:not([data-look='glass']) { --tint-fill: 45%; --lemon-under: transparent; }
-  /* 底本來就是素的紙：整頁的毛玻璃只把點點和照片糊開，不加顏色。 */
-  [data-look]:not([data-look='glass']) { --frost-bg: transparent; --veil-bg: transparent; }
+  /* 底本來就是素的紙：整頁的毛玻璃只把照片糊開，不加顏色。 */
+  [data-look]:not([data-look='glass']) { --frost-bg: transparent; --veil-bg: transparent; --page-color: var(--pack-paper); }
   [data-look]:not([data-look='glass']),
-  [data-look]:not([data-look='glass']) [data-screen][data-feature] { --read-bg: var(--panel-bg); }
+  [data-look]:not([data-look='glass']) [data-screen][data-feature] { --read-bg: var(--pack-read, var(--panel-bg)); }
   [data-theme='dark'] [data-look]:not([data-look='glass']) { --tint-fill: 20%; }
   /* 玻璃的預覽放在其他套組裡面時，底要回到桌布。 */
   [data-look='glass'] { --pack-paper: initial; --art-plate: rgb(255 246 232 / 94%); }
 }
 @layer components {
   [data-look]:not([data-look='glass']) [data-part='phone'] :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) {
-    --settings-surface: var(--glass-solid);
+    --settings-surface: var(--pack-card, var(--glass-solid));
     --settings-border: var(--row-border);
     --settings-text: var(--text);
     --settings-muted: var(--pack-soft);

@@ -1,4 +1,5 @@
 // 外殼啟動：載入語言、主題、功能註冊表。
+import './packs/plain.css'
 import './packs/cookie.css'
 import './packs/blob.css'
 import './packs/ink.css'

@@ -39,7 +39,7 @@ const { t } = useI18n()
   .end :deep(a[data-part='button'][data-state='round']) {
     width: var(--tap-size); height: var(--tap-size); flex: none; border-radius: 50%;
     display: grid; place-items: center; color: inherit; text-decoration: none;
-    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: 0 0 10px var(--hairline);
+    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: var(--soft-glow, 0 0 10px var(--hairline));
   }
   .sub { font-size: 11px; line-height: 1.2; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .own { overflow: visible; }

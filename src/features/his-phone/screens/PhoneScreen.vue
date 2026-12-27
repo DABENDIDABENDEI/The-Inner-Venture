@@ -34,7 +34,7 @@ const { unlocked, code, wrong, press, open, lock } = useUnlock(toRef(owner))
 @layer features {
   .frame {
     height: 560px; border-radius: 36px; overflow: hidden; position: relative;
-    border: 6px solid var(--his-frame); box-shadow: 0 0 0 1px var(--glass-border), 0 18px 40px rgb(var(--shadow-rgb) / 0.3);
+    border: 6px solid var(--his-frame); box-shadow: 0 0 0 1px var(--glass-border), 0 18px 24px -16px rgb(var(--shadow-rgb) / 0.4);
     background: var(--his-lock);
   }
   .frame[data-state='open'] { background: var(--his-home); }

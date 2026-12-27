@@ -8,7 +8,7 @@
     font-family: var(--font-ui);
     font-weight: var(--weight-light);
     color: var(--text);
-    background: #0E1433;
+    background: var(--page-bg);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;

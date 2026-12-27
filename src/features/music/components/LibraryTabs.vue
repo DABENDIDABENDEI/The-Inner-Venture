@@ -28,7 +28,7 @@ const TABS: { id: LibTab; icon: IconName }[] = [{ id: 'favs', icon: 'heart' }, {
   }
   .tab[data-state='on'] {
     width: 84px; height: 44px; margin-bottom: -1px; border-radius: 20px 20px 0 0; border-color: var(--glass-border); border-bottom: 0;
-    background: var(--panel-bg); box-shadow: 0 -6px 14px var(--hairline); font-size: 13px; font-weight: var(--weight-regular); opacity: 1;
+    background: var(--panel-bg); box-shadow: var(--soft-glow, 0 -6px 14px var(--hairline)); font-size: 13px; font-weight: var(--weight-regular); opacity: 1;
   }
 }
 </style>

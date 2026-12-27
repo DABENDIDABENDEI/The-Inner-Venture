@@ -19,7 +19,7 @@ const { t } = useI18n()
   .bar { position: absolute; z-index: 4; left: 16px; right: 16px; top: calc(max(var(--safe-top), 0px) + 10px); display: flex; align-items: center; gap: 8px; }
   .chip {
     height: 36px; padding: 0 14px; border-radius: 18px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: var(--weight-regular);
-    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: 0 0 10px var(--hairline); color: inherit; text-decoration: none;
+    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: var(--soft-glow, 0 0 10px var(--hairline)); color: inherit; text-decoration: none;
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   }
   .done { margin-left: auto; height: 36px; padding: 0 20px; border-radius: 18px; background: var(--pill-bg); color: var(--pill-text); text-shadow: none; box-shadow: var(--pill-glow); font-size: 13px; font-weight: var(--weight-regular); }

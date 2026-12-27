@@ -30,7 +30,7 @@ const back = useBack()
   .bar { display: flex; align-items: center; gap: 10px; height: var(--bar-height); margin-inline: -4px; padding-inline: 4px; flex: none; }
   .round {
     position: relative; width: var(--bar-button); height: var(--bar-button); flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: 0 0 10px var(--hairline); color: inherit;
+    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: var(--soft-glow, 0 0 10px var(--hairline)); color: inherit;
   }
   .round::after { content: ''; position: absolute; inset: -6px -4px; }
   .me { padding: 2px; }

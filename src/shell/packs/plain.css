@@ -1,0 +1,145 @@
+/* 純色（預設）：白天純白、夜間純黑，卡片是一塊淺灰或深灰，沒有光暈和裝飾；只有強調色是粉紅。 */
+@layer tokens {
+  [data-look='plain'],
+  [data-look='plain'] [data-screen][data-feature] {
+    --pack-paper: #FFFFFF;
+    /* 放了自己的桌布時，這張紙有多濃（見 WallpaperLayer）。 */
+    --paper-veil: 0.62;
+    --text: #1C1C1E;
+    --text-soft: #55555C;
+    --text-faint: #6A6A72;
+    --text-shadow: none;
+    --text-glow: none;
+    --text-glow-soft: none;
+    --label-shadow: none;
+    --accent-glow: none;
+    --glass-bg: #F5F5F7;
+    --glass-border: rgb(28 28 30 / 8%);
+    --glass-shadow: none;
+    --glass-blur: none;
+    --frost-blur: none;
+    --icon-bg: #F5F5F7;
+    --icon-shadow: none;
+    --pill-bg: #1C1C1E;
+    --pill-text: #FFFFFF;
+    --pill-glow: none;
+    --track: rgb(28 28 30 / 16%);
+    --bubble-border: transparent;
+    --bubble-glow: none;
+    --play-glow: none;
+    --soft-glow: none;
+    --dot-glow: none;
+    --radius-card: 20px;
+    --radius-panel: 20px;
+    --radius-icon: 18px;
+    --radius-dock: 24px;
+    /* 內頁用的顏色。 */
+    --glass-solid: #FFFFFF;
+    --pack-card: #F5F5F7;
+    --pack-read: #FFFFFF;
+    --panel-bg: #F5F5F7;
+    --row-bg: #F5F5F7;
+    --row-border: rgb(28 28 30 / 7%);
+    --stick-bg: #F5F5F7;
+    --round-btn-bg: #F5F5F7;
+    --scrim: rgb(0 0 0 / 38%);
+    --hairline: rgb(28 28 30 / 11%);
+    --ghost-bg: #F5F5F7;
+    --ghost-border: rgb(28 28 30 / 18%);
+    --accent: #C2336A;
+    --accent-soft: #FCE4ED;
+    --danger: #C22F3D;
+    --ok: #2F7D55;
+    --badge-bg: #D93A6C;
+    --badge-text: #FFFFFF;
+    --badge-glow: none;
+    --bubble-bg: #F1F1F3;
+    --bubble-user-bg: #FCDDE8;
+    --bubble-user-text: #1C1C1E;
+    --switch-on: #1C1C1E;
+    --switch-dot: #FFFFFF;
+    --ink-rgb: 28 28 30;
+    --line-rgb: 28 28 30;
+    --halo-rgb: 255 255 255;
+    --well-rgb: 255 255 255;
+    --rose-rgb: 214 74 122;
+    --rose-soft-rgb: 226 122 158;
+    --lemon-rgb: 138 104 10;
+    --mint-rgb: 46 128 138;
+    --lilac-rgb: 126 92 172;
+    --pack-ink: #1C1C1E;
+    --pack-soft: #6A6A72;
+    --pack-pill: #1C1C1E;
+    --pack-pill-text: #FFFFFF;
+    --field-border: rgb(var(--ink-rgb) / 16%);
+    --unread-bg: rgb(var(--ink-rgb) / 7%);
+    --ring-glow: transparent;
+    --arc-from: #F7A8C4;
+    --arc-to: #C2336A;
+    --control: #1C1C1E;
+    --shadow-rgb: 28 28 30;
+    /* 播放頁背後模糊的大數字：素色的底上只像髒污，不畫。 */
+    --digits: transparent;
+    --code-bg: rgb(var(--ink-rgb) / 6%);
+    --code-text: var(--text);
+    --space-cover: linear-gradient(#ECECEF, #ECECEF);
+    color: var(--text);
+  }
+  [data-theme='dark'] [data-look='plain'],
+  [data-theme='dark'] [data-look='plain'] [data-screen][data-feature] {
+    --pack-paper: #000000;
+    --text: #F5F5F7;
+    --text-soft: #C4C4CA;
+    --text-faint: #9C9CA4;
+    --glass-bg: #1C1C1E;
+    --glass-border: rgb(255 255 255 / 10%);
+    --icon-bg: #1C1C1E;
+    --pill-bg: #F5F5F7;
+    --pill-text: #1C1C1E;
+    --track: rgb(255 255 255 / 24%);
+    /* 內頁用的顏色。 */
+    --glass-solid: #161618;
+    --pack-card: #1C1C1E;
+    --pack-read: #000000;
+    --panel-bg: #1C1C1E;
+    --row-bg: #1C1C1E;
+    --row-border: rgb(255 255 255 / 9%);
+    --stick-bg: #1C1C1E;
+    --round-btn-bg: #1C1C1E;
+    --scrim: rgb(0 0 0 / 62%);
+    --hairline: rgb(255 255 255 / 14%);
+    --ghost-bg: #1C1C1E;
+    --ghost-border: rgb(255 255 255 / 22%);
+    --accent: #FFB3CF;
+    --accent-soft: rgb(255 143 184 / 24%);
+    --danger: #FF9AA5;
+    --ok: #9EE2C0;
+    --badge-bg: #FF8FB8;
+    --badge-text: #2A0F1E;
+    --bubble-bg: #232326;
+    --bubble-user-bg: #5B2B40;
+    --bubble-user-text: #FFF1F6;
+    --switch-on: #D9588A;
+    --switch-dot: #FFFFFF;
+    --ink-rgb: 245 245 247;
+    --line-rgb: 245 245 247;
+    --halo-rgb: 0 0 0;
+    --well-rgb: 0 0 0;
+    --rose-rgb: 255 143 184;
+    --rose-soft-rgb: 255 198 221;
+    --lemon-rgb: 242 230 160;
+    --mint-rgb: 150 212 224;
+    --lilac-rgb: 198 166 232;
+    --pack-ink: #FFB3CF;
+    --pack-soft: #9C9CA4;
+    --pack-pill: #F5F5F7;
+    --pack-pill-text: #1C1C1E;
+    --arc-from: #FFE3EE;
+    --arc-to: #FF8FB8;
+    --control: #F5F5F7;
+    --shadow-rgb: 0 0 0;
+    --space-cover: linear-gradient(#1C1C1E, #1C1C1E);
+    /* 別套的彩色圖墊一塊淺色，才看得清楚。 */
+    --art-plate: #F5F5F7;
+  }
+}

@@ -1,13 +1,13 @@
 # 美化
 
-baby機 有兩套內建主題：**薄暮**（白天，亮色）和**水底**（夜間，暗色），也可以跟隨系統。樣式是液態玻璃加一點夢核：模糊的玻璃卡片、發光的文字、粉色強調色 `#FFC6DD`。
+baby機 有**淺色**和**深色**，也可以跟隨系統。預設是「純色」套組：淺色純白、深色純黑，卡片是一塊淺灰或深灰，粉紅只用在強調的地方，背景沒有任何圖案。原本發光的玻璃樣子（藍紫漸層、白字）是其中一個套組，在「美化包」裡選。
 
 使用者可以在兩個地方改外觀：
 
 1. **主畫面編輯模式**：長按主畫面 1 秒，或在電腦按右鍵，圖示會顯示移除按鈕。點一個圖示或組件可以單獨改顏色、圓角、邊框、陰影、圖示、CSS；也可以「套用到全部」。組件的尺寸是拖右下角的把手改，不在這裡。
    - 頁面太矮時組件會一起縮小：`WidgetSlot` 的 `.body` 用 `zoom: var(--widget-zoom)`，`HomeScreen.vue` 的 container query 依頁面高度設定這個值。
 2. **桌面上的「美化」App**（`/beautify`，和「設置」是兩個不同的 App）：
-   - 主題：薄暮／水底／跟隨系統，也在這裡切換。
+   - 主題：淺色／深色／跟隨系統，也在這裡切換。
    - 桌布：白天和夜間各一張，可以調模糊和變暗。
    - 主題：把目前的美化存成主題，或貼上別人分享的主題碼（`BABY1:` 開頭）。
    - 樣式：全部圖示和組件的預設樣式。
@@ -40,6 +40,8 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--card-blur` | 卡片背後的模糊，預設沒有。卡片一多手機就會卡，要用請先在手機上試 |
 | `--frost-bg`、`--frost-blur` | 整頁背後那片毛玻璃的顏色和模糊（`AppScreen` 加 `frost` 才有，例如聊天設定）；其他套組只模糊、不加顏色 |
 | `--veil-bg` | 桌布不模糊、字直接放在上面的頁（聊天列表）蓋的那層色；其他套組不加顏色 |
+| `--paper-veil` | 放了桌布照片時，套組那張紙蓋在照片上的濃度（0～1）；玻璃沒有這張紙 |
+| `--soft-glow` | 圓按鈕、分頁外圈淡淡的光；`none` 就不畫 |
 | `--pill-bg`、`--pill-text`、`--pill-glow` | 主要按鈕 |
 | `--ghost-bg`、`--ghost-border` | 次要按鈕 |
 | `--row-bg`、`--row-border`、`--hairline` | 列表 |
@@ -56,20 +58,20 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |
 | `--ui-zoom` | 介面大小。設定裡選「小／中／大」時 `<html data-size>` 會是 `small`／`medium`／`large`，整個畫面（含彈窗、鎖屏）依這個比例縮放 |
 
-主畫面預設的「玻璃」套組是平面底色加發光外框：`[data-look='glass']` 會把 `--glass-*`、`--icon-*` 換成 `--row-bg` 底色，只留外框的光，裡面不發光。要改主畫面的卡片，請寫在 `[data-screen='home']` 上，寫在 `:root` 只會影響其他地方。面板裡的主畫面預覽加 `:data-look="deskPack"` 就會套同一組值。
+「玻璃」套組的主畫面是平面底色加發光外框：`[data-look='glass']` 會把 `--glass-*`、`--icon-*` 換成 `--row-bg` 底色，只留外框的光，裡面不發光。要改主畫面的卡片，請寫在 `[data-screen='home']` 上，寫在 `:root` 只會影響其他地方。面板裡的主畫面預覽加 `:data-look="deskPack"` 就會套同一組值。
 
 共用色號只寫 R G B 三個數字，要半透明就在用的地方加：`rgb(var(--ink-rgb) / 0.2)`。改一個色號，所有深淺會一起變。
 
 ### 美化包（套組）
 
-「美化 → 主題 → 美化包」一次換掉圖示、組件、時鐘、底色和 App 裡面的顏色。「套用範圍」可以選全部、僅桌面、僅圖示（`home.packScope`）。程式在 `src/shell/packs/`，元件用 `usePack()`：`homePack` 是圖示、`deskPack` 是桌面、`appPack` 是 App 裡面。
+「美化 → 主題 → 美化包」一次換掉圖示、組件、時鐘、底色和 App 裡面的顏色。「套用範圍」可以選全部、僅桌面、僅圖示（`home.packScope`）。程式在 `src/shell/packs/`，元件用 `usePack()`：`homePack` 是圖示、`deskPack` 是桌面、`appPack` 是 App 裡面。沒套到的地方用 `BASE_PACK`（純色，`plain.css`）；玻璃一律整個套。背景不放圖案，只有底色（`--pack-paper`）或使用者的照片。
 
 加一套要做：
 
 1. `art/<套組>/` 放 SVG，檔名是功能 id（外殼的 App 是 `settings`、`beautify`）；沒畫到的 App 會用線條圖示。其他檔名就是可以自由換上去的小圖。
 2. 複製 `cookie.css` 改成 `<套組>.css`，並在 `setup.ts` 引入。最上面兩段是白天和夜間的整套變數，同時管桌面（`[data-look='<套組>']`）和 App 裡面（`[data-look='<套組>'] [data-screen][data-feature]`），把每個值換掉就好。下面的 `[data-pack='<套組>'][data-feature='…']` 是每種組件自己的顏色。
 3. 設定頁會自動跟著變（`app.css` 把這些變數對應過去），不用另外寫。
-4. `packs.ts` 的 `PACKS`、`ART_SETS` 加上名字，語言檔 `shell.packs` 補名稱；組件外的小裝飾寫在 `PackDecor.vue`。
+4. `packs.ts` 的 `PACKS`、`ART_SETS` 加上名字，`PAPERS` 填白天和夜間的底色（給預覽用，要和 css 一樣），語言檔 `shell.packs` 補名稱；組件外的小裝飾寫在 `PackDecor.vue`。
 5. 圖是透明底、想要彩色底板時，在 `packs.ts` 的 `TONES` 填每張圖的顏色，色號在 `tile.css`。還沒放圖時的預設圖可以用變數換掉：頭像 `--avatar-1`～`--avatar-6`、音樂封面 `--cover-1`～`--cover-8`、照片牆和空間封面 `--photo-1`～`--photo-6`（邊框 `--photo-border`）。變數裡用到的圖要小於 4 KB，打包時才會直接嵌進樣式檔；太大的圖會用相對路徑，從變數裡讀不到。
 
 ### 圖示的質感和透明度
@@ -83,6 +85,8 @@ App 自己的樣式全部放在 CSS layer 裡：
 ```css
 :root[data-theme='dark'] { --accent: #B8F0FF; }
 ```
+
+套組的變數定在畫面上，本來會蓋過 `:root`；`userCss.ts` 會把使用者寫在 `:root` 的變數在畫面裡再寫一次，所以照上面寫就有效（玻璃除外，見上面）。
 
 ### 聊天裝扮
 

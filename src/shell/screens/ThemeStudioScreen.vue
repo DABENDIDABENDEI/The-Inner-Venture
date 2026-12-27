@@ -60,10 +60,10 @@ function save(): void {
     height: 34px; margin-bottom: 6px; border-radius: 17px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; color: inherit;
     border: 1px solid var(--ghost-border); background: var(--round-btn-bg); opacity: 0.85;
   }
-  .tab[data-state='on'] { height: 44px; margin-bottom: -1px; border-radius: 18px 18px 0 0; border-color: var(--glass-border); border-bottom: 0; background: var(--panel-bg); box-shadow: 0 -6px 14px var(--hairline); font-size: 12.5px; font-weight: var(--weight-regular); opacity: 1; }
+  .tab[data-state='on'] { height: 44px; margin-bottom: -1px; border-radius: 18px 18px 0 0; border-color: var(--glass-border); border-bottom: 0; background: var(--panel-bg); box-shadow: var(--soft-glow, 0 -6px 14px var(--hairline)); font-size: 12.5px; font-weight: var(--weight-regular); opacity: 1; }
   .track {
     flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
-    border: 1px solid var(--glass-border); border-radius: var(--track-radius); background: var(--panel-bg); box-shadow: 0 0 10px var(--hairline);
+    border: 1px solid var(--glass-border); border-radius: var(--track-radius); background: var(--panel-bg); box-shadow: var(--soft-glow, 0 0 10px var(--hairline));
   }
   .track::-webkit-scrollbar { display: none; }
   @container phone (max-height: 520px) { .col :deep(.hero), .dots { display: none; } .tabs { margin-top: 0; } }

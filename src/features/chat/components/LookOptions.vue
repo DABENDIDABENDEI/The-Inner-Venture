@@ -82,7 +82,7 @@ function pick(id: string): void {
   .one { --chat-face: 42px; pointer-events: none; }
   .one :deep(.say) { display: none; }
   .swatch { position: relative; overflow: hidden; width: 48px; height: 60px; border-radius: 12px; border: 1px solid var(--hairline); }
-  .swatch.swatch[data-state='wallpaper'] { background: var(--wallpaper); }
+  .swatch.swatch[data-state='wallpaper'] { background: var(--pack-paper, var(--wallpaper)); }
   .blank { display: grid; place-items: center; border: 1px dashed var(--ghost-border); }
   .round { width: 46px; height: 46px; border-radius: 50%; }
   .pill { width: 56px; height: 36px; border-radius: 14px; }

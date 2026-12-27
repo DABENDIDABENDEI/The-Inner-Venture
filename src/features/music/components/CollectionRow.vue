@@ -26,7 +26,7 @@ const { t } = useI18n()
 <style scoped>
 @layer features {
   .row { height: 64px; padding-inline-end: calc(var(--card-inset) - 10px); display: flex; align-items: center; border-radius: 16px; border: 1px solid transparent; }
-  .row[data-state='active'] { border-color: var(--row-border); background: var(--row-bg); box-shadow: 0 0 10px var(--hairline); }
+  .row[data-state='active'] { border-color: var(--row-border); background: var(--row-bg); box-shadow: var(--soft-glow, 0 0 10px var(--hairline)); }
   .main { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; padding-inline-start: var(--card-inset); color: inherit; text-decoration: none; }
   @media (hover: hover) {
     .row:has(.main:hover) { border-color: var(--text-soft); }

@@ -1,20 +1,21 @@
 <script setup lang="ts">
-// 主題：薄暮／水底／跟隨系統，加上自己存的主題；主題碼匯入匯出。
+// 主題：淺色／深色／跟隨系統，加上自己存的主題；主題碼匯入匯出。
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { setThemeMode, themeMode, type ThemeMode } from '@/core/theme'
 import { Icon, ModalDialog, TextField, showToast } from '@/ui'
 import PackPicker from '../../packs/PackPicker.vue'
+import { PAPERS } from '../../packs/packs'
 import PanelHead from './PanelHead.vue'
 import { applyTheme, removeTheme, saveCurrentAsTheme, savedThemes, snapshotNow } from '../../customize/themes'
+import { appPack } from '../../customize/store'
 import { decodeTheme, encodeTheme } from '../../customize/themeCode'
 
 const { t } = useI18n()
-const BUILTIN: { v: ThemeMode; key: string; bg: string }[] = [
-  { v: 'light', key: 'themeLight', bg: 'linear-gradient(180deg, #4C7DB2 0%, #6596B2 56%, #A889B0 84%, #B48BA8 100%)' },
-  { v: 'dark', key: 'themeDark', bg: 'linear-gradient(180deg, #0E1433 0%, #2B3A78 80%, #3A4B8E 100%)' },
-  { v: 'auto', key: 'themeAuto', bg: 'linear-gradient(135deg, #4C7DB2 0%, #B48BA8 49%, #18224E 51%, #3A4B8E 100%)' },
-]
+const builtin = computed((): { v: ThemeMode; key: string; bg: string }[] => {
+  const { day, night, auto } = PAPERS[appPack.value]
+  return [{ v: 'light', key: 'themeLight', bg: day }, { v: 'dark', key: 'themeDark', bg: night }, { v: 'auto', key: 'themeAuto', bg: auto ?? `linear-gradient(135deg, ${day} 50%, ${night} 50%)` }]
+})
 const naming = ref(false)
 const importing = ref(false)
 const name = ref('')
@@ -52,7 +53,7 @@ function importCode(): void {
   <p class="note">{{ t('shell.packs.note') }}</p>
   <PanelHead :title="t('shell.studio.tabs.theme')" />
   <div class="cards">
-    <button v-for="b in BUILTIN" :key="b.v" type="button" class="card" :aria-pressed="themeMode === b.v" :data-state="themeMode === b.v ? 'on' : 'off'" @click="setThemeMode(b.v)">
+    <button v-for="b in builtin" :key="b.v" type="button" class="card" :aria-pressed="themeMode === b.v" :data-state="themeMode === b.v ? 'on' : 'off'" @click="setThemeMode(b.v)">
       <span class="sw" :style="{ background: b.bg }" aria-hidden="true" />{{ t(`shell.settings.${b.key}`) }}
     </button>
     <div v-for="(s, i) in savedThemes" :key="`${s.name}-${i}`" class="card mine">

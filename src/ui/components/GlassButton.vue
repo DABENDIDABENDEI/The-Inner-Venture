@@ -27,7 +27,7 @@ withDefaults(defineProps<{ variant?: 'pill' | 'ghost' | 'round'; size?: 'sm' | '
   .ghost { border: 1px solid var(--ghost-border); background: var(--ghost-bg); }
   .round {
     width: var(--tap-size); height: var(--tap-size); padding: 0; flex: none;
-    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: 0 0 10px var(--hairline);
+    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: var(--soft-glow, 0 0 10px var(--hairline));
   }
   @media (hover: hover) {
     .btn:not(:active):hover { opacity: 0.96; }

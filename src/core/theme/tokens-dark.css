@@ -1,13 +1,13 @@
 /* 水底（暗色）。只覆蓋顏色類變數，尺寸和字型共用。 */
 @layer tokens {
   [data-theme='dark'] {
+    --page-bg: #000000;
+    --page-color: #0E1433;
     --wallpaper: linear-gradient(180deg, #0E1433 0%, #18224E 45%, #2B3A78 85%, #3A4B8E 100%);
     --wallpaper-glow-1: rgba(62, 91, 194, 0.35);
     --wallpaper-glow-2: rgba(92, 120, 214, 0.35);
     --wallpaper-glow-3: rgba(143, 166, 240, 0.3);
     --wallpaper-beam: rgba(190, 205, 255, 0.5);
-    --wallpaper-fish: rgba(255, 255, 255, 0.42);
-    --wallpaper-grain-opacity: 0.12;
 
     --text: #E8F1F2;
     --text-soft: rgba(232, 241, 242, 0.85);
@@ -74,7 +74,7 @@
     --icon-shadow: 0 0 8px rgb(160 185 255 / 55%), 0 0 20px rgb(120 150 255 / 25%);
   }
 
-  [data-theme='dark'] [data-part='phone']:not([data-look]) [data-screen='chat-settings'] {
+  [data-theme='dark'] :not([data-look]) > [data-part='phone'] [data-screen='chat-settings'] {
     --frost-bg: rgb(23 24 34 / 97%); --info-card: #242531; --text: #f6f5fd; --text-soft: #bbbccc;
     --accent: #c5b9fb; --danger: #ffa9b2; --hairline: rgb(255 255 255 / 9%);
   }
