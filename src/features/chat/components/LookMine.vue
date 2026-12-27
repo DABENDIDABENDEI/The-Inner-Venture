@@ -45,7 +45,7 @@ const reset = (): void => (bubble.value ? setBubble({ ...NEW_BUBBLE, imageId: bu
       <button type="button" class="plain" @click="reset">{{ t('chat.look.mine.reset') }}</button>
     </div>
     <div class="line">
-      <LookUpload :edge="kind === 'frame' ? 512 : 768" class="btn" data-act="mine-image" @pick="picked"><Icon name="image" :size="18" />{{ t(image ? 'chat.look.swap' : 'chat.look.upload') }}</LookUpload>
+      <LookUpload :edge="kind === 'frame' ? 512 : 768" :gif="kind === 'frame'" class="btn" data-act="mine-image" @pick="picked"><Icon name="image" :size="18" />{{ t(image ? 'chat.look.swap' : 'chat.look.upload') }}</LookUpload>
       <button v-if="image" type="button" class="btn" data-act="mine-clear" @click="clear"><Icon name="trash" :size="18" />{{ t('common.clearImage') }}</button>
     </div>
     <p v-if="kind === 'frame'" class="hint">{{ t('chat.look.mine.frameHint') }}</p>

@@ -1,7 +1,7 @@
 // 聊天、角色卡、提示詞的整條路：用假的 API（攔截請求）看送出的內容和畫面，不會連到真的服務。
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { openWithFakeApi } from './fake-api.mjs'
+import { tinyGif, openWithFakeApi } from './fake-api.mjs'
 
 const { page, sent, answer, find, go, say, systemOf, until, setApi, runSteps } = await openWithFakeApi(process.argv[2] ?? 'http://localhost:5173/')
 const bubbles = () => find('.log [data-part=bubble]').allInnerTexts()
@@ -173,7 +173,11 @@ async function mine() {
   }
   await go('chat/look?id=him')
   await tab('头像框')
-  await image()
+  const upload = (file) => find('.bottom input[type=file]').setInputFiles(file)
+  await upload({ ...tinyGif, buffer: Buffer.concat([tinyGif.buffer, Buffer.alloc(5 * 1024 * 1024)]) })
+  await page.getByText('5 MB 以内的 GIF').waitFor()
+  assert.equal(await find('[data-set=mine-frame]').count(), 0)
+  await upload(tinyGif)
   await find('[data-set=mine-frame] [data-field=scale] input').fill('120')
   await tab('气泡')
   await find('[data-act=make-mine]').click()
@@ -190,6 +194,10 @@ async function mine() {
     const [face, frame] = [el.querySelector('[data-part=chat-face]'), el.querySelector('.frame')].map((x) => x.getBoundingClientRect().width)
     return { bg: getComputedStyle(bubble).backgroundColor, art: getComputedStyle(bubble, '::before').backgroundImage, ratio: frame / face }
   })
+  // GIF 存的是原檔，在聊天室裡真的會動。
+  const looks = new Set()
+  for (let i = 0; i < 12 && looks.size < 2; i++) { looks.add((await row.locator('.frame').screenshot()).toString('base64')); await page.waitForTimeout(90) }
+  assert.ok(looks.size >= 2)
   assert.equal(seen.bg, 'rgb(255, 238, 204)')
   assert.match(seen.art, /^url\("blob:/)
   assert.ok(Math.abs(seen.ratio - 1.8) < 0.02)
