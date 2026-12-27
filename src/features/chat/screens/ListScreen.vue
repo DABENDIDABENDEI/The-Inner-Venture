@@ -55,7 +55,7 @@ onUnmounted(on('chat:changed', async () => {
           <ListRow :title="th.contact.name" :subtitle="preview(th)" :state="th.unread ? 'highlight' : 'normal'">
             <template #lead>
               <AvatarBlob :seed="th.contact.seed" :asset-id="th.contact.avatarId" :size="48" />
-              <span v-if="mask(th)" class="mask" role="img" :aria-label="t('chat.me.as', { name: mask(th)!.name })"><AvatarBlob :seed="mask(th)!.seed" :size="22" shape="round" /></span>
+              <span v-if="mask(th)" class="mask" role="img" :aria-label="t('chat.me.as', { name: mask(th)!.name })"><AvatarBlob :seed="mask(th)!.seed" :asset-id="mask(th)!.avatarId" :size="22" shape="round" /></span>
             </template>
             <template #trail>
               <span class="trail">

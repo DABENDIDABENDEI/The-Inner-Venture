@@ -2,7 +2,7 @@
 // 點一則訊息的操作：複製、編輯、重新生成、從這裡重來、記到隨筆、刪除。
 import { computed, nextTick, ref, watch } from 'vue'
 import { isUsable } from '@/core/feature'
-import { useI18n } from '@/core/i18n'
+import { formatTime, useI18n } from '@/core/i18n'
 import { BottomSheet, GlassButton, TextField, useDraft } from '@/ui'
 import type { ChatMessage } from '../types'
 
@@ -40,7 +40,7 @@ function save(): void {
 </script>
 
 <template>
-  <BottomSheet v-model:open="open" :title="editing ? t('chat.message.edit') : t('chat.message.title')" :dirty="dirty" @save="save">
+  <BottomSheet v-model:open="open" :title="editing ? t('chat.message.edit') : `${t('chat.message.title')} · ${message ? formatTime(new Date(message.at)) : ''}`" :dirty="dirty" @save="save">
     <TextField v-if="editing" v-model="text" multiline :rows="5" :label="t('chat.message.text')" />
     <div v-else class="list">
       <button v-if="message?.text" type="button" class="row" @click="startEdit">{{ t('chat.message.edit') }}</button>

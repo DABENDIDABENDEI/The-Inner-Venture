@@ -1,1 +1,1 @@
-export interface Persona { id: string; name: string; seed: number; nickname: string; bio: string }
+export interface Persona { id: string; name: string; seed: number; avatarId?: string; nickname: string; bio: string }

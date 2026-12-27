@@ -12,7 +12,7 @@ const openId = ref<string>()
   <div class="list">
     <GlassCard v-for="c in items" :key="c.id" radius="card" pad="0" class="chat">
       <button type="button" class="head" :aria-expanded="openId === c.id" @click="openId = openId === c.id ? undefined : c.id">
-        <AvatarBlob :seed="c.seed" :size="42" />
+        <AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="42" />
         <span class="who"><span class="name">{{ c.name }}</span><span class="last">{{ c.lines[c.lines.length - 1].text }}</span></span>
         <span class="time">{{ c.time }}</span>
       </button>

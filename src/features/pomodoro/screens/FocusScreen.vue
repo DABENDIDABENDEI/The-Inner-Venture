@@ -13,7 +13,7 @@ import { formatTogether } from '../logic/clock'
 const { t } = useI18n()
 const { session, chat, loading, error, reload, noiseOn, chatOpen, openChat, choosing, meet, swapped, timer, send, theirLines, unread } = usePomodoro()
 const him = computed(() => ({ seed: session.value?.companion.avatarSeed ?? 0, assetId: session.value?.companion.avatarId }))
-const me = computed(() => ({ seed: session.value?.self.avatarSeed ?? 0 }))
+const me = computed(() => ({ seed: session.value?.self.avatarSeed ?? 0, assetId: session.value?.self.avatarId }))
 </script>
 
 <template>

@@ -6,7 +6,7 @@ const items: Persona[] = [
   { id: 'u1', name: '波斯小猫猫', seed: 4, nickname: '小猫', bio: '上班族，喜欢下雨天和深夜的歌。容易失眠，养了一只暹罗。' },
   { id: 'u2', name: '画画的我', seed: 2, nickname: '老师', bio: '周末在画室教小朋友画画，喜欢水彩。' },
 ]
-const db = collection('personas', items, () => undefined)
+const db = collection('personas', items, (p) => p.avatarId)
 const KEY = 'persona.active'
 
 const repo: PersonaRepo = {

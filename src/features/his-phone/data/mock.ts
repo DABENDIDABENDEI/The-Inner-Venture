@@ -56,7 +56,7 @@ async function ours(characterId: string): Promise<ChatLog[]> {
   const { lines: all, me } = await talk(characterId)
   const lines = all.slice(-12)
   if (!lines.length) return []
-  return [{ id: 'us', name: callMe(me), seed: me?.seed ?? 4, time: clock(lines.at(-1)!.at), lines: lines.map((m) => ({ from: m.from === 'them' ? 'him' as const : 'them' as const, text: m.text })) }]
+  return [{ id: 'us', name: callMe(me), seed: me?.seed ?? 4, avatarId: me?.avatarId, time: clock(lines.at(-1)!.at), lines: lines.map((m) => ({ from: m.from === 'them' ? 'him' as const : 'them' as const, text: m.text })) }]
 }
 
 /** 範例內容只屬於範例裡的那張角色卡，別的角色從空的開始。 */
@@ -71,7 +71,7 @@ const repo: HisPhoneRepo = {
   async lock(id) {
     const { lines, me } = await talk(id)
     const last = lines.filter((m) => m.from === 'me').at(-1)
-    const notice = last && { from: callMe(me), seed: me?.seed ?? 4, text: last.text, time: clock(last.at) }
+    const notice = last && { from: callMe(me), seed: me?.seed ?? 4, avatarId: me?.avatarId, text: last.text, time: clock(last.at) }
     return { locked: id === SAMPLE_CHARACTER, hint: HINT, ...(notice ? { notice } : {}) }
   },
   async unlock(id, code) { return id !== SAMPLE_CHARACTER || code === CODE },

@@ -30,7 +30,7 @@ function submit(): void {
   <BottomSheet v-model:open="open" :title="t('space.compose')" :dirty="dirty" :save-text="t('space.publish')" @save="submit" @discard="clear">
     <div class="form">
       <div v-if="me" class="head">
-        <button type="button" class="as" data-role="me" :aria-label="t('space.postAs', { name: me.name })" @click="emit('switch')"><AvatarBlob :seed="me.seed" :size="42" shape="round" /><span class="name">{{ me.name }}<Icon name="down" :size="14" /></span></button>
+        <button type="button" class="as" data-role="me" :aria-label="t('space.postAs', { name: me.name })" @click="emit('switch')"><AvatarBlob :seed="me.seed" :asset-id="me.avatarId" :size="42" shape="round" /><span class="name">{{ me.name }}<Icon name="down" :size="14" /></span></button>
         <span v-if="draft.mood" class="mood"><Icon :name="MOOD_ICONS[draft.mood]" :size="14" />{{ t(`space.moods.${draft.mood}`) }}</span>
         <span v-if="draft.place.trim()" class="place">{{ t('space.inPlace', { place: draft.place }) }}</span>
       </div>

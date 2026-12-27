@@ -1,38 +1,51 @@
 <script setup lang="ts">
-// 聊天室：依日期分段的氣泡、他正在輸入（邊寫邊出現）、底部輸入列。
+// 聊天室，照 QQ 的排法：每句話旁邊是頭像，隔一陣子才放一次時間，底部是輸入框加一排按鈕。氣泡、頭像框、背景、字體看裝扮。
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { aiReady } from '@/core/ai'
 import type { ShareCard } from '@/core/feature'
 import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { callMe } from '@/core/identity'
-import { AppScreen, AsyncBlock, AvatarBlob, ChatBubble, ChatComposer, EmptyState, GlassButton, Icon, IdentitySheet } from '@/ui'
+import { AppScreen, AsyncBlock, AvatarBlob, ChatBubble, EmptyState, Icon, IdentitySheet } from '@/ui'
+import ChatBackdrop from '../components/ChatBackdrop.vue'
+import ChatRow from '../components/ChatRow.vue'
 import MessageItem from '../components/MessageItem.vue'
 import MessageSheet from '../components/MessageSheet.vue'
 import PlusSheet from '../components/PlusSheet.vue'
+import RoomComposer from '../components/RoomComposer.vue'
 import RoomNotice from '../components/RoomNotice.vue'
 import TypingDots from '../components/TypingDots.vue'
+import { useChatLook } from '../composables/useChatLook'
 import { useChatRoom } from '../composables/useChatRoom'
 import { useMyFace } from '../composables/useMyFace'
 import { useMessageMenu } from '../composables/useMessageMenu'
-import { dayLabel, groupByDay } from '../logic/bubbles'
+import { withStamps } from '../logic/bubbles'
 import { greetingsOf } from '../logic/cards'
+import { lookVars } from '../looks'
 
 const { t } = useI18n()
+const router = useRouter()
 const scroller = ref<HTMLElement | null>(null)
 const room = useChatRoom(scroller)
-const { id, contact, messages, loading, error, writing, failure, reload, act, send, again, stop } = room
+const { id, contact, messages, loading, error, writing, failure, reload, act, send, again, stop, toBottom } = room
 const { me, choosing, become } = useMyFace(contact)
+const look = useChatLook(id)
 const menu = useMessageMenu(room)
 const { open: menuOpen, message: picked, isLast, isLastTurn } = menu
 const draft = ref('')
 const plus = ref(false)
 const greetings = ref<string[]>([])
 const words = computed(() => ({ today: t('chat.today'), yesterday: t('chat.yesterday') }))
-const groups = computed(() => groupByDay(messages.value))
+const rows = computed(() => withStamps(messages.value, words.value))
+/** 已讀只寫在你最後那句下面。 */
+const lastRead = computed(() => { const m = messages.value.filter((x) => x.from === 'me').at(-1); return m?.state === 'read' ? m.id : undefined })
+const infoRoute = computed(() => featureRoute('chat', 'settings', { id: id.value }))
 const context = computed(() => ({ chatId: id.value, characterId: contact.value?.characterId, personaId: me.value?.id, charName: contact.value?.name ?? '', userName: callMe(me.value) }))
 const swappable = computed(() => messages.value.length === 1 && messages.value[0].from === 'them' && greetings.value.length > 1)
 watch(() => contact.value?.characterId, async (card) => { greetings.value = await greetingsOf(card).catch(() => []) })
+// 裝扮比訊息晚讀到時，高度會變，再捲一次到底。
+watch(look, toBottom)
 
 async function submit(): Promise<void> {
   const text = draft.value.trim()
@@ -45,13 +58,8 @@ function share(card: ShareCard): void {
   void send({ text: '', share: card })
 }
 async function image({ id: imageId, release }: { id: string; release: () => void }): Promise<void> {
-  plus.value = false
   await send({ text: '', imageId })
   release()
-}
-function speak(): void {
-  plus.value = false
-  void again()
 }
 /** 還沒開始聊時，輪流換下一句開場白。 */
 let turn = 0
@@ -62,34 +70,33 @@ function swap(): void {
 </script>
 
 <template>
-  <AppScreen screen="chat-room" feature="chat" :title="contact?.name ?? ''" :sub="writing ? t('chat.typingNow') : contact?.status" :scroll="false" back-to="/app/chat/home">
+  <AppScreen screen="chat-room" feature="chat" :title="contact?.name ?? ''" :sub="writing ? t('chat.typingNow') : contact?.status" :scroll="false" bleed help="" back-to="/app/chat/home" :style="look && lookVars(look)" :data-backdrop="look?.backdrop">
     <template #end>
       <div v-if="contact" class="actions">
-        <button v-if="me" type="button" class="face" data-role="me" :aria-label="t('chat.me.open', { name: me.name })" @click="choosing = true"><AvatarBlob :seed="me.seed" :size="30" shape="round" /></button>
-        <RouterLink :to="featureRoute('chat', 'settings', { id })" data-part="button" data-state="round" :aria-label="t('chat.more')"><Icon name="more" :stroke-width="2.8" /></RouterLink>
+        <button v-if="me" type="button" class="face" data-role="me" :aria-label="t('chat.me.open', { name: me.name })" @click="choosing = true"><AvatarBlob :seed="me.seed" :asset-id="me.avatarId" :size="30" shape="round" /></button>
+        <RouterLink :to="infoRoute" class="info" data-part="button" :aria-label="t('chat.more')"><Icon name="menu" :size="26" /></RouterLink>
       </div>
     </template>
-    <template #lead><AvatarBlob v-if="contact" :seed="contact.seed" :asset-id="contact.avatarId" :size="30" shape="round" class="who" /></template>
-    <AsyncBlock :loading="loading" :error="error" @retry="reload">
-      <EmptyState v-if="!contact" :text="t('chat.missing')" />
+    <template v-if="look" #top><ChatBackdrop :look="look" /></template>
+    <AsyncBlock :loading="loading || (!look && !!contact)" :error="error" @retry="reload">
+      <EmptyState v-if="!contact || !look" :text="t('chat.missing')" />
       <div v-else ref="scroller" class="log" role="log" :aria-label="t('chat.log')">
-        <section v-for="g in groups" :key="g.day" class="day">
-          <ChatBubble role="system">{{ dayLabel(g.day, words) }}</ChatBubble>
-          <MessageItem v-for="(m, i) in g.items" :key="m.id" :message="m" :last="!g.items[i + 1]?.turn || g.items[i + 1]?.turn !== m.turn" @open="menu.show(m)" />
-        </section>
-        <ChatBubble v-for="(line, i) in writing?.bubbles" :key="i" role="char">{{ line }}</ChatBubble>
-        <TypingDots v-if="writing" :name="contact.name" />
-        <RoomNotice v-else :failure="failure" :ready="aiReady" :waiting="messages.at(-1)?.from === 'me'" :swappable="swappable" @again="again()" @swap="swap" />
+        <template v-for="{ message: m, stamp } in rows" :key="m.id">
+          <p v-if="stamp" class="stamp chip">{{ stamp }}</p>
+          <MessageItem v-if="m.from === 'me'" :message="m" :look="look" :face="me" :face-label="t('chat.me.open', { name: me?.name ?? '' })" :read="m.id === lastRead" @open="menu.show(m)" @face="choosing = true" />
+          <MessageItem v-else :message="m" :look="look" :face="contact" :face-label="t('chat.openInfo', { name: contact.name })" @open="menu.show(m)" @face="router.push(infoRoute)" />
+        </template>
+        <ChatRow v-for="(line, i) in writing?.bubbles" :key="i" side="him" :look="look" :face="contact"><ChatBubble role="char">{{ line }}</ChatBubble></ChatRow>
+        <ChatRow v-if="writing" side="him" :look="look" :face="contact"><ChatBubble role="char"><TypingDots :name="contact.name" /></ChatBubble></ChatRow>
+        <RoomNotice v-else class="chip" :failure="failure" :ready="aiReady" :waiting="messages.at(-1)?.from === 'me'" :swappable="swappable" @again="again()" @swap="swap" />
       </div>
     </AsyncBlock>
     <template #bottom>
       <div v-if="contact" class="bottom">
-        <GlassButton v-if="writing" variant="round" :aria-label="t('chat.stop')" data-role="stop" @click="stop"><Icon name="close" /></GlassButton>
-        <GlassButton v-else variant="round" :aria-label="t('chat.plus')" @click="plus = true"><Icon name="plus" /></GlassButton>
-        <ChatComposer v-model="draft" class="composer" :placeholder="t('chat.placeholder')" :send-label="t('chat.send')" @send="submit" />
+        <RoomComposer v-model="draft" :writing="!!writing" @send="submit" @stop="stop" @speak="again()" @plus="plus = true" @image="image" />
       </div>
     </template>
-    <PlusSheet v-model:open="plus" :context="context" @share="share" @image="image" @speak="speak" />
+    <PlusSheet v-model:open="plus" :context="context" @share="share" />
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
     <MessageSheet v-model:open="menuOpen" :message="picked" :is-last="isLast" :is-last-turn="isLastTurn" @act="menu.onAct" @edit="menu.onEdit" />
   </AppScreen>
@@ -97,15 +104,13 @@ function swap(): void {
 
 <style scoped>
 @layer features {
-  .actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-  .face { position: relative; width: var(--tap-size); height: var(--tap-size); display: grid; place-items: center; border-radius: 50%; }
-  .face::after { content: ''; position: absolute; inset: -6px -4px; }
-  .face:hover { opacity: 0.8; }
-  .who { margin-inline-end: 4px; }
-  .log { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+  .actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .actions > * { width: 44px; height: 44px; display: grid; place-items: center; color: inherit; border-radius: 50%; }
+  .actions :deep([data-part='avatar']) { border: 0; box-shadow: none; }
+  .actions > :hover { opacity: 0.8; }
+  .log { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 18px; padding: 16px 14px 18px; }
   .log::-webkit-scrollbar { display: none; }
-  .day { display: flex; flex-direction: column; gap: 10px; }
-  .bottom { margin-top: 8px; display: flex; align-items: flex-end; gap: 8px; }
-  .composer { flex: 1; min-width: 0; }
+  .stamp { align-self: center; font-size: 12.5px; line-height: 1.5; color: var(--text-soft); }
+  .log > :deep(.system) { color: var(--text-soft); }
 }
 </style>

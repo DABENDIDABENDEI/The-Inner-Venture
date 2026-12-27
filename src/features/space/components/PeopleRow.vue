@@ -14,7 +14,7 @@ const { t } = useI18n()
 
 <template>
   <nav class="people" :aria-label="t('space.people')">
-    <button type="button" class="one" @click="emit('compose')"><span class="ring"><AvatarBlob :seed="me.seed" :size="54" shape="round" /><span class="add"><Icon name="plus" :size="13" /></span></span><span class="name">{{ t('space.writeOne') }}</span></button>
+    <button type="button" class="one" @click="emit('compose')"><span class="ring"><AvatarBlob :seed="me.seed" :asset-id="me.avatarId" :size="54" shape="round" /><span class="add"><Icon name="plus" :size="13" /></span></span><span class="name">{{ t('space.writeOne') }}</span></button>
     <component :is="personRoute(p.by) ? 'RouterLink' : 'span'" v-for="p in people" :key="p.by.characterId ?? p.by.passerId" :to="personRoute(p.by)" class="one" :data-person="p.by.characterId ?? p.by.passerId" :data-state="p.fresh ? 'new' : undefined">
       <span class="ring"><Face :who="p.who" :by="p.by" :size="54" still /></span><span class="name">{{ p.who.name }}</span><span v-if="p.fresh" class="sr">{{ t('space.hasNew') }}</span>
     </component>

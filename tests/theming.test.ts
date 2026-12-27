@@ -38,8 +38,8 @@ describe('樣式規則', () => {
     expect(offenders).toEqual([])
   })
 
-  it('樣式裡沒有寫死的顏色（顏色只能放在主題、套組和設定頁的變數檔）', () => {
-    const allowed = /core\/theme\/|shell\/packs\/|components\/settings\/tokens\.css$/
+  it('樣式裡沒有寫死的顏色（顏色只能放在主題、套組、聊天裝扮和設定頁的變數檔）', () => {
+    const allowed = /core\/theme\/|shell\/packs\/|features\/chat\/looks\/|components\/settings\/tokens\.css$/
     const fixed = /#[\da-f]{3,8}\b|(?:rgb|hsl)a?\(\s*\d[^)]*\)|:[^;]*(?<![\w-])(?:white|black)(?![\w-])/gi
     const offenders = files('src', ['.vue', '.css'])
       .filter((f) => !allowed.test(f.replaceAll('\\', '/')))

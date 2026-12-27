@@ -5,6 +5,7 @@ export const PUBLIC_PARTS = [
   'clock', 'date-line', 'tagline',
   'glass-card', 'top-bar', 'button', 'list-row', 'switch', 'input', 'sheet', 'dialog',
   'bubble', 'empty', 'loading', 'error', 'toast', 'tabs', 'badge', 'avatar',
+  'chat-row', 'chat-face', 'chat-backdrop',
 ] as const
 
-export const PUBLIC_ATTRS = ['data-screen', 'data-feature', 'data-part', 'data-role', 'data-state', 'data-chat'] as const
+export const PUBLIC_ATTRS = ['data-screen', 'data-feature', 'data-part', 'data-role', 'data-state', 'data-chat', 'data-side', 'data-bubble', 'data-frame'] as const

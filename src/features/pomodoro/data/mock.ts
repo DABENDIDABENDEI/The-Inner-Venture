@@ -17,7 +17,7 @@ const repo: PomodoroRepo = {
     const me = await meFor({ characterId: him?.id })
     return {
       companion: { id: him?.id ?? '', name: him?.name ?? '', avatarSeed: him?.seed ?? 0, avatarId: him?.avatarId },
-      self: { avatarSeed: me?.seed ?? 4 },
+      self: { avatarSeed: me?.seed ?? 4, avatarId: me?.avatarId },
       togetherMinutes: him?.id === SAMPLE_CHARACTER ? 134 : 0,
       round: 2,
       task: '画画',

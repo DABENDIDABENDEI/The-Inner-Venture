@@ -11,7 +11,7 @@ const props = defineProps<{ current?: string; hint?: string }>()
 const emit = defineEmits<{ pick: [me: Me] }>()
 const { t } = useI18n()
 const list = shallowRef<Me[]>([])
-const items = computed(() => list.value.map((p) => ({ id: p.id, name: p.name, seed: p.seed, note: p.bio })))
+const items = computed(() => list.value.map((p) => ({ id: p.id, name: p.name, seed: p.seed, avatarId: p.avatarId, note: p.bio })))
 watch(open, async (on) => { if (on) list.value = (await listMe().catch(() => ({ items: [] }))).items }, { immediate: true })
 function pick(id: string): void {
   const me = list.value.find((p) => p.id === id)

@@ -88,6 +88,7 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
         </section>
         <h2><span>02</span>{{ t('chat.settings.preferences') }}</h2>
         <section>
+          <InfoRow icon="palette" data-open="look" :label="t('chat.look.title')" @click="router.push(featureRoute('chat', 'look', { id }))" />
           <InfoRow v-if="isUsable('worldbook')" icon="list" data-open="books" :label="t('chat.settings.bookLabel')" :value="t('chat.settings.bookCount', { n: options.books.filter(b => b.on).length })" @click="shelf = true" />
           <InfoRow v-if="presetName" icon="bulb" data-set="preset" :label="t('chat.settings.presetShort')" :value="presetName" @click="presetOpen = true" />
           <InfoRow v-for="g in groups" :key="g.kind" :icon="g.kind === 'knows' ? 'eye' : 'sparkle'" :data-open="g.kind" :label="t(`chat.settings.${g.kind}`)" :value="`${g.on} / ${g.items.length}`" @click="group = g.kind" />

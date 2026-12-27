@@ -14,7 +14,7 @@ const repo: SpaceRepo = {
     const { sign = '', cover = 0, coverId, visitors = 0, visits = [] } = rows.find((h) => h.id === id) ?? {}
     // 認不出來的（刪掉的角色、忘掉的路人）就不列。
     const seen = visits.flatMap((v) => { const person = who(v); return person ? [{ ...v, who: person }] : [] })
-    return { id, sign, cover, coverId, visitors: visitors + visits.length, visits: seen.sort((a, b) => b.at - a.at), me: { id, name: me?.name ?? '', seed: me?.seed ?? 4 } }
+    return { id, sign, cover, coverId, visitors: visitors + visits.length, visits: seen.sort((a, b) => b.at - a.at), me: { id, name: me?.name ?? '', seed: me?.seed ?? 4, avatarId: me?.avatarId } }
   },
   async saveHome(patch) { await editHome((await getMe())?.id ?? '', (h) => { Object.assign(h, plain(patch)); if ('coverId' in patch && !patch.coverId) delete h.coverId }) },
   async feed() {

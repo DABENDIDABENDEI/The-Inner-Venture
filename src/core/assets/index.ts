@@ -3,15 +3,15 @@ import { readImage, stageImage } from '@/core/storage'
 
 const maxEdge = 768
 
-/** 先在記憶體預覽，儲存角色或書時才將去除原始中繼資料的圖寫入資料庫。 */
-export async function prepareImage(file: File) {
+/** 先在記憶體預覽，儲存角色或書時才將去除原始中繼資料的圖寫入資料庫。edge：最長邊縮到多少，鋪滿整個畫面的圖要大一點。 */
+export async function prepareImage(file: File, edge = maxEdge) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {
     throw new Error('Invalid file')
   }
   const bitmap = await createImageBitmap(file)
   const canvas = document.createElement('canvas')
   try {
-    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
+    const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height))
     canvas.width = Math.max(1, Math.round(bitmap.width * scale))
     canvas.height = Math.max(1, Math.round(bitmap.height * scale))
     canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)

@@ -10,15 +10,25 @@ import { greetingsOf } from '../logic/cards'
 import { failures, live, type Live, reply, stop, viewing } from '../logic/engine'
 import type { ChatContact, ChatMessage, NewMessage } from '../types'
 
-/** 捲動：原本就在底部附近才跟著往下，正在往上翻時不打擾。 */
+/** 捲動：原本就在底部附近才跟著往下，正在往上翻時不打擾。鍵盤、表情讓畫面變矮時也一樣。 */
 function useStick(scroller: Ref<HTMLElement | null>) {
+  const near = (el: HTMLElement): boolean => el.scrollHeight - el.scrollTop - el.clientHeight < 120
+  watch(scroller, (el, _, cleanup) => {
+    if (!el || typeof ResizeObserver === 'undefined') return
+    let stuck = true
+    const onScroll = (): void => { stuck = near(el) }
+    const sizes = new ResizeObserver(() => { if (stuck) el.scrollTop = el.scrollHeight })
+    el.addEventListener('scroll', onScroll, { passive: true })
+    sizes.observe(el)
+    cleanup(() => { el.removeEventListener('scroll', onScroll); sizes.disconnect() })
+  })
   async function toBottom(): Promise<void> {
     await nextTick()
     scroller.value?.scrollTo({ top: scroller.value.scrollHeight })
   }
   async function keep(change: () => Promise<unknown>): Promise<void> {
     const el = scroller.value
-    const stick = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 120
+    const stick = !el || near(el)
     await change()
     if (stick) await toBottom()
   }
@@ -113,5 +123,5 @@ export function useChatRoom(scroller: Ref<HTMLElement | null>) {
   const shown = computed(() => messages.value.filter((m) => !writing.value?.replacing.includes(m.id)))
   const again = (redo = false): Promise<void> => reply(id.value, redo)
   const failure = computed(() => failures[id.value])
-  return { id, contact, messages: shown, loading, error, writing, failure, reload: load, act, send, again, stop: () => stop(id.value) }
+  return { id, contact, messages: shown, loading, error, writing, failure, reload: load, act, send, again, stop: () => stop(id.value), toBottom }
 }

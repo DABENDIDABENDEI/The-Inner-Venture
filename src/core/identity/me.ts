@@ -5,7 +5,7 @@ import { recentChats, type RecentChat } from './recent'
 
 /** 範例資料裡的「我」。 */
 export const SAMPLE_ME = 'u1'
-export interface Me { id: string; name: string; nickname: string; bio: string; seed: number }
+export interface Me { id: string; name: string; nickname: string; bio: string; seed: number; avatarId?: string }
 export interface MeList { items: Me[]; activeId: string }
 
 /** 他怎麼叫你：暱稱優先。 */

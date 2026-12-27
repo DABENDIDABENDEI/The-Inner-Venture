@@ -107,4 +107,13 @@
     --frost-bg: rgb(243 243 239 / 97%); --info-card: #fff; --text: #272631; --text-soft: #65646f;
     --accent: #62538f; --danger: #ac3547; --hairline: rgb(37 36 51 / 9%);
   }
+  /* 其他套組沒有這幾個變數，就用自己的底色和氣泡（見 chat/looks）。
+     聊天室和聊天裝扮：room-bg 背景、room-bar 上下兩條、room-field 輸入框、room-him／room-me 預設氣泡。 */
+  :not([data-look]) > [data-part='phone'] :is([data-screen='chat-room'], [data-screen='chat-look']) {
+    --text: #272631; --text-soft: #65646f; --accent: #62538f; --danger: #ac3547; --hairline: rgb(37 36 51 / 9%);
+    --room-bg: #EFEFEB; --room-bar: #FAFAF7; --room-field: #FFFFFF; --room-line: rgb(37 36 51 / 6%);
+    --room-him: #FFFFFF; --room-me: #DCD2F7; --room-me-text: #2A2440;
+    --text-faint: #7A7985; --track: rgb(37 36 51 / 22%); --control: #62538f; --ghost-bg: #FFFFFF; --ghost-border: rgb(37 36 51 / 18%);
+    --round-btn-bg: #FFFFFF; --pill-bg: #62538f; --pill-text: #FFFFFF; --pill-glow: none;
+  }
 }

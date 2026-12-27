@@ -118,6 +118,63 @@ async function bond() {
   assert.match(sent.at(-1).messages[0].content, /^替他记三件事$/)
   await page.keyboard.press('Escape')
 }
+/** 裝扮：預覽先變，保存時選範圍；重新整理還在，別的對話照選的範圍跟著變或不變。 */
+async function look() {
+  const tab = (name) => find('.bottom .line').getByRole('tab', { name }).click()
+  const row = (side) => find(`.log [data-side=${side}]`).first()
+  const keep = async (scope) => {
+    await page.getByRole('button', { name: '保存', exact: true }).first().click()
+    await page.getByRole('radio', { name: scope }).click()
+    await find('[data-screen=chat-look]').waitFor({ state: 'detached' })
+  }
+  await go('chat/settings?id=him')
+  await find('[data-open=look]').click()
+  await find('input[type=range]').fill('4')
+  await tab('气泡')
+  await find('[data-choice=note]').click()
+  await tab('头像框')
+  await page.getByRole('tab', { name: '他的' }).click()
+  await find('[data-choice=moon]').click()
+  await tab('背景')
+  await find('input[type=file]').setInputFiles({ name: 'room.png', mimeType: 'image/png', buffer: await page.screenshot() })
+  await find('[data-choice=photo][aria-checked=true]').waitFor()
+  await find('[data-back]').click()
+  await page.getByRole('button', { name: '继续编辑' }).click()
+  await keep(/所有对话/)
+  await go('chat/room?id=lin')
+  await page.reload()
+  await row('me').waitFor()
+  assert.equal(await row('me').getAttribute('data-bubble'), 'note')
+  assert.equal(await row('him').getAttribute('data-bubble'), 'plain')
+  assert.equal(await row('him').locator('[data-frame=moon] img').count(), 1)
+  assert.equal(await find('.log [data-part=bubble]').first().evaluate((el) => getComputedStyle(el).fontSize), '22px')
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-part=chat-backdrop]')).backgroundImage.startsWith('url("blob:'))
+  await page.getByRole('button', { name: '更多功能' }).click()
+  await find('[data-go=look]').click()
+  await tab('背景')
+  await find('[data-choice=mint]').click()
+  await keep(/只有这段对话/)
+  await find('[data-screen=chat-room][data-backdrop=mint]').waitFor()
+  await go('chat/room?id=him')
+  await find('[data-screen=chat-room][data-backdrop=photo]').waitFor()
+  await go('chat/look?id=lin')
+  await find('input[type=range]').waitFor()
+  await keep(/不单独设了/)
+  await find('[data-screen=chat-room][data-backdrop=photo]').waitFor()
+}
+/** 輸入列：表情放在游標處；圖片訊息沒有氣泡底。 */
+async function composer() {
+  await go('chat/room?id=lin')
+  await find('form textarea').fill('晚安')
+  await page.getByRole('button', { name: '表情' }).click()
+  await find('.emoji').getByText('🌙').click()
+  assert.equal(await find('form textarea').inputValue(), '晚安🌙')
+  await find('form textarea').fill('')
+  answer.text = '好看。'
+  await find('form input[type=file]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: await page.screenshot() })
+  await until('好看。')
+  await find('.log .bare img').waitFor()
+}
 /** 互動模式：整段放在一個氣泡，留言時還是線上的樣子。 */
 async function interact() {
   await go('chat/settings?id=him')
@@ -358,5 +415,5 @@ async function kept() {
   await find('.panel [type=submit]').click()
   await find('.panel').getByText('专心。').waitFor()
 }
-const steps = [withoutApi, setApi, reply, redo, away, settings, bond, interact, cards, draft, prompts, links, switching, space, kept]
+const steps = [withoutApi, setApi, reply, redo, away, settings, look, composer, bond, interact, cards, draft, prompts, links, switching, space, kept]
 await runSteps(steps, 'Chat, retry, regenerate, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links and switching passed')

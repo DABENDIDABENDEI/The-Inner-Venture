@@ -1,0 +1,29 @@
+/* 聊天室和裝扮頁共用的外框：上下兩條實心的欄，中間是聊天背景。寬螢幕時兩條欄往左右鋪滿。 */
+@layer features {
+  [data-screen='chat-room'], [data-screen='chat-look'] {
+    z-index: 0; background: none; color: var(--text); text-shadow: none;
+    --bar-bg: var(--room-bar, var(--glass-solid));
+    --bar-height: 44px; --head: calc(var(--screen-top) + 2px);
+  }
+  /* 矮螢幕時 AppScreen 上面的留白比較少，跟著它。 */
+  @container phone (max-height: 520px) { [data-screen='chat-room'], [data-screen='chat-look'] { --head: calc(4px + var(--safe-top)); --bar-height: 40px; } }
+  :is([data-screen='chat-room'], [data-screen='chat-look']) > :is([data-part='top-bar'], .bottom) {
+    background: var(--bar-bg); box-shadow: 0 0 0 100vmax var(--bar-bg); clip-path: inset(0 -100vmax);
+  }
+  :is([data-screen='chat-room'], [data-screen='chat-look']) > [data-part='top-bar'] {
+    height: auto; min-height: var(--bar-height); margin: calc(var(--head) * -1) calc(var(--edge) * -1) 0;
+    padding: var(--head) 14px 4px 8px;
+  }
+  :is([data-screen='chat-room'], [data-screen='chat-look']) > main { margin-top: 0; }
+  :is([data-screen='chat-room'], [data-screen='chat-look']) > .bottom {
+    margin: 0 calc(var(--edge) * -1) calc(var(--foot) * -1); padding: 10px 14px var(--foot);
+  }
+  :is([data-screen='chat-room'], [data-screen='chat-look']) [data-back] { border: 0; background: none; box-shadow: none; }
+  :is([data-screen='chat-room'], [data-screen='chat-look']) [data-back] svg { width: 26px; height: 26px; }
+  /* 名字靠左，和 QQ 一樣；右邊的按鈕照實際寬度。 */
+  :is([data-screen='chat-room'], [data-screen='chat-look']) > [data-part='top-bar']:has(.actions) { display: flex; gap: 2px; }
+  [data-screen='chat-room'] > [data-part='top-bar'] .mid { justify-content: flex-start; }
+  :is([data-screen='chat-room'], [data-screen='chat-look']) > [data-part='top-bar'] .title { font-size: 18px; letter-spacing: 0; font-weight: var(--weight-medium); }
+  /* 有圖的背景上，時間和提示要有自己的底才看得清楚。 */
+  [data-screen='chat-room']:not([data-backdrop='plain']) :is(.chip, .meta, .log > .system) { padding: 3px 12px; border-radius: 14px; background: color-mix(in srgb, var(--bar-bg) 80%, transparent); }
+}

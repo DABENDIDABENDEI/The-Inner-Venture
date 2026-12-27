@@ -4,6 +4,7 @@ import { reactive, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { loadRepo, useRepoQuery } from '@/core/feature'
 import { AppScreen, AsyncBlock, AvatarBlob, BottomSheet, GlassButton, GlassCard, Icon, TextField, showToast, useDraft } from '@/ui'
+import ImagePicker from '@/ui/components/ImagePicker.vue'
 import { useFriends } from '../composables/useFriends'
 import type { PersonaRepo } from '../data/repo'
 import type { Persona } from '../types'
@@ -12,12 +13,12 @@ const { t } = useI18n()
 const { data, loading, error, reload } = useRepoQuery('persona', (r: PersonaRepo) => r.list())
 const friends = useFriends()
 const editing = ref(false)
-const form = reactive<Omit<Persona, 'id'> & { id?: string }>({ name: '', seed: 0, nickname: '', bio: '' })
+const form = reactive<Omit<Persona, 'id'> & { id?: string }>({ name: '', seed: 0, nickname: '', bio: '', avatarId: undefined })
 const { dirty, mark } = useDraft(() => form)
 const repo = (): Promise<PersonaRepo> => loadRepo<PersonaRepo>('persona')
 
 function open(p?: Persona): void {
-  Object.assign(form, p ?? { id: undefined, name: '', seed: Math.floor(Math.random() * 6), nickname: '', bio: '' })
+  Object.assign(form, { avatarId: undefined }, p ?? { id: undefined, name: '', seed: Math.floor(Math.random() * 6), nickname: '', bio: '' })
   mark()
   editing.value = true
 }
@@ -45,7 +46,7 @@ async function use(id: string): Promise<void> {
       <div v-if="data" class="list">
         <GlassCard v-for="p in data.items" :key="p.id" radius="card" pad="16px 18px" class="card" :data-state="p.id === data.activeId ? 'active' : undefined">
           <div class="head">
-            <AvatarBlob :seed="p.seed" :size="52" shape="round" />
+            <AvatarBlob :seed="p.seed" :asset-id="p.avatarId" :size="52" shape="round" />
             <div class="who">
               <span class="name">{{ p.name }}</span>
               <span class="nick">{{ t('persona.calledAs', { name: p.nickname || p.name }) }}</span>
@@ -66,7 +67,8 @@ async function use(id: string): Promise<void> {
     </AsyncBlock>
     <BottomSheet v-model:open="editing" :title="form.id ? t('persona.edit') : t('persona.new')" :dirty="dirty" @save="save">
       <div class="form">
-        <button type="button" class="ava" :aria-label="t('persona.changeColor')" @click="form.seed = (form.seed + 1) % 6"><AvatarBlob :seed="form.seed" :size="64" shape="round" /></button>
+        <button type="button" class="ava" :aria-label="t('persona.changeColor')" @click="form.seed = (form.seed + 1) % 6"><AvatarBlob :seed="form.seed" :asset-id="form.avatarId" :size="64" shape="round" /></button>
+        <ImagePicker v-if="editing" v-model="form.avatarId" :label="t('persona.pickAvatar')" />
         <TextField v-model="form.name" :label="t('persona.fields.name')" />
         <TextField v-model="form.nickname" :label="t('persona.fields.nickname')" :placeholder="t('persona.nickPh')" />
         <TextField v-model="form.bio" multiline :rows="4" :label="t('persona.fields.bio')" />

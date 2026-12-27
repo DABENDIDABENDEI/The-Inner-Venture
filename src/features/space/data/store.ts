@@ -21,7 +21,7 @@ export async function whoIs(): Promise<WhoIs> {
     if (author === 'passer') return passers.find((p) => p.id === passerId)
     if (author === 'him') return cards.find((c) => c.id === characterId)
     const me = items.find((p) => p.id === personaId) ?? now
-    return { name: me?.name ?? '', seed: me?.seed ?? 4 }
+    return { name: me?.name ?? '', seed: me?.seed ?? 4, avatarId: me?.avatarId }
   }
 }
 export const nobody = (): SpacePerson => ({ name: i18n.global.t('space.someone'), seed: 1 })

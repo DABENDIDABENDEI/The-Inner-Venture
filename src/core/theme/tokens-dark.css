@@ -77,4 +77,11 @@
     --frost-bg: rgb(23 24 34 / 97%); --info-card: #242531; --text: #f6f5fd; --text-soft: #bbbccc;
     --accent: #c5b9fb; --danger: #ffa9b2; --hairline: rgb(255 255 255 / 9%);
   }
+  [data-theme='dark'] :not([data-look]) > [data-part='phone'] :is([data-screen='chat-room'], [data-screen='chat-look']) {
+    --text: #f6f5fd; --text-soft: #bbbccc; --accent: #c5b9fb; --danger: #ffa9b2; --hairline: rgb(255 255 255 / 9%);
+    --room-bg: #14151E; --room-bar: #1D1E29; --room-field: #2A2B38; --room-line: rgb(255 255 255 / 5%);
+    --room-him: #2A2B38; --room-me: #4C4378; --room-me-text: #F6F5FD;
+    --text-faint: #9A9BAD; --track: rgb(255 255 255 / 24%); --control: #c5b9fb; --ghost-bg: #2A2B38; --ghost-border: rgb(255 255 255 / 18%);
+    --round-btn-bg: #2A2B38; --pill-bg: #c5b9fb; --pill-text: #1D1E29;
+  }
 }

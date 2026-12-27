@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayLabel, groupByDay, lastTurn, splitBubbles } from '../logic/bubbles'
+import { dayLabel, lastTurn, splitBubbles, withStamps } from '../logic/bubbles'
 import type { ChatMessage } from '../types'
 
 const msg = (id: string, from: 'me' | 'them', turn?: string, at = 0): ChatMessage => ({ id, from, text: id, at, turn })
@@ -28,8 +28,12 @@ describe('日期', () => {
     expect(dayLabel(new Date(2026, 0, 1, 23, 59).getTime(), words, now)).toBe('Y')
     expect(dayLabel(new Date(2025, 11, 31, 12).getTime(), words, now)).not.toMatch(/^[TY]$/)
   })
-  it('依日期分段', () => {
-    const rows = [msg('a', 'me', undefined, now - 600_000), msg('b', 'me', undefined, now), msg('c', 'me', undefined, now)]
-    expect(groupByDay(rows).map((g) => g.items.length)).toEqual([1, 2])
+  it('隔五分鐘或換一天才放時間，不是今天的帶上日期', () => {
+    const at = [now - 600_000, now - 120_000, now, now + 60_000, now + 400_000]
+    const stamps = withStamps(at.map((x, i) => msg(`${i}`, 'me', undefined, x)), words, now).map((r) => r.stamp)
+    expect(stamps[0]).toMatch(/^Y .*23:55/)
+    // 00:03 離上一則超過五分鐘；00:05、00:06 接著說；00:11 又隔了一陣子。
+    expect(stamps.slice(1).map((s) => !!s)).toEqual([true, false, false, true])
+    expect(stamps[1]).not.toMatch(/T|Y/)
   })
 })

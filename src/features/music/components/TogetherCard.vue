@@ -24,7 +24,7 @@ useEscape(open)
       </div>
       <div class="details">
         <div class="pair">
-          <div class="side"><span class="ava"><AvatarBlob :seed="info.me?.seed" :size="64" shape="round" /></span><span class="name">{{ info.me?.name }}</span></div>
+          <div class="side"><span class="ava"><AvatarBlob :seed="info.me?.seed" :asset-id="info.me?.avatarId" :size="64" shape="round" /></span><span class="name">{{ info.me?.name }}</span></div>
           <span class="link" aria-hidden="true"><i /><Icon name="link" :size="18" /><i /></span>
           <div class="side"><button type="button" class="ava" data-role="companion" :aria-label="t('music.together.invite')" @click="emit('invite')"><AvatarBlob :seed="info.partner?.seed" :asset-id="info.partner?.avatarId" :size="64" shape="round" /></button><span class="name">{{ info.partner?.name }}</span></div>
         </div>

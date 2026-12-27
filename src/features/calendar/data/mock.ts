@@ -46,7 +46,7 @@ const repo: CalendarRepo = {
   },
   async listOwners() {
     const [me, him] = await Promise.all([getMe(), companionFor('calendar')])
-    const self: Owner = { id: 'me', kind: 'self', name: me?.name ?? '', avatarSeed: me?.seed ?? 4 }
+    const self: Owner = { id: 'me', kind: 'self', name: me?.name ?? '', avatarSeed: me?.seed ?? 4, avatarId: me?.avatarId }
     return him ? [self, { id: him.id, kind: 'char', name: him.name, avatarSeed: him.seed, avatarId: him.avatarId }] : [self]
   },
   async getMonth(ownerId, year, month) {

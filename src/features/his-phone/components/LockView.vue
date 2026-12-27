@@ -25,7 +25,7 @@ function unlock(): void {
     </div>
     <template v-if="!asking">
       <div v-if="info.notice" class="notice" data-part="notice">
-        <AvatarBlob :seed="info.notice.seed" :size="34" shape="soft" />
+        <AvatarBlob :seed="info.notice.seed" :asset-id="info.notice.avatarId" :size="34" shape="soft" />
         <span class="n-body">
           <span class="n-head"><b>{{ info.notice.from }}</b><span>{{ info.notice.time }}</span></span>
           <span class="n-text">{{ info.notice.text }}</span>

@@ -83,6 +83,21 @@ App 自己的樣式全部放在 CSS layer 裡：
 :root[data-theme='dark'] { --accent: #B8F0FF; }
 ```
 
+### 聊天裝扮
+
+聊天室的排法照 QQ：頭像在外側、氣泡在旁邊、隔五分鐘才放一次時間、底部是輸入框加一排按鈕。氣泡、頭像框、背景、字體大小是「裝扮」，和套組分開，程式在 `src/features/chat/looks/`。使用者從聊天資訊或「＋」進去挑，保存時選只有這段對話或所有對話（存在 `chat_looks`，`all` 那份給所有對話共用）。
+
+加一款：
+
+- **頭像框**：把圖（SVG、PNG、WebP、GIF，透明底）放進 `looks/frames/`，檔名就是 id，畫面會自己多一格。畫布 120×120，頭像是正中間半徑 40 的圓，裝飾畫在圓外面。語言檔 `look.frames` 補名字。
+- **氣泡**：`looks/index.ts` 的 `BUBBLES` 加 id，`bubbles.css` 加一段 `[data-bubble='id'] [data-part='bubble']`，語言檔 `look.bubbles` 補名字。文字顏色用 `--skin-text` 自己定，日夜都要看得清楚；小裝飾用 `::before`／`::after`，圖放 `looks/stickers/`，用 `--far-left`、`--far-right` 靠在離頭像遠的那一側。
+- **背景**：`BACKDROPS` 加 id，`backdrops.css` 加一段，語言檔 `look.backdrops` 補名字。
+- **新的種類**（例如輸入列、進場動畫）：`ChatLook` 加欄位，`tidyLook` 補預設值，舊資料不用轉換。
+
+`tests` 會檢查每一款都有名字和樣子。預設氣泡和素色背景跟著套組走；玻璃套組的顏色是 `--room-*`（在 `tokens-light.css`、`tokens-dark.css`），其他套組用自己的 `--bubble-*`、`--pack-paper`。
+
+使用者的 CSS 可以用 `[data-part='chat-row'][data-side='me']`（你的那一列）、`[data-part='chat-face']`（頭像）、`[data-part='chat-backdrop']`（背景）選到。
+
 ## 掛鉤（給使用者 CSS 用的選擇器）
 
 這些名稱是公開介面，改名時舊名稱至少保留一個大版本。清單在 `src/core/theme/hooks.ts`。
@@ -96,7 +111,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `data-state` | `[data-state="active"]` | 狀態（開／關、選中、未讀……） |
 | `data-home-key` | `[data-home-key="app:music"]`、`[data-home-key="widget:music/now-playing"]` | 主畫面上的某一格 |
 
-公開的 `data-part`：app-icon、app-label、dock、dock-item、page-dots、widget、wallpaper、clock、date-line、tagline、glass-card、top-bar、button、list-row、switch、input、sheet、dialog、bubble、empty、loading、error、toast、tabs、badge、avatar。
+公開的 `data-part`：app-icon、app-label、dock、dock-item、page-dots、widget、wallpaper、clock、date-line、tagline、glass-card、top-bar、button、list-row、switch、input、sheet、dialog、bubble、empty、loading、error、toast、tabs、badge、avatar、chat-row、chat-face、chat-backdrop。
 
 例子：
 

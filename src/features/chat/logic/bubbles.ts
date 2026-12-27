@@ -37,13 +37,15 @@ export function listTime(at: number, words: { today: string; yesterday: string }
   return day === words.today ? formatTime(new Date(at)) : day
 }
 
-export function groupByDay(messages: ChatMessage[]): { day: number; items: ChatMessage[] }[] {
-  const out: { day: number; items: ChatMessage[] }[] = []
-  for (const m of messages) {
-    const day = dayOf(m.at)
-    const last = out.at(-1)
-    if (last?.day === day) last.items.push(m)
-    else out.push({ day, items: [m] })
-  }
-  return out
+const PAUSE = 5 * 60_000
+
+/** 隔了五分鐘或換了一天，才在中間放一次時間。 */
+export function withStamps(messages: ChatMessage[], words: { today: string; yesterday: string }, now = Date.now()): { message: ChatMessage; stamp?: string }[] {
+  return messages.map((message, i) => {
+    const before = messages[i - 1]
+    if (before && message.at - before.at < PAUSE && dayOf(message.at) === dayOf(before.at)) return { message }
+    const day = dayLabel(message.at, words, now)
+    const time = formatTime(new Date(message.at))
+    return { message, stamp: day === words.today ? time : `${day} ${time}` }
+  })
 }

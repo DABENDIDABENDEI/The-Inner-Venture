@@ -1,18 +1,13 @@
 <script setup lang="ts">
 // 聊天輸入列（短信、對話共用）：電腦上 Enter 送出、Shift+Enter 換行；手機上 Enter 換行（之後可在設定改）。
-import { platform } from '@/core/platform'
+import { useSendKey } from '../composables/useSendKey'
 import Icon from './Icon.vue'
 
 const model = defineModel<string>({ required: true })
 defineProps<{ placeholder: string; sendLabel: string }>()
 const emit = defineEmits<{ send: [] }>()
 
-function onKey(e: KeyboardEvent): void {
-  if (e.key === 'Enter' && !e.shiftKey && platform.hasHover && !e.isComposing) {
-    e.preventDefault()
-    emit('send')
-  }
-}
+const onKey = useSendKey(() => emit('send'))
 </script>
 
 <template>

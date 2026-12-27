@@ -6,6 +6,7 @@ import { collection, newId } from '@/core/storage'
 import type { ChatRepo } from './repo'
 import type { ChatContact, ChatLast, ChatMessage } from '../types'
 import { greetingsOf } from '../logic/cards'
+import { dropLook } from './looks'
 import { CONTACTS, LOGS, UNREAD } from './samples'
 
 interface Row { contact: ChatContact; unread: number; last?: ChatLast }
@@ -49,6 +50,7 @@ async function removeRows(match: (c: ChatContact) => boolean): Promise<void> {
   // 清空訊息，附的圖片才會一起釋放。
   for (const id of ids) {
     await log(id).update((rows) => { rows.length = 0 })
+    await dropLook(id)
     changed(id)
   }
 }

@@ -40,7 +40,7 @@ const { t } = useI18n()
             <Icon name="sparkle" :size="19" class="sticker" />
           </ChatBubble>
         </span>
-        <AvatarBlob :seed="me.seed" :size="56" shape="round" />
+        <AvatarBlob :seed="me.seed" :asset-id="me.avatarId" :size="56" shape="round" />
       </button>
     </div>
     <footer>
