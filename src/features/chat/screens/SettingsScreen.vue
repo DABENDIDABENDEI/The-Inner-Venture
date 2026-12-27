@@ -1,18 +1,18 @@
 <script setup lang="ts">
-// 聊天設定：東西長什麼樣就畫成什麼樣，不用點開就看得到。
-// 小手機（稱呼、身分、提示詞、置頂）→ 貼紙捷徑 → 他怎麼看你們 → 你們的小本子 → 便條（他記得的事）→ 書架（世界書）→ 燈（他會知道、他可以做）。
 import { computed, ref } from 'vue'
-import { isUsable } from '@/core/feature'
+import { useRouter } from 'vue-router'
+import { aiReady } from '@/core/ai'
+import HelpButton from '@/ui/components/HelpButton.vue'
+import ImagePicker from '@/ui/components/ImagePicker.vue'
+import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, ChoiceSheet, EmptyState, IdentitySheet, ModalDialog } from '@/ui'
-import BondCard from '../components/BondCard.vue'
+import { AppScreen, AsyncBlock, AvatarBlob, BottomSheet, Icon, TextField, ChoiceSheet, EmptyState, IdentitySheet, ModalDialog } from '@/ui'
 import BondSheet from '../components/BondSheet.vue'
 import BookShelf from '../components/BookShelf.vue'
 import LampGrid from '../components/LampGrid.vue'
-import MemoryNotes from '../components/MemoryNotes.vue'
 import MemorySheet from '../components/MemorySheet.vue'
 import NoteBook from '../components/NoteBook.vue'
-import PocketPhone from '../components/PocketPhone.vue'
+import InfoRow from '../components/InfoRow.vue'
 import QuickStickers from '../components/QuickStickers.vue'
 import { useBond } from '../composables/useBond'
 import { useChatSettings } from '../composables/useChatSettings'
@@ -40,60 +40,125 @@ const confirming = computed({ get: () => !!asking.value, set: (v) => { if (!v) a
 function toggle(key: string, on: boolean): void {
   void save({ links: { ...form.links, [key]: on } })
 }
+
+const router = useRouter()
+const profile = ref(false)
+const notebook = ref(false)
+const shelf = ref(false)
+const group = ref('')
+const active = computed(() => groups.value.find(g => g.kind === group.value))
+const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) group.value = '' } })
+
 </script>
 
 <template>
-  <AppScreen screen="chat-settings" feature="chat" :title="t('chat.more')" :back-to="back" frost>
+  <AppScreen screen="chat-settings" feature="chat" :title="t('chat.settings.infoTitle')" help="" :back-to="back" frost class="settings" :aria-label="t('chat.more')">
+    <template #end>
+      <button v-if="contact" class="more" type="button" :aria-label="t('chat.settings.profile')" @click="profile = true"><Icon name="more" :stroke-width="3.2" /></button>
+    </template>
     <AsyncBlock :loading="loading" :error="error" @retry="load">
       <EmptyState v-if="!contact" :text="t('chat.missing')" />
       <div v-else class="page">
-        <div class="part">
-          <PocketPhone
-            :contact="contact" :me="me" :nickname="form.nickname" :preset="presetName" :pinned="form.pinned"
-            @rename="type({ nickname: $event })" @pick-me="choosing = true" @pick-preset="presetOpen = true" @pin="save({ pinned: $event })"
-          />
-          <QuickStickers :chat-id="id" :character-id="contact.characterId" />
-        </div>
-        <div class="part">
-          <template v-if="contact.characterId">
-            <section><h3>{{ t('chat.bond.title') }}</h3><BondCard :bond="bond" :busy="busy === 'bond'" @edit="bondOpen = true" /></section>
-            <section>
-              <h3>{{ t('chat.notes.title') }}</h3>
-              <NoteBook :chat-id="id" :notes="notes" :busy="busy === 'notes'" @add="addNote" @toggle="toggleNote" @remove="removeNote" @ask="ask('notes')" />
-            </section>
-          </template>
-          <section><h3>{{ t('chat.memory.title') }}</h3><MemoryNotes :text="form.memory" @edit="memoryOpen = true" /></section>
-          <section v-if="isUsable('worldbook')"><h3>{{ t('chat.settings.books') }}</h3><BookShelf :books="options.books" /></section>
-          <section v-for="(g, i) in groups" :key="g.kind">
-            <h3>{{ t(`chat.settings.${g.kind}`) }}<small>{{ g.on }}/{{ g.items.length }}<template v-if="!i"> · {{ t('chat.settings.lampHint') }}</template></small></h3>
-            <LampGrid :items="g.items" :label="t(`chat.settings.${g.kind}`)" @toggle="toggle" />
-          </section>
-          <div class="end">
-            <button type="button" @click="asking = 'clear'">{{ t('chat.settings.clear') }}</button>
-            <button type="button" @click="asking = 'remove'">{{ t('chat.settings.remove') }}</button>
+        <div class="ticket">
+          <div class="caption">
+            <span>{{ t('chat.settings.ticket') }}</span>
+            <button type="button" @click="profile = true">{{ t('chat.settings.editProfile') }}</button>
           </div>
+          <div class="who">
+            <button type="button" class="face" :aria-label="t('chat.settings.avatar')" @click="profile = true">
+              <AvatarBlob :seed="contact.seed" :asset-id="contact.avatarId" :size="70" shape="round" />
+            </button>
+            <div class="person">
+              <button type="button" class="name" data-open="nickname" @click="profile = true">{{ form.nickname.trim() || contact.name }}</button>
+              <button v-if="contact.characterId && bond?.name" type="button" class="signature" @click="bondOpen = true">
+                <Icon name="heart" :size="15" /><span>{{ bond.name }}</span>
+              </button>
+              <span v-else-if="contact.status" class="signature">{{ contact.status }}</span>
+            </div>
+          </div>
+          <div v-if="me" class="tear" aria-hidden="true"></div>
+          <InfoRow v-if="me" icon="user" data-role="me" :label="t('chat.settings.identity')" :value="me.name" @click="choosing = true" />
+        </div>
+        <QuickStickers :character-id="contact.characterId" :pinned="form.pinned" @pin="save({ pinned: !form.pinned })" />
+        <h2><span>01</span>{{ t('chat.settings.story') }}</h2>
+        <section>
+          <InfoRow v-if="contact.characterId" icon="heart" data-open="bond" :label="t('chat.bond.title')" @click="bondOpen = true" />
+          <InfoRow icon="archive" data-set="memory" :label="t('chat.memory.title')" :value="t('chat.settings.count', { n: form.memoryItems.length })" :preview="form.memoryItems[0]?.text" @click="memoryOpen = true" />
+          <InfoRow v-if="contact.characterId" icon="book" data-open="notes" :label="t('chat.notes.title')" :value="t('chat.settings.pending', { n: notes.filter(n => !n.done).length })" @click="notebook = true" />
+        </section>
+        <h2><span>02</span>{{ t('chat.settings.preferences') }}</h2>
+        <section>
+          <InfoRow v-if="isUsable('worldbook')" icon="list" data-open="books" :label="t('chat.settings.bookLabel')" :value="t('chat.settings.bookCount', { n: options.books.filter(b => b.on).length })" @click="shelf = true" />
+          <InfoRow v-if="presetName" icon="bulb" data-set="preset" :label="t('chat.settings.presetShort')" :value="presetName" @click="presetOpen = true" />
+          <InfoRow v-for="g in groups" :key="g.kind" :icon="g.kind === 'knows' ? 'eye' : 'sparkle'" :data-open="g.kind" :label="t(`chat.settings.${g.kind}`)" :value="`${g.on} / ${g.items.length}`" @click="group = g.kind" />
+          <InfoRow v-if="isUsable('prompts')" icon="search" data-quick="prompts" :label="t('chat.settings.quick.prompts')" @click="router.push(featureRoute('prompts', 'preview', { chat: id }))" />
+        </section>
+        <div class="end">
+          <button type="button" @click="asking = 'clear'">{{ t('chat.settings.clear') }}</button>
+          <button type="button" @click="asking = 'remove'">{{ t('chat.settings.remove') }}</button>
         </div>
       </div>
     </AsyncBlock>
+    <BottomSheet v-model:open="profile" :title="t('chat.settings.profile')">
+      <div v-if="contact" class="profile">
+        <ImagePicker :model-value="contact.portraitId" :label="t('chat.settings.avatar')" @update:model-value="save({ portraitId: $event ?? '' })" />
+        <div data-set="nickname"><TextField :model-value="form.nickname" :label="t('chat.settings.nickname') + ' · ' + t('chat.settings.nicknameHint')" :placeholder="t('chat.settings.nicknameAsk')" @update:model-value="type({ nickname: $event })" /></div>
+        <RouterLink v-if="!aiReady" to="/settings/api">{{ t('chat.settings.signal') }}</RouterLink>
+        <p v-else>{{ contact.status }}</p>
+        <HelpButton help-key="chat.help" :title="t('chat.more')" />
+      </div>
+    </BottomSheet>
+    <BottomSheet v-model:open="notebook" :title="t('chat.notes.title')">
+      <NoteBook :chat-id="id" :notes="notes" :busy="busy === 'notes'" @add="addNote" @toggle="toggleNote" @remove="removeNote" @ask="ask('notes')" />
+    </BottomSheet>
+    <BottomSheet v-model:open="shelf" :title="t('chat.settings.books')"><BookShelf :books="options.books" /></BottomSheet>
+    <BottomSheet v-model:open="lamps" :title="active && t(`chat.settings.${active.kind}`)">
+      <p class="hint">{{ t('chat.settings.lampHint') }}</p>
+      <LampGrid v-if="active" :items="active.items" :label="t(`chat.settings.${active.kind}`)" @toggle="toggle" />
+    </BottomSheet>
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
     <ChoiceSheet v-model:open="presetOpen" :model-value="form.presetId" :title="t('chat.settings.preset')" :options="presets" @update:model-value="save({ presetId: $event })" />
     <BondSheet v-model:open="bondOpen" :chat-id="id" :bond="bond" :busy="busy === 'bond'" @save="writeBond" @ask="ask('bond')" />
-    <MemorySheet v-model:open="memoryOpen" :chat-id="id" :text="form.memory" :thinking="thinking" @type="type({ memory: $event })" @organize="remember" />
+    <MemorySheet v-model:open="memoryOpen" :chat-id="id" :items="form.memoryItems" :thinking="thinking" :organize="remember" @change="save({ memoryItems: $event, memory: $event.map(item => item.text).join('\n') })" />
     <ModalDialog v-model:open="confirming" :title="t(`chat.settings.${asking ?? 'clear'}Confirm`)" :message="t('chat.settings.wipeHint')" danger @confirm="wipe(asking === 'remove')" />
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
-  .page { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 2px 0 20px; }
-  .part { display: flex; flex-direction: column; gap: 18px; }
-  h3 { margin: 0 4px 8px; display: flex; align-items: baseline; gap: 8px; font-size: 14.5px; font-weight: var(--weight-regular); letter-spacing: 1px; }
-  small { font-size: 12px; letter-spacing: 0; color: var(--text-soft); }
-  .end { display: flex; justify-content: center; gap: 12px; }
-  .end button { min-height: 44px; padding: 0 14px; color: var(--danger); font-size: 13px; }
-  .end button:hover { text-decoration: underline; }
-  @container phone (min-width: 760px) and (min-height: 481px) {
-    .page { max-width: 960px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
-  }
+  .settings { color: var(--text); text-shadow: none; }
+
+  .more { color: var(--text-soft); }
+  .more svg { transform: rotate(90deg); }
+  .settings :deep([data-back]) { color: inherit; }
+  .profile :deep([data-part='help-button']) { min-width: 44px; height: 44px; }
+  .settings :deep([data-back]), .more { width: 44px; height: 44px; display: grid; place-items: center; border: none; background: none; box-shadow: none; }
+  .page { max-width: 540px; margin: auto; padding-bottom: 18px; }
+  .settings :deep(.title) { font-size: 17px; letter-spacing: normal; font-weight: 600; }
+  .page section, .ticket { background: var(--info-card, var(--panel-bg)); border: 1px solid var(--hairline); border-radius: 19px; padding-inline: 16px; }
+  .ticket { padding-top: 4px; }
+  .caption, .who, .signature, h2 { display: flex; align-items: center; }
+  .caption { justify-content: space-between; color: var(--text-soft); font-size: 12px; letter-spacing: 1.4px; }
+  .caption button { min-width: 44px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--accent); text-align: end; }
+  .who { gap: 16px; padding-bottom: 12px; }
+  .face { flex: none; border: 3px solid transparent; border-radius: 50%; outline: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+  .person { flex: 1; min-width: 0; }
+  .name, .signature { width: 100%; min-height: 44px; text-align: start; overflow-wrap: anywhere; }
+  .name { display: block; font: 700 23px/1.3 'Noto Serif TC', 'PMingLiU', serif; }
+  .signature { gap: 6px; align-items: flex-start; padding-top: 6px; color: var(--text-soft); font-size: 14px; line-height: 1.45; }
+  .signature svg { flex: none; color: var(--accent); margin-top: 3px; }
+  .tear { position: relative; margin-inline: -16px; height: 1px; background: repeating-linear-gradient(to right, color-mix(in srgb, var(--text-soft) 36%, transparent) 0 3px, transparent 3px 6px) center / calc(100% - 32px) 1px no-repeat; }
+  .tear::before, .tear::after { content: ''; position: absolute; top: -11px; width: 10px; height: 20px; background: var(--frost-bg); border: 1px solid var(--hairline); }
+  .tear::before { left: 0; border-radius: 0 12px 12px 0; border-left: none; }
+  .tear::after { right: 0; border-radius: 12px 0 0 12px; border-right: none; }
+  h2 { gap: 10px; min-height: 46px; font-size: 16px; font-weight: 600; }
+  h2 span { color: var(--accent); font: 12px monospace; }
+  h2::after { content: ''; flex: 1; height: 1px; background: var(--hairline); }
+  .end { padding: 12px 0; }
+  .end, .profile { display: grid; gap: 8px; }
+  .end button { color: var(--danger); min-height: 46px; font-size: 16px; }
+  .profile { gap: 18px; overflow-wrap: anywhere; }
+  .profile a { color: inherit; min-height: 44px; }
+  .hint { margin-bottom: 12px; color: var(--text-soft); }
 }
 </style>

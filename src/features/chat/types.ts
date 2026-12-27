@@ -1,3 +1,4 @@
+import type { MemoryItem } from '@/core/prompt'
 import type { ShareCard } from '@/core/feature'
 import type { LinkChoices } from '@/core/links'
 
@@ -13,19 +14,21 @@ export interface ChatContact {
   characterId?: string
   /** 你給他的備註名，只影響顯示。 */
   nickname?: string
+  portraitId?: string
   /** 你在這段對話裡是誰。開始聊的時候就記下來，之後在別處換身分也不會變。 */
   personaId?: string
   /** 用哪組提示詞；沒選就跟著目前使用中的。 */
   presetId?: string
   /** 他記得的事。 */
   memory?: string
+  memoryItems?: MemoryItem[]
   bond?: Bond
   notes?: Note[]
   /** 和其他 App 的關聯開關，沒記的照功能預設。 */
   links?: LinkChoices
   pinned?: boolean
 }
-export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'nickname' | 'presetId' | 'memory' | 'bond' | 'notes' | 'links' | 'pinned'>>
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned'>>
 export interface ChatLast { text: string; at: number; image?: boolean }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
 export interface ChatMessage {

@@ -17,7 +17,7 @@ const lastOf = (rows: ChatMessage[]): ChatLast | undefined => {
 /** 畫面傳來的可能是 Vue 的響應物件，資料庫存不了，先變回普通資料。 */
 const plain = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
 
-const threads = collection<Row>('chat_threads', CONTACTS.map((contact) => ({ contact, unread: UNREAD[contact.id] ?? 0, last: lastOf(LOGS[contact.id]) })), () => undefined)
+const threads = collection<Row>('chat_threads', CONTACTS.map((contact) => ({ contact, unread: UNREAD[contact.id] ?? 0, last: lastOf(LOGS[contact.id]) })), (row) => row.contact.portraitId)
 const log = (id: string) => collection<ChatMessage>(`chat_messages:${id}`, LOGS[id] ?? [], (m) => m.imageId)
 const changed = (chatId: string): void => emit('chat:changed', { chatId })
 

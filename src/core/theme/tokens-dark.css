@@ -72,4 +72,9 @@
     --glass-shadow: 0 0 1px rgb(220 230 255 / 90%), 0 0 10px rgb(160 185 255 / 55%), 0 0 28px rgb(120 150 255 / 30%);
     --icon-shadow: 0 0 8px rgb(160 185 255 / 55%), 0 0 20px rgb(120 150 255 / 25%);
   }
+
+  [data-theme='dark'] [data-part='phone']:not([data-look]) [data-screen='chat-settings'] {
+    --frost-bg: rgb(23 24 34 / 97%); --info-card: #242531; --text: #f6f5fd; --text-soft: #bbbccc;
+    --accent: #c5b9fb; --danger: #ffa9b2; --hairline: rgb(255 255 255 / 9%);
+  }
 }

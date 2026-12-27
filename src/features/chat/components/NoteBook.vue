@@ -56,7 +56,7 @@ function add(): void {
   .line { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 4px; font-size: 14.5px; line-height: 1.45; text-align: start; }
   .line + .line { border-top: 1px solid rgb(var(--paper-ink-rgb) / 0.13); }
   .empty, .more { padding-inline: 10px; font-size: 13px; }
-  .tick, .off { flex: none; width: 40px; height: 44px; display: grid; place-items: center; color: inherit; }
+  .tick, .off { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: inherit; }
   .tick span { width: 21px; height: 21px; display: grid; place-items: center; border: 1.5px solid rgb(var(--paper-ink-rgb) / 0.6); border-radius: 7px; }
   .line[data-state='done'] .tick span { background: rgb(var(--paper-mint-rgb)); }
   .line[data-state='done'] .text { text-decoration: line-through rgb(var(--paper-ink-rgb) / 0.32); }

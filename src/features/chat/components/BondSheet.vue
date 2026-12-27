@@ -2,7 +2,7 @@
 // 他怎麼看你們：請他現在想一想，或你先替他起個頭。
 import { reactive, watch } from 'vue'
 import { aiReady } from '@/core/ai'
-import { useI18n } from '@/core/i18n'
+import { formatDateTime, useI18n } from '@/core/i18n'
 import { BottomSheet, GlassButton, TextField, useDraft } from '@/ui'
 import type { Bond } from '../types'
 import PromptLink from './PromptLink.vue'
@@ -26,7 +26,9 @@ function save(): void {
 
 <template>
   <BottomSheet v-model:open="open" :title="t('chat.bond.title')" :dirty="dirty" @save="save">
-    <div class="form">
+    <div class="form" data-set="bond">
+      <p v-if="bond">{{ formatDateTime(new Date(bond.at)) }}</p>
+      <p v-if="bond?.past?.length">{{ t('chat.bond.before') }} {{ bond.past.map(p => p.name).join(' → ') }}</p>
       <TextField v-model="form.name" :label="t('chat.bond.name')" />
       <TextField v-model="form.feeling" multiline :rows="5" :label="t('chat.bond.feeling')" />
       <p>{{ t('chat.bond.hint') }}</p>

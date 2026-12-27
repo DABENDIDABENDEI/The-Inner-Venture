@@ -102,4 +102,9 @@
   [data-glass='full'] :is([data-screen][data-feature], [data-look='glass']) {
     --glass-blur: blur(10px);
   }
+
+  [data-part='phone']:not([data-look]) [data-screen='chat-settings'] {
+    --frost-bg: rgb(243 243 239 / 97%); --info-card: #fff; --text: #272631; --text-soft: #65646f;
+    --accent: #62538f; --danger: #ac3547; --hairline: rgb(37 36 51 / 9%);
+  }
 }

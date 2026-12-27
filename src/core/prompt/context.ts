@@ -5,11 +5,12 @@ import { callMe, listCharacters, matchesBinding, meFor, type Binding, type ChatS
 import { currentLocale, formatDateTime, i18n } from '@/core/i18n'
 import { abilityText, lifeText, type LinkChoices } from '@/core/links'
 import { wording } from '@/core/wording'
+import { memoryText, type MemoryItem } from './memories'
 import { featureSlots, fillNames } from './slots'
 import type { EntryRule, HistoryLine, PromptContext, PromptMode, TemplateBlock } from './types'
 
 export interface PromptThread {
-  contact: ChatSummary & { presetId?: string; memory?: string; links?: LinkChoices }
+  contact: ChatSummary & { presetId?: string; memory?: string; memoryItems?: MemoryItem[]; links?: LinkChoices }
   messages: { id: string; from: 'me' | 'them'; text: string; at?: number; imageId?: string; share?: { text: string } }[]
 }
 export interface PromptCard {
@@ -77,7 +78,7 @@ export async function contextFor({ contact, messages }: PromptThread, online = f
   const names = { char: card?.name ?? contact.name, user: callMe(me) }
   const link = { chatId: contact.id, characterId: card && contact.characterId, personaId: me?.id, charName: names.char, userName: names.user }
   const [life, own] = await Promise.all([lifeText(link, contact.links), featureSlots(link)])
-  const memory = contact.memory?.trim()
+  const memory = memoryText(contact, messages)
   return {
     chatId: contact.id, blocks: preset.blocks, preset: preset.name, mode: preset.mode, entries,
     history: messages.map(historyLine).filter((h) => h.content),

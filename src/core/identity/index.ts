@@ -6,7 +6,7 @@ export { SAMPLE_ME, callMe, getMe, listMe, meFor, pickMe, setMe, type Me } from 
 export { companionFor, pickCompanion, rememberCompanion } from './companion'
 
 export interface ChatSummary { id: string; name: string; characterId?: string; personaId?: string }
-interface Contact extends ChatSummary { seed: number; avatarId?: string; nickname?: string }
+interface Contact extends ChatSummary { portraitId?: string; seed: number; avatarId?: string; nickname?: string }
 
 /** 只用明確的角色 ID。允許聯絡人在自己的功能中使用暱稱或獨立頭像。 */
 export function resolveIdentity<T extends Contact>(contact: T, characters: CharacterSummary[]): T & Contact {
@@ -15,7 +15,7 @@ export function resolveIdentity<T extends Contact>(contact: T, characters: Chara
     ...contact,
     name: contact.nickname?.trim() || card?.name || contact.name,
     seed: card?.seed ?? contact.seed,
-    avatarId: contact.avatarId ?? card?.avatarId,
+    avatarId: contact.portraitId || (contact.avatarId ?? card?.avatarId),
   }
 }
 

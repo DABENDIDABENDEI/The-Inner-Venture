@@ -8,6 +8,7 @@ import { chatLinks } from '@/core/links'
 import { showToast } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { cancel } from '../logic/engine'
+import { fromText } from '../logic/memoryItems'
 import { tidy } from '../logic/memory'
 import type { ChatContact, ContactPatch } from '../types'
 
@@ -50,9 +51,9 @@ function useTyping(save: (patch: ContactPatch) => Promise<void>) {
 }
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
-const emptyForm = () => ({ nickname: '', memory: '', presetId: '', pinned: false, links: {} as Record<string, boolean> })
-function formOf({ nickname = '', memory = '', presetId = '', pinned = false, links }: ChatContact): ReturnType<typeof emptyForm> {
-  return { nickname, memory, presetId, pinned, links: { ...links } }
+const emptyForm = () => ({ nickname: '', memory: '', memoryItems: fromText('', []), presetId: '', pinned: false, links: {} as Record<string, boolean> })
+function formOf({ nickname = '', memory = '', memoryItems, presetId = '', pinned = false, links }: ChatContact): ReturnType<typeof emptyForm> {
+  return { nickname, memory, memoryItems: memoryItems ?? fromText(memory, []), presetId, pinned, links: { ...links } }
 }
 async function optionsFor(contact: ChatContact): Promise<Options> {
   const [list, books] = await Promise.all([presets(), booksFor(contact)])
@@ -106,7 +107,7 @@ export function useChatSettings() {
     try {
       const r = await repo()
       await r.update(id, patch)
-      if ('nickname' in patch) contact.value = (await r.getThread(id))?.contact
+      if ('nickname' in patch || 'portraitId' in patch) contact.value = (await r.getThread(id))?.contact
     } catch { showToast(t('common.error'), 'error') }
   }
 
@@ -115,13 +116,12 @@ export function useChatSettings() {
     Object.assign(form, patch)
     typing.type(patch)
   }
-  async function remember(): Promise<void> {
+  async function remember(): Promise<string | undefined> {
     await typing.flush()
     thinking.value = true
     try {
       const thread = await (await repo()).getThread(id)
-      if (thread) await save((await tidy('memory', thread))(thread.contact))
-      showToast(t('chat.memory.done'))
+      if (thread) return (await tidy('memory', thread))(thread.contact).memory
     } catch (err) {
       console.warn('[chat] summarize failed', err)
       showToast(t('chat.memory.failed'), 'error')
