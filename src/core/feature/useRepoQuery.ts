@@ -30,7 +30,8 @@ export function useRepoQuery<R, T>(featureId: string, query: (repo: R) => Promis
   }
 
   onMounted(() => run())
-  const refresh = hasInjectionContext() ? inject(refreshKey, null) : null
-  if (refresh) watch(refresh, () => run(data.value !== undefined && !error.value))
-  return { data, loading, error, reload: () => run() }
+  const visits = hasInjectionContext() ? inject(refreshKey, null) : null
+  if (visits) watch(visits, () => run(data.value !== undefined && !error.value))
+  /** refresh：東西變了，在背後重讀，畫面不閃。 */
+  return { data, loading, error, reload: () => run(), refresh: () => run(data.value !== undefined && !error.value) }
 }

@@ -1,7 +1,7 @@
 export { defineFeature } from './defineFeature'
 export { validateFeatures } from './validate'
 export {
-  installed, installFeatures, getFeature, isEnabled, isUsable, missingRequirements,
+  installed, installFeatures, startBackground, getFeature, isEnabled, isUsable, missingRequirements,
   setEnabled, isLinkOn, setLinkOn,
 } from './registry'
 export { mockMode, setMockMode, loadRepo } from './dataMode'

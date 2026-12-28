@@ -19,6 +19,8 @@ export interface ChatRepo {
   getContact(id: string): Promise<ChatContact | undefined>
   /** 換成另一個身分繼續聊。還沒開始聊時，開場白裡叫你的名字也跟著改。 */
   switchMe(id: string, personaId: string): Promise<void>
+  /** 拉黑或解除一位角色，和他的每段對話一起改。有變才發 chat:blocked。 */
+  setBlocked(characterId: string, on: boolean): Promise<void>
   remove(id: string): Promise<void>
   /** 刪掉和這位角色的所有對話。 */
   removeWith(characterId: string): Promise<void>

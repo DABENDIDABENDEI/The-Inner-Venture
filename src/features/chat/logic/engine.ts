@@ -6,11 +6,12 @@ import { loadRepo } from '@/core/feature'
 import { knownTags, parseReply, runActions } from '@/core/links'
 import { askReply, contextFor, type PromptContext } from '@/core/prompt'
 import { newId } from '@/core/storage'
+import { lastTurn, splitBubbles } from '@/core/talk'
 import { showToast } from '@/ui'
 import type { ChatRepo, ThreadDetail } from '../data/repo'
 import { sampleReply } from '../data/samples'
 import type { NewMessage } from '../types'
-import { lastTurn, splitBubbles } from './bubbles'
+import { isBlocked } from './block'
 import { dropIdeas, IDEA_TAG, ideaApi, ideaMode, ideaNote, makeIdeas, readIdeas, saveIdeas } from './ideas'
 
 export type Failure = AiError['kind']
@@ -76,7 +77,7 @@ export async function reply(chatId: string, again = false): Promise<void> {
   const current = (): boolean => jobs.get(chatId) === job
   try {
     const thread = await (await repo()).getThread(chatId)
-    if (!thread || !current()) return
+    if (!thread || !current() || isBlocked(thread.contact)) return
     const replacing = again ? lastTurn(thread.messages).map((m) => m.id) : []
     live[chatId].replacing = replacing
     thread.messages = thread.messages.filter((m) => !replacing.includes(m.id))

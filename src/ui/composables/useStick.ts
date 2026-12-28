@@ -1,6 +1,6 @@
-// 訊息列的捲動：在底部就跟著往下，往上翻時不打擾；對話再長也只畫看得到的那一段。
+// 訊息列（對話、短信）的捲動，每一則要有 data-message：在底部就跟著往下，往上翻時不打擾；對話再長也只畫看得到的那一段。
 import { computed, nextTick, watch, type Ref } from 'vue'
-import { useKept } from '@/ui'
+import { useKept } from './usePages'
 
 /** 一次畫幾則。再往上捲才接著畫更早的。 */
 export const PAGE = 60

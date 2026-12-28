@@ -3,6 +3,12 @@ export interface AppEvents {
   'app:ready': void
   /** 對話或訊息有變動，開著的畫面要重讀。 */
   'chat:changed': { chatId: string }
+  /** 在對話裡拉黑或解除一位角色。 */
+  'chat:blocked': { characterId: string; on: boolean }
+  /** 發一則通知到短信。from 是功能 id（名稱和圖示照那個功能），app 是 baby机 自己。短信停用時不會送。 */
+  'notice:new': { from: string; text: string }
+  /** 短信有變動。id 是哪一段；沒有就是好幾段一起變。 */
+  'sms:changed': { id?: string }
   /** 空間有新的動態、留言或喜歡。 */
   'space:changed': void
   'chat:reply-finished': { chatId: string; messageId: string }

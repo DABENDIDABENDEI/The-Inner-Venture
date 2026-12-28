@@ -18,6 +18,11 @@ export async function installFeatures(list: FeatureManifest[]): Promise<void> {
   })))
 }
 
+/** 開始跑各功能在背後的事。某個功能壞了不影響其他的。 */
+export function startBackground(): void {
+  for (const f of installed.value) f.background?.().then((m) => m.default()).catch((err) => console.warn('[feature] background failed', f.id, err))
+}
+
 export function getFeature(id: string): FeatureManifest | undefined {
   return installed.value.find((f) => f.id === id)
 }

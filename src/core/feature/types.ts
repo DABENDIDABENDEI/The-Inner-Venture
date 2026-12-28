@@ -98,6 +98,8 @@ export interface FeatureManifest {
   tools?: ToolDef[]
   links?: LinkDef[]
   emits?: string[]
+  /** 打開 App 後在背後跑的事（例如角色主動發短信）。啟動時呼叫一次；功能可能被關掉，做事前自己看 isUsable。 */
+  background?: () => Promise<{ default: () => void }>
   ai?: { slots: string[] }
   prompts?: PromptExtension
 }

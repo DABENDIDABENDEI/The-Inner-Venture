@@ -65,6 +65,7 @@ export default defineFeature({
   - `slots`：聊天提示詞裡的一段資料。`{ name, label, place, build(ctx) }`，使用者就能在提示詞組裡寫 `{{name}}`；沒寫時自動補在聊天記錄之前（`before`）或之後（`after`）。也要放進內建的兩組（`features/prompts/data/builtin.ts`）。可以和 `chat.actions` 配成一對：他用標記寫、下次從這裡讀回來（像 `bond`）。
   - `texts`：請 AI 做一件事用的提示詞。`{ key, label, vars }`，內文寫在語言檔，問 AI 時用 `wording(key, { 變數 })` 拿，不要用 `t()`。登記之後使用者就能在提示詞 App 改。`vars` 的每個名字在 `src/core/i18n/locales` 的 `prompt.args` 要有中文名稱。固定的輸出格式（JSON 之類）不要放進去，另外接在後面，才不會被改壞。
   - 提示詞怎麼寫：對他說「你」，對方用 `{user}`；講具體要做什麼，別堆規則；不要「扮演」「請以……身份」這種口氣。
+- `background`：打開 App 後在背後跑的事，例如短信的主動發短信（`features/sms/logic/background.ts`）。`() => import(…)`，那個檔案的 default 是啟動用的函式；每次做事前自己看 `isUsable`。
 - `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
 
 每個資料表都**必須**寫 `backup` 和 `sync`，`name` 要和 `collection()` 的名字一樣，這樣就會自動進備份；`tests/registry.test.ts` 會檢查有沒有漏掉的（見 [backup.md](backup.md)）。
@@ -128,7 +129,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 ## 6. 截圖和檢查
 
 1. 在 `scripts/screens.json` 加上畫面網址。
-2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到空間時跑 `space-check.mjs`（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
+2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到短信或拉黑時跑 `sms-check.mjs`，動到空間時跑 `space-check.mjs`（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
 3. `npm run i18n:tw`，檢查繁體用詞。
 4. `npm run lint`、`npm test` 都要過才能 commit。
 5. 在 [features.md](features.md) 補上這個功能。

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { AvatarBlob } from '@/ui'
 
-defineProps<{ sub: string; avatarSeed: number; muted?: boolean }>()
+defineProps<{ sub: string; seed: number; avatarId?: string; muted?: boolean }>()
 </script>
 
 <template>
@@ -10,7 +10,7 @@ defineProps<{ sub: string; avatarSeed: number; muted?: boolean }>()
       <span class="sub">{{ sub }}</span>
     </div>
     <span class="ring" aria-hidden="true">
-      <span class="inner"><AvatarBlob :seed="avatarSeed" :size="40" shape="round" :muted="muted" /></span>
+      <span class="inner"><AvatarBlob :seed="seed" :asset-id="avatarId" :size="40" shape="round" :muted="muted" /></span>
     </span>
   </section>
 </template>

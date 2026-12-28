@@ -4,12 +4,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { on } from '@/core/events'
 import { featureRoute, loadRepo } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { showToast } from '@/ui'
+import { showToast, useStick } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { greetingsOf } from '../logic/cards'
 import { failures, live, type Live, reply, stop, viewing } from '../logic/engine'
 import type { ChatContact, ChatMessage, NewMessage } from '../types'
-import { useStick } from './useStick'
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
 

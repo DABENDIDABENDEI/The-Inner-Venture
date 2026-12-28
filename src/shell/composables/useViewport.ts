@@ -77,7 +77,7 @@ function createMeasurement(probe: HTMLElement) {
     // 視窗捲動事件很密：值沒變就什麼都不寫，否則每次都會讓整頁（含毛玻璃、桌布濾鏡）重算樣式。
     const changed = Object.keys(next).filter(key => written[key] !== next[key])
     if (changed.length || keyboard !== root.hasAttribute('data-keyboard')) {
-      const log = document.querySelector<HTMLElement>('[role=log], [data-screen=sms-thread] main')
+      const log = document.querySelector<HTMLElement>('[role=log]')
       const pinned = log && log.scrollHeight - log.scrollTop - log.clientHeight < 4
       for (const key of changed) {
         root.style.setProperty('--' + key, next[key])

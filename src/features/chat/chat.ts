@@ -1,8 +1,10 @@
 // 聊天自己讓角色知道的事：今天是你們的第幾天。他名字下面現在寫著什麼。還有他能做的：改自己的狀態和心情、重新想你們的關係、在小本子上記事。
 import { loadRepo, type ChatExtension } from '@/core/feature'
+import { formatDateTime } from '@/core/i18n'
 import { newId } from '@/core/storage'
 import { wording } from '@/core/wording'
 import type { ChatRepo } from './data/repo'
+import { recentBlock } from './logic/block'
 import { nextBond, nextNotes } from './logic/bond'
 import { dayCount, nextMark, sinceOf } from './logic/days'
 import { nextMood } from './logic/statusBar'
@@ -27,6 +29,16 @@ export const chat: ChatExtension = {
         const now = await (await repo()).getContact(chatId)
         const text = [now?.status, now?.mood?.name, now?.mood?.line].filter(Boolean).join(' / ')
         return text && now?.characterId ? wording('chat.status.know', { text }) : ''
+      },
+    },
+    {
+      id: 'block', label: 'chat.block.link', short: 'chat.block.linkShort', icon: 'block', defaultOn: true,
+      build: async ({ chatId, userName: user }) => {
+        const contact = await (await repo()).getContact(chatId)
+        const block = contact && recentBlock(contact)
+        if (!block) return ''
+        const time = formatDateTime(new Date(block.at))
+        return block.until ? wording('chat.block.knowFreed', { user, time, when: formatDateTime(new Date(block.until)) }) : wording('chat.block.know', { user, time })
       },
     },
   ],

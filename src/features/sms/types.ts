@@ -1,23 +1,38 @@
+/** 一段短信。每位角色一個號碼，所以 id 就是角色 id；通知號碼的 id 看 data/senders.ts。名字和頭像讀出時才換上。 */
 export interface SmsThread {
   id: string
   name: string
-  preview: string
-  /** ISO 時間 */
-  at: string
+  seed: number
+  avatarId?: string
+  /** 通知號碼的圖示。有這個就是通知，只能看不能回。 */
+  notice?: string
+  /** 最後一則的內容；還沒傳過是空字串。 */
+  last: string
+  at: number
   unread: number
-  avatarSeed: number
-  blocked: boolean
-  /** 被拉黑時攔下的訊息數 */
-  held?: number
+  /** 拉黑的時間；沒拉黑就沒有。 */
+  blockedAt?: number
+  /** 拉黑以後攔下幾則。 */
+  held: number
+  /** 超過幾小時沒有往來，角色就主動發；0 是不發，沒選過就看有沒有在對話裡被拉黑（logic/nudge.ts）。 */
+  every?: number
+  /** 你沒回之前，角色已經主動發了幾次。 */
+  alone: number
 }
 
 export interface SmsMessage {
   id: string
-  from: 'me' | 'them'
+  /** event：中間的一行小字。text 是 blocked、unblocked（這個號碼）或 shut、opened（對話那邊拉黑、解除）。 */
+  from: 'me' | 'them' | 'event'
   text: string
-  at: string
+  at: number
+  state?: 'sent' | 'read'
+  /** 同一次回覆的幾則共用一個。 */
+  turn?: string
+  /** 拉黑期間發來、被攔下的。 */
+  held?: boolean
+  /** 範例，不是真的說過的話。 */
+  sample?: boolean
 }
-
-export interface SmsProfile {
-  avatarSeed: number
-}
+export type NewSms = Pick<SmsMessage, 'from' | 'text'>
+export interface SmsDetail { thread: SmsThread; messages: SmsMessage[] }

@@ -5,10 +5,11 @@ import { loadRepo, useRepoQuery } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { callMe, listMe, setMe, type Me } from '@/core/identity'
 import { fillNames } from '@/core/prompt'
+import { listTime } from '@/core/talk'
 import { showToast } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { barOf } from '../data/statusBar'
-import { listTime } from '../logic/bubbles'
+import { isBlocked } from '../logic/block'
 import { live } from '../logic/engine'
 import { typingLine } from '../logic/statusBar'
 import type { ChatThread } from '../types'
@@ -52,7 +53,7 @@ export function useThreadList() {
     const { contact, last } = thread
     const now = live[contact.id]
     if (now) return fillNames(typingLine(barOf(contact), now.roll, t('chat.typingNow')), { char: contact.name, user: callMe(faceOf(thread) ?? me.value) })
-    return [last?.image ? t('chat.image') : '', last?.text].filter(Boolean).join(' ') || t('chat.noMessages')
+    return [isBlocked(contact) ? t('chat.block.tag') : '', last?.image ? t('chat.image') : '', last?.text].filter(Boolean).join(' ') || t('chat.noMessages')
   }
   const when = ({ last }: ChatThread): string => (last ? listTime(last.at, words.value) : '')
   // 他在別的畫面回覆時，列表也跟著更新。

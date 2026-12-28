@@ -49,6 +49,8 @@
   "chatWith": "与{name}聊天",
   "removeCard": "仅删除角色卡",
   "removeChats": "同时删除 {n} 段对话",
+  "removeBoth": "同时删除 {n} 段对话和短信",
+  "removeSms": "同时删除短信",
   "books": {
     "off": "世界书未启用",
     "saveFirst": "请先保存角色卡，再绑定世界书",

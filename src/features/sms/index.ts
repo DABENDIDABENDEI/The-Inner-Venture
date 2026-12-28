@@ -1,4 +1,6 @@
 import { defineFeature } from '@/core/feature'
+import { chat } from './chat'
+import { prompts } from './prompts'
 
 export default defineFeature({
   id: 'sms',
@@ -16,9 +18,12 @@ export default defineFeature({
   widgets: [{ id: 'unread', size: '4x2', sizes: ['2x2'], component: () => import('./widgets/UnreadWidget.vue') }],
   data: { mock: () => import('./data/mock') },
   tables: [
-    { name: 'sms_threads', version: 1, backup: 'small', sync: true },
-    { name: 'sms_messages', version: 1, backup: 'stream', sync: true },
+    { name: 'sms_threads', version: 1, backup: 'small', sync: true, count: 'sms.count.threads' },
+    { name: 'sms_messages', version: 1, backup: 'stream', sync: true, count: 'sms.count.messages' },
   ],
+  chat,
+  prompts,
+  background: () => import('./logic/background'),
   ai: { slots: ['sms'] },
-  emits: ['sms:received'],
+  emits: ['sms:changed'],
 })

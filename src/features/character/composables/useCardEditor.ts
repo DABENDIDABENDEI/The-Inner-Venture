@@ -15,8 +15,15 @@ export type CardForm = Omit<CardInput, 'id' | 'tags'> & { tags: string }
 
 const repo = (): Promise<CharacterRepo> => loadRepo<CharacterRepo>('character')
 
-/** 連同和他的對話一起刪，回傳刪了哪幾段。 */
-async function removeChats(characterId: string): Promise<string[]> {
+interface SmsSource { getThread(id: string): Promise<{ thread: { last: string } } | undefined>; removeWith(id: string): Promise<void> }
+/** 和他有幾段對話、有沒有短信，刪除時問要不要一起刪。 */
+async function talksWith(characterId: string): Promise<{ chats: number; sms: boolean }> {
+  const chats = (await listChats()).filter((x) => x.characterId === characterId).length
+  return { chats, sms: isUsable('sms') && !!(await (await loadRepo<SmsSource>('sms')).getThread(characterId))?.thread.last }
+}
+/** 連同和他的對話、短信一起刪，回傳刪了哪幾段。 */
+async function removeTalks(characterId: string): Promise<string[]> {
+  if (isUsable('sms')) await (await loadRepo<SmsSource>('sms')).removeWith(characterId)
   if (!isUsable('chat')) return []
   const ids = (await listChats()).filter((x) => x.characterId === characterId).map((x) => x.id)
   await (await loadRepo<{ removeWith(id: string): Promise<void> }>('chat')).removeWith(characterId)
@@ -33,7 +40,7 @@ export function useCardEditor() {
   const loaded = ref(!id)
   const saving = ref(false)
   const loadError = ref(false)
-  const chats = ref(0)
+  const talks = ref({ chats: 0, sms: false })
   const card = computed<CardInput>(() => ({
     ...form, id, name: form.name.trim(), avatarId: form.avatarId || undefined, tags: splitTags(form.tags), greetings: form.greetings.filter((g) => g.trim()),
   }))
@@ -46,7 +53,7 @@ export function useCardEditor() {
       Object.assign(form, { ...c, tags: c.tags.join('、') })
       mark()
       loaded.value = true
-      chats.value = (await listChats()).filter((x) => x.characterId === id).length
+      talks.value = await talksWith(id)
     } catch { loadError.value = !loaded.value }
   })
   /** 存好以後退回上一頁；在提醒裡選「保存」時去本來要去的地方。 */
@@ -59,13 +66,13 @@ export function useCardEditor() {
     await next()
     return 'ok'
   }
-  async function remove(withChats: boolean): Promise<void> {
+  async function remove(withTalks: boolean): Promise<void> {
     if (!id) return
-    const chatIds = withChats ? await removeChats(id) : []
+    const chatIds = withTalks ? await removeTalks(id) : []
     await (await repo()).remove(id)
     mark()
     await back(id, ...chatIds)
   }
   const fill = ({ tags, ...rest }: Draft): void => { Object.assign(form, rest, tags ? { tags: tags.join('、') } : {}) }
-  return { id, isNew: !id, form, card, loaded, saving, save, remove, chats, fill, loadError, asking, discard, leave }
+  return { id, isNew: !id, form, card, loaded, saving, save, remove, talks, fill, loadError, asking, discard, leave }
 }

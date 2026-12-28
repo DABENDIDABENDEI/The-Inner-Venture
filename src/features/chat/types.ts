@@ -37,6 +37,8 @@ export interface ChatContact {
   /** 和其他 App 的關聯開關，沒記的照功能預設。 */
   links?: LinkChoices
   pinned?: boolean
+  /** 拉黑。until 是解除的時間，沒有就是還在拉黑。照角色算，同一位角色的每段對話都一樣。 */
+  block?: { at: number; until?: number }
   /** 陪伴從哪天算起。第一次說話時記下來，清空記錄也留著；你可以自己改。 */
   since?: number
 }

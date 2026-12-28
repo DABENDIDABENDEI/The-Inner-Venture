@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { dayLabel, lastTurn, listTime, splitBubbles, withStamps } from '../logic/bubbles'
-import type { ChatMessage } from '../types'
+import { dayLabel, lastTurn, listTime, splitBubbles, withStamps } from '..'
 
-const msg = (id: string, from: 'me' | 'them', turn?: string, at = 0): ChatMessage => ({ id, from, text: id, at, turn })
+const msg = (id: string, from: 'me' | 'them', turn?: string, at = 0) => ({ id, from, text: id, at, turn })
 
 describe('氣泡', () => {
   it('一行一個，拿掉開頭的名字', () => {

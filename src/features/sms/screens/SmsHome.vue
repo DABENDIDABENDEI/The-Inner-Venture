@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, GlassButton, Icon } from '@/ui'
+import ComposeSheet from '../components/ComposeSheet.vue'
 import FolderTabs from '../components/FolderTabs.vue'
 import ProfileBanner from '../components/ProfileBanner.vue'
 import SmsPanel from '../components/SmsPanel.vue'
 import { useSmsHome } from '../composables/useSmsHome'
 
 const { t } = useI18n()
-const { tab, profile, loading, error, reload, unreadList, blockedList, unreadTotal, groups, markAll, unblock, open } = useSmsHome()
+const { tab, me, all, loading, error, reload, unreadList, blockedList, unreadTotal, groups, markAll, unblock, open } = useSmsHome()
+const composing = ref(false)
 const blocked = computed(() => tab.value === 'blocked')
 const sub = computed(() => {
   if (blocked.value) return t('sms.subBlocked', { n: blockedList.value.length })
@@ -22,19 +24,15 @@ const note = computed(() => (blocked.value ? t('sms.noteBlocked') : ''))
     <span v-if="blocked" class="night" aria-hidden="true" />
     <AppScreen screen="sms-home" class="inbox" feature="sms" :title="t('sms.title')" :scroll="false" back-to="/">
       <template #end>
-        <div class="actions">
-          <GlassButton disabled variant="round" :aria-label="t('sms.compose')"><Icon name="plus" /></GlassButton>
-          <GlassButton disabled variant="round" :aria-label="t('sms.more')"><Icon name="more" /></GlassButton>
-        </div>
+        <GlassButton variant="round" :aria-label="t('sms.compose')" @click="composing = true"><Icon name="plus" /></GlassButton>
       </template>
       <template #top>
         <ProfileBanner
-          :sub="sub"
-          :avatar-seed="profile?.avatarSeed ?? 0" :muted="blocked"
+          :sub="sub" :seed="me?.seed ?? 4" :avatar-id="me?.avatarId" :muted="blocked"
         />
         <FolderTabs v-model="tab" :unread="unreadTotal" class="tabs" />
       </template>
-      <AsyncBlock :loading="loading && !groups.length" :error="error" @retry="reload">
+      <AsyncBlock :loading="loading" :error="error" @retry="reload">
         <SmsPanel :groups="groups" :note="note" :blocked="blocked" :first="tab === 'all'" @open="open" @unblock="unblock">
           <button v-if="tab === 'all' && unreadTotal" type="button" class="notice" @click="tab = 'unread'">
             <span class="n">{{ unreadTotal }}</span>{{ t('sms.floatUnread') }}
@@ -42,6 +40,7 @@ const note = computed(() => (blocked.value ? t('sms.noteBlocked') : ''))
           <button v-if="tab === 'unread' && unreadTotal" type="button" class="notice" @click="markAll">{{ t('sms.markAll') }}</button>
         </SmsPanel>
       </AsyncBlock>
+      <ComposeSheet v-model:open="composing" :threads="all" @pick="open" />
     </AppScreen>
   </div>
 </template>
@@ -72,7 +71,6 @@ const note = computed(() => (blocked.value ? t('sms.noteBlocked') : ''))
   .night { position: absolute; inset: 0; background: var(--blocked-bg); }
   .sms :deep(.body) { display: flex; flex-direction: column; margin-top: 0; }
   @container phone (max-height: 450px) { .sms :deep(.banner) { height: 62px; margin-top: 0; } }
-  .actions { display: flex; align-items: center; gap: 8px; }
   .tabs { margin-top: 14px; }
   .notice {
     align-self: center; flex: none; display: flex; align-items: center; gap: 8px;

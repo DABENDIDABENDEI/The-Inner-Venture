@@ -1,56 +1,46 @@
 // 短信首頁狀態：分頁、分組、未讀數、全部已讀、解除拉黑。
-import { computed, ref, shallowRef, onMounted } from 'vue'
+import { computed, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { loadRepo, featureRoute } from '@/core/feature'
-import { useKept } from '@/ui'
+import { on } from '@/core/events'
+import { featureRoute, useRepoQuery } from '@/core/feature'
+import { useI18n } from '@/core/i18n'
+import { getMe } from '@/core/identity'
+import { showToast, useKept } from '@/ui'
 import type { SmsRepo } from '../data/repo'
-import type { SmsProfile, SmsThread } from '../types'
+import { cancel, smsRepo } from '../logic/engine'
 import { groupByDay } from '../logic/groupByDay'
 
 export type SmsTab = 'all' | 'unread' | 'blocked'
 
 export function useSmsHome() {
+  const { t } = useI18n()
   const route = useRoute()
   const router = useRouter()
   const tab = useKept<SmsTab>('tab', (route.query.tab as SmsTab) || 'all')
-  const threads = shallowRef<SmsThread[]>([])
-  const profile = shallowRef<SmsProfile>()
-  const loading = ref(true)
-  const error = ref<unknown>(null)
-  const repo = () => loadRepo<SmsRepo>('sms')
+  const { data, loading, error, reload, refresh } = useRepoQuery('sms', async (r: SmsRepo) => {
+    const [me, threads] = await Promise.all([getMe(), r.listThreads()])
+    return { me, threads }
+  })
+  onUnmounted(on('sms:changed', () => { void refresh() }))
 
-  async function load(): Promise<void> {
-    loading.value = true
-    error.value = null
-    try {
-      const r = await repo()
-      ;[profile.value, threads.value] = await Promise.all([r.getProfile(), r.listThreads()])
-    } catch (err) {
-      error.value = err
-    } finally {
-      loading.value = false
-    }
-  }
-
-  const visible = computed(() => threads.value.filter((t) => !t.blocked))
-  const unreadList = computed(() => visible.value.filter((t) => t.unread > 0))
-  const blockedList = computed(() => threads.value.filter((t) => t.blocked))
-  const unreadTotal = computed(() => unreadList.value.reduce((n, t) => n + t.unread, 0))
+  const all = computed(() => data.value?.threads ?? [])
+  const visible = computed(() => all.value.filter((x) => !x.blockedAt && x.last))
+  const unreadList = computed(() => visible.value.filter((x) => x.unread > 0))
+  /** 照拉黑的時間排，不是照最後一則。 */
+  const blockedList = computed(() => all.value.flatMap((x) => (x.blockedAt ? [{ ...x, at: x.blockedAt }] : [])))
+  const unreadTotal = computed(() => unreadList.value.reduce((n, x) => n + x.unread, 0))
   const current = computed(() => (tab.value === 'all' ? visible.value : tab.value === 'unread' ? unreadList.value : blockedList.value))
   const groups = computed(() => groupByDay(current.value, new Date()))
 
-  async function markAll(): Promise<void> {
-    await (await repo()).markAllRead()
-    await load()
+  async function run(change: (r: SmsRepo) => Promise<unknown>): Promise<void> {
+    try { await change(await smsRepo()) } catch { showToast(t('common.error'), 'error') }
   }
-  async function unblock(id: string): Promise<void> {
-    await (await repo()).unblock(id)
-    await load()
+  const markAll = (): Promise<void> => run((r) => r.markAllRead())
+  function unblock(id: string): Promise<void> {
+    cancel(id)
+    return run((r) => r.setBlocked(id, false))
   }
-  function open(id: string): void {
-    void router.push(featureRoute('sms', 'thread', { id }))
-  }
-
-  onMounted(load)
-  return { tab, profile, loading, error, reload: load, unreadList, blockedList, unreadTotal, groups, markAll, unblock, open }
+  const open = (id: string): void => { void router.push(featureRoute('sms', 'thread', { id })) }
+  const me = computed(() => data.value?.me)
+  return { tab, me, all, loading, error, reload, unreadList, blockedList, unreadTotal, groups, markAll, unblock, open }
 }

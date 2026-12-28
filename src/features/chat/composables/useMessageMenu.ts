@@ -2,10 +2,10 @@
 import { computed, ref, shallowRef, type Ref } from 'vue'
 import { loadRepo } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
+import { lastTurn } from '@/core/talk'
 import { showToast } from '@/ui'
 import type { MessageAction } from '../components/MessageSheet.vue'
 import type { ChatRepo } from '../data/repo'
-import { lastTurn } from '../logic/bubbles'
 import type { ChatContact, ChatMessage } from '../types'
 
 interface Room {

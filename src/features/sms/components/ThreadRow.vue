@@ -1,34 +1,36 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n, formatTime } from '@/core/i18n'
-import { AvatarBlob } from '@/ui'
+import { AvatarBlob, Icon, type IconName } from '@/ui'
 import type { SmsThread } from '../types'
 
 const props = defineProps<{ thread: SmsThread }>()
 const emit = defineEmits<{ open: []; unblock: [] }>()
 const { t } = useI18n()
 const at = computed(() => new Date(props.thread.at))
-const time = computed(() => (props.thread.blocked
+const time = computed(() => (props.thread.blockedAt
   ? t('sms.blockedAt', { date: `${at.value.getMonth() + 1}/${at.value.getDate()}` })
   : formatTime(at.value)))
-const state = computed(() => (props.thread.blocked ? 'blocked' : props.thread.unread ? 'unread' : 'read'))
+const state = computed(() => (props.thread.blockedAt ? 'blocked' : props.thread.unread ? 'unread' : 'read'))
+const preview = computed(() => (props.thread.held > 1 ? t('sms.held', { n: props.thread.held }) : props.thread.last))
 </script>
 
 <template>
   <div class="row" data-part="list-row" :data-state="state">
-    <button type="button" class="hit" :disabled="thread.blocked" @click="emit('open')">
+    <button type="button" class="hit" :data-thread="thread.id" @click="emit('open')">
       <span class="av">
-        <AvatarBlob :seed="thread.avatarSeed" :muted="thread.blocked" />
+        <span v-if="thread.notice" class="sign" data-part="avatar"><Icon :name="(thread.notice as IconName)" :size="22" /></span>
+        <AvatarBlob v-else :seed="thread.seed" :asset-id="thread.avatarId" :muted="!!thread.blockedAt" />
         <span v-if="thread.unread" class="badge" data-part="badge" :aria-label="t('sms.unreadAria', { n: thread.unread })">{{ thread.unread }}</span>
       </span>
       <span class="main">
         <span class="name">{{ thread.name }}</span>
-        <span class="pv">{{ thread.preview }}</span>
+        <span class="pv">{{ preview }}</span>
       </span>
     </button>
     <span class="side">
       <span class="time">{{ time }}</span>
-      <button v-if="thread.blocked" type="button" class="unblock" @click="emit('unblock')">{{ t('sms.unblock') }}</button>
+      <button v-if="thread.blockedAt" type="button" class="unblock" @click="emit('unblock')">{{ t('sms.unblock') }}</button>
     </span>
   </div>
 </template>
@@ -43,10 +45,10 @@ const state = computed(() => (props.thread.blocked ? 'blocked' : props.thread.un
   .row[data-state='blocked'] { background: rgb(var(--lemon-rgb) / 0.04); border: 1px dashed rgb(var(--lemon-rgb) / 0.3); }
   .hit { flex: 1; min-width: 0; min-height: 64px; display: flex; align-items: center; gap: 12px; text-align: left; }
   @media (hover: hover) {
-    .row:has(.hit:enabled:hover) { border-color: var(--text); }
+    .row:has(.hit:hover) { border-color: var(--text); }
   }
-  .hit:disabled { cursor: default; }
   .av { position: relative; flex: none; }
+  .sign { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 30%; border: 1px solid var(--glass-border); background: var(--round-btn-bg); }
   .badge {
     position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
     border: 1.5px solid var(--glass-solid); background: var(--badge-bg); color: var(--badge-text); font-size: 11px; line-height: 17px;

@@ -14,15 +14,20 @@ import { useCardEditor } from '../composables/useCardEditor'
 import { promptText } from '../logic/card'
 
 const { t } = useI18n()
-const { id, isNew, form, card, loaded, saving, save, remove, chats, fill, loadError, asking, discard, leave } = useCardEditor()
+const { id, isNew, form, card, loaded, saving, save, remove, talks, fill, loadError, asking, discard, leave } = useCardEditor()
 const tab = useKept('tab', 'persona')
 const tabs = ['persona', 'talk', 'books', 'more'].map((x) => ({ id: x, label: t(`character.tabs.${x}`) }))
 const tokens = computed(() => estimateTokens(promptText(card.value)))
 const busy = ref(false)
 const drafting = ref(false)
 const confirming = ref(false)
-async function onRemove(withChats = false): Promise<void> {
-  try { await remove(withChats) } catch { showToast(t('common.error'), 'error') }
+const talksText = computed(() => {
+  const { chats: n, sms } = talks.value
+  if (!n) return sms ? t('character.removeSms') : undefined
+  return t(sms ? 'character.removeBoth' : 'character.removeChats', { n })
+})
+async function onRemove(withTalks = false): Promise<void> {
+  try { await remove(withTalks) } catch { showToast(t('common.error'), 'error') }
 }
 async function onSave(next?: () => unknown): Promise<void> {
   const r = await save(next)
@@ -57,7 +62,7 @@ async function onSave(next?: () => unknown): Promise<void> {
     <DraftSheet v-model:open="drafting" :card="card" @draft="fill" />
     <ModalDialog
       v-model:open="confirming" :title="t('character.removeConfirm', { name: form.name })" :message="t('character.removeHint')" danger
-      :confirm-text="t('character.removeCard')" :extra-text="chats ? t('character.removeChats', { n: chats }) : undefined" @confirm="onRemove()" @extra="onRemove(true)"
+      :confirm-text="t('character.removeCard')" :extra-text="talksText" @confirm="onRemove()" @extra="onRemove(true)"
     />
     <UnsavedDialog v-model:open="asking" @save="onSave(leave)" @discard="discard" />
   </AppScreen>

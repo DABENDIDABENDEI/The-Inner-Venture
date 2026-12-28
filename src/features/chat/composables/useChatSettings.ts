@@ -1,5 +1,5 @@
 // 聊天設定：改了就存（文字停下來半秒後存）。世界書只列出來看，範圍在世界書或角色卡那邊改。
-import { computed, onMounted, onUnmounted, reactive, ref, shallowRef } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, type ShallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { isUsable, loadRepo } from '@/core/feature'
 import { listCharacters, matchesBinding, type Binding } from '@/core/identity'
@@ -81,6 +81,22 @@ function useWipe(id: string, before: () => void) {
   }
 }
 
+/** 拉黑或解除這位角色。 */
+function useBlock(id: string, contact: ShallowRef<ChatContact | undefined>) {
+  const { t } = useI18n()
+  return async (on: boolean): Promise<void> => {
+    const { characterId } = contact.value ?? {}
+    if (!characterId) return
+    cancel(id)
+    try {
+      const r = await repo()
+      await r.setBlocked(characterId, on)
+      contact.value = (await r.getThread(id))?.contact
+      showToast(t(on ? 'chat.block.done' : 'chat.block.freed'))
+    } catch { showToast(t('common.error'), 'error') }
+  }
+}
+
 export function useChatSettings() {
   const { t } = useI18n()
   const id = String(useRoute().query.id ?? '')
@@ -130,5 +146,5 @@ export function useChatSettings() {
     } finally { thinking.value = false }
   }
   onMounted(load)
-  return { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe: useWipe(id, typing.drop) }
+  return { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe: useWipe(id, typing.drop), block: useBlock(id, contact) }
 }

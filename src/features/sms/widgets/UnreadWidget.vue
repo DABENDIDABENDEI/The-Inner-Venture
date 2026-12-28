@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 主畫面的未讀短信：最多三則。拉成方塊（2x2）時只留最新兩則、不顯示名字和時間。
-import { computed } from 'vue'
+import { computed, onUnmounted } from 'vue'
+import { on } from '@/core/events'
 import { useI18n, formatTime } from '@/core/i18n'
 import { useRepoQuery, featureRoute, type WidgetSize } from '@/core/feature'
 import { GlassCard, AsyncBlock } from '@/ui'
@@ -10,8 +11,9 @@ import type { SmsThread } from '../types'
 const props = defineProps<{ size?: WidgetSize }>()
 const small = computed(() => props.size === '2x2')
 const { t } = useI18n()
-const { data, loading, error, reload } = useRepoQuery<SmsRepo, SmsThread[]>('sms', (r) => r.listThreads())
-const unread = computed(() => (data.value ?? []).filter((x) => !x.blocked && x.unread).sort((a, b) => b.at.localeCompare(a.at)))
+const { data, loading, error, reload, refresh } = useRepoQuery<SmsRepo, SmsThread[]>('sms', (r) => r.listThreads())
+onUnmounted(on('sms:changed', () => { void refresh() }))
+const unread = computed(() => (data.value ?? []).filter((x) => !x.blockedAt && x.unread))
 const total = computed(() => unread.value.reduce((n, x) => n + x.unread, 0))
 </script>
 
@@ -25,7 +27,7 @@ const total = computed(() => unread.value.reduce((n, x) => n + x.unread, 0))
       <div class="list">
         <RouterLink v-for="m in unread.slice(0, small ? 2 : 3)" :key="m.id" :to="featureRoute('sms', 'thread', { id: m.id })" class="item">
           <div class="who">{{ m.name }} · {{ formatTime(new Date(m.at)) }}</div>
-          <div class="bubble" data-part="bubble" data-role="char">{{ m.preview }}</div>
+          <div class="bubble" data-part="bubble" data-role="char">{{ m.last }}</div>
         </RouterLink>
       </div>
     </AsyncBlock>

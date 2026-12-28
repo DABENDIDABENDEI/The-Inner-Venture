@@ -17,7 +17,7 @@ function startOfDay(d: Date): number {
 }
 
 export function groupByDay(threads: SmsThread[], now: Date): DayGroup[] {
-  const sorted = [...threads].sort((a, b) => b.at.localeCompare(a.at))
+  const sorted = [...threads].sort((a, b) => b.at - a.at)
   const groups: DayGroup[] = []
   const today = startOfDay(now)
   for (const t of sorted) {

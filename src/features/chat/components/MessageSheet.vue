@@ -8,7 +8,8 @@ import type { ChatMessage } from '../types'
 
 export type MessageAction = 'copy' | 'again' | 'rewind' | 'note' | 'remove' | 'removeAfter'
 const open = defineModel<boolean>('open', { required: true })
-const props = defineProps<{ message?: ChatMessage; isLastTurn: boolean; isLast: boolean }>()
+/** mute：他現在不能回（拉黑中）。 */
+const props = defineProps<{ message?: ChatMessage; isLastTurn: boolean; isLast: boolean; mute?: boolean }>()
 const emit = defineEmits<{ act: [action: MessageAction]; edit: [text: string] }>()
 const { t } = useI18n()
 const editing = ref(false)
@@ -19,8 +20,8 @@ const actions = computed<MessageAction[]>(() => {
   if (!m) return []
   return [
     ...(m.text ? ['copy' as const] : []),
-    ...(m.from === 'them' && props.isLastTurn ? ['again' as const] : []),
-    ...(m.from === 'me' ? ['rewind' as const] : []),
+    ...(m.from === 'them' && props.isLastTurn && !props.mute ? ['again' as const] : []),
+    ...(m.from === 'me' && !props.mute ? ['rewind' as const] : []),
     ...(m.text && isUsable('notes') ? ['note' as const] : []),
     'remove',
     ...(props.isLast ? [] : ['removeAfter' as const]),

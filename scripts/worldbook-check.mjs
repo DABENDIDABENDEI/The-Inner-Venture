@@ -86,6 +86,7 @@ async function setAvatar(color) {
 
 async function edit() {
   await go('worldbook/home')
+  await screen('worldbook-shelf')
   await find('.card .main').first().click()
   await click('.manage')
   await find('#book-form').waitFor()
@@ -99,6 +100,7 @@ async function save() {
 async function checkBindings() {
   await setAvatar('red')
   await go('worldbook/home')
+  await screen('worldbook-shelf')
   await click('.end a')
   await field().fill('星夜')
   await choice('指定角色')
@@ -113,6 +115,7 @@ async function checkBindings() {
   await page.getByText('星光條目', { exact: true }).waitFor()
   await setAvatar('blue')
   await go('worldbook/home')
+  await screen('worldbook-shelf')
   await verifyImage('.card:first-child .spine img', 'blue')
   await edit()
   await target('c2').check()
@@ -156,6 +159,7 @@ async function checkOverrides() {
   await save()
   await page.getByText('星光條目', { exact: true }).waitFor()
   await go('worldbook/home')
+  await screen('worldbook-shelf')
   await page.reload()
   await find('.card:first-child .spine[data-design=moon]').waitFor()
   await edit()

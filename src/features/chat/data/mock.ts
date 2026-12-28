@@ -5,6 +5,7 @@ import { fillNames } from '@/core/prompt'
 import { collection, newId } from '@/core/storage'
 import type { ChatRepo } from './repo'
 import type { ChatContact, ChatLast, ChatMessage } from '../types'
+import { isBlocked } from '../logic/block'
 import { greetingsOf } from '../logic/cards'
 import { dropLook } from './looks'
 import { CONTACTS, LOGS, UNREAD } from './samples'
@@ -108,7 +109,8 @@ const repo: ChatRepo = {
     const messages: ChatMessage[] = text ? [{ id: newId(), from: 'them', text, at: Date.now() }] : []
     await log(id).update((rows) => { rows.push(...messages) })
     await threads.update((rows) => {
-      rows.unshift({ contact: { id, name: card.name, seed: card.seed, status: '', characterId, personaId }, unread: 0, last: lastOf(messages) })
+      const block = rows.find((r) => r.contact.characterId === characterId && r.contact.block)?.contact.block
+      rows.unshift({ contact: { id, name: card.name, seed: card.seed, status: '', characterId, personaId, block }, unread: 0, last: lastOf(messages) })
     })
     changed(id)
     return id
@@ -127,6 +129,15 @@ const repo: ChatRepo = {
     const text = await renamed(thread.contact, thread.messages, personaId)
     await patchRow(id, (row) => { row.contact.personaId = personaId })
     if (text) await editLog(id, (rows) => { rows[0].text = text })
+  },
+  async setBlocked(characterId, on) {
+    const now = Date.now()
+    const ids = await threads.update((rows) => rows.map((r) => r.contact).filter((c) => c.characterId === characterId && isBlocked(c) !== on).map((c) => {
+      c.block = on ? { at: now } : { at: c.block!.at, until: now }
+      return c.id
+    }))
+    ids.forEach(changed)
+    if (ids.length) emit('chat:blocked', { characterId, on })
   },
   remove: (id) => removeRows((c) => c.id === id),
   removeWith: (characterId) => removeRows((c) => c.characterId === characterId),

@@ -26,7 +26,7 @@ function dayLabel(g: DayGroup): string {
         <div class="day"><span class="date">{{ g.month }}/{{ g.day }}</span><span class="dname">{{ dayLabel(g) }}</span></div>
         <ThreadRow v-for="th in g.threads" :key="th.id" :thread="th" @open="emit('open', th.id)" @unblock="emit('unblock', th.id)" />
       </template>
-      <EmptyState v-if="!groups.length" :text="t('sms.allRead')" />
+      <EmptyState v-if="!groups.length" :text="blocked ? t('sms.noneBlocked') : t('sms.allRead')" />
     </div>
     <slot />
   </section>

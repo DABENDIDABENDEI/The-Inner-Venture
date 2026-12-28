@@ -19,10 +19,11 @@ import StatusSheet from '../components/StatusSheet.vue'
 import { useBond } from '../composables/useBond'
 import { useChatSettings } from '../composables/useChatSettings'
 import { useMyFace } from '../composables/useMyFace'
+import { isBlocked } from '../logic/block'
 import { dayCount } from '../logic/days'
 
 const { t } = useI18n()
-const { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe } = useChatSettings()
+const { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe, block } = useChatSettings()
 const { me, choosing, become } = useMyFace(contact)
 const { bond, notes, busy, ask, writeBond, addNote, toggleNote, removeNote } = useBond(id)
 const back = `/app/chat/room?id=${encodeURIComponent(id)}`
@@ -40,8 +41,9 @@ const memoryOpen = ref(false)
 const bondOpen = ref(false)
 const daysOpen = ref(false)
 const statusOpen = ref(false)
-const asking = ref<'clear' | 'remove'>()
+const asking = ref<'block' | 'clear' | 'remove'>()
 const confirming = computed({ get: () => !!asking.value, set: (v) => { if (!v) asking.value = undefined } })
+function sure(): void { void (asking.value === 'block' ? block(true) : wipe(asking.value === 'remove')) }
 function toggle(key: string, on: boolean): void {
   void save({ links: { ...form.links, [key]: on } })
 }
@@ -102,6 +104,7 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
           <InfoRow v-if="isUsable('prompts')" icon="search" data-quick="prompts" :label="t('chat.settings.quick.prompts')" @click="router.push(featureRoute('prompts', 'preview', { chat: id }))" />
         </section>
         <div class="end">
+          <button v-if="contact.characterId" type="button" data-act="block" @click="isBlocked(contact) ? block(false) : asking = 'block'">{{ t(isBlocked(contact) ? 'chat.block.free' : 'chat.block.title') }}</button>
           <button type="button" @click="asking = 'clear'">{{ t('chat.settings.clear') }}</button>
           <button type="button" @click="asking = 'remove'">{{ t('chat.settings.remove') }}</button>
         </div>
@@ -129,7 +132,12 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
     <StatusSheet v-model:open="statusOpen" :contact="contact" @save="save" />
     <DaysSheet v-model:open="daysOpen" :since="form.since" @save="save({ since: $event })" />
     <MemorySheet v-model:open="memoryOpen" :chat-id="id" :items="form.memoryItems" :thinking="thinking" :organize="remember" @change="save({ memoryItems: $event, memory: $event.map(item => item.text).join('\n') })" />
-    <ModalDialog v-model:open="confirming" :title="t(`chat.settings.${asking ?? 'clear'}Confirm`)" :message="t('chat.settings.wipeHint')" danger @confirm="wipe(asking === 'remove')" />
+    <ModalDialog
+      v-model:open="confirming"
+      :title="asking === 'block' ? t('chat.block.confirm', { name: contact?.name ?? '' }) : t(`chat.settings.${asking ?? 'clear'}Confirm`)"
+      :message="asking === 'block' ? t(isUsable('sms') ? 'chat.block.hintSms' : 'chat.block.hint') : t('chat.settings.wipeHint')"
+      :confirm-text="asking === 'block' ? t('chat.block.title') : undefined" danger @confirm="sure"
+    />
   </AppScreen>
 </template>
 

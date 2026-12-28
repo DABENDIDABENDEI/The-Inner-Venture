@@ -20,6 +20,6 @@ export default defineFeature({
   ],
   chat,
   prompts,
-  emits: ['chat:changed', 'chat:reply-finished'],
+  emits: ['chat:changed', 'chat:blocked', 'chat:reply-finished'],
   ai: { slots: ['chat-reply', 'chat-summary'] },
 })

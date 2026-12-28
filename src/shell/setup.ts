@@ -8,7 +8,7 @@ import './packs/tile.css'
 import './packs/app.css'
 import { registerMessages, restoreLocale } from '@/core/i18n'
 import { restoreTheme } from '@/core/theme'
-import { installFeatures } from '@/core/feature'
+import { installFeatures, startBackground } from '@/core/feature'
 import { platform } from '@/core/platform'
 import { FEATURES } from '@/features/registry'
 import { tidyUndo } from './backup/useBackup'
@@ -29,6 +29,7 @@ export async function setupShell(): Promise<void> {
   const { home, chat, apps } = picks
   await Promise.all([installFeatures(FEATURES), loadMyPacks([home, chat, apps]).catch((err) => console.warn('[packs] load failed', err))])
   upgradeWide()
+  startBackground()
   void platform.requestPersistentStorage()
   void tidyUndo().catch((err) => console.warn('[backup] tidy failed', err))
 }
