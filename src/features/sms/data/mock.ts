@@ -9,7 +9,7 @@ import { LOGS, PEOPLE, UNREAD } from './samples'
 import { faceOf, senderOf } from './senders'
 
 /** sample：還沒動過的範例。 */
-type Row = Omit<SmsThread, 'avatarId' | 'notice'> & { sample?: boolean }
+type Row = Omit<SmsThread, 'avatarId' | 'notice' | 'app'> & { sample?: boolean }
 
 const lastOf = (rows: SmsMessage[]): SmsMessage | undefined => rows.filter((m) => m.from !== 'event').at(-1)
 const blank = ({ id, name, seed }: Pick<Row, 'id' | 'name' | 'seed'>): Row =>

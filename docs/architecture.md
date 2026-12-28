@@ -78,6 +78,7 @@ shell     ─┼─>  ui  ─>  core
 - **備用 API**（`api.backup`）：從現有配置挑一組，用 `profileFor('backup')` 拿，沒設定好時自動用主要的。
 - 回覆在 `features/chat/logic/engine.ts` 裡跑，不綁畫面：離開聊天室也會寫完，沒在看時加未讀並提醒。寫入對話後會發 `chat:changed`，開著的畫面自己重讀。
 - 短信的收發在 `features/sms/logic/engine.ts`，寫什麼在 `logic/voice.ts`，做法和聊天一樣。在對話裡拉黑時，聊天只發 `chat:blocked`，短信在背景（`logic/background.ts`）聽到後請角色改發短信，兩個功能互不認識；短信停用時就只是擋住。用 `node scripts/sms-check.mjs <dev 網址>` 檢查整條路。
+- 四種棋在 `features/games/logic/boards/`，每種一個檔案，照 `Rules` 寫好開局、走法、勝負和電腦用的評分就能下；畫面（`BoardView`）、存檔、悔棋、重複局面都是共用的。棋局只存走過的每一步，局面用 `replay` 從頭走一遍。要加新的棋：加一個規則檔、登記到 `rules.ts`、在 `BoardArt` 畫棋盤、補語言檔的名稱和規則。
 - 有沒有真的問 AI 只看 `aiReady`（選好的配置有端點、模型和密鑰），和「假資料模式」無關。沒設定時聊天用示範句子，畫面會說明。
 
 ### 功能和聊天的關聯（manifest 的 `chat`）

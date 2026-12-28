@@ -6,6 +6,8 @@ export interface SmsThread {
   avatarId?: string
   /** 通知號碼的圖示。有這個就是通知，只能看不能回。 */
   notice?: string
+  /** 發通知的功能，可以直接前往；baby機 自己的沒有。 */
+  app?: string
   /** 最後一則的內容；還沒傳過是空字串。 */
   last: string
   at: number

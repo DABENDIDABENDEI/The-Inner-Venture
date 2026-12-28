@@ -1,22 +1,31 @@
 <script setup lang="ts">
 // 主畫面的小遊戲：上次玩到哪、繼續。預設是一長條（4x1），拉成方塊（2x2）時改成上下排。
+import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { featureRoute, useRepoQuery, type WidgetSize } from '@/core/feature'
 import { GlassCard } from '@/ui'
 import type { GamesRepo } from '../data/repo'
+import { isMyTurn } from '../logic/match'
 
 defineProps<{ size?: WidgetSize }>()
 const { t } = useI18n()
-const { data } = useRepoQuery('games', (r: GamesRepo) => r.progress())
+const { data } = useRepoQuery('games', async (r: GamesRepo) => ({ word: await r.progress(), open: (await r.matches()).find((m) => !m.end) }))
+/** 有一局棋還沒下完就先顯示那局。 */
+const now = computed(() => {
+  if (!data.value) return
+  const { open, word } = data.value
+  if (open) return { text: t('games.widget.match', { game: t(`games.list.${open.game}.name`), state: t(isMyTurn(open) ? 'games.yourTurn' : 'games.theirTurn') }), to: featureRoute('games', 'board', { game: open.game }) }
+  return { text: t('games.widget.last', { game: t(`games.list.${word.last}.name`), level: word.level }), to: featureRoute('games', word.last) }
+})
 </script>
 
 <template>
   <GlassCard class="w" :data-size="size" pad="12px 12px 12px 20px" :aria-label="t('games.name')">
     <RouterLink :to="featureRoute('games')" class="txt">
       <div class="title" data-part="widget-label">{{ t('games.name') }}</div>
-      <div v-if="data" class="sub">{{ t('games.widget.last', { game: t(`games.list.${data.last}.name`), level: data.level }) }}</div>
+      <div v-if="now" class="sub">{{ now.text }}</div>
     </RouterLink>
-    <RouterLink :to="featureRoute('games', 'guess')" class="go">{{ t('games.widget.continue') }}</RouterLink>
+    <RouterLink :to="now?.to ?? featureRoute('games')" class="go">{{ t('games.widget.continue') }}</RouterLink>
   </GlassCard>
 </template>
 

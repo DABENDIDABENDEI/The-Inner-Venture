@@ -35,6 +35,12 @@
     --paper-mint-rgb: 178 228 232;
     --paper-lilac-rgb: 212 194 246;
     --shadow-rgb: 10 16 48;
+    /* 棋子：先手紅、後手藍，象棋的黑子和五子棋的黑白。棋面不分套組，才分得清楚兩邊。 */
+    --piece-one-rgb: 196 54 78;
+    --piece-two-rgb: 58 98 186;
+    --piece-dark-rgb: 40 39 50;
+    --piece-light-rgb: 250 248 242;
+    --piece-face: rgb(var(--piece-light-rgb));
     --ok: #9EE2C0;
     --control: #C8D7FF;
     --label-shadow: 0 1px 4px #274869;

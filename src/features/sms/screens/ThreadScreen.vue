@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 一段短信。像手機短信：只有文字，沒有頭像；拉黑時輸入框換成解除拉黑，通知號碼沒有輸入框。
 import { computed, ref, shallowRef } from 'vue'
+import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, BlockedBar, ChatBubble, ChatComposer, EmptyState, GlassButton, Icon, TypingDots, showToast, useBack } from '@/ui'
 import MessageSheet, { type SmsAction } from '../components/MessageSheet.vue'
@@ -61,7 +62,10 @@ async function wipe(): Promise<void> { if (await clear()) await back() }
         <ThreadNotice v-else-if="!thread.blockedAt && !thread.notice" :failure="failure" :unanswered="messages.at(-1)?.from === 'me'" @again="again()" />
       </div>
     </AsyncBlock>
-    <template v-if="thread && !thread.notice" #bottom>
+    <template v-if="thread?.app" #bottom>
+      <RouterLink class="go" data-act="open-app" :to="featureRoute(thread.app)">{{ t('sms.thread.open', { app: thread.name }) }}</RouterLink>
+    </template>
+    <template v-else-if="thread && !thread.notice" #bottom>
       <BlockedBar v-if="thread.blockedAt" class="foot" :text="t('sms.thread.shut')" :action="t('sms.unblock')" @free="block(false)" />
       <ChatComposer v-else v-model="draft" class="foot" :placeholder="t('sms.thread.placeholder')" :send-label="t('sms.thread.send')" @send="submit" />
     </template>
@@ -80,6 +84,7 @@ async function wipe(): Promise<void> { if (await clear()) await back() }
   .log::-webkit-scrollbar { display: none; }
   .log > :first-child { margin-top: auto; }
   .stamp { align-self: center; padding: 8px 0 2px; font-size: 12px; color: var(--text-soft); }
+  .go { margin: 8px 20px 0; min-height: 44px; border-radius: 22px; border: 1px solid var(--ghost-border); background: var(--ghost-bg); display: flex; align-items: center; justify-content: center; font-size: 14px; color: inherit; text-decoration: none; }
   .foot { margin-top: 8px; }
 }
 </style>

@@ -121,6 +121,22 @@
     "hash": "/app/games/guess"
   },
   {
+    "name": "games-gomoku",
+    "hash": "/app/games/board?game=gomoku"
+  },
+  {
+    "name": "games-xiangqi",
+    "hash": "/app/games/board?game=xiangqi"
+  },
+  {
+    "name": "games-checkers",
+    "hash": "/app/games/board?game=checkers"
+  },
+  {
+    "name": "games-jungle",
+    "hash": "/app/games/board?game=jungle"
+  },
+  {
     "name": "chat",
     "hash": "/app/chat/home",
     "tw": true

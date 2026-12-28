@@ -4,6 +4,22 @@
   "soonTag": "即將開放",
   "progress": "第 {level} 關 / 共 {total} 關",
   "list": {
+    "gomoku": {
+      "name": "五子棋",
+      "desc": "先連成五個的一方獲勝"
+    },
+    "xiangqi": {
+      "name": "象棋",
+      "desc": "將死對方的將或帥"
+    },
+    "checkers": {
+      "name": "跳棋",
+      "desc": "先全部走到對面的一方獲勝"
+    },
+    "jungle": {
+      "name": "鬥獸棋",
+      "desc": "走進對方的獸穴獲勝"
+    },
     "guess": {
       "name": "猜詞",
       "desc": "根據提示猜出答案"
@@ -33,10 +49,269 @@
   },
   "widget": {
     "last": "{game} · 第 {level} 關",
+    "match": "{game} · {state}",
     "continue": "繼續"
   },
   "help": {
     "intro": "與角色一起玩的小遊戲。",
     "tips": "點擊卡片開始遊戲"
+  },
+  "group": {
+    "board": "棋類",
+    "other": "其他"
+  },
+  "count": {
+    "matches": "棋局"
+  },
+  "record": "{win} 勝 {lose} 負 {draw} 和",
+  "fresh": "開始對局",
+  "yourTurn": "輪到你",
+  "theirTurn": "對方回合",
+  "computer": "電腦",
+  "setup": {
+    "title": "新的一局",
+    "opponent": "對手",
+    "change": "更換",
+    "level": "難度",
+    "levels": {
+      "easy": "簡單",
+      "normal": "普通",
+      "hard": "困難"
+    },
+    "first": "先手",
+    "firsts": {
+      "me": "我",
+      "them": "對方",
+      "random": "隨機"
+    },
+    "speak": "角色主動說話",
+    "speakHint": "在開局、關鍵時刻和結束時說話，每局最多使用 5 次 API",
+    "noApi": "尚未設定 API，無法使用 API 走棋和角色對話",
+    "toApi": "設定 API",
+    "start": "開始",
+    "replace": "未完成的對局將會移除。",
+    "brain": "走棋方式",
+    "brains": {
+      "local": "內建電腦",
+      "api": "API"
+    },
+    "brainHint": "由 API 模型決定每一步，每步使用 1 次 API，棋力取決於模型",
+    "speakWithMove": "走棋時一併說話，開局和結束時各使用 1 次 API"
+  },
+  "board": {
+    "thinking": "思考中",
+    "yourTurn": "輪到你",
+    "check": "將軍",
+    "win": "你贏了",
+    "lose": "你輸了",
+    "draw": "和棋",
+    "undo": "悔棋",
+    "resign": "認輸",
+    "resignAsk": "確定認輸？",
+    "resignHint": "此局將記為負。",
+    "again": "再來一局",
+    "new": "新的一局",
+    "say": "說點什麼…",
+    "send": "傳送",
+    "typing": "對方正在輸入",
+    "took": "{name}吃掉的棋子",
+    "me": "我",
+    "talk": "對話",
+    "noReply": "未收到回覆，請重試",
+    "cell": "第 {y} 行第 {x} 列，{piece}",
+    "empty": "空位",
+    "river": {
+      "left": "楚河",
+      "right": "漢界"
+    },
+    "trap": "阱",
+    "den": "穴",
+    "sample": "尚未開始",
+    "over": "已結束",
+    "failed": "API 未回覆，此步由內建電腦走",
+    "invalid": "API 給出的走法無效，此步由內建電腦走"
+  },
+  "pieces": {
+    "gomoku": {
+      "first": "黑子",
+      "second": "白子"
+    },
+    "checkers": {
+      "first": "紅子",
+      "second": "藍子"
+    },
+    "xiangqi": {
+      "red": "帥仕相馬車炮兵",
+      "black": "將士象馬車炮卒"
+    },
+    "jungle": "鼠貓狗狼豹虎獅象"
+  },
+  "ended": {
+    "five": "連成五子，",
+    "mate": "將死，",
+    "stuck": "無路可走，",
+    "den": "走進獸穴，",
+    "wiped": "吃光對方的棋子，",
+    "home": "全部到達對面，",
+    "full": "棋盤已下滿，",
+    "repeat": "同一局面出現三次，",
+    "perpetual": "連續將軍犯規，",
+    "quiet": "長時間沒有吃子，",
+    "resign": "認輸，"
+  },
+  "moment": {
+    "took": {
+      "me": "{user}剛用{by}吃掉了你的{piece}",
+      "them": "你剛用{by}吃掉了{user}的{piece}"
+    },
+    "check": {
+      "me": "{user}剛將了你的軍",
+      "them": "你剛將了{user}的軍"
+    },
+    "four": {
+      "me": "{user}剛連成了四個子，你不擋就輸了",
+      "them": "你剛連成了四個子，{user}不擋就輸了"
+    },
+    "three": {
+      "me": "{user}剛連成了三個子，兩頭都是空的",
+      "them": "你剛連成了三個子，兩頭都是空的"
+    },
+    "leap": {
+      "me": "{user}剛一口氣連跳了 {n} 次",
+      "them": "你剛一口氣連跳了 {n} 次"
+    },
+    "end": {
+      "me": "{user}獲勝",
+      "them": "{name}獲勝",
+      "draw": "和棋"
+    }
+  },
+  "lead": {
+    "ahead": "你佔上風",
+    "behind": "{user}佔上風",
+    "even": "雙方差不多"
+  },
+  "ai": {
+    "start": "你和{user}剛擺好棋盤，準備下{game}。對{user}說一句你這時候會說的話。只寫要說的話。",
+    "move": "你和{user}正在下{game}，輪到你走。你下的是{side}，現在{lead}。從你能走的裡面選一步，盡力贏下這局，也別忽略{user}下一步會怎麼走。",
+    "moment": "你和{user}正在下{game}。{moment}。現在{lead}。說一句你這時候會說的話，按你的性格來，不用講解棋步，也別編棋盤上沒有的事。只寫要說的話。",
+    "said": "你和{user}正在下{game}，現在{lead}。{user}一邊下一邊對你說：「{text}」。回一兩句短的，別編棋盤上沒有的事。只寫要說的話。",
+    "end": "你和{user}的這局{game}下完了：{result}。對{user}說一兩句你這時候會說的話。只寫要說的話。",
+    "recent": "這局棋裡你們剛說過："
+  },
+  "prompts": {
+    "start": "下棋：開局",
+    "moment": "下棋：關鍵時刻",
+    "said": "下棋：回覆使用者",
+    "end": "下棋：結束",
+    "recent": "下棋：本局對話的開頭",
+    "move": "下棋：走棋（API）",
+    "matches": "聊天：最近的棋局"
+  },
+  "links": {
+    "matches": "最近的棋局和勝負",
+    "matchesShort": "棋局",
+    "matchesText": "你和{user}最近下的棋：",
+    "done": "{time} {game}：{result}",
+    "open": "{time} {game}：還沒下完",
+    "share": "對局結果",
+    "card": "{game} · 對手 {name}",
+    "shareText": "和{name}下{game}的結果：{result}",
+    "invite": "邀請使用者下棋",
+    "inviteShort": "邀請下棋",
+    "inviteGuide": "<play>棋的名字</play>：邀請{user}和你下一局棋，只能選五子棋、象棋、跳棋、鬥獸棋。{user}會收到通知。"
+  },
+  "notice": {
+    "invite": "{name}邀請你下{game}",
+    "turn": "和{name}的{game}還沒下完，輪到你了"
+  },
+  "rules": {
+    "gomoku": {
+      "intro": "雙方輪流在交叉點落子，橫、豎、斜任一方向先連成五個或以上的一方獲勝。",
+      "tips": "按住棋盤可以調整位置，鬆開後落子\n沒有禁手"
+    },
+    "xiangqi": {
+      "intro": "將死對方的將或帥，或讓對方無路可走，即可獲勝。",
+      "tips": "點擊棋子顯示可以走的位置，再點擊位置移動\n馬前方有棋子時不能往該方向走，象不能過河\n炮吃子時中間必須隔一顆棋子\n將和帥不能直接面對面\n同一局面出現三次為和棋，連續將軍的一方判負\n雙方合計 120 步沒有吃子為和棋"
+    },
+    "checkers": {
+      "intro": "先將 10 顆棋子全部走到對面三角區的一方獲勝。",
+      "tips": "點擊棋子顯示可以走的位置，再點擊位置移動\n每次走一格，或隔著一顆相鄰的棋子跳過去，可以連續跳\n對方留在三角區內的棋子不超過 2 顆時，填滿其餘位置即可獲勝"
+    },
+    "jungle": {
+      "intro": "走進對方的獸穴，或吃光對方的棋子，即可獲勝。",
+      "tips": "點擊棋子顯示可以走的位置，再點擊位置移動\n象、獅、虎、豹、狼、狗、貓、鼠，大的吃小的，相同可以互吃\n鼠可以吃象，象不能吃鼠\n只有鼠能下河；獅和虎可以跳過河，河中有鼠時不能跳\n進入對方陷阱的棋子可以被任何棋子吃掉\n同一局面出現三次，或雙方合計 100 步沒有吃子為和棋"
+    }
+  },
+  "endShort": {
+    "five": "連成五子",
+    "mate": "將死",
+    "stuck": "無路可走",
+    "den": "走進獸穴",
+    "wiped": "棋子被吃光",
+    "home": "全部到達對面",
+    "full": "棋盤已下滿",
+    "repeat": "局面重複三次",
+    "perpetual": "連續將軍",
+    "quiet": "長時間沒有吃子",
+    "resign": "認輸"
+  },
+  "ask": {
+    "side": {
+      "gomoku": {
+        "one": "黑子",
+        "two": "白子"
+      },
+      "xiangqi": {
+        "one": "紅方",
+        "two": "黑方"
+      },
+      "checkers": {
+        "one": "●",
+        "two": "○"
+      },
+      "jungle": {
+        "one": "紅方",
+        "two": "藍方"
+      }
+    },
+    "mark": {
+      "xiangqi": {
+        "one": "紅",
+        "two": "黑"
+      },
+      "jungle": {
+        "one": "紅",
+        "two": "藍"
+      },
+      "river": "河水",
+      "trap": "陷阱",
+      "den": "獸穴"
+    },
+    "board": "現在的棋盤，直行用字母，橫排用數字。",
+    "boardStar": "現在的棋盤，位置寫成「第幾排-第幾個」。",
+    "legend": {
+      "gomoku": "● 是黑子，○ 是白子，先連成五個的贏。",
+      "xiangqi": "紅方在下面，黑方在上面。",
+      "checkers": "● 要走到最上面的三角，○ 要走到最下面的三角，先走完的贏。",
+      "jungle": "紅方在下面，藍方在上面，先走進對方獸穴的贏。"
+    },
+    "last": "{user}剛走了 {move}。",
+    "list": "你能走的：",
+    "fact": {
+      "win": "直接獲勝",
+      "took": "吃{piece}",
+      "check": "將軍",
+      "risk": "會被吃",
+      "run": "連成 {n} 個",
+      "block": "擋住對方連成 {n} 個",
+      "ahead": "前進 {n} 排",
+      "behind": "後退 {n} 排",
+      "aside": "橫著走"
+    },
+    "format": "第一行只寫 <move>編號</move>，編號從上面選。",
+    "talk": "有話想說就另起一行寫一句，按你的性格來；沒有就不寫。",
+    "quiet": "不要寫別的。",
+    "danger": "你現在可能被吃的棋：{list}。"
   }
 }

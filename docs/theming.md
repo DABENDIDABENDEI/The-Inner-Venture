@@ -54,6 +54,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--paper-*-rgb` | 空間的彩色底、小插圖、路人頭像用的四個粉彩色 |
 | `--tint-fill`、`--lemon-under` | 粉彩色大面積鋪底時的濃度（深色主題要淡，才不會刺眼）；黃色墊在下面的底色，直接鋪在藍底上會變灰 |
 | `--ok`、`--danger`、`--control`、`--field-border`、`--unread-bg` | 成功、錯誤、滑桿、輸入框邊、未讀底色 |
+| `--piece-one-rgb`、`--piece-two-rgb`、`--piece-dark-rgb`、`--piece-light-rgb`、`--piece-face` | 棋子：先手、後手、黑、白、棋面。棋盤本身用卡片底色和 `--ink-rgb` |
 | `--code-bg`、`--code-text`、`--his-*`、`--blocked-*` | 寫 CSS 的框、他的手機、短信已拉黑的場景 |
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |
 | `--ui-zoom` | 介面大小。設定裡選「小／中／大」時 `<html data-size>` 會是 `small`／`medium`／`large`，整個畫面（含彈窗、鎖屏）依這個比例縮放 |

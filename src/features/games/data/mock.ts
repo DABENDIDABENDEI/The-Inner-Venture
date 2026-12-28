@@ -1,3 +1,4 @@
+import { matches } from './matches'
 import type { GamesRepo } from './repo'
 import type { GameInfo, GuessLevel } from '../types'
 
@@ -10,6 +11,7 @@ const LEVELS: GuessLevel[] = [
 const state = { level: 12 }
 
 const repo: GamesRepo = {
+  ...matches,
   async list() {
     const games: GameInfo[] = [
       { id: 'guess', level: state.level, total: 40, best: '3 连胜', ready: true },

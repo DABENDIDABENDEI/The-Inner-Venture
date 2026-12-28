@@ -1,5 +1,5 @@
 // 短信的另一頭是誰：角色，或通知號碼（baby机、小遊戲）。
-import { getFeature } from '@/core/feature'
+import { getFeature, isUsable } from '@/core/feature'
 import { i18n } from '@/core/i18n'
 import type { CharacterSummary } from '@/core/identity'
 import type { SmsThread } from '../types'
@@ -17,7 +17,7 @@ export function faceOf({ id }: Pick<SmsThread, 'id'>, cards: CharacterSummary[])
   const from = noticeOf(id)
   if (from) {
     const feature = getFeature(from)
-    return { name: i18n.global.t(feature?.name ?? 'sms.official'), notice: feature?.icon ?? 'bell' }
+    return { name: i18n.global.t(feature?.name ?? 'sms.official'), notice: feature?.icon ?? 'bell', app: feature?.homeIcon && isUsable(from) ? from : undefined }
   }
   const card = cards.find((c) => c.id === id)
   return card ? { name: card.name, seed: card.seed, avatarId: card.avatarId } : {}
