@@ -8,11 +8,14 @@ import { defaultWide, migrateWide, type WideSaved } from './wideLayout'
 
 interface Saved { v?: number; pages: HomePage[]; dock: HomeItem[] }
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
-const VERSION = 3
+const VERSION = 4
+/** 第 3 版左頁的預設。 */
+const V3_LEFT = 'widget:calendar/month,widget:sms/unread'
 
 /**
  * 第 1 版的 shell:settings 是「美化」。第 2 版起美化和設置分成兩個 App：舊的改名成美化，後面補上設置。
  * 第 3 版：小遊戲圖示放回主頁（第 2 版曾經拿掉）；主頁放不下時改由 useFitPages 收緊時鐘。
+ * 第 4 版：多了天氣。左頁沒改過就換成新的預設，改過的在主頁最後加圖示。
  */
 export function migrate(saved: Saved): Saved {
   if ((saved.v ?? 1) >= VERSION) return saved
@@ -30,7 +33,16 @@ export function migrate(saved: Saved): Saved {
     const store = main.items.findIndex((it) => it.kind === 'app' && it.feature === 'store')
     main.items.splice(store >= 0 ? store + 1 : main.items.length, 0, { kind: 'app', feature: 'games' })
   }
+  addWeather(saved.pages, main, has)
   return { ...saved, v: VERSION }
+}
+
+function addWeather(pages: HomePage[], main: HomePage | undefined, has: (match: (it: HomeItem) => boolean) => boolean): void {
+  if (has((it) => it.kind !== 'shell' && it.feature === 'weather')) return
+  const left = pages.find((p) => p.id === 'left')
+  const sized = left?.items.some((it) => it.kind === 'widget' && it.size)
+  if (left && !sized && left.items.map(itemKey).join() === V3_LEFT) left.items = clone(DEFAULT_PAGES[0].items)
+  else main?.items.push({ kind: 'app', feature: 'weather' })
 }
 
 export const layout = reactive<Saved>(migrate(readSetting<Saved>('home.layout', { v: VERSION, pages: clone(DEFAULT_PAGES), dock: clone(DEFAULT_DOCK) })))

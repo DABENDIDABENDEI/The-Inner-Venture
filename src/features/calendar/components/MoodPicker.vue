@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { useI18n } from '@/core/i18n'
-import { Icon } from '@/ui'
 import MoodCell from './MoodCell.vue'
 import { MOOD_ORDER } from '../logic/moodFaces'
 import type { Mood } from '../types'
 
-defineProps<{ day: number; mood?: Mood; weather: string }>()
+defineProps<{ day: number; mood?: Mood }>()
 const emit = defineEmits<{ pick: [Mood] }>()
 const { t } = useI18n()
 </script>
@@ -13,7 +12,7 @@ const { t } = useI18n()
 <template>
   <div class="top">
     <span>{{ t('calendar.day.mood') }} · <b class="name">{{ mood ? t(`calendar.moods.${mood}`) : '—' }}</b></span>
-    <span class="weather"><Icon name="cloud" :size="14" />{{ weather }}</span>
+    <slot />
   </div>
   <div role="radiogroup" :aria-label="t('calendar.day.pickMood')" class="row">
     <MoodCell
@@ -28,7 +27,6 @@ const { t } = useI18n()
 @layer features {
   .top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
   .name { font-weight: var(--weight-regular); color: var(--accent); }
-  .weather { display: flex; align-items: center; gap: 4px; opacity: 0.85; }
   .row, .names { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   .row { margin-top: 10px; }
   .names { margin-top: 4px; font-size: 10.5px; text-align: center; opacity: 0.8; }

@@ -3,7 +3,8 @@ import { useRepoQuery } from '@/core/feature'
 import { currentLocale } from '@/core/i18n'
 import type { CalendarRepo } from '../data/repo'
 import { buildMonthCells } from '../logic/monthCells'
-import { stripPosition } from '../logic/forecastStrip'
+import { statusText } from '../logic/statusText'
+import { stripPositions } from '../logic/strip'
 
 /** 主畫面日曆小組件：這個月、今天、經期預測。weekCells 是今天那一週（4x2 用），weekday 是今天星期幾（2x2 用）。 */
 export function useMonthWidget() {
@@ -19,9 +20,10 @@ export function useMonthWidget() {
       return found
     },
   )
-  const cells = computed(() => (data.value ? buildMonthCells(year.value, month.value, data.value.days, today.value) : []).map((c) => ({
-    ...c, strip: c.kind === 'day' ? stripPosition(c.record.day, data.value?.forecast) : null,
-  })))
+  const strips = computed(() => stripPositions(data.value?.days.map((d) => d.phase) ?? []))
+  const cells = computed(() => (data.value ? buildMonthCells(year.value, month.value, data.value.days, today.value) : [])
+    .map((c) => ({ ...c, strip: c.kind === 'day' ? strips.value[c.record.day - 1] : null })))
+  const status = computed(() => (data.value?.cycle ? statusText(data.value.cycle, true) : ''))
   const weekCells = computed(() => {
     const i = cells.value.findIndex((c) => c.kind === 'day' && c.isToday)
     const row = Math.max(0, Math.floor(i / 7))
@@ -31,5 +33,5 @@ export function useMonthWidget() {
   const monthEn = computed(() => new Intl.DateTimeFormat('en', { month: 'long' }).format(today.value))
   const monthLocal = computed(() => new Intl.DateTimeFormat(currentLocale(), { month: 'long' }).format(today.value))
   const day = computed(() => today.value.getDate())
-  return { data, loading, error, reload, cells, weekCells, year, month, day, weekday, monthEn, monthLocal }
+  return { status, loading, error, reload, cells, weekCells, year, month, day, weekday, monthEn, monthLocal }
 }

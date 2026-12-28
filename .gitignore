@@ -5,4 +5,4 @@ coverage/
 .DS_Store
 .vite/
 screenshots/out/
-check-failed.png
+check-failed.png*

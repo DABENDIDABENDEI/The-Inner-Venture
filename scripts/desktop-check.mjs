@@ -84,10 +84,13 @@ async function checkWide() {
   const phone = () => p.evaluate(() => localStorage.getItem('baby:home.layout'))
   const saved = await phone()
   const [cal, music, notes] = ['widget:calendar/month', 'widget:music/now-playing', 'widget:notes/latest']
-  assert.deepEqual(await keys('side'), [cal, music])
+  assert.deepEqual(await keys('side'), [cal, 'widget:weather/now', music])
   for (const key of ['app:chat', 'shell:beautify', 'shell:settings', notes]) assert.ok((await keys('wide')).includes(key), key)
 
   await enterEdit()
+  // 先拿掉天氣，下面幾步只看日曆和音樂。
+  await click('[data-home-key="widget:weather/now"] .minus')
+  assert.deepEqual(await keys('side'), [cal, music])
   // 大組件拖進側邊欄：影子縮到放得下；App 也放得進去；側邊欄搬空以後還能再放回來。
   const sideWidth = (await find('[data-page=side]').boundingBox()).width
   assert.ok(await dragTo(notes, `[data-home-key="${cal}"]`) <= sideWidth + 1)

@@ -1,13 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, GlassCard, SegmentTabs, ThemeFlipButton, EmptyState, GlassButton, Icon } from '@/ui'
+import DayWeather from '../components/DayWeather.vue'
 import MoodPicker from '../components/MoodPicker.vue'
+import NoteCard from '../components/NoteCard.vue'
 import TaskRow from '../components/TaskRow.vue'
+import TaskSheet from '../components/TaskSheet.vue'
 import { useDayPlan } from '../composables/useDayPlan'
+import type { Task } from '../types'
 
 const { t } = useI18n()
-const { plan, loading, error, reload, tab, done, todo, rows, setMood, toggle, ymd } = useDayPlan()
+const { plan, loading, error, reload, tab, done, todo, rows, setMood, setNote, toggle, save, remove, date, own, ymd } = useDayPlan()
+const editing = ref(false)
+const picked = ref<Task>()
+function edit(task?: Task): void {
+  picked.value = task
+  editing.value = true
+}
 const total = computed(() => done.value.length + todo.value.length)
 const percent = computed(() => (total.value ? Math.round((done.value.length / total.value) * 100) : 0))
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'long' }).format(new Date(ymd.y, ymd.m - 1, ymd.d)).toLowerCase()
@@ -21,7 +31,7 @@ const tabs = computed(() => [
   <AppScreen screen="calendar-day" feature="calendar" :title="t('calendar.day.title')">
     <template #end>
       <div class="actions">
-        <GlassButton disabled variant="round" :aria-label="t('calendar.day.add')"><Icon name="plus" /></GlassButton>
+        <GlassButton variant="round" :aria-label="t('calendar.day.add')" @click="edit()"><Icon name="plus" /></GlassButton>
         <ThemeFlipButton />
       </div>
     </template>
@@ -34,20 +44,22 @@ const tabs = computed(() => [
           </div>
           <span class="serif wd">{{ weekday }}</span>
         </div>
-        <GlassCard :aria-label="t('calendar.day.weather')" pad="14px 14px 12px">
-          <MoodPicker :day="ymd.d" :mood="plan.mood" :weather="plan.weather" @pick="setMood" />
+        <GlassCard :aria-label="t('calendar.day.mood')" pad="14px 14px 12px">
+          <MoodPicker :day="ymd.d" :mood="plan.mood" @pick="setMood"><DayWeather :date="date" :wanted="own" /></MoodPicker>
         </GlassCard>
+        <NoteCard :note="plan.note" :editable="own" @save="setNote" />
         <div class="progress" role="img" :aria-label="t('calendar.day.progress', { done: done.length, total })">
           <div class="track"><div class="fill" :style="{ width: `${percent}%` }" /></div>
           <span>{{ percent }}%</span>
         </div>
         <SegmentTabs v-model="tab" :items="tabs" :label="t('calendar.day.tabs')" />
         <div class="list">
-          <TaskRow v-for="k in rows" :key="k.id" :task="k" @toggle="toggle(k.id)" />
-          <EmptyState v-if="!rows.length" :text="t('calendar.day.empty')" />
+          <TaskRow v-for="k in rows" :key="k.id" :task="k" @toggle="toggle(k.id)" @edit="edit(k)" />
+          <EmptyState v-if="!rows.length" :text="t(tab === 'done' ? 'calendar.day.noneDone' : 'calendar.day.empty')"><GlassButton v-if="tab === 'todo'" class="gap" variant="ghost" @click="edit()">{{ t('calendar.day.add') }}</GlassButton></EmptyState>
         </div>
       </div>
     </AsyncBlock>
+    <TaskSheet v-model:open="editing" :task="picked" :date="date" @save="save" @remove="remove" />
   </AppScreen>
 </template>
 
@@ -62,6 +74,7 @@ const tabs = computed(() => [
   .progress { display: flex; align-items: center; gap: 10px; font-size: 11px; }
   .track { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
   .fill { height: 100%; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .gap { margin-top: 12px; }
   .list { display: flex; flex-direction: column; gap: var(--space-3); }
 }
 </style>

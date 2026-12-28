@@ -208,8 +208,8 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
     .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
     .grid :deep(.s-2x2) { grid-row: span 2; }
     .tight > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tight > .grid :deep(.slot) { grid-column: auto; }
-    .tight > .grid :deep([data-feature=music]) { grid-row: span 2; }
+    .tight > .grid :deep(.slot) { grid-area: auto; }
+    .tight > .grid :deep(:is([data-feature=music], [data-feature=calendar])) { grid-row: span 2; }
     .tight > .grid :deep([data-feature=games]) { grid-column: 1; }
   }
 }

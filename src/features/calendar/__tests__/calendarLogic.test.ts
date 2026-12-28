@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { buildMonthCells, shiftMonth, dateKey } from '../logic/monthCells'
-import { stripPosition } from '../logic/forecastStrip'
+import { dateKey } from '../logic/dates'
+import { buildMonthCells, shiftMonth } from '../logic/monthCells'
+import { stripPositions } from '../logic/strip'
 
 describe('日曆格子', () => {
   it('2026 年 12 月 1 日是週二，前面補 2 個空格', () => {
@@ -17,8 +18,7 @@ describe('日曆格子', () => {
     expect(dateKey(2026, 3, 5)).toBe('2026-03-05')
   })
 
-  it('經期預測膠囊的位置', () => {
-    const r = { start: 15, end: 19 }
-    expect([14, 15, 17, 19, 20].map((d) => stripPosition(d, r))).toEqual([null, 'start', 'mid', 'end', null])
+  it('經期膠囊的位置：記錄和預測連在一起', () => {
+    expect(stripPositions(['none', 'period', 'period', 'predict', 'none', 'predict'])).toEqual([null, 'start', 'mid', 'end', null, 'single'])
   })
 })

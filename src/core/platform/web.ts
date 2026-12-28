@@ -1,4 +1,4 @@
-import type { Platform } from './types'
+import { LocateError, type Platform } from './types'
 
 export function createWebPlatform(): Platform {
   const hasHover = typeof matchMedia === 'function' && matchMedia('(hover: hover)').matches
@@ -18,6 +18,16 @@ export function createWebPlatform(): Platform {
     async requestPersistentStorage() {
       if (!navigator.storage?.persist) return false
       return navigator.storage.persist()
+    },
+    locate() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new LocateError('unavailable'))
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => resolve({ lat: coords.latitude, lon: coords.longitude }),
+          (err) => reject(new LocateError(err.code === err.PERMISSION_DENIED ? 'denied' : 'unavailable')),
+          { timeout: 15_000, maximumAge: 10 * 60_000 },
+        )
+      })
     },
     saveFile(name, blob) {
       const url = URL.createObjectURL(blob)

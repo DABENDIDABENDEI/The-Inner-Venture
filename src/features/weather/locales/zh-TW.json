@@ -1,0 +1,83 @@
+{
+  "name": "天氣",
+  "title": "天氣",
+  "sky": {
+    "clear": "晴",
+    "partly": "多雲",
+    "overcast": "陰",
+    "fog": "霧",
+    "drizzle": "毛毛雨",
+    "freezing": "凍雨",
+    "lightRain": "小雨",
+    "rain": "中雨",
+    "heavyRain": "大雨",
+    "shower": "陣雨",
+    "lightSnow": "小雪",
+    "snow": "中雪",
+    "heavySnow": "大雪",
+    "thunder": "雷陣雨",
+    "hail": "雷雨伴冰雹"
+  },
+  "dayLine": "{sky} {min}–{max}°",
+  "here": "目前位置",
+  "today": "今天",
+  "now": "現在",
+  "range": "最高 {max}° 最低 {min}°",
+  "refresh": "重新整理",
+  "updated": "{time} 更新",
+  "stale": "無法更新，顯示的是 {time} 的天氣",
+  "source": "天氣資料來自 Open-Meteo",
+  "hourly": "逐小時預報",
+  "daily": "未來天氣",
+  "rainChance": "降雨機率 {n}%",
+  "details": {
+    "label": "詳細資訊",
+    "feels": "體感溫度",
+    "humidity": "濕度",
+    "wind": "風速",
+    "windValue": "{n} 公里/時",
+    "uv": "紫外線指數",
+    "sunrise": "日出",
+    "sunset": "日落"
+  },
+  "city": {
+    "title": "選擇城市",
+    "change": "更換城市，目前為{name}",
+    "search": "搜尋城市",
+    "placeholder": "輸入城市名稱",
+    "locate": "使用目前位置",
+    "locating": "正在定位",
+    "saved": "已新增的城市",
+    "common": "常用城市",
+    "results": "搜尋結果",
+    "none": "找不到此城市",
+    "offline": "無法線上搜尋，僅顯示常用城市",
+    "remove": "移除{name}",
+    "empty": "尚未選擇城市",
+    "pick": "選擇城市"
+  },
+  "errors": {
+    "network": "無法取得天氣，請檢查網路後重試",
+    "limit": "請求過於頻繁，請稍後重試",
+    "data": "天氣資料異常，請稍後重試",
+    "denied": "未獲得定位權限，請在瀏覽器設定中允許，或搜尋城市",
+    "unavailable": "無法定位，請搜尋城市"
+  },
+  "widget": {
+    "label": "天氣",
+    "set": "選擇城市"
+  },
+  "links": {
+    "now": "當地天氣",
+    "nowShort": "天氣",
+    "at": "所在地（{place}）的天氣：{now}",
+    "here": "所在地的天氣：{now}",
+    "today": "；今天{day}",
+    "tomorrow": "；明天{day}",
+    "rain": "，降雨機率 {n}%"
+  },
+  "help": {
+    "intro": "查看即時天氣和未來 10 天預報。",
+    "tips": "點擊城市名稱更換城市\n角色可取得所在地的天氣，可在聊天資訊中停用\n定位只在點擊「使用目前位置」時進行，精確到約 1 公里"
+  }
+}

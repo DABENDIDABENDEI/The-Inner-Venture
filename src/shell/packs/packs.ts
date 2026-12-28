@@ -59,7 +59,7 @@ export const artSet = (url: string): string | undefined => sets.get(url)
 export type Tone = 'green' | 'blue' | 'oat' | 'pink' | 'yellow'
 const TONES: Record<Tone, string[]> = {
   green: ['chat', 'games', 'pomodoro', 'bubble-bunny'],
-  blue: ['sms', 'worldbook', 'music', 'beautify', 'folder-cat', 'bubble-seal', 'cloud-sleep'],
+  blue: ['weather', 'sms', 'worldbook', 'music', 'beautify', 'folder-cat', 'bubble-seal', 'cloud-sleep'],
   yellow: ['space', 'prompts', 'notes', 'settings'],
   oat: ['his-phone', 'character', 'photo-wall', 'folder-dog', 'paw'],
   pink: ['persona', 'store', 'calendar', 'folder-bunny'],

@@ -1,16 +1,14 @@
-// 今日計畫頁的狀態：心情、待辦清單、完成和未完成分頁。
+// 某一天的頁面：心情、日記、計劃清單、完成和未完成分頁。
 import { computed, ref, shallowRef, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { loadRepo } from '@/core/feature'
-import type { CalendarRepo } from '../data/repo'
-import type { DayPlan, Mood } from '../types'
-import { dateKey } from '../logic/monthCells'
+import type { DayPlan, Mood, TaskDraft } from '../types'
+import { readDate, todayKey } from '../logic/dates'
+import { change, loadCalendar } from './useCalendar'
 
 export function useDayPlan() {
-  const route = useRoute()
-  const now = new Date()
-  const date = String(route.query.date ?? dateKey(now.getFullYear(), now.getMonth() + 1, now.getDate()))
-  const ownerId = String(route.query.owner ?? 'me')
+  const { query } = useRoute()
+  const date = readDate(query.date) ?? todayKey()
+  const ownerId = String(query.owner ?? 'me')
   const plan = shallowRef<DayPlan>()
   const loading = ref(true)
   const error = ref<unknown>(null)
@@ -20,28 +18,29 @@ export function useDayPlan() {
     loading.value = true
     error.value = null
     try {
-      plan.value = await (await loadRepo<CalendarRepo>('calendar')).getDayPlan(ownerId, date)
+      plan.value = await (await loadCalendar()).getDayPlan(ownerId, date)
     } catch (err) {
       error.value = err
     } finally {
       loading.value = false
     }
   }
-
-  async function setMood(mood: Mood): Promise<void> {
-    await (await loadRepo<CalendarRepo>('calendar')).setMood(ownerId, date, mood)
-    await load()
+  const act = async (run: Parameters<typeof change>[0]): Promise<boolean> => {
+    const ok = await change(run)
+    if (ok) await load()
+    return ok
   }
-
-  async function toggle(taskId: string): Promise<void> {
-    await (await loadRepo<CalendarRepo>('calendar')).toggleTask(ownerId, date, taskId)
-    await load()
-  }
+  /** 再點一次同一個心情就是取消。 */
+  const setMood = (mood: Mood) => act((repo) => repo.setMood(ownerId, date, plan.value?.mood === mood ? undefined : mood))
+  const setNote = (note: string) => act((repo) => repo.setNote(ownerId, date, note))
+  const toggle = (id: string) => act((repo) => repo.toggleTask(id))
+  const save = (task: TaskDraft) => act((repo) => repo.saveTask(ownerId, task))
+  const remove = (id: string) => act((repo) => repo.removeTask(id))
 
   const done = computed(() => plan.value?.tasks.filter((k) => k.done) ?? [])
   const todo = computed(() => plan.value?.tasks.filter((k) => !k.done) ?? [])
   const rows = computed(() => (tab.value === 'done' ? done.value : todo.value))
   const [y, m, d] = date.split('-').map(Number)
   onMounted(load)
-  return { plan, loading, error, reload: load, tab, done, todo, rows, setMood, toggle, ymd: { y, m, d } }
+  return { plan, loading, error, reload: load, tab, done, todo, rows, setMood, setNote, toggle, save, remove, date, own: ownerId === 'me', ymd: { y, m, d } }
 }

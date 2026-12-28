@@ -45,6 +45,14 @@
     "hash": "/app/calendar/day"
   },
   {
+    "name": "weather",
+    "hash": "/app/weather/home"
+  },
+  {
+    "name": "weather-city",
+    "hash": "/app/weather/home?pick=1"
+  },
+  {
     "name": "sms",
     "hash": "/app/sms/home"
   },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 主畫面的日曆。預設 4x4 是整個月；4x2 只留今天那一週；2x2 是大大的今天日期和經期預測。
+// 主畫面的日曆。預設 4x4 是整個月；4x2 只留今天那一週；2x2 是大大的今天日期和經期狀態。
 import { useI18n } from '@/core/i18n'
 import { featureRoute, type WidgetSize } from '@/core/feature'
 import { GlassCard, AsyncBlock } from '@/ui'
@@ -7,7 +7,7 @@ import { useMonthWidget } from '../composables/useMonthWidget'
 
 defineProps<{ size?: WidgetSize }>()
 const { t } = useI18n()
-const { data, loading, error, reload, cells, weekCells, year, month, day, weekday, monthEn, monthLocal } = useMonthWidget()
+const { status, loading, error, reload, cells, weekCells, year, day, weekday, monthEn, monthLocal } = useMonthWidget()
 const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 </script>
 
@@ -32,7 +32,7 @@ const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
         </template>
       </div>
       <div class="foot">
-        <span class="fc"><i class="pink" aria-hidden="true" />{{ data?.forecast ? t('calendar.widget.forecast', { month, start: data.forecast.start, end: data.forecast.end }) : t('calendar.widget.noForecast') }}</span>
+        <span class="fc"><i class="pink" aria-hidden="true" />{{ status }}</span>
         <RouterLink v-if="size !== '2x2'" class="rec" :to="featureRoute('calendar', 'home')">{{ t('calendar.widget.record') }}</RouterLink>
       </div>
     </AsyncBlock>

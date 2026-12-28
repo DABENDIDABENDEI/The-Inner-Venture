@@ -11,7 +11,7 @@ baby機 是一支「手機裡的手機」：一個桌面（主畫面）加上很
 | 路由 | Vue Router（hash 模式） | 已使用 |
 | 語言 | vue-i18n；簡體是主要語言，繁體用 OpenCC 產生 | 已使用 |
 | AI | `src/core/ai`：API 配置（`profiles`、`activeProfile`、`aiReady`）、拉模型清單、測試連線、`chat()` 送出對話（串流、停止、錯誤分類）；Claude 走 `/messages`，其他走 OpenAI 相容格式 | 已使用 |
-| 本機資料庫 | IndexedDB | 對話、角色卡、世界書、提示詞、使用者身分、隨筆、照片、空間、日曆標記、他的備忘錄，和相關圖片。設定存在 localStorage |
+| 本機資料庫 | IndexedDB | 對話、角色卡、世界書、提示詞、使用者身分、隨筆、照片、空間、日曆標記和計劃、天氣快取（不備份）、他的備忘錄，和相關圖片。設定存在 localStorage |
 | 原生 App | Capacitor | **還沒接** |
 | 測試 | Vitest + jsdom；截圖用 Playwright | 已使用 |
 
@@ -85,11 +85,11 @@ shell     ─┼─>  ui  ─>  core
 
 | 欄位 | 用途 | 目前有的 |
 | --- | --- | --- |
-| `knows` | AI 可取得的資訊，放進提示詞的「近況」 | 對話（陪伴第幾天、角色狀態）、日曆（心情、待辦、經期）、音樂（正在聽）、隨筆、空間（最近動態） |
+| `knows` | AI 可取得的資訊，放進提示詞的「近況」 | 對話（陪伴第幾天、角色狀態）、日曆（心情、待辦、經期）、天氣（所在地現在和這兩天）、音樂（正在聽）、隨筆、空間（最近動態） |
 | `shares` | 聊天「＋」裡可以挑來分享的東西 | 歌曲、隨筆、照片 |
 | `actions` | 他能做的事：回覆裡寫 `<tag>內容</tag>` 就執行，並從氣泡裡拿掉 | 改狀態、改心情、改關係、記小本子、發動態、寫備忘錄 |
 
-每一項都能在聊天設定按對話開關。私密的（經期、隨筆、待辦）`defaultOn` 要是 `false`。範例資料不要當成使用者真的說過的事送出去。
+每一項都能在聊天設定按對話開關。私密的（經期、隨筆、待辦）`defaultOn` 要是 `false`。範例資料不要當成使用者真的說過的事送出去。要連網才拿得到的（天氣）要自己限時，慢了就用存著的，不要讓聊天等；定位得到的位置只說天氣，不說在哪裡。
 
 ### 角色卡檔案
 
@@ -165,11 +165,11 @@ node scripts/desktop-check.mjs http://localhost:5199/
 
 ## 桌面排版的版本
 
-桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。第 3 版把小遊戲放回主頁（插在應用商城後面；已經在別頁的不會重複加）。
+桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。第 3 版把小遊戲放回主頁（插在應用商城後面；已經在別頁的不會重複加）。第 4 版多了天氣：左頁沒改過的換成新預設，改過的只在主頁最後加一個圖示。
 
 內建的頁是 `left`、`main`、`right`（`BUILTIN_PAGES`）。編輯時一頁放不下會自動加頁，新頁的 id 是 `p4`、`p5`…，存在同一份排版裡，不需要升版本；離開編輯時只會拿掉這種自動加出來的空白頁（`pruneEmptyPages`），內建三頁就算空了也留著。擠頁的邏輯在 `src/shell/composables/usePageSpill.ts`。
 
-電腦和平板用另一個主畫面（`WideHomeScreen.vue`）：左邊側邊欄放常看的組件（預設日曆、音樂），右邊放 App 和其他組件，可以左右翻頁。`HomeHost.vue` 依尺寸切換，寬 760px 以上而且高 481px 以上才用（`layout/surface.ts`），只看尺寸，不分裝置。
+電腦和平板用另一個主畫面（`WideHomeScreen.vue`）：左邊側邊欄放常看的組件（預設日曆、天氣、音樂），右邊放 App 和其他組件，可以左右翻頁。`HomeHost.vue` 依尺寸切換，寬 760px 以上而且高 481px 以上才用（`layout/surface.ts`），只看尺寸，不分裝置。
 
 主畫面不是由路由畫的：`ShellRoot` 在第一次到主畫面後就一直留著 `HomeHost`，開 App 時只變透明（`opacity: 0`＋`inert`），排版、捲動位置和組件資料都還在，回來才不會跳。**不要改成 `visibility: hidden` 或 `display: none`**：iPhone 會把畫好的內容清掉，回來時一塊一塊補畫，圖示的名字會整排不見。所以主畫面和組件不能靠 `onMounted` 更新：組件用 `useRepoQuery` 拿資料，回到主畫面時會自動在背後重讀；要知道主畫面有沒有露出來看 `homeShown`。
 
@@ -198,7 +198,7 @@ node scripts/desktop-check.mjs http://localhost:5199/
 - 寬畫面的排版存在 `home.wide`，有兩區：`wide`（右邊）和 `side`（側邊欄），App 和組件都可以放在任一邊。它和手機的 `home.layout` 分開；新增、刪除、拖動、改尺寸都經過 `activePages()`，只動目前畫面上的那一份。同一個鍵的外觀設定兩邊共用。
 - 翻頁用 `flipPages()`（不含側邊欄），第一頁是 `wide`，其他是 `p3`、`p4`…。自動加頁、擠頁、離開編輯時拿掉空白頁都和手機共用同一套。視窗太小、一頁放不下時，那一頁自己往下捲。
 - 編輯時可以直接拖過去，也可以點開後按「移到側邊欄／移到右邊」（`switchArea`）。
-- `home.wide` 的版本是 `v: 2`，轉換在 `layout/wideLayout.ts`。它要知道有哪些 App，所以由 `setupShell` 在功能登記完以後呼叫 `upgradeWide()`，不能在模組載入時跑。
+- `home.wide` 的版本是 `v: 3`（第 3 版多了天氣），轉換在 `layout/wideLayout.ts`。它要知道有哪些 App，所以由 `setupShell` 在功能登記完以後呼叫 `upgradeWide()`，不能在模組載入時跑。
 - 右邊是 12 欄：App 佔 2 欄、`2x2` 佔 3 欄、`4x*` 佔 6 欄（窄時改成 3、6、12），高度照列數。內距、間距由 `WideHomeScreen` 統一給，組件要能填滿格子的高度。
 - 側邊欄只有一種寬度，同樣高的尺寸只留一種（`sideSizes`），高度由內容決定。組件的窄版排法寫在 `@container side-column (max-width: 300px)`。
 

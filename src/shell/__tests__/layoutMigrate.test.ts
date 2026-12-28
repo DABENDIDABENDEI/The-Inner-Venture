@@ -1,4 +1,4 @@
-// 桌面排版搬家：第 1 版的 shell:settings（當時是美化）改成美化並補上設置；第 3 版把小遊戲圖示放回主頁。
+// 桌面排版搬家：第 1 版的 shell:settings（當時是美化）改成美化並補上設置；第 3 版把小遊戲圖示放回主頁；第 4 版多了天氣。
 import { describe, it, expect } from 'vitest'
 import { migrate } from '../layout/layoutStore'
 import type { HomeItem, HomePage } from '../layout/homeLayout'
@@ -20,22 +20,36 @@ function v1(mainItems: HomeItem[], rightItems: HomeItem[] = []): { pages: HomePa
 describe('桌面排版搬家', () => {
   it('第 1 版：舊的美化改名，設置放在最後，小遊戲留著', () => {
     const out = migrate(v1([app('store'), app('games'), app('music'), { kind: 'shell', id: 'settings' }]))
-    expect(out.v).toBe(3)
-    expect(keys(out.pages[1].items)).toEqual(['store', 'games', 'music', 'shell:beautify', 'shell:settings'])
+    expect(out.v).toBe(4)
+    expect(keys(out.pages[1].items)).toEqual(['store', 'games', 'music', 'shell:beautify', 'shell:settings', 'weather'])
   })
 
   it('第 2 版：小遊戲被拿掉了，放回應用商城後面；設置排在前面也不會被改名', () => {
     const out = migrate({ v: 2, ...v1([{ kind: 'shell', id: 'settings' }, app('store'), app('music'), { kind: 'shell', id: 'beautify' }]) })
-    expect(keys(out.pages[1].items)).toEqual(['shell:settings', 'store', 'games', 'music', 'shell:beautify'])
+    expect(keys(out.pages[1].items)).toEqual(['shell:settings', 'store', 'games', 'music', 'shell:beautify', 'weather'])
   })
 
   it('小遊戲已經在別頁就不重複加', () => {
     const out = migrate({ v: 2, ...v1([app('store'), { kind: 'shell', id: 'settings' }], [app('games')]) })
-    expect(keys(out.pages[1].items)).toEqual(['store', 'shell:settings'])
+    expect(keys(out.pages[1].items)).toEqual(['store', 'shell:settings', 'weather'])
+  })
+
+  it('第 3 版：左頁沒動過就放天氣組件，動過的在主頁最後加圖示，已經有的不重複', () => {
+    const month: HomeItem = { kind: 'widget', feature: 'calendar', widget: 'month' }
+    const unread: HomeItem = { kind: 'widget', feature: 'sms', widget: 'unread' }
+    const from = (left: HomeItem[]) => {
+      const saved = { v: 3, ...v1([app('games'), { kind: 'shell', id: 'settings' }]) }
+      saved.pages[0].items = left
+      return migrate(saved).pages.map((p) => keys(p.items))
+    }
+    expect(from([month, unread]).slice(0, 2)).toEqual([['w:calendar', 'w:weather', 'w:sms'], ['games', 'shell:settings']])
+    expect(from([{ ...month, size: '4x2' }, unread])[0]).toEqual(['w:calendar', 'w:sms'])
+    expect(from([unread, month]).slice(0, 2)).toEqual([['w:sms', 'w:calendar'], ['games', 'shell:settings', 'weather']])
+    expect(from([month, app('weather')]).slice(0, 2)).toEqual([['w:calendar', 'weather'], ['games', 'shell:settings']])
   })
 
   it('已經是最新版就不動', () => {
-    const saved = { v: 3, ...v1([{ kind: 'shell', id: 'settings' }]) }
+    const saved = { v: 4, ...v1([{ kind: 'shell', id: 'settings' }]) }
     expect(migrate(saved)).toBe(saved)
   })
 })

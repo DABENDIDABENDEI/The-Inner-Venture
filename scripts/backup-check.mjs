@@ -95,7 +95,7 @@ async function fill() {
     const store = tx.objectStore('records')
     store.getAllKeys().onsuccess = (e) => {
       const have = new Set(e.target.result.map((k) => k.split(':')[0]))
-      for (const { name } of installed.value.flatMap((f) => f.tables ?? [])) if (!have.has(name)) store.put([{ id: `probe-${name}`, text: '多行\n「字」' }], name)
+      for (const { name, backup } of installed.value.flatMap((f) => f.tables ?? [])) if (backup !== false && !have.has(name)) store.put([{ id: `probe-${name}`, text: '多行\n「字」' }], name)
     }
     await new Promise((ok) => { tx.oncomplete = ok })
     db.close()

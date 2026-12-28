@@ -116,6 +116,14 @@ describe('舊的寬畫面排版', () => {
     expect(right).not.toContain('app:calendar')
     expect(migrateWide(next, [])).toBe(next)
   })
+  it('第 2 版：側邊欄沒改過就放天氣組件，改過的在右邊加圖示', () => {
+    const from = (side: ReturnType<typeof w>[]) => migrateWide({
+      v: 2, pages: [{ id: 'wide', header: 'small-clock', items: [w('notes', 'latest')] }, { id: 'side', header: 'small-clock', items: side }],
+    }, []).pages.map((p) => p.items.map(itemKey))
+    expect(from([w('calendar', 'month'), w('music', 'now-playing')])).toEqual([['widget:notes/latest'], ['widget:calendar/month', 'widget:weather/now', 'widget:music/now-playing']])
+    expect(from([w('calendar', 'month')])).toEqual([['widget:notes/latest', 'app:weather'], ['widget:calendar/month']])
+    expect(from([w('weather', 'now')])).toEqual([['widget:notes/latest'], ['widget:weather/now']])
+  })
   it('東西太多時分成好幾頁，一個都不少', () => {
     const many = [w('pomodoro', 'timer'), w('notes', 'latest'), w('photo-wall', 'grid'), w('sms', 'unread'), w('games', 'continue')]
     const next = migrateWide(old(many), [])

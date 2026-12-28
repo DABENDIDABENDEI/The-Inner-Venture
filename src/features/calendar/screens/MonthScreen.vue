@@ -4,12 +4,14 @@ import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, CompanionSheet, GlassCard, Icon, ThemeFlipButton } from '@/ui'
 import OwnerSwitch from '../components/OwnerSwitch.vue'
 import MonthGrid from '../components/MonthGrid.vue'
+import CycleSheet from '../components/CycleSheet.vue'
 import DayDetail from '../components/DayDetail.vue'
 import { useCalendarMonth } from '../composables/useCalendarMonth'
 
 const { t } = useI18n()
 const choosing = ref(false)
-const { visit, owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload, go, today, togglePeriod } = useCalendarMonth()
+const cycling = ref(false)
+const { visit, owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload, go, today, status, setPeriod } = useCalendarMonth()
 const isToday = computed(() => ym.value.year === today.getFullYear() && ym.value.month === today.getMonth() + 1 && selected.value === today.getDate())
 const isFuture = computed(() => new Date(ym.value.year, ym.value.month - 1, selected.value) > today)
 const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.name : t('calendar.month.ownerSelf')))
@@ -34,11 +36,12 @@ const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.nam
         <GlassCard v-if="selectedDay" class="day" radius="card" pad="12px 14px">
           <DayDetail
             :record="selectedDay" :year="ym.year" :month="ym.month" :owner="owner" :is-today="isToday" :is-future="isFuture"
-            @toggle-period="togglePeriod"
+            :status="status" @period="setPeriod" @cycle="cycling = true"
           />
         </GlassCard>
       </div>
     </AsyncBlock>
+    <CycleSheet v-model:open="cycling" @change="reload" />
     <CompanionSheet v-model:open="choosing" place="calendar" :title="t('calendar.month.changeWho')" :current="ownerId" @pick="visit" />
   </AppScreen>
 </template>

@@ -148,6 +148,7 @@
   [data-pack='blob'][data-feature='photo-wall'] { --glass-bg: #D3D7C5; }
   [data-pack='blob'][data-feature='notes'] { --glass-bg: #F2CDC2; }
   [data-pack='blob'][data-feature='calendar'] { --glass-bg: #EDE3D8; }
+  [data-pack='blob'][data-feature='weather'] { --glass-bg: #F0E2C4; }
   [data-pack='blob'][data-feature='sms'] { --glass-bg: #B9D0CE; }
   [data-pack='blob'][data-feature='music'] { --glass-bg: #F2CDC2; }
   [data-pack='blob'][data-feature='games'] { --glass-bg: #F3D98B; }

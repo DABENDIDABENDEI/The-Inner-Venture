@@ -321,8 +321,8 @@ try {
     for (const route of routes) {
       await go(route)
       await sweep(route)
-      // 「一起聽」會自動開啟彈窗，先關閉，避免返回手勢守衛攔下下一次切頁。
-      if (route === '/app/music/player?together=1') {
+      // 「一起聽」和天氣的選城市會自動開啟彈窗，先關閉，避免返回手勢守衛攔下下一次切頁。
+      if (['/app/music/player?together=1', '/app/weather/home?pick=1'].includes(route)) {
         await modal.waitFor()
         await page.keyboard.press('Escape')
         await modal.waitFor({ state: 'detached' })

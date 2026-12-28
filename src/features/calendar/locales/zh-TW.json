@@ -1,5 +1,6 @@
 {
   "name": "日曆",
+  "saveFailed": "儲存失敗，請重試",
   "moods": {
     "happy": "開心",
     "excited": "興奮",
@@ -33,7 +34,7 @@
     "prev": "上個月",
     "next": "下個月",
     "monthOf": "{name}的 {month} 月",
-    "todayPlan": "今日計畫",
+    "plan": "查看計畫",
     "today": "今天",
     "dayTitle": "{month}/{day} 週{weekday}",
     "moodSelf": "心情：{mood}",
@@ -48,6 +49,7 @@
     "todoCount": "{n} 件待辦",
     "markPeriod": "標記為經期",
     "unmarkPeriod": "取消經期標記",
+    "endPeriod": "設為最後一天",
     "changeWho": "選擇日曆",
     "changeFrom": "目前為{name}的日曆，點擊切換",
     "noNote": "暫無日記"
@@ -55,29 +57,65 @@
   "widget": {
     "label": "日曆",
     "yearMonth": "{year} · {month}",
-    "forecast": "經期預測 {month}/{start}–{end}",
-    "record": "記錄經期",
-    "noForecast": "暫無記錄"
+    "record": "記錄經期"
   },
   "day": {
-    "title": "今日計畫",
-    "summary": "今日已完成 {done}，未完成 {todo}",
+    "title": "計畫",
+    "summary": "已完成 {done}，未完成 {todo}",
     "mood": "心情",
     "pickMood": "選擇心情",
-    "weather": "天氣與心情",
+    "setCity": "選擇城市",
     "progress": "完成進度 {done}／{total}",
     "tabs": "計畫",
     "todo": "未完成",
     "done": "已完成",
     "empty": "暫無計畫",
+    "noneDone": "暫無已完成的計畫",
     "add": "新增計畫",
-    "comments": "{n} 則留言",
     "markDone": "標為完成：{name}",
     "markTodo": "標為未完成：{name}"
   },
+  "task": {
+    "edit": "編輯計畫",
+    "editNamed": "編輯：{name}",
+    "name": "名稱",
+    "namePlaceholder": "輸入計畫名稱",
+    "date": "日期",
+    "time": "時間（選填）",
+    "note": "備註（選填）",
+    "removeTitle": "刪除「{name}」？"
+  },
+  "note": {
+    "title": "日記",
+    "label": "內容",
+    "placeholder": "寫日記"
+  },
+  "cycle": {
+    "title": "經期記錄",
+    "on": "經期第 {n} 天",
+    "late": "經期推遲 {n} 天",
+    "next": "下次經期 {date}",
+    "empty": "暫無經期記錄",
+    "lost": "請記錄最近一次經期",
+    "average": "平均週期",
+    "averageLength": "平均經期天數",
+    "days": "{n} 天",
+    "unit": " 天",
+    "auto": "按記錄自動計算",
+    "upcoming": "預測",
+    "history": "記錄",
+    "gap": "間隔 {n} 天",
+    "noHistory": "暫無經期記錄，請在日曆中選擇日期後點擊「標記為經期」",
+    "note": "預測僅供參考，不能用於避孕或診斷。",
+    "changed": {
+      "on": "已標記 {range}",
+      "off": "已取消 {range} 的標記",
+      "last": "此次經期為 {range}"
+    }
+  },
   "help": {
-    "intro": "記錄心情、待辦和經期，也可查看角色的日曆。",
-    "tips": "點擊左上方的名稱切換日曆\n點擊日期查看當天的心情、日記和待辦\n點擊「今日計畫」編輯計畫和心情"
+    "intro": "記錄心情、日記、計畫和經期，也可查看角色的日曆。",
+    "tips": "點擊左上方的名稱切換日曆\n點擊日期查看當天的心情、日記和計畫，點擊「查看計畫」進行編輯\n標記經期開始日後，會按平均天數標記後續日期；結束時選擇當天並點擊「設為最後一天」\n角色預設不會知道你的經期和計畫，可在聊天資訊中啟用"
   },
   "links": {
     "mood": "今天的心情",
@@ -86,9 +124,12 @@
     "tasksText": "今天的待辦：{list}",
     "done": "{name}（做完了）",
     "period": "經期",
-    "periodText": "現在是生理期",
+    "periodText": "現在是生理期第 {n} 天",
     "moodShort": "心情",
     "tasksShort": "待辦",
-    "periodShort": "經期"
+    "periodShort": "經期",
+    "periodLate": "經期比預計晚了 {n} 天，還沒來",
+    "periodSoon": "預計還有 {n} 天來月經",
+    "periodToday": "預計今天來月經"
   }
 }

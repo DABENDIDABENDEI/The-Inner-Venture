@@ -667,5 +667,53 @@ async function kept() {
   await find('.panel [type=submit]').click()
   await find('.panel').getByText('专心。').waitFor()
 }
-const steps = [withoutApi, setApi, reply, redo, away, settings, look, mine, statusLine, ideas, composer, bond, interact, cards, draft, prompts, links, switching, space, days, kept]
-await runSteps(steps, 'Chat, retry, regenerate, reply ideas, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links and switching passed')
+/** 天氣、計劃、經期都是自己記的：預設只有天氣會讓角色知道，其他要自己打開。 */
+async function agenda() {
+  const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+  const days = [-1, 0, 1, 2].map(day)
+  await page.route('https://api.open-meteo.com/**', (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: {
+    utc_offset_seconds: 0, current: { temperature_2m: 17.6, weather_code: 2, is_day: 1 },
+    daily: { time: days, weather_code: days.map(() => 61), temperature_2m_max: days.map(() => 21), temperature_2m_min: days.map(() => 13), precipitation_probability_max: days.map(() => 80) },
+  } }))
+  await go('weather/home')
+  await page.getByRole('button', { name: '选择城市' }).click()
+  await page.getByRole('button', { name: '高雄' }).click()
+  await find('[data-part=weather-now]').getByText('18°').waitFor()
+  await go('calendar/day')
+  await find('[data-part=day-weather]').getByText('小雨 13–21°').waitFor()
+  await page.getByRole('button', { name: '新增计划' }).first().click()
+  await page.getByLabel('名称').fill('看牙医')
+  await page.getByLabel('时间').fill('09:30')
+  await page.getByRole('button', { name: '保存', exact: true }).click()
+  await page.getByRole('button', { name: '编辑：看牙医' }).click()
+  await page.getByLabel('名称').fill('看牙医复诊')
+  await page.getByRole('button', { name: '保存', exact: true }).click()
+  await page.getByRole('checkbox', { name: '标为完成：看牙医复诊' }).waitFor()
+  await go('calendar/home')
+  await page.getByRole('button', { name: '标记为经期' }).click()
+  await page.getByRole('button', { name: '经期第 1 天' }).waitFor()
+  await page.getByRole('button', { name: '设为最后一天' }).click()
+  await page.getByRole('button', { name: '设为最后一天' }).waitFor({ state: 'detached' })
+  await go('chat/room?id=him')
+  answer.text = '记得带伞哦。'
+  await say('要出门了吗')
+  await until('记得带伞哦。')
+  const closed = systemOf(sent.at(-1))
+  assert.match(closed, /所在地（高雄）的天气：多云 18°；今天小雨 13–21°，降雨概率 80%/)
+  assert.doesNotMatch(closed, /看牙医|生理期/)
+  await go('chat/settings?id=him')
+  await find('[data-open=knows]').click()
+  for (const key of ['calendar/tasks', 'calendar/period']) await find(`[data-link="${key}"]`).click()
+  await find('[data-link="weather/now"]').click()
+  await page.keyboard.press('Escape')
+  await go('chat/room?id=him')
+  answer.text = '多休息。'
+  await say('今天有点累')
+  await until('多休息。')
+  const opened = systemOf(sent.at(-1))
+  assert.match(opened, /今天的待办：09:30 看牙医复诊/)
+  assert.match(opened, /现在是生理期第 1 天/)
+  assert.doesNotMatch(opened, /天气：/)
+}
+const steps = [withoutApi, setApi, reply, redo, away, settings, look, mine, statusLine, ideas, composer, bond, interact, cards, draft, prompts, links, switching, space, days, agenda, kept]
+await runSteps(steps, 'Chat, retry, regenerate, reply ideas, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links, switching, weather, plans and period passed')

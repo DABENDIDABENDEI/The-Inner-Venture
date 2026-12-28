@@ -18,6 +18,7 @@ export default defineFeature({
   data: { mock: () => import('./data/mock') },
   tables: [
     { name: 'calendar_marks', version: 1, backup: 'small', sync: true },
+    { name: 'calendar_tasks', version: 1, backup: 'small', sync: true },
   ],
   emits: ['calendar:task-done'],
   chat,

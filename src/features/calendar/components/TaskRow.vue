@@ -1,10 +1,11 @@
 <script setup lang="ts">
+// 一件計劃：左邊打勾，點文字編輯。
 import { useI18n } from '@/core/i18n'
 import { Icon } from '@/ui'
 import type { Task } from '../types'
 
 defineProps<{ task: Task }>()
-const emit = defineEmits<{ toggle: [] }>()
+const emit = defineEmits<{ toggle: []; edit: [] }>()
 const { t } = useI18n()
 </script>
 
@@ -16,11 +17,10 @@ const { t } = useI18n()
     >
       <Icon v-if="task.done" name="check" :size="14" :stroke-width="2.4" />
     </button>
-    <span class="name">{{ task.name }}</span>
-    <span class="dur">{{ task.duration }}</span>
-    <span v-if="task.comments" class="comments" :aria-label="t('calendar.day.comments', { n: task.comments })">
-      <Icon name="chat" :size="14" />{{ task.comments }}
-    </span>
+    <button type="button" class="main" :aria-label="t('calendar.task.editNamed', { name: task.name })" @click="emit('edit')">
+      <span class="text"><span class="name">{{ task.name }}</span><span v-if="task.note" class="more">{{ task.note }}</span></span>
+      <span v-if="task.time" class="time">{{ task.time }}</span>
+    </button>
   </div>
 </template>
 
@@ -29,9 +29,11 @@ const { t } = useI18n()
   .row { min-height: 52px; padding: 6px var(--card-inset); border-radius: 18px; display: flex; align-items: center; gap: 12px; background: var(--row-bg); border: 1px solid var(--row-border); }
   .check { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 1.5px solid rgb(var(--ink-rgb) / 0.8); display: flex; align-items: center; justify-content: center; }
   .row[data-state='done'] .check { background: var(--accent); border-color: var(--accent); color: var(--pill-text); box-shadow: 0 0 8px rgb(var(--rose-soft-rgb) / 0.7); }
-  .name { flex: 1; min-width: 0; font-size: 14px; }
+  .main { flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; text-align: left; color: inherit; }
+  .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .name { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+  .more { font-size: 11.5px; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row[data-state='done'] .name { opacity: 0.75; text-decoration: line-through; }
-  .dur { font-size: 12px; opacity: 0.75; }
-  .comments { display: flex; align-items: center; gap: 3px; font-size: 11.5px; opacity: 0.85; }
+  .time { flex: none; font-size: 12px; opacity: 0.75; font-variant-numeric: tabular-nums; }
 }
 </style>

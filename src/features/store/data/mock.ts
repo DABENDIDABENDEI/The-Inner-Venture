@@ -10,7 +10,6 @@ const packs: ThemePack[] = [
 const soon: SoonItem[] = [
   { id: 'call', name: '语音通话', icon: 'phone', line: '与角色语音通话', wishes: 128, wished: false },
   { id: 'diary', name: '交换日记', icon: 'book', line: '与角色交换日记', wishes: 86, wished: true },
-  { id: 'weather', name: '天气', icon: 'cloud', line: '查看天气，角色可取得天气信息', wishes: 41, wished: false },
   { id: 'letters', name: '定时信件', icon: 'send', line: '在指定日期送达信件', wishes: 23, wished: false },
 ]
 

@@ -28,6 +28,7 @@
   "blurbs": {
     "default": "內建工具",
     "calendar": "記錄心情、待辦和經期",
+    "weather": "查看天氣，角色可取得天氣資訊",
     "sms": "收發短信",
     "pomodoro": "專注計時",
     "music": "播放音樂，查看歌詞",

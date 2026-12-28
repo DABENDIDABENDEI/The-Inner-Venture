@@ -22,7 +22,7 @@ function measure(): void {
   surface.value = next
   ready.value = true
 }
-/** 每次回到主畫面加一，組件在背後重讀資料。 */
+/** 每次回到主畫面加一，組件在背後重讀資料；從別的程式切回來也算，日期和天氣才不會停在離開的時候。 */
 const visits = ref(0)
 provide(refreshKey, visits)
 watch(homeShown, (on) => {
@@ -31,13 +31,18 @@ watch(homeShown, (on) => {
     visits.value += 1
   } else if (editState.value === 'custom') closeCustom()
 }, { flush: 'post' })
+const onVisible = (): void => { if (homeShown.value && document.visibilityState === 'visible') visits.value += 1 }
 onMounted(() => {
   measure()
+  document.addEventListener('visibilitychange', onVisible)
   if (!el.value || typeof ResizeObserver === 'undefined') return
   ro = new ResizeObserver(measure)
   ro.observe(el.value)
 })
-onBeforeUnmount(() => ro?.disconnect())
+onBeforeUnmount(() => {
+  ro?.disconnect()
+  document.removeEventListener('visibilitychange', onVisible)
+})
 </script>
 
 <template>

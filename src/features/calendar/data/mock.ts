@@ -1,71 +1,101 @@
 import { companionFor, getMe, SAMPLE_CHARACTER } from '@/core/identity'
-import { collection } from '@/core/storage'
+import { collection, newId, readSetting, writeSetting } from '@/core/storage'
+import { DEFAULT_CYCLE, markLast, markOff, markOn, phaseAt, readCycle, statusOf, type Cycle, type CycleSetting } from '../logic/cycle'
+import { dateKey, toKey, toNum, todayKey } from '../logic/dates'
+import type { DayRecord, Mood, Owner, Task } from '../types'
 import type { CalendarRepo } from './repo'
-import type { DayRecord, Mood, Owner } from '../types'
-import { MY_MOODS, HIS_MOODS, MY_NOTES, HIS_NOTES, MY_TASKS, HIS_TASKS, phaseOf } from './mockFixtures'
+import { HIS_MOODS, HIS_NOTES, HIS_TASKS } from './samples'
 
-/** 使用者改過的地方，蓋在範例上面。key 是「誰/日期」，待辦再加「/待辦 ID」。 */
-interface Mark { key: string; mood?: Mood; period?: boolean; done?: boolean }
-type Marks = Map<string, Mark>
+/** 每一天記的東西。key 是「誰/年-月-日」，月和日沒有補零（舊資料就是這樣存的）。 */
+interface Mark { key: string; mood?: Mood; period?: boolean; note?: string }
 const db = collection<Mark>('calendar_marks', [], () => undefined)
-const marks = async (): Promise<Marks> => new Map((await db.list()).map((m) => [m.key, m]))
-const mark = (key: string, patch: Omit<Mark, 'key'>): Promise<void> => db.update((rows) => {
-  const old = rows.find((m) => m.key === key)
-  if (old) Object.assign(old, patch)
-  else rows.push({ key, ...patch })
-})
-/** 日期去掉補零，和 buildDay 的 key 一致。 */
+const tasks = collection<Task>('calendar_tasks', HIS_TASKS, () => undefined)
+const CYCLE = 'calendar.cycle'
+
+const ME = 'me'
 const keyOf = (ownerId: string, date: string): string => `${ownerId}/${date.split('-').map(Number).join('-')}`
 
-function isPast(year: number, month: number, day: number): boolean {
-  const now = new Date()
-  const target = new Date(year, month - 1, day)
-  return target <= now
+/** 改幾天的標記；清空的那些不留著。 */
+const mark = (ownerId: string, dates: string[], patch: Omit<Mark, 'key'>): Promise<void> => db.update((rows) => {
+  for (const key of dates.map((d) => keyOf(ownerId, d))) {
+    const row = rows.find((m) => m.key === key)
+    if (row) Object.assign(row, patch)
+    else rows.push({ key, ...patch })
+  }
+  // 範例角色的心情清掉後要記得是清掉的，不能刪掉那一列。
+  const kept = rows.filter((m) => m.mood || m.period || m.note || !m.key.startsWith(`${ME}/`))
+  rows.splice(0, rows.length, ...kept)
+})
+
+const setting = (): CycleSetting => ({ ...DEFAULT_CYCLE, ...readSetting<Partial<CycleSetting>>(CYCLE, {}) })
+function cycleOf(rows: Mark[]): Cycle {
+  const days = rows.filter((m) => m.period && m.key.startsWith(`${ME}/`)).map((m) => toNum(m.key.slice(ME.length + 1)))
+  return readCycle(days, toNum(todayKey()), setting())
 }
 
-function buildDay(saved: Marks, ownerId: string, year: number, month: number, day: number): DayRecord {
-  const self = ownerId === 'me'
-  const key = `${ownerId}/${year}-${month}-${day}`
-  // 別的角色沒有範例內容，日曆從空的開始。
-  const his = ownerId === SAMPLE_CHARACTER
-  const moods = self ? MY_MOODS : his ? HIS_MOODS : []
-  const mood = saved.get(key)?.mood ?? (isPast(year, month, day) && moods.length ? moods[(day - 1) % moods.length] : undefined)
-  const tasks = ((self ? MY_TASKS : his ? HIS_TASKS : {})[day] ?? []).map((task) => ({
-    ...task, done: saved.get(`${key}/${task.id}`)?.done ?? task.done,
-  }))
-  const base = phaseOf(day)
-  const marked = saved.get(key)?.period
-  const phase = marked === undefined ? base : marked ? 'period' : base === 'period' ? 'none' : base
-  return { day, mood, phase: self ? phase : 'none', note: (self ? MY_NOTES : his ? HIS_NOTES : {})[day], tasks }
+/** 有時間的照時間排在前面，其他照新增的順序。 */
+const inOrder = (a: Task, b: Task): number => (a.time ?? '99').localeCompare(b.time ?? '99') || a.createdAt - b.createdAt
+
+interface Saved { marks: Map<string, Mark>; tasks: Task[]; cycle?: Cycle }
+async function readAll(ownerId: string): Promise<Saved> {
+  const [rows, all] = await Promise.all([db.list(), tasks.list()])
+  return { marks: new Map(rows.map((m) => [m.key, m])), tasks: all.filter((k) => k.ownerId === ownerId).sort(inOrder), cycle: ownerId === ME ? cycleOf(rows) : undefined }
+}
+
+function buildDay(saved: Saved, ownerId: string, date: string): DayRecord {
+  const day = Number(date.slice(8))
+  const found = saved.marks.get(keyOf(ownerId, date))
+  const sample = ownerId === SAMPLE_CHARACTER && !(found && 'mood' in found) && date <= todayKey()
+  const n = toNum(date)
+  const phase = saved.cycle ? phaseAt(saved.cycle, n) : 'none'
+  return {
+    day, phase, canEnd: phase === 'period' && saved.cycle?.marked.has(n + 1),
+    mood: found?.mood ?? (sample ? HIS_MOODS[(day - 1) % HIS_MOODS.length] : undefined),
+    note: found?.note ?? (ownerId === SAMPLE_CHARACTER ? HIS_NOTES[day] : undefined),
+    tasks: saved.tasks.filter((k) => k.date === date),
+  }
 }
 
 const repo: CalendarRepo = {
-  async marked(date) {
-    const { mood, period } = (await marks()).get(keyOf('me', date)) ?? {}
-    return { mood, period }
-  },
   async listOwners() {
     const [me, him] = await Promise.all([getMe(), companionFor('calendar')])
-    const self: Owner = { id: 'me', kind: 'self', name: me?.name ?? '', avatarSeed: me?.seed ?? 4, avatarId: me?.avatarId }
+    const self: Owner = { id: ME, kind: 'self', name: me?.name ?? '', avatarSeed: me?.seed ?? 4, avatarId: me?.avatarId }
     return him ? [self, { id: him.id, kind: 'char', name: him.name, avatarSeed: him.seed, avatarId: him.avatarId }] : [self]
   },
   async getMonth(ownerId, year, month) {
-    const count = new Date(year, month, 0).getDate()
-    const saved = await marks()
-    const days = Array.from({ length: count }, (_, i) => buildDay(saved, ownerId, year, month, i + 1))
-    return { ownerId, year, month, days, forecast: ownerId === 'me' ? { start: 15, end: 19 } : undefined }
+    const saved = await readAll(ownerId)
+    const days = Array.from({ length: new Date(year, month, 0).getDate() }, (_, i) => buildDay(saved, ownerId, dateKey(year, month, i + 1)))
+    return { ownerId, year, month, days, cycle: saved.cycle && statusOf(saved.cycle) }
   },
   async getDayPlan(ownerId, date) {
-    const [y, m, d] = date.split('-').map(Number)
-    const day = buildDay(await marks(), ownerId, y, m, d)
-    return { date, mood: day.mood, weather: '台北 16° 阴', tasks: day.tasks }
+    const { mood, note, tasks: list } = buildDay(await readAll(ownerId), ownerId, date)
+    return { date, mood, note, tasks: list }
   },
-  setMood: (ownerId, date, mood) => mark(keyOf(ownerId, date), { mood }),
-  async toggleTask(ownerId, date, taskId) {
-    const task = (await repo.getDayPlan(ownerId, date)).tasks.find((x) => x.id === taskId)
-    await mark(`${keyOf(ownerId, date)}/${taskId}`, { done: !task?.done })
+  setMood: (ownerId, date, mood) => mark(ownerId, [date], { mood }),
+  setNote: (ownerId, date, note) => mark(ownerId, [date], { note: note.trim() || undefined }),
+  saveTask: (ownerId, { id, ...draft }) => tasks.update((rows) => {
+    const row = rows.find((k) => k.id === id)
+    if (row) Object.assign(row, draft)
+    else rows.push({ id: newId(), ownerId, ...draft, done: false, createdAt: Date.now() })
+  }),
+  removeTask: (id) => tasks.update((rows) => { rows.splice(0, rows.length, ...rows.filter((k) => k.id !== id)) }),
+  toggleTask: (id) => tasks.update((rows) => {
+    const row = rows.find((k) => k.id === id)
+    if (row) row.done = !row.done
+  }),
+  async setPeriod(date, change) {
+    const cycle = cycleOf(await db.list())
+    const { on, off, range } = { on: markOn, off: markOff, last: markLast }[change](cycle, toNum(date))
+    if (on.length) await mark(ME, on.map(toKey), { period: true })
+    if (off.length) await mark(ME, off.map(toKey), { period: undefined })
+    return range
   },
-  setPeriod: (ownerId, date, period) => mark(keyOf(ownerId, date), { period }),
+  async cycle() {
+    const c = cycleOf(await db.list())
+    const history = c.runs.map((r, i) => ({ ...r, gap: i ? r.start - c.runs[i - 1].start : undefined })).reverse()
+    return { setting: setting(), status: statusOf(c), cycle: c.cycle, length: c.length, history, predicted: c.predicted }
+  },
+  async setCycle(next) { writeSetting(CYCLE, next) },
 }
 
 export default repo
