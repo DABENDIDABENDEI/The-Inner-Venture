@@ -70,7 +70,7 @@ export async function abilityText(ctx: ChatLinkContext, choices: LinkChoices = {
   if (!list.length) return ''
   const lines = await Promise.all(list.map(async (a) => {
     const state = a.told && await a.state?.(ctx).catch((err) => { console.warn('[links] state failed', a.tag, err); return '' })
-    return `<${a.tag}>…</${a.tag}> ${wording(a.guide, { user: ctx.userName })}${state ? `\n${state}` : ''}`
+    return `<${a.tag}>…</${a.tag}> ${wording((reach === 'group' && a.groupGuide) || a.guide, { user: ctx.userName })}${state ? `\n${state}` : ''}`
   }))
   const done = deedLines(recent, list.filter((a) => a.told).map((a) => t(a.label)))
   return [wording('prompt.abilities', { user: ctx.userName }), ...lines, ...(done.length ? ['', wording('prompt.did'), ...done] : [])].join('\n')

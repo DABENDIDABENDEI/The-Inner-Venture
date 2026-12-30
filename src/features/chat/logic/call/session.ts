@@ -9,7 +9,8 @@ import { isBlocked } from '../block'
 import { cancel } from '../engine'
 import { openEar, type HearFail } from './hear'
 import { forget, keep, save } from './record'
-import { now, patch, type CallNow } from './state'
+import { seatsOf } from './seats'
+import { now, patch, seat, type CallNow } from './state'
 import { respond, shush } from './talk'
 
 const RING = 30_000
@@ -37,11 +38,12 @@ const listenNow = (): void => { const c = now.value; if (c?.phase === 'talking' 
 
 async function begin(chatId: string, by: CallNow['by'], more: Partial<CallNow>): Promise<CallNow | undefined> {
   const contact = await (await loadRepo<ChatRepo>('chat')).getContact(chatId)
-  // 群聊和拉黑的沒有電話。
-  if (!contact || contact.members || isBlocked(contact) || now.value) return
+  const seats = contact && seatsOf(contact, more.caller)
+  // 拉黑的、群裡沒有人能說話的打不通。
+  if (!contact || seats?.length === 0 || isBlocked(contact) || now.value) return
   const user = callMe(await meFor(contact))
   if (now.value) return
-  now.value = { chatId, contact, user, by, phase: by === 'me' ? 'dialing' : 'ringing', lines: [], mood: 'listening', hearing: '', mute: false, silent: !voiceReady(), did: [], extras: [], ...more }
+  now.value = { chatId, contact, user, by, phase: by === 'me' ? 'dialing' : 'ringing', lines: [], mood: 'listening', hearing: '', mute: false, silent: !voiceReady(), did: [], extras: [], ...(seats ? { seats } : {}), ...more }
   return now.value
 }
 function silence(): void {
@@ -64,8 +66,8 @@ export async function dial(chatId: string): Promise<boolean> {
   } })
   return true
 }
-/** 他打來了。opening 是他想好的第一句話；why 是約好的時候說的原因。 */
-export async function ring(chatId: string, more: Pick<CallNow, 'opening' | 'why'> = {}): Promise<boolean> {
+/** 他打來了。opening 是他想好的第一句話；why 是約好的時候說的原因；caller 是群裡打來的那位。 */
+export async function ring(chatId: string, more: Pick<CallNow, 'opening' | 'why' | 'caller'> = {}): Promise<boolean> {
   const call = await begin(chatId, 'him', more)
   if (!call) return false
   hush = playTone('ring')
@@ -86,7 +88,9 @@ export async function accept(): Promise<void> {
   const call = now.value
   if (call?.phase !== 'ringing') return
   connect(call)
-  await turn(call, { ready: call.opening })
+  // 群裡打來的那位先開口。
+  const by = call.seats?.find((s) => s.id === call.caller)?.name
+  await turn(call, { ready: call.opening && by ? `${by}：${call.opening}` : call.opening })
 }
 
 /** 他說一段；說完輪到你。 */
@@ -96,10 +100,11 @@ async function turn(call: CallNow, { note, ready, onFirst }: { note?: string; re
   try {
     const said = await respond(call, { note, ready, onFirst, onFail: () => patch({ silent: true, failure: 'voice' }) })
     if (!said || now.value !== call) return
-    if (said.decline) { call.excuse = said.decline; return await close('declined') }
+    if (said.declined) { call.excuse = said.decline; return await close('declined') }
     keep(call)
     if (said.hang) return await close('done')
-    patch({ mood: 'listening' })
+    patch({ mood: 'listening', speaker: undefined })
+    void gather(call)
     ear.pause(false)
     listenNow()
     stay()
@@ -110,6 +115,15 @@ async function turn(call: CallNow, { note, ready, onFirst }: { note?: string; re
     if (call.phase === 'dialing') { patch({ failure: `api.${err instanceof AiError ? err.kind : 'http'}` }); return await close('cancelled') }
     patch({ mood: 'listening', failure: `api.${err instanceof AiError ? err.kind : 'http'}` })
     ear.pause(false)
+  }
+}
+
+/** 群通話：其他人一個一個接起來。 */
+async function gather(call: CallNow): Promise<void> {
+  for (const { id } of call.seats?.filter((s) => s.state === 'waiting') ?? []) {
+    await wait(500 + Math.random() * 900)
+    if (now.value !== call || call.phase !== 'talking') return
+    if (call.seats?.some((s) => s.id === id && s.state === 'waiting')) seat(id, 'here')
   }
 }
 
@@ -139,7 +153,7 @@ export function tell(text: string): void {
 export function interrupt(): void {
   if (now.value?.phase !== 'talking' || now.value.mood !== 'speaking') return
   shush()
-  patch({ mood: 'listening' })
+  patch({ mood: 'listening', speaker: undefined })
   ear.pause(false)
   listenNow()
   stay()
@@ -169,7 +183,7 @@ async function close(state: TalkCall['state']): Promise<void> {
   void lamp?.release().catch(() => {})
   lamp = undefined
   const rang = call.phase === 'ringing'
-  patch({ phase: 'over', ended: state, hearing: '' })
+  patch({ phase: 'over', ended: state, hearing: '', speaker: undefined })
   if (!rang) playTone('end')
   // 他打來你沒接，畫面上沒有通話，不用停留。
   setTimeout(() => { if (now.value === call) now.value = undefined }, rang ? 0 : LINGER)

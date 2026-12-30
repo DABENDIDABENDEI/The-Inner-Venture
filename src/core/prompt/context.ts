@@ -79,12 +79,15 @@ export function nowText(messages: PromptThread['messages'], user: string): strin
 export const eventNames = ({ by, to, text = '' }: TalkEvent, nameOf: (id?: string) => string) =>
   ({ by: nameOf(by), to: (to ?? '').split(',').map((id) => nameOf(id)).filter(Boolean).join('、'), text })
 /** 通話記錄寫成：誰打給誰、聊了多久、電話裡說了什麼。 */
-function callText({ from, call }: PromptThread['messages'][number], nameOf: (id?: string) => string): string {
+function callText({ from, who, call }: PromptThread['messages'][number], nameOf: (id?: string) => string): string {
   if (!call) return ''
-  const [me, him] = [nameOf('me'), nameOf()]
-  const names = from === 'me' ? { by: me, to: him } : { by: him, to: me }
-  const lines = (call.lines ?? []).map((l) => `${l.me ? me : him}：${l.text}`)
-  return [t(`calls.${call.state}`, { ...names, n: Math.max(1, Math.round((call.seconds ?? 0) / 60)) }), ...lines].join('\n')
+  const [me, him] = [nameOf('me'), nameOf(who)]
+  // 群通話：to 是接了的那幾位。
+  const others = call.who?.filter((id) => id !== who).map(nameOf) ?? [him]
+  const to = [...(from === 'me' ? [] : [me]), ...(call.who || from === 'me' ? others : [])].join('、')
+  const names = { by: from === 'me' ? me : him, to }
+  const lines = (call.lines ?? []).map((l) => `${l.me ? me : nameOf(l.who)}：${l.text}`)
+  return [t(`calls.${call.who ? 'group.' : ''}${call.state}`, { ...names, n: Math.max(1, Math.round((call.seconds ?? 0) / 60)) }), ...lines].join('\n')
 }
 /** 他的語音寫成標記，和他自己要寫的格式一樣，之後才不會寫錯。 */
 const wordsOf = ({ from, voice, text }: PromptThread['messages'][number]): string => (!voice ? text : from === 'me' ? t('voice', { text }) : `<voice>${text}</voice>`)

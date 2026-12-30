@@ -25,6 +25,6 @@ export function watchSystemNotify(): void {
     for (const x of fresh.slice(0, 3)) notify({ ...words(x), tag: x.key, path: router.resolve(featureRoute(x.link.feature, x.link.screen, x.link.query)).href })
   })
   watch(() => callCard.value?.ringing && callCard.value, (card) => {
-    if (card && document.hidden) notify({ title: card.name, body: t('common.call.invite'), tag: 'call' })
+    if (card && document.hidden) notify({ title: card.name, body: card.by ? i18n.global.t('common.call.groupInvite', { name: card.by }) : t('common.call.invite'), tag: 'call' })
   })
 }

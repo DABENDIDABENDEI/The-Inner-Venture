@@ -38,6 +38,7 @@
     "call": {
       "incoming": "{name}的來電",
       "invite": "邀請你語音通話",
+      "groupInvite": "{name}發起了語音通話",
       "accept": "接聽",
       "decline": "拒絕",
       "back": "返回與{name}的通話",
@@ -254,7 +255,13 @@
       "done": "（{by}打了語音電話給{to}，講了大約 {n} 分鐘，電話裡說的是：）",
       "missed": "（{by}打語音電話給{to}，{to}沒有接到。）",
       "declined": "（{by}打語音電話給{to}，{to}沒有接，按掉了。）",
-      "cancelled": "（{by}打語音電話給{to}，還沒接通就先結束通話了。）"
+      "cancelled": "（{by}打語音電話給{to}，還沒接通就先結束通話了。）",
+      "group": {
+        "done": "（{by}在群裡打了語音電話，{to}接了，講了大約 {n} 分鐘，電話裡說的是：）",
+        "missed": "（{by}在群裡打了語音電話，{to}沒有接到。）",
+        "declined": "（{by}在群裡打了語音電話，沒有接通。）",
+        "cancelled": "（{by}在群裡打了語音電話，還沒接通就先結束通話了。）"
+      }
     },
     "invited": "（{user}邀請你：{text}）"
   }

@@ -87,7 +87,7 @@ export async function groupContext({ contact, messages }: PromptThread, reach: R
     history: messages.map((m) => {
       const line = historyLine(m, nameOf)
       const who = m.from === 'me' ? user : nameOf(m.who)
-      return m.event || !line.content || !who ? line : { ...line, content: `${who}：${line.content}` }
+      return m.event || m.call || !line.content || !who ? line : { ...line, content: `${who}：${line.content}` }
     }).filter((h) => h.content),
     variables: {
       ...own, char: names, user,

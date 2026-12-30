@@ -38,6 +38,7 @@
     "call": {
       "incoming": "{name}的来电",
       "invite": "邀请你语音通话",
+      "groupInvite": "{name}发起了语音通话",
       "accept": "接听",
       "decline": "拒绝",
       "back": "返回与{name}的通话",
@@ -254,7 +255,13 @@
       "done": "（{by}打了语音电话给{to}，讲了大约 {n} 分钟，电话里说的是：）",
       "missed": "（{by}打语音电话给{to}，{to}没有接到。）",
       "declined": "（{by}打语音电话给{to}，{to}没有接，按掉了。）",
-      "cancelled": "（{by}打语音电话给{to}，还没接通就先挂断了。）"
+      "cancelled": "（{by}打语音电话给{to}，还没接通就先挂断了。）",
+      "group": {
+        "done": "（{by}在群里打了语音电话，{to}接了，讲了大约 {n} 分钟，电话里说的是：）",
+        "missed": "（{by}在群里打了语音电话，{to}没有接到。）",
+        "declined": "（{by}在群里打了语音电话，没有接通。）",
+        "cancelled": "（{by}在群里打了语音电话，还没接通就先挂断了。）"
+      }
     },
     "invited": "（{user}邀请你：{text}）"
   }

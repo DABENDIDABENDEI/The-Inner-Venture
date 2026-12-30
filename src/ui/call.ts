@@ -4,6 +4,8 @@ import type { RouteLocationRaw } from 'vue-router'
 
 export interface CallCard {
   name: string; seed?: number; avatarId?: string
+  /** 群通話：誰打來的。 */
+  by?: string
   /** 正在響，等你接。 */
   ringing: boolean
   /** 接通的時間；還沒接通就沒有。 */

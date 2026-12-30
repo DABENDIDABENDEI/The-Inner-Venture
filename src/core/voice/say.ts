@@ -9,6 +9,8 @@ import { VoiceError, type SpeechJob, type VoiceOption } from './types'
 export interface SayOptions {
   /** 哪位角色，用他自己的聲音。 */
   who?: string
+  /** 他沒設過自己的音高時用這個。好幾個人用同一個聲音時，才聽得出是誰。 */
+  pitch?: number
   /** 這段聲音的名字，畫面用來知道正在念哪一則。 */
   id?: string
   signal?: AbortSignal
@@ -35,20 +37,20 @@ const apiOf = () => { const s = voiceSettings.value; return s.kind === 'system' 
 export const voiceReady = (): boolean => engine().ready(apiOf(), voiceKeys.value[voiceSettings.value.kind] ?? '')
 export const listVoices = (): Promise<VoiceOption[]> => engine().voices(apiOf(), voiceKeys.value[voiceSettings.value.kind] ?? '')
 
-function jobFor(text: string, who = ''): SpeechJob {
+function jobFor(text: string, who = '', pitch = 0): SpeechJob {
   const s = voiceSettings.value
   const own = voiceOf(who)
   const api = apiOf()
-  return { text, api, apiKey: voiceKeys.value[s.kind] ?? '', voice: own.voices?.[s.kind] || api.voice, speed: own.speed ?? s.speed, pitch: own.pitch ?? 0 }
+  return { text, api, apiKey: voiceKeys.value[s.kind] ?? '', voice: own.voices?.[s.kind] || api.voice, speed: own.speed ?? s.speed, pitch: own.pitch ?? (own.voices?.[s.kind] ? 0 : pitch) }
 }
 const make = (job: SpeechJob): Promise<Blob> => {
   const { api, voice, speed, pitch, text } = job
   return clip([voiceSettings.value.kind, api.model, voice, speed, pitch, text].join('|'), () => engine().make!(job))
 }
 /** 先把下一句做好，念完這句才不用等。內建的不用。 */
-export function prepare(text: string, who?: string): void {
+export function prepare(text: string, who?: string, pitch?: number): void {
   const line = spoken(text)
-  if (line && engine().make && voiceReady()) void make(jobFor(line, who)).catch(() => {})
+  if (line && engine().make && voiceReady()) void make(jobFor(line, who, pitch)).catch(() => {})
 }
 
 function play(blob: Blob, signal: AbortSignal, onStart: () => void): Promise<void> {
@@ -86,7 +88,7 @@ export async function say(text: string, options: SayOptions = {}): Promise<boole
   const line = spoken(text)
   if (!line) return true
   if (!voiceReady()) throw new VoiceError('setup')
-  const job = jobFor(line, options.who)
+  const job = jobFor(line, options.who, options.pitch)
   return take(options, async (signal, onStart) => {
     const e = engine()
     if (e.say) return e.say({ ...job, signal }, onStart)

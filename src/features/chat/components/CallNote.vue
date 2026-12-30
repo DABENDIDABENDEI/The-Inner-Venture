@@ -9,7 +9,9 @@ const props = defineProps<{ call: TalkCall; mine: boolean }>()
 const { t } = useI18n()
 const text = computed(() => {
   const { state, seconds = 0, at } = props.call
-  if (state === 'done') return t('chat.call.lasted', { time: clockOf(seconds) })
+  // 群通話多說有幾個人，自己也算。
+  if (state === 'done') return props.call.who ? t('chat.call.groupLasted', { time: clockOf(seconds), n: props.call.who.length + 1 }) : t('chat.call.lasted', { time: clockOf(seconds) })
+  if (props.call.who && props.mine) return t(`chat.call.overGroup.${state}`)
   const label = t(`chat.call.result.${props.mine ? 'mine' : 'his'}.${state}`)
   return at ? `${label} ${formatDateTime(new Date(at))}` : label
 })

@@ -19,10 +19,10 @@ const CHECK = 15_000
 export const calledLately = (messages: ChatMessage[], at = Date.now()): boolean => messages.some((m) => m.call && m.from === 'them' && m.call.state !== 'done' && at - m.at < COOL)
 
 /** 等他這次的訊息都存好再響。 */
-export async function ringSoon(chatId: string, opening: string): Promise<void> {
+export async function ringSoon(chatId: string, opening: string, caller?: string): Promise<void> {
   const thread = await (await loadRepo<ChatRepo>('chat')).getThread(chatId)
   if (!thread || now.value || calledLately(thread.messages)) return
-  setTimeout(() => { void ring(chatId, { opening }) }, SOON)
+  setTimeout(() => { void ring(chatId, { opening, caller: thread.contact.members && caller }) }, SOON)
 }
 
 async function due({ chatId, at, why, late }: Later & { late: boolean }): Promise<void> {
@@ -39,9 +39,12 @@ async function check(): Promise<void> {
 function card(): void {
   const call = now.value
   if (!call || call.phase === 'over') return showCall()
-  const { contact: { name, seed, avatarId }, chatId, phase, since } = call
+  const { contact: { name }, chatId, phase, since } = call
+  // 群通話顯示群名，頭像是打來的那位。
+  const by = call.seats?.find((s) => s.id === call.caller)
+  const { seed, avatarId } = by ?? call.contact
   showCall({
-    name, seed, avatarId, since, ringing: phase === 'ringing', to: featureRoute('chat', 'call', { id: chatId }),
+    name, seed, avatarId, since, by: by?.name, ringing: phase === 'ringing', to: featureRoute('chat', 'call', { id: chatId }),
     accept: () => { unlockVoice(); void accept() }, decline: () => { void hangUp() },
   })
 }

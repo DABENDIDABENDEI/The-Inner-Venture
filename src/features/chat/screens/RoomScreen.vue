@@ -143,7 +143,7 @@ function swap(): void {
         <MentionBar v-if="hits.length || everyone" :members="hits" :everyone="everyone" @pick="mention" />
         <RoomComposer v-if="!blocked" v-model="draft" v-model:drawer="drawer" :writing="!!writing" :has-ideas="ideas.length > 0" :hint="t(contact.agent ? 'chat.agent.placeholder' : 'chat.placeholder')" @send="submit" @stop="stop" @image="image" @voice="voice.speak">
           <template #ideas><IdeaPanel :list="ideas" :state="ideaState" @pick="fill" @send="send({ text: $event })" @refresh="newIdeas" @settings="ideaOpen = true" /></template>
-          <template #plus><PlusPanel :chat-id="id" :agent="!!contact.agent" :can-call="!!contact.characterId" @pick="source = $event" @speak="speak" @dial="voice.dial" /></template>
+          <template #plus><PlusPanel :chat-id="id" :agent="!!contact.agent" :can-call="!!(contact.characterId || contact.members)" @pick="source = $event" @speak="speak" @dial="voice.dial" /></template>
         </RoomComposer>
       </div>
     </template>
@@ -152,7 +152,7 @@ function swap(): void {
     <StatusSheet v-model:open="statusOpen" :contact="contact" @save="act((r) => r.update(id, $event))" />
     <IdeaSheet v-model:open="ideaOpen" :chat-id="id" />
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
-    <MessageSheet v-model:open="menuOpen" :message="picked" :is-last="isLast" :is-last-turn="isLastTurn" :mute="blocked" :name="contact?.name" @act="menu.onAct" @edit="menu.onEdit" />
+    <MessageSheet v-model:open="menuOpen" :message="picked" :is-last="isLast" :is-last-turn="isLastTurn" :mute="blocked" :name-of="menu.nameOf" @act="menu.onAct" @edit="menu.onEdit" />
   </AppScreen>
 </template>
 

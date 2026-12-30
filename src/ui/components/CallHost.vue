@@ -26,7 +26,7 @@ function accept(): void {
     <Transition name="drop">
       <section v-if="card?.ringing" class="card" role="alertdialog" :aria-label="t('common.call.incoming', { name: card.name })">
         <span class="face"><i /><i /><AvatarBlob :seed="card.seed" :asset-id="card.avatarId" :size="46" shape="round" /></span>
-        <span class="words"><b>{{ card.name }}</b><span>{{ t('common.call.invite') }}</span></span>
+        <span class="words"><b>{{ card.name }}</b><span>{{ card.by ? t('common.call.groupInvite', { name: card.by }) : t('common.call.invite') }}</span></span>
         <button type="button" class="round" data-act="decline" :aria-label="t('common.call.decline')" @click="card.decline()"><Icon name="call-end" :size="23" /></button>
         <button type="button" class="round" data-act="accept" :aria-label="t('common.call.accept')" @click="accept"><Icon name="call" :size="21" /></button>
       </section>

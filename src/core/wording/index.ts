@@ -67,7 +67,7 @@ export function saveText(text: PromptText, value: string): void {
 export function textGroups(): TextGroup[] {
   const own = installed.value.filter((f) => isUsable(f.id)).map((f) => ({
     id: f.id, name: label(f.name), icon: f.icon,
-    items: [...(f.prompts?.texts ?? []), ...(f.chat?.actions ?? []).map((a) => ({ key: a.guide, label: a.short, vars: ['user'] })), ...(f.tools ?? []).map((x) => ({ key: x.guide, label: x.label, vars: ['user'] }))],
+    items: [...(f.prompts?.texts ?? []), ...(f.chat?.actions ?? []).flatMap((a) => [{ key: a.guide, label: a.short, vars: ['user'] }, ...(a.groupGuide ? [{ key: a.groupGuide, label: `${a.short}Group`, vars: ['user'] }] : [])]), ...(f.tools ?? []).map((x) => ({ key: x.guide, label: x.label, vars: ['user'] }))],
   }))
   own.sort((a, b) => Number(b.id === 'chat') - Number(a.id === 'chat'))
   return [...own, { id: 'core', name: label('prompt.texts.title'), icon: 'link', items: CORE_TEXTS }].filter((g) => g.items.length)

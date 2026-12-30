@@ -2,10 +2,12 @@
 import { computed, ref, shallowRef, type Ref } from 'vue'
 import { loadRepo } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
+import { callMember } from '@/core/prompt'
 import { lastTurn } from '@/core/talk'
 import { showToast } from '@/ui'
 import type { MessageAction } from '../components/MessageSheet.vue'
 import type { ChatRepo } from '../data/repo'
+import { whoIs } from '../logic/group'
 import type { ChatContact, ChatMessage } from '../types'
 
 interface Room {
@@ -52,5 +54,7 @@ export function useMessageMenu({ id, contact, messages, act, again }: Room, dial
     const m = message.value
     if (m && text && await act((r) => r.editMessage(id.value, m.id, text))) open.value = false
   }
-  return { open, message, isLast, isLastTurn, show, onAct, onEdit }
+  /** 這句是誰說的；群聊才看 who。 */
+  const nameOf = (who?: string): string => callMember(whoIs(contact.value, who)) || (contact.value?.name ?? '')
+  return { nameOf, open, message, isLast, isLastTurn, show, onAct, onEdit }
 }

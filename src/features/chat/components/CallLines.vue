@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // 一通電話裡說的話，一句一行。
-defineProps<{ lines: { me?: boolean; text: string }[]; name: string; label: string }>()
+defineProps<{ lines: { me?: boolean; who?: string; text: string }[]; nameOf: (who?: string) => string; label: string }>()
 </script>
 
 <template>
   <ol class="lines" :aria-label="label" tabindex="0">
-    <li v-for="(line, i) in lines" :key="i" :data-me="line.me || undefined"><b v-if="!line.me">{{ name }}</b>{{ line.text }}</li>
+    <li v-for="(line, i) in lines" :key="i" :data-me="line.me || undefined"><b v-if="!line.me">{{ nameOf(line.who) }}</b>{{ line.text }}</li>
   </ol>
 </template>
 

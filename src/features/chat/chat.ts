@@ -78,8 +78,8 @@ export const chat: ChatExtension = {
     // 語音在讀回覆時就換成氣泡了，這裡只登記開關和說明。
     { tag: 'voice', label: 'chat.voice.link', short: 'chat.voice.title', icon: 'mic', guide: 'chat.voice.guide', defaultOn: true, group: 'also', run: async () => false },
     {
-      tag: 'call', label: 'chat.call.link', short: 'chat.call.title', icon: 'call', guide: 'chat.call.guide', defaultOn: true, group: 'never',
-      run: async (text, { chatId }) => { void (await import('./logic/call/incoming')).ringSoon(chatId, text); return false },
+      tag: 'call', label: 'chat.call.link', short: 'chat.call.title', icon: 'call', guide: 'chat.call.guide', groupGuide: 'chat.call.guideGroup', defaultOn: true, group: 'also',
+      run: async (text, { chatId, characterId }) => { void (await import('./logic/call/incoming')).ringSoon(chatId, text, characterId); return false },
     },
     {
       tag: 'calllater', label: 'chat.call.laterLink', short: 'chat.call.laterShort', icon: 'clock', guide: 'chat.call.laterGuide', defaultOn: true, group: 'never',

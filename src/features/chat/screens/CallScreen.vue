@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 語音通話。?dial=1 是打給他；沒有正在進行的通話時回到聊天。離開這裡通話不會斷，會縮成畫面上方的小時間。
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
@@ -26,6 +26,14 @@ const problem = computed(() => {
 })
 const retry = computed(() => talking.value && !!now.value?.failure?.startsWith('api.'))
 const last = computed(() => now.value?.did.at(-1))
+/** 背景的顏色跟著他；群通話跟著正在說話的那位，沒人說話時留在剛剛那位。 */
+const wash = shallowRef<{ id: string; seed: number; avatarId?: string }>()
+watch(() => [now.value?.chatId, now.value?.speaker], () => {
+  const call = now.value
+  if (!call) return
+  const seats = call.seats ?? []
+  wash.value = seats.find((s) => s.id === (call.speaker ?? wash.value?.id ?? call.caller)) ?? seats[0] ?? call.contact
+}, { immediate: true })
 function say(): void {
   tell(draft.value)
   draft.value = ''
@@ -44,10 +52,10 @@ watch(() => now.value?.failure, (f) => { if (f?.startsWith('ear.')) typing.value
 
 <template>
   <section class="call" data-screen="chat-call" data-feature="chat" :data-phase="now?.phase">
-    <div class="back" aria-hidden="true"><AvatarBlob v-if="now" class="wash" :seed="now.contact.seed" :asset-id="now.contact.avatarId" :size="560" shape="round" /></div>
+    <div class="back" aria-hidden="true"><Transition name="mist"><AvatarBlob v-if="wash" :key="wash.id" class="wash" :seed="wash.seed" :asset-id="wash.avatarId" :size="560" shape="round" /></Transition></div>
     <header class="top">
       <button type="button" class="tap" data-back :aria-label="t('chat.call.shrink')" @click="leave()"><Icon name="down" :size="24" /></button>
-      <span>{{ t('chat.call.title') }}</span>
+      <span>{{ t(now?.seats ? 'chat.call.titleGroup' : 'chat.call.title') }}</span>
       <button type="button" class="tap" :aria-label="t('chat.call.type')" :aria-pressed="typing" :disabled="!talking" @click="typing = !typing"><Icon name="chat" :size="21" /></button>
     </header>
     <CallStage />
@@ -74,6 +82,8 @@ watch(() => now.value?.failure, (f) => { if (f?.startsWith('ear.')) typing.value
   .call { position: relative; height: 100%; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; container: call / size; color: var(--call-ink); background: rgb(var(--call-shade-rgb)); text-shadow: none; padding: var(--screen-top) 0 max(18px, var(--safe-bottom)); }
   .back { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
   .wash { position: absolute; left: 50%; top: 34%; translate: -50% -50%; scale: 2.1; filter: blur(46px) saturate(1.25); opacity: 0.75; animation: drift 18s ease-in-out infinite alternate; }
+  .mist-enter-active, .mist-leave-active { transition: opacity 1.1s ease; }
+  .mist-enter-from, .mist-leave-to { opacity: 0; }
   .back::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(var(--call-shade-rgb) / 0.42), rgb(var(--call-shade-rgb) / 0.58) 45%, rgb(var(--call-shade-rgb) / 0.86)); }
   .top { flex: none; height: 50px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; }
   .tap { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: inherit; }

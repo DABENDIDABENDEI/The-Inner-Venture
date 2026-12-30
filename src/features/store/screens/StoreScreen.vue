@@ -15,8 +15,9 @@ import type { StoreTab } from '../types'
 const { t } = useI18n()
 const { apps, toApp, setOn } = useCatalog()
 const tab = useKept<StoreTab>('tab', 'apps')
-const tabs = computed(() => (['apps', 'packs', 'soon'] as const).map((id) => ({ id, label: t(`store.tabs.${id}`) })))
 const { data, loading, error, reload } = useRepoQuery('store', async (r: StoreRepo) => ({ featured: await r.featured(), packs: await r.packs(), soon: await r.soon() }))
+/** 沒有即將推出的功能時不放那一頁。 */
+const tabs = computed(() => (['apps', 'packs', ...(data.value?.soon.length ? ['soon' as const] : [])] as const).map((id) => ({ id, label: t(`store.tabs.${id}`) })))
 const hero = computed(() => (data.value ? toApp(data.value.featured.featureId) : undefined))
 
 async function wish(id: string): Promise<void> {
@@ -48,7 +49,7 @@ async function wish(id: string): Promise<void> {
         <div v-else-if="tab === 'packs'" class="packs">
           <PackCard v-for="p in data.packs" :key="p.id" :pack="p" />
         </div>
-        <GlassCard v-else radius="card" pad="6px var(--card-inset)">
+        <GlassCard v-else-if="data.soon.length" radius="card" pad="6px var(--card-inset)">
           <SoonRow v-for="s in data.soon" :key="s.id" :item="s" @wish="wish" />
         </GlassCard>
       </template>

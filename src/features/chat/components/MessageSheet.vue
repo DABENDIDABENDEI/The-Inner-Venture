@@ -10,7 +10,7 @@ import CallLines from './CallLines.vue'
 export type MessageAction = 'copy' | 'again' | 'rewind' | 'note' | 'call' | 'remove' | 'removeAfter'
 const open = defineModel<boolean>('open', { required: true })
 /** mute：他現在不能回（拉黑中）。 */
-const props = defineProps<{ message?: ChatMessage; isLastTurn: boolean; isLast: boolean; mute?: boolean; name?: string }>()
+const props = defineProps<{ message?: ChatMessage; isLastTurn: boolean; isLast: boolean; mute?: boolean; nameOf: (who?: string) => string }>()
 const emit = defineEmits<{ act: [action: MessageAction]; edit: [text: string] }>()
 const { t } = useI18n()
 const editing = ref(false)
@@ -46,7 +46,7 @@ function save(): void {
   <BottomSheet v-model:open="open" :title="editing ? t('chat.message.edit') : `${t('chat.message.title')} · ${message ? formatTime(new Date(message.at)) : ''}`" :dirty="dirty" @save="save">
     <TextField v-if="editing" v-model="text" multiline :rows="5" :label="t('chat.message.text')" />
     <div v-else class="list">
-      <CallLines v-if="message?.call?.lines?.length" :lines="message.call.lines" :name="name ?? ''" :label="t('chat.call.lines')" />
+      <CallLines v-if="message?.call?.lines?.length" :lines="message.call.lines" :name-of="nameOf" :label="t('chat.call.lines')" />
       <button v-if="message?.text" type="button" class="row" @click="startEdit">{{ t('chat.message.edit') }}</button>
       <button v-for="a in actions" :key="a" type="button" class="row" :data-action="a" @click="emit('act', a)">{{ t(`chat.message.${a}`) }}</button>
     </div>

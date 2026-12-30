@@ -69,7 +69,7 @@ export interface TalkEvent { kind: 'poke' | 'rename' | 'nick' | 'join' | 'leave'
 /** 語音訊息。seconds：大約幾秒。clip：錄下來的聲音；他的語音點了才做，所以沒有。heard：你聽過了。 */
 export interface TalkVoice { seconds: number; clip?: string; heard?: boolean }
 /** 一通電話，誰打的看訊息的 from。lines：電話裡說的話，me 是你說的。at：約好的時間（baby机 沒開著，錯過了）。 */
-export interface TalkCall { state: 'done' | 'missed' | 'declined' | 'cancelled'; seconds?: number; at?: number; lines?: { me?: boolean; text: string }[] }
+export interface TalkCall { state: 'done' | 'missed' | 'declined' | 'cancelled'; seconds?: number; at?: number; lines?: { me?: boolean; who?: string; text: string }[]; who?: string[] }
 /** 角色在這次回覆裡順手多傳的一則：分享卡，或發生了一件事。 */
 export interface TalkExtra { text?: string; share?: ShareCard; event?: TalkEvent }
 /**
@@ -118,7 +118,7 @@ export interface NowItem { icon: string; text: string; link: FeatureLink; same?:
  * anywhere：不只聊天，短信和群聊裡也能做。group：also 是群聊裡也能做，only 是只有群聊裡能做，never 是連 anywhere 也不包括群聊。
  */
 export interface ChatAction {
-  tag: string; label: string; short: string; icon: string; guide: string; defaultOn: boolean; anywhere?: boolean; group?: 'also' | 'only' | 'never'
+  tag: string; label: string; short: string; icon: string; guide: string; groupGuide?: string; defaultOn: boolean; anywhere?: boolean; group?: 'also' | 'only' | 'never'
   about?: string
   state?: (ctx: ChatLinkContext) => Promise<string>
   run: (text: string, ctx: ChatLinkContext) => Promise<string | false | void>

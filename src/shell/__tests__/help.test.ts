@@ -47,7 +47,7 @@ describe('送給 AI 的資料', () => {
     const text = ask()
     for (const topic of topicsIn()) expect(text).toContain(topic.intro)
     expect(text).toContain('使用範圍包含這個角色或對話')
-    expect(text).toContain('群聊語音通話、多裝置即時同步')
+    expect(text).toContain('多裝置即時同步')
     expect(text).toContain('worldbook｜世界書')
     expect(ask({ text: '角色沒有回覆怎麼辦' })).not.toContain('怎麼悔棋')
   })
