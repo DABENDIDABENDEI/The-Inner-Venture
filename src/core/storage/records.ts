@@ -37,6 +37,14 @@ async function write<T>(run: (store: IDBObjectStore, done: (value: T) => void) =
   })
 }
 
+/** 試著寫一筆再刪掉，看這個瀏覽器能不能保存資料。 */
+export function tryWrite(): Promise<void> {
+  return write((store) => {
+    store.put(1, 'self-check')
+    store.delete('self-check')
+  })
+}
+
 export function clearContent(): Promise<void> {
   return write((store) => { store.clear() })
 }

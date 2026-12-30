@@ -14,8 +14,8 @@ const { t } = useI18n()
       <span class="dots"><i v-for="c in pack.swatches" :key="c" :style="{ background: c }" /></span>
     </div>
     <div class="body">
-      <span class="name serif">{{ pack.name }}</span>
-      <span class="line">{{ pack.line }}</span>
+      <span class="name serif">{{ t(`store.packs.${pack.id}.name`) }}</span>
+      <span class="line">{{ t(`store.packs.${pack.id}.line`) }}</span>
       <span class="state">{{ t(`store.packState.${pack.state}`) }}</span>
     </div>
   </GlassCard>

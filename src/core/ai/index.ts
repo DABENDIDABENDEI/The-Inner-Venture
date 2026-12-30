@@ -4,4 +4,5 @@ export { PROVIDERS, providerInfo, endpointHost, maskKey, parseEndpointAndKey, ty
 export { profiles, activeId, activeProfile, aiReady, isReady, backupId, backupProfile, backupReady, profileFor, getProfile, setActiveProfile, createProfile, duplicateProfile, removeProfile } from './profiles'
 export { fetchModelIds, testConnection, parseModelList, geminiModelsUrl, replyText, isNetworkError } from './client'
 export { chat, type ChatOptions } from './chat'
+export { aiLog, freshFailures, hideKey, type AiFailure, type AiLog } from './log'
 export { requestBody, claudeMessages, readChunk } from './request'

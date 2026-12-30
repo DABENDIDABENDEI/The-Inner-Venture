@@ -15,7 +15,7 @@ const walks = [
   ['對話進角色空間', [go('chat/home'), '.list a[href*="id=him"]', '.info', 'main a[href*="space/person"]', 'main a[href*="space/post"]']],
   ['角色卡進聊天', [go('character/home'), 'main a[href*="edit?id=c1"]', 'main a[href*="chat/room"]']],
   ['商城打開 App', [go('store/home'), 'main a[href*="item?id=music"]', 'main a[href*="music/"]']],
-  ['桌面組件進遊戲', [go('games/guess')]],
+  ['桌面組件進遊戲', [go('games/home')]],
 ]
 
 async function open() {

@@ -56,6 +56,7 @@ const sizes = computed(() => ['small', 'medium', 'large'].map(id => ({ id, label
           </SettingsRow>
         </SettingsGroup>
         <SettingsGroup class="system" :title="t('shell.settings.sections.phone')">
+          <SettingsRow icon="help" :title="t('shell.help.name')" :to="{ name: 'help' }" />
           <SettingsRow icon="lock" :title="t('shell.settings.lock')" :hint="t('shell.settings.lockHint')">
             <ToggleSwitch v-model="lock" :label="t('shell.settings.lock')" />
           </SettingsRow>

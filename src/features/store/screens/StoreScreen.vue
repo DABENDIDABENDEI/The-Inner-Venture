@@ -34,7 +34,7 @@ async function wish(id: string): Promise<void> {
             <AppTile :icon="hero.icon" :size="42" />
             <span class="hero-text">
               <span class="hero-top"><span class="kicker">{{ t('store.today') }}</span><span class="hero-name">{{ hero.name }}</span></span>
-              <span class="hero-line">{{ data.featured.line }}</span>
+              <span class="hero-line">{{ t(`store.featured.${data.featured.featureId}`) }}</span>
             </span>
           </GlassCard>
         </RouterLink>

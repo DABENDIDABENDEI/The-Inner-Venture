@@ -114,7 +114,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 - 分頁、選了哪一天這類返回時要還在的狀態，用 `useKept('名字', 初始值)` 代替 `ref`；`AppScreen` 的捲動位置會自己還原，自己捲動的區塊用 `useKeepScroll(el)`。用 `node scripts/back-check.mjs http://localhost:5173/` 檢查。
 - 畫面網址是 `/app/<功能 id>/<畫面>`，參數放 query：`featureRoute('space', 'post', { id })`。
 - `AppScreen` 會加上 `data-screen`、`data-feature`，使用者的美化 CSS 靠這些選到你的畫面。
-- 在語言檔加 `help: { intro, tips }`，標題旁就會出現「?」說明（見 [features.md](features.md)）。文字要短：一句話說是做什麼的，再列兩三條怎麼用。寫法和固定用詞見 [copywriting.md](copywriting.md)。
+- 在語言檔加 `help: { intro, tips, faq }`，標題旁就會出現「?」說明，「幫助」裡的 AI 也照這份回答（見 [features.md](features.md#幫助與自檢)）。`faq` 至少兩題，寫最常卡住的地方；沒寫測試不會過。文字要短：一句話說是做什麼的，再列兩三條怎麼用。寫法和固定用詞見 [copywriting.md](copywriting.md)。
 - 內容要貼滿螢幕兩邊時（照片、一整張的列表）用 `<AppScreen bleed>`，左右留白由內容自己決定。分頁很寬、下面緊接列表時用 `<SegmentTabs look="line">`。
 - 頂部的裝飾（封面、推薦卡、簽名）加起來不要超過螢幕高度的四分之一，留位置給真正有用的內容。
 - 樣式一定包在 `@layer features { }` 裡，不能用 `!important`。
@@ -129,7 +129,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 ## 6. 截圖和檢查
 
 1. 在 `scripts/screens.json` 加上畫面網址。
-2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到短信或拉黑時跑 `sms-check.mjs`，動到下棋時跑 `games-check.mjs`，動到空間時跑 `space-check.mjs`（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
+2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到短信或拉黑時跑 `sms-check.mjs`，動到下棋時跑 `games-check.mjs`，動到猜詞、你畫我猜、二十問、真心話時跑 `rounds-check.mjs`，動到番茄鐘時跑 `pomodoro-check.mjs`，動到幫助時跑 `help-check.mjs`，動到空間時跑 `space-check.mjs`（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
 3. `npm run i18n:tw`，檢查繁體用詞。
 4. `npm run lint`、`npm test` 都要過才能 commit。
 5. 在 [features.md](features.md) 補上這個功能。

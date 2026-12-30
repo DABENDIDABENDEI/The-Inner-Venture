@@ -1,9 +1,9 @@
 // 主畫面預設排版（左頁、主頁、右頁、Dock）。之後編輯模式會把使用者的排版存起來覆蓋這份。
 // 指到不存在或關閉的功能時，那一格自動略過，不會壞掉。
 import type { WidgetSize } from '@/core/feature'
-/** 外殼自己的 App：設置、美化（不是功能模組，但和其他 App 一樣放在桌面上）。 */
-export type ShellId = 'settings' | 'beautify'
-export const SHELL_IDS: ShellId[] = ['settings', 'beautify']
+/** 外殼自己的 App：設置、美化、幫助（不是功能模組，但和其他 App 一樣放在桌面上）。 */
+export type ShellId = 'settings' | 'beautify' | 'help'
+export const SHELL_IDS: ShellId[] = ['settings', 'beautify', 'help']
 
 export type HomeItem =
   | { kind: 'app'; feature: string }
@@ -49,6 +49,7 @@ export const DEFAULT_PAGES: HomePage[] = [
       { kind: 'app', feature: 'music' },
       { kind: 'shell', id: 'beautify' },
       { kind: 'shell', id: 'settings' },
+      { kind: 'shell', id: 'help' },
     ],
   },
   {
@@ -68,11 +69,14 @@ export const DEFAULT_DOCK: HomeItem[] = [
 ]
 
 /** 寬畫面（電腦）的兩區：右邊的大區域（'wide'）和側邊欄（'side'）。App 和組件都可以放在任一邊；和手機的排版分開存。 */
+/** 圖示剛好排滿兩排，組件才放得進同一屏；幫助從設置和每頁的「?」進去。 */
+const NOT_WIDE = ['app:music', 'shell:help']
+
 export const DEFAULT_WIDE: HomePage[] = [
   {
     id: 'wide', header: 'small-clock', items: [
       ...DEFAULT_DOCK,
-      ...DEFAULT_PAGES[1].items.filter((it) => it.kind !== 'widget' && !(it.kind === 'app' && it.feature === 'music')),
+      ...DEFAULT_PAGES[1].items.filter((it) => it.kind !== 'widget' && !NOT_WIDE.includes(itemKey(it))),
       { kind: 'widget', feature: 'notes', widget: 'latest', size: '4x2' },
       { kind: 'widget', feature: 'photo-wall', widget: 'grid' },
       { kind: 'widget', feature: 'pomodoro', widget: 'timer', size: '2x2' },
@@ -90,3 +94,9 @@ export const DEFAULT_WIDE: HomePage[] = [
 export const MAIN_PAGE_INDEX = 1
 /** 空了也留著的頁；'wide'、'side' 是寬畫面的第一頁和側邊欄。 */
 export const BUILTIN_PAGES = ['left', 'main', 'right', 'wide', 'side']
+
+/** 把幫助放上桌面：設置在這一頁就接在它後面，不然放最後。 */
+export function addHelp(items: HomeItem[] = []): void {
+  const at = items.findIndex((it) => it.kind === 'shell' && it.id === 'settings')
+  items.splice(at >= 0 ? at + 1 : items.length, 0, { kind: 'shell', id: 'help' })
+}

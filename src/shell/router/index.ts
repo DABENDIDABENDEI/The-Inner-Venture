@@ -19,6 +19,7 @@ export const router = createRouter({
     { path: '/settings/api/:id', name: 'settings-api-edit', component: () => import('../screens/ApiProfileEditScreen.vue') },
     { path: '/settings/backup', name: 'settings-backup', component: () => import('../screens/BackupScreen.vue') },
     { path: '/settings/storage', name: 'settings-storage', component: () => import('../screens/StorageScreen.vue') },
+    { path: '/help', name: 'help', component: () => import('../screens/HelpScreen.vue') },
     { path: '/settings/features', redirect: '/app/store/home' },
     { path: '/dev/gallery', name: 'gallery', component: () => import('../screens/GalleryScreen.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },

@@ -1,5 +1,5 @@
 // 首頁套組：一套圖示＋組件樣子＋配色。純色是預設（白底或黑底、線條圖示）；其他套組的圖放在 art/<套組>/，樣式在同名的 css。
-// 圖檔名稱：App 用功能 id（外殼的 App 用 settings、beautify），其他名字是可以自由換上去的小圖。
+// 圖檔名稱：App 用功能 id（外殼的 App 用 settings、beautify、help），其他名字是可以自由換上去的小圖。
 import { ICON_NAMES, type IconName } from '@/ui'
 
 export type BuiltinPack = 'plain' | 'glass' | 'cookie' | 'blob' | 'ink' | 'plush'
@@ -59,7 +59,7 @@ export const artSet = (url: string): string | undefined => sets.get(url)
 export type Tone = 'green' | 'blue' | 'oat' | 'pink' | 'yellow'
 const TONES: Record<Tone, string[]> = {
   green: ['chat', 'games', 'pomodoro', 'bubble-bunny'],
-  blue: ['weather', 'sms', 'worldbook', 'music', 'beautify', 'folder-cat', 'bubble-seal', 'cloud-sleep'],
+  blue: ['weather', 'sms', 'worldbook', 'music', 'beautify', 'help', 'folder-cat', 'bubble-seal', 'cloud-sleep'],
   yellow: ['space', 'prompts', 'notes', 'settings'],
   oat: ['his-phone', 'character', 'photo-wall', 'folder-dog', 'paw'],
   pink: ['persona', 'store', 'calendar', 'folder-bunny'],

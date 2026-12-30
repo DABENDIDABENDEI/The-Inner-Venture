@@ -1,4 +1,5 @@
 // 送出一段對話，拿回文字。支援串流、中途停止，錯誤分成幾種讓畫面說人話。
+import { noteFailure, noteOk } from './log'
 import { apiHeaders, endpointBase } from './client'
 import { readChunk, readWhole, requestBody } from './request'
 import { AiError, type AiMessage, type ApiProfile } from './types'
@@ -53,7 +54,7 @@ async function readStream(res: Response, onText?: (full: string) => void): Promi
   }
 }
 
-export async function chat(p: ApiProfile, messages: AiMessage[], { signal, onText }: ChatOptions = {}): Promise<string> {
+async function send(p: ApiProfile, messages: AiMessage[], { signal, onText }: ChatOptions): Promise<string> {
   const res = await post(p, messages, signal)
   // 有些中轉站會忽略 stream，照回傳的格式決定怎麼讀。
   const streaming = (res.headers.get('content-type') ?? '').includes('event-stream')
@@ -67,4 +68,15 @@ export async function chat(p: ApiProfile, messages: AiMessage[], { signal, onTex
   if (out.stop === 'refusal' || out.stop === 'content_filter') throw new AiError('refusal')
   if (!out.text.trim()) throw new AiError(out.stop === 'max_tokens' || out.stop === 'length' ? 'length' : 'empty')
   return out.text
+}
+
+export async function chat(p: ApiProfile, messages: AiMessage[], options: ChatOptions = {}): Promise<string> {
+  try {
+    const text = await send(p, messages, options)
+    noteOk()
+    return text
+  } catch (err) {
+    noteFailure(err, p)
+    throw err
+  }
 }

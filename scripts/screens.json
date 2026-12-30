@@ -33,6 +33,15 @@
     "hash": "/settings/storage"
   },
   {
+    "name": "help",
+    "hash": "/help",
+    "tw": true
+  },
+  {
+    "name": "help-check",
+    "hash": "/help?tab=check"
+  },
+  {
     "name": "gallery",
     "hash": "/dev/gallery"
   },
@@ -71,6 +80,10 @@
   {
     "name": "pomodoro",
     "hash": "/app/pomodoro/home"
+  },
+  {
+    "name": "pomodoro-history",
+    "hash": "/app/pomodoro/history"
   },
   {
     "name": "music",
@@ -135,6 +148,18 @@
   {
     "name": "games-jungle",
     "hash": "/app/games/board?game=jungle"
+  },
+  {
+    "name": "games-draw",
+    "hash": "/app/games/draw"
+  },
+  {
+    "name": "games-twenty",
+    "hash": "/app/games/twenty"
+  },
+  {
+    "name": "games-truth",
+    "hash": "/app/games/truth"
   },
   {
     "name": "chat",

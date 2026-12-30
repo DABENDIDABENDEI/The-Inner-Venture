@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 即將推出：可以按「想要」，數字會跟著變。
+// 即將推出：可以加入願望清單，記在這台裝置上。
 import { useI18n } from '@/core/i18n'
 import { Icon } from '@/ui'
 import AppTile from './AppTile.vue'
@@ -14,12 +14,12 @@ const { t } = useI18n()
   <div class="row" data-part="list-row" :data-state="item.wished ? 'wished' : undefined">
     <AppTile :icon="item.icon" :size="48" />
     <span class="text">
-      <span class="name">{{ item.name }}</span>
-      <span class="line">{{ item.line }}</span>
+      <span class="name">{{ t(`store.soon.${item.id}.name`) }}</span>
+      <span class="line">{{ t(`store.soon.${item.id}.line`) }}</span>
     </span>
-    <button type="button" class="wish" :aria-pressed="item.wished" :aria-label="t('store.wishLabel', { name: item.name })" @click="emit('wish', item.id)">
+    <button type="button" class="wish" :aria-pressed="item.wished" :aria-label="t('store.wishLabel', { name: t(`store.soon.${item.id}.name`) })" @click="emit('wish', item.id)">
       <Icon name="heart" :size="16" />
-      <span>{{ item.wishes }}</span>
+      <span>{{ t(item.wished ? 'store.wished' : 'store.wish') }}</span>
     </button>
   </div>
 </template>

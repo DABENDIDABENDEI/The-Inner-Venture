@@ -7,6 +7,7 @@ import { itemKey, type HomeItem, type ShellId } from '../layout/homeLayout'
 export const SHELL_APPS: Record<ShellId, { label: string; icon: string; to: object }> = {
   settings: { label: 'shell.settings.title', icon: 'gear', to: { name: 'settings' } },
   beautify: { label: 'shell.edit.beautify', icon: 'sparkle', to: { name: 'theme-studio' } },
+  help: { label: 'shell.help.title', icon: 'help', to: { name: 'help' } },
 }
 
 export interface ResolvedApp { key: string; kind: 'app'; label: string; icon: string; to: object }

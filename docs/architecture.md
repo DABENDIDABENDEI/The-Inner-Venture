@@ -167,7 +167,7 @@ node scripts/desktop-check.mjs http://localhost:5199/
 
 ## 桌面排版的版本
 
-桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。第 3 版把小遊戲放回主頁（插在應用商城後面；已經在別頁的不會重複加）。第 4 版多了天氣：左頁沒改過的換成新預設，改過的只在主頁最後加一個圖示。
+桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。第 3 版把小遊戲放回主頁（插在應用商城後面；已經在別頁的不會重複加）。第 4 版多了天氣：左頁沒改過的換成新預設，改過的只在主頁最後加一個圖示。第 5 版多了外殼的「幫助」，放在設置後面（`addHelp`）。
 
 內建的頁是 `left`、`main`、`right`（`BUILTIN_PAGES`）。編輯時一頁放不下會自動加頁，新頁的 id 是 `p4`、`p5`…，存在同一份排版裡，不需要升版本；離開編輯時只會拿掉這種自動加出來的空白頁（`pruneEmptyPages`），內建三頁就算空了也留著。擠頁的邏輯在 `src/shell/composables/usePageSpill.ts`。
 
@@ -195,12 +195,14 @@ node scripts/desktop-check.mjs http://localhost:5199/
 - 只能量、只能監看**不會被排版結果改變**的尺寸（看不見的 `.probe` 時鐘、各組件自己的大小、頁面的 `--gap`），不可以「改樣式 → 量 → 改回去」。
 - 進出編輯模式不能改變版面：編輯列和提示都浮在上面，不推開內容。
 
+各種手機尺寸的檢查要跑一兩分鐘，可以加 `--part=1/3`、`--part=2/3`、`--part=3/3` 分三段同時跑。
+
 改到主畫面時跑 `node scripts/mobile-check.mjs <dev 網址> --stable`，它會逐幀檢查回桌面、進出編輯時有沒有東西移動。
 
 - 寬畫面的排版存在 `home.wide`，有兩區：`wide`（右邊）和 `side`（側邊欄），App 和組件都可以放在任一邊。它和手機的 `home.layout` 分開；新增、刪除、拖動、改尺寸都經過 `activePages()`，只動目前畫面上的那一份。同一個鍵的外觀設定兩邊共用。
 - 翻頁用 `flipPages()`（不含側邊欄），第一頁是 `wide`，其他是 `p3`、`p4`…。自動加頁、擠頁、離開編輯時拿掉空白頁都和手機共用同一套。視窗太小、一頁放不下時，那一頁自己往下捲。
 - 編輯時可以直接拖過去，也可以點開後按「移到側邊欄／移到右邊」（`switchArea`）。
-- `home.wide` 的版本是 `v: 3`（第 3 版多了天氣），轉換在 `layout/wideLayout.ts`。它要知道有哪些 App，所以由 `setupShell` 在功能登記完以後呼叫 `upgradeWide()`，不能在模組載入時跑。
+- `home.wide` 的版本是 `v: 3`（第 3 版多了天氣；「幫助」預設不放，圖示才剛好兩排），轉換在 `layout/wideLayout.ts`。它要知道有哪些 App，所以由 `setupShell` 在功能登記完以後呼叫 `upgradeWide()`，不能在模組載入時跑。
 - 右邊是 12 欄：App 佔 2 欄、`2x2` 佔 3 欄、`4x*` 佔 6 欄（窄時改成 3、6、12），高度照列數。內距、間距由 `WideHomeScreen` 統一給，組件要能填滿格子的高度。
 - 側邊欄只有一種寬度，同樣高的尺寸只留一種（`sideSizes`），高度由內容決定。組件的窄版排法寫在 `@container side-column (max-width: 300px)`。
 

@@ -5,7 +5,10 @@ import { createRequire } from 'node:module'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const base = process.argv[2] ?? 'http://127.0.0.1:3000/'
-const routes = new Set(JSON.parse(readFileSync('scripts/screens.json', 'utf8')).map(s => s.hash))
+const all = [...new Set(JSON.parse(readFileSync('scripts/screens.json', 'utf8')).map(s => s.hash))]
+// --part=1/3：只跑其中一段，幾段可以同時跑。
+const [part, parts] = (process.argv.find(a => a.startsWith('--part='))?.slice(7) ?? '1/1').split('/').map(Number)
+const routes = new Set(all.slice(Math.floor(all.length * (part - 1) / parts), Math.floor(all.length * part / parts)))
 const sizes = [
   [320, 568], [360, 800], [375, 667], [390, 844], [393, 852], [414, 896],
   [430, 932], [768, 1024], [1024, 768], [1220, 523], [1280, 481], [1280, 720], [1920, 1080], [667, 320],
@@ -189,13 +192,13 @@ async function gestures() {
     await touch('End')
     await pause(310)
   }
-  await go('/app/games/guess')
+  await go('/app/store/item?id=music')
   await swipe(8, 210, 40, 1)
-  assert.match(page.url(), /guess/)
+  assert.match(page.url(), /store\/item/)
   await swipe(8, 210, 15, 100)
-  assert.match(page.url(), /guess/)
+  assert.match(page.url(), /store\/item/)
   await swipe(8, 210, 125, 2)
-  assert.match(page.url(), /games\/home/)
+  assert.match(page.url(), /store\/home/)
 
   await go('/dev/gallery')
   await page.getByText('打开弹窗', { exact: true }).click()
@@ -321,27 +324,29 @@ try {
     for (const route of routes) {
       await go(route)
       await sweep(route)
-      // 「一起聽」和天氣的選城市會自動開啟彈窗，先關閉，避免返回手勢守衛攔下下一次切頁。
-      if (['/app/music/player?together=1', '/app/weather/home?pick=1'].includes(route)) {
-        await modal.waitFor()
+      // 「一起聽」、天氣的選城市和還沒開始的遊戲會自動開啟彈窗，先關閉，避免返回手勢守衛攔下下一次切頁。
+      if (['/app/music/player?together=1', '/app/weather/home?pick=1'].includes(route)) await modal.waitFor()
+      if (await modal.count()) {
         await page.keyboard.press('Escape')
         await modal.waitFor({ state: 'detached' })
         assert.equal(await page.locator('.view[inert]').count(), 0)
       }
     }
-    await page.locator('.unlock').click()
-    for (const digit of '0520') await page.locator('.keys').getByText(digit, { exact: true }).click()
-    for (const id of ['memo', 'album', 'chats', 'browser']) {
-      await page.locator('[data-app=' + id + ']').click()
-      await page.waitForSelector('[data-screen=his-phone-' + id + ']')
-      await sweep(id)
-      if (id === 'album') {
-        await page.locator('.shot').first().click()
-        await checkDialog('album')
+    if (part === parts) {
+      await page.locator('.unlock').click()
+      for (const digit of '0520') await page.locator('.keys').getByText(digit, { exact: true }).click()
+      for (const id of ['memo', 'album', 'chats', 'browser']) {
+        await page.locator('[data-app=' + id + ']').click()
+        await page.waitForSelector('[data-screen=his-phone-' + id + ']')
+        await sweep(id)
+        if (id === 'album') {
+          await page.locator('.shot').first().click()
+          await checkDialog('album')
+        }
+        await page.locator('[data-back]').click()
       }
-      await page.locator('[data-back]').click()
     }
-    console.log((routes.size + 4) * sizes.length, 'layout checks')
+    console.log((routes.size + (part === parts ? 4 : 0)) * sizes.length, 'layout checks')
   }
   assert.deepEqual(failures, [])
 } finally {

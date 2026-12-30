@@ -2,6 +2,7 @@
 // 頂欄標題旁的「?」：點開一張小卡，用一句話說這個 App 是做什麼的，再列幾條怎麼用。
 // helpKey 指到語言檔裡的 { intro, tips }，tips 用換行分條。
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import { useEscape } from '../composables/useEscape'
 import OverlayLayer from './OverlayLayer.vue'
@@ -10,8 +11,14 @@ import Icon from './Icon.vue'
 
 const props = defineProps<{ helpKey: string; title: string }>()
 const { t } = useI18n()
+const router = useRouter()
 const open = ref(false)
 useEscape(open)
+/** 到「幫助」接著問這一頁的事。 */
+function ask(): void {
+  open.value = false
+  void router.push({ name: 'help', query: { from: props.helpKey } })
+}
 const tips = computed(() => t(`${props.helpKey}.tips`).split('\n').filter(Boolean))
 </script>
 
@@ -27,6 +34,7 @@ const tips = computed(() => t(`${props.helpKey}.tips`).split('\n').filter(Boolea
         <ol class="tips">
           <li v-for="(tip, i) in tips" :key="i">{{ tip }}</li>
         </ol>
+        <GlassButton block variant="ghost" size="sm" @click="ask">{{ t('common.askMore') }}</GlassButton>
         <GlassButton block size="sm" @click="open = false">{{ t('common.gotIt') }}</GlassButton>
       </section>
     </div>

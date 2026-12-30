@@ -42,7 +42,7 @@ tables: [
 
 ```
 manifest.json        格式版本、建立時間、有哪些表（版本、列數）、有哪些圖片、是否含金鑰
-settings.json        所有 `baby:` 開頭的設定，密鑰一律是空的；`backup.last` 是這台裝置自己的，不放進去
+settings.json        所有 `baby:` 開頭的設定，密鑰一律是空的；`backup.last`、`api.log`、`app.errors`、`pomodoro.timer` 是這台裝置自己的，不放進去
 secrets.json         只有打開「包含 API 密鑰」時才有：配置 id → 密鑰
 tables/<表名>.jsonl  每列一行 JSON；分成好幾份的放在 tables/<表名>/<哪一份>.jsonl
 media/<編號>.<類型>  圖片

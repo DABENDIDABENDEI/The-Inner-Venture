@@ -23,6 +23,7 @@ export async function openWithFakeApi(base) {
     const { status } = answer
     if (status !== 200) return route.fulfill({ status, body: '{"error":{"message":"no"}}' })
     const text = typeof answer.text === 'function' ? await answer.text(asked) : answer.text
+    if (asked?.stream === false) return route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ choices: [{ message: { content: text } }] }) })
     const parts = text.match(/[\s\S]{1,6}/g) ?? []
     const body = [...parts.map((content) => ({ choices: [{ delta: { content } }] })), { choices: [{ delta: {}, finish_reason: 'stop' }] }]
       .map((d) => `data: ${JSON.stringify(d)}\n\n`).join('') + 'data: [DONE]\n\n'

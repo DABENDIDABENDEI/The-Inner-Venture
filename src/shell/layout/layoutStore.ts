@@ -3,12 +3,12 @@ import { computed, reactive, ref, watch } from 'vue'
 import { installed, isEnabled, type WidgetSize } from '@/core/feature'
 import { readSetting, writeSetting } from '@/core/storage'
 import { resetItem } from '../customize/store'
-import { BUILTIN_PAGES, DEFAULT_DOCK, DEFAULT_PAGES, SHELL_IDS, itemKey, type HomeItem, type HomePage } from './homeLayout'
+import { addHelp, BUILTIN_PAGES, DEFAULT_DOCK, DEFAULT_PAGES, SHELL_IDS, itemKey, type HomeItem, type HomePage } from './homeLayout'
 import { defaultWide, migrateWide, type WideSaved } from './wideLayout'
 
 interface Saved { v?: number; pages: HomePage[]; dock: HomeItem[] }
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
-const VERSION = 4
+const VERSION = 5
 /** 第 3 版左頁的預設。 */
 const V3_LEFT = 'widget:calendar/month,widget:sms/unread'
 
@@ -16,6 +16,7 @@ const V3_LEFT = 'widget:calendar/month,widget:sms/unread'
  * 第 1 版的 shell:settings 是「美化」。第 2 版起美化和設置分成兩個 App：舊的改名成美化，後面補上設置。
  * 第 3 版：小遊戲圖示放回主頁（第 2 版曾經拿掉）；主頁放不下時改由 useFitPages 收緊時鐘。
  * 第 4 版：多了天氣。左頁沒改過就換成新的預設，改過的在主頁最後加圖示。
+ * 第 5 版：多了幫助，放在設置後面。
  */
 export function migrate(saved: Saved): Saved {
   if ((saved.v ?? 1) >= VERSION) return saved
@@ -33,7 +34,8 @@ export function migrate(saved: Saved): Saved {
     const store = main.items.findIndex((it) => it.kind === 'app' && it.feature === 'store')
     main.items.splice(store >= 0 ? store + 1 : main.items.length, 0, { kind: 'app', feature: 'games' })
   }
-  addWeather(saved.pages, main, has)
+  if ((saved.v ?? 1) < 4) addWeather(saved.pages, main, has)
+  if (!has((it) => it.kind === 'shell' && it.id === 'help')) addHelp(main?.items)
   return { ...saved, v: VERSION }
 }
 
