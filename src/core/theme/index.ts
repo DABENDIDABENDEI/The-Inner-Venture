@@ -8,6 +8,7 @@ import './reset.css'
 import './tokens-shape.css'
 import './tokens-light.css'
 import './tokens-dark.css'
+import './tokens-his.css'
 import './base.css'
 
 export { themeMode, glassLevel, resolvedTheme, uiSize, setThemeMode, setGlassLevel, setUiSize, restoreTheme } from './mode'

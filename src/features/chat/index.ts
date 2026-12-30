@@ -20,6 +20,7 @@ export default defineFeature({
   ],
   chat,
   prompts,
+  background: () => import('./logic/background'),
   emits: ['chat:changed', 'chat:blocked', 'chat:reply-finished'],
   ai: { slots: ['chat-reply', 'chat-summary'] },
 })

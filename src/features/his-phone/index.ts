@@ -10,7 +10,7 @@ export default defineFeature({
     'zh-CN': () => import('./locales/zh-CN.json'),
     'zh-TW': () => import('./locales/zh-TW.json'),
   },
-  screens: { home: () => import('./screens/PhoneScreen.vue'), app: () => import('./screens/PeekScreen.vue') },
+  screens: { home: () => import('./screens/DeskScreen.vue'), phone: () => import('./screens/PhoneScreen.vue'), app: () => import('./screens/PeekScreen.vue') },
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
   tables: [

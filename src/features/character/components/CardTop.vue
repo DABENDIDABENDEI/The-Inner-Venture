@@ -21,7 +21,7 @@ const { t } = useI18n()
     <ImagePicker v-model:busy="busy" v-model="form.avatarId" :label="t('character.avatar')" />
     <div v-if="id" class="links">
       <RouterLink v-if="isUsable('chat')" class="act" :to="featureRoute('chat', 'room', { with: id })">{{ t('character.chat') }}</RouterLink>
-      <RouterLink v-if="isUsable('his-phone')" class="act" :to="featureRoute('his-phone', 'home', { with: id })">{{ t('character.phone') }}</RouterLink>
+      <RouterLink v-if="isUsable('his-phone')" class="act" :to="featureRoute('his-phone', 'phone', { with: id })">{{ t('character.phone') }}</RouterLink>
     </div>
   </div>
 </template>

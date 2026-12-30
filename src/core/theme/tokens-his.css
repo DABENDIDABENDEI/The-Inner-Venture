@@ -1,0 +1,34 @@
+/* 角色手機：每支手機自己的配色，不跟著使用者的主題和套組。data-tone 寫在手機最外層；桌布、鎖屏、內頁都用這幾個。 */
+@layer tokens {
+  :root {
+    /* 手機外框、桌布上的字。 */
+    --his-frame: #14161F;
+    --his-ink-rgb: 255 255 255;
+    --his-shade-rgb: 10 12 24;
+    /* 內頁：淺色。 */
+    --his-page: #F6F5F2;
+    --his-card: #FFFFFF;
+    --his-text-rgb: 34 34 40;
+    --his-bubble: #FFFFFF;
+    --his-alert: #D9483B;
+    /* 備忘錄的紙。 */
+    --his-paper: #FFFDF6;
+    /* 每個 App 圖示的底色。 */
+    --his-app-memo: linear-gradient(180deg, #FFDC82, #F0AC42);
+    --his-app-wallet: linear-gradient(180deg, #66779A, #333F5E);
+    --his-app-usage: linear-gradient(180deg, #9C94EC, #6058BE);
+    --his-app-calls: linear-gradient(180deg, #8FDDA0, #3BAA63);
+    --his-app-chats: linear-gradient(180deg, #7FD795, #34A65E);
+    --his-app-browser: linear-gradient(180deg, #8ACBF6, #3180CE);
+    --his-app-album: linear-gradient(180deg, #F9C6A8, #D9739C);
+    --his-app-music: linear-gradient(180deg, #FF9BAA, #DC4A6C);
+  }
+  [data-tone='dusk'] { --his-sky-1: #2B2850; --his-sky-2: #86587F; --his-sky-3: #EFA688; --his-glow: #FFDDBE; --his-far: #6B4B78; --his-mid: #43325C; --his-near: #211B3A; --his-lamp: #FFD48A; --his-accent: #C9684F; }
+  [data-tone='mist'] { --his-sky-1: #38546F; --his-sky-2: #7893A8; --his-sky-3: #C4D0D2; --his-glow: #FFF6E2; --his-far: #6C8698; --his-mid: #48647A; --his-near: #243B4C; --his-lamp: #FFE9B8; --his-accent: #3F7390; }
+  [data-tone='moss'] { --his-sky-1: #1B352F; --his-sky-2: #4A7360; --his-sky-3: #C3CA98; --his-glow: #FBF3C8; --his-far: #48705D; --his-mid: #2A4C40; --his-near: #132A24; --his-lamp: #FFE39A; --his-accent: #447A5F; }
+  [data-tone='sand'] { --his-sky-1: #5B4238; --his-sky-2: #AF8163; --his-sky-3: #EDCEA3; --his-glow: #FFF0D2; --his-far: #9A6F56; --his-mid: #6C4B3C; --his-near: #3A2822; --his-lamp: #FFE3A6; --his-accent: #A5673A; }
+  [data-tone='rose'] { --his-sky-1: #4E2A43; --his-sky-2: #AC637F; --his-sky-3: #F3BEB9; --his-glow: #FFE9E2; --his-far: #8E506D; --his-mid: #623450; --his-near: #331B2F; --his-lamp: #FFD9A0; --his-accent: #BC5877; }
+  [data-tone='ink'] { --his-sky-1: #0A0E1C; --his-sky-2: #1A2442; --his-sky-3: #46547C; --his-glow: #EEF2FF; --his-far: #26324F; --his-mid: #141C33; --his-near: #080C18; --his-lamp: #FFD98A; --his-accent: #8399E4; }
+  /* 墨色的手機內頁也是深色。 */
+  [data-tone='ink'] { --his-page: #0D0F16; --his-card: #191C27; --his-text-rgb: 236 238 246; --his-bubble: #252A39; --his-paper: #15171F; --his-alert: #FF7A6B; }
+}

@@ -6,7 +6,7 @@ import Icon from './Icon.vue'
 export interface Choice { id: string; label: string; sub?: string }
 const open = defineModel<boolean>('open', { required: true })
 const value = defineModel<string>({ required: true })
-defineProps<{ title: string; options: Choice[] }>()
+defineProps<{ title: string; options: Choice[]; hint?: string }>()
 
 function pick(id: string): void {
   value.value = id
@@ -25,6 +25,7 @@ function pick(id: string): void {
         <Icon v-if="value === o.id" name="check" :size="18" />
       </button>
     </div>
+    <p v-if="hint" class="hint">{{ hint }}</p>
   </BottomSheet>
 </template>
 
@@ -39,6 +40,7 @@ function pick(id: string): void {
   .opt:hover { border-color: var(--accent); }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .label { font-size: 14px; }
+  .hint { padding: 12px 4px 0; font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
   .sub { font-size: 11.5px; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 </style>

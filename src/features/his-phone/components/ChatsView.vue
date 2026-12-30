@@ -1,39 +1,59 @@
 <script setup lang="ts">
-// 他和別人的聊天：列表點開看對話內容。
-import { ref } from 'vue'
-import { AvatarBlob, ChatBubble, GlassCard } from '@/ui'
+// 他的訊息：和你的那段放最前面（有沒送出的草稿會寫著），下面是別人；點一段進去看。
+import { computed } from 'vue'
+import { useI18n } from '@/core/i18n'
+import { AvatarBlob, Icon } from '@/ui'
+import { usePeek } from '../composables/usePeek'
 import { useWhen } from '../composables/useWhen'
-import type { ChatLog } from '../types'
+import type { ChatLog, HisAppData } from '../types'
+import AppPage from './AppPage.vue'
+import ThreadView from './ThreadView.vue'
 
-defineProps<{ items: ChatLog[] }>()
-const openId = ref<string>()
+const OURS = 'us'
+const props = defineProps<{ data: HisAppData['chats'] }>()
+const { t } = useI18n()
 const when = useWhen()
+const { item, open, saw } = usePeek()
+/** 還沒聊過、但他已經打了草稿時，也要有這一段。 */
+const logs = computed<ChatLog[]>(() => props.data.logs)
+const log = computed(() => logs.value.find((c) => c.id === item.value))
+const last = (c: ChatLog): string => { const l = c.lines.at(-1); return l?.gone ? t('his-phone.chats.recalled') : l?.text ?? '' }
+function read(c: ChatLog): void {
+  if (c.id !== OURS) saw(t('his-phone.seen.chat', { name: c.name }))
+  open(c.id)
+}
 </script>
 
 <template>
-  <div class="list">
-    <GlassCard v-for="c in items" :key="c.id" radius="card" pad="0" class="chat">
-      <button type="button" class="head" :aria-expanded="openId === c.id" @click="openId = openId === c.id ? undefined : c.id">
-        <AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="42" />
-        <span class="who"><span class="name">{{ c.name }}</span><span class="last">{{ c.lines[c.lines.length - 1].text }}</span></span>
-        <span class="time">{{ when(c.at) }}</span>
+  <ThreadView v-if="log" :key="log.id" :log="log" :draft="log.id === OURS ? data.draft : undefined" :ours="log.id === OURS" />
+  <AppPage v-else :title="t('his-phone.apps.chats')">
+    <div v-if="logs.length" class="list">
+      <button v-for="c in logs" :key="c.id" type="button" class="chat" :data-chat="c.id" @click="read(c)">
+        <AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="52" shape="round" />
+        <span class="who">
+          <span class="name">{{ c.name }}<Icon v-if="c.id === OURS" name="pin" :size="13" :aria-label="t('his-phone.pinned')" /></span>
+          <span class="last"><b v-if="c.id === OURS && data.draft">{{ t('his-phone.chats.draft') }}</b>{{ c.id === OURS && data.draft ? data.draft.text : last(c) }}</span>
+        </span>
+        <time class="time">{{ when(c.at) }}</time>
       </button>
-      <div v-if="openId === c.id" class="log">
-        <ChatBubble v-for="(l, i) in c.lines" :key="i" :role="l.from === 'him' ? 'user' : 'char'">{{ l.text }}</ChatBubble>
-      </div>
-    </GlassCard>
-  </div>
+    </div>
+    <p v-else class="none">{{ t('common.empty') }}</p>
+  </AppPage>
 </template>
 
 <style scoped>
 @layer features {
-  .list { display: flex; flex-direction: column; gap: 10px; }
-  .chat { overflow: hidden; }
-  .head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; color: inherit; }
-  .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .name { font-size: 14.5px; letter-spacing: 1px; }
-  .last { font-size: 12px; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .time { font-size: 10.5px; opacity: 0.6; align-self: flex-start; }
-  .log { display: flex; flex-direction: column; gap: 8px; padding: 4px 14px 16px; border-top: 1px solid var(--hairline); padding-top: 12px; }
+  .list { margin-inline: -18px; }
+  .chat { position: relative; width: 100%; min-height: 76px; padding: 11px 18px; display: flex; align-items: center; gap: 13px; text-align: start; color: inherit; }
+  .chat:active { background: rgb(var(--his-text-rgb) / 0.06); }
+  .chat :deep([data-part='avatar']) { border: 0; box-shadow: none; }
+  .chat + .chat::before { content: ''; position: absolute; top: 0; left: 83px; right: 0; height: 1px; background: rgb(var(--his-text-rgb) / 0.08); }
+  .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .name { display: flex; align-items: center; gap: 5px; font-size: 16.5px; font-weight: 600; }
+  .name svg { color: var(--his-accent); }
+  .last { font-size: 14px; color: rgb(var(--his-text-rgb) / 0.58); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .last b { margin-inline-end: 6px; font-weight: 500; color: var(--his-alert); }
+  .time { align-self: flex-start; padding-top: 5px; font-size: 12.5px; color: rgb(var(--his-text-rgb) / 0.5); }
+  .none { padding: 60px 0; text-align: center; font-size: 15px; color: rgb(var(--his-text-rgb) / 0.55); }
 }
 </style>

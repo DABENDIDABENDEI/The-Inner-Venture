@@ -1,10 +1,10 @@
 // 把多出來的內容放進手機：已經有的不重複，同標題的備忘錄和同一個人的聊天接著改，太舊的拿掉。純函式，直接改傳進來的那份。
 import { newId } from '@/core/storage'
 import { hashOf } from '@/core/scenes'
-import type { ChatLine, HisAppId, Lock, Memo, PhoneNews, PhoneRow } from '../types'
+import type { ChatLine, Draft, HisAppId, Lock, Look, Memo, PhoneNews, PhoneRow } from '../types'
 
 export type StoredMemo = Memo & { characterId: string }
-const MAX = { memos: 40, shots: 60, visits: 60, chats: 10, lines: 60 }
+const MAX = { memos: 40, shots: 60, visits: 60, songs: 40, bills: 60, chats: 10, lines: 60, drafts: 4 }
 
 /** 標點、空白和大小寫不同也算同一件事。 */
 const bare = (s: string): string => s.toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '') || s.trim()
@@ -39,14 +39,24 @@ function put<T extends { id: string; at: number }>(list: T[], item: Omit<T, 'id'
 }
 export const putShot = (row: PhoneRow, shot: PhoneNews['shots'][number]): boolean => put(row.shots, shot, (x) => same(x.what, shot.what), MAX.shots)
 export const putVisit = (row: PhoneRow, visit: PhoneNews['visits'][number]): boolean => put(row.visits, visit, (x) => same(x.text, visit.text), MAX.visits)
+export const putSong = (row: PhoneRow, song: PhoneNews['songs'][number]): boolean => put(row.songs, song, (x) => same(x.name, song.name) && same(x.artist, song.artist), MAX.songs)
+const DAY = 86_400_000
+/** 每天都可能買一樣的東西，同一天同樣金額的才算重複。 */
+export const putBill = (row: PhoneRow, bill: PhoneNews['bills'][number]): boolean =>
+  put(row.bills, bill, (x) => same(x.what, bill.what) && x.amount === bill.amount && Math.abs(x.at - bill.at) < DAY, MAX.bills)
 
+/** 「嗯」「好」這種短句本來就會說很多次。 */
+const SHORT = 5
 const equal = (a: ChatLine, b: ChatLine): boolean => a.from === b.from && same(a.text, b.text)
 /** 接著聊時，前面常會把上次最後幾句再抄一遍，拿掉。 */
 function unsaid(old: ChatLine[], lines: ChatLine[]): ChatLine[] {
   for (let n = Math.min(old.length, lines.length); n > 0; n--) {
     if (old.slice(-n).every((l, i) => equal(l, lines[i]))) return lines.slice(n)
   }
-  return lines.every((l) => old.some((o) => equal(o, l))) ? [] : lines
+  // 抄的是更早的幾句：開頭那些夠長、一定是同一句的也拿掉。
+  const said = (l: ChatLine): boolean => old.some((o) => equal(o, l))
+  const at = lines.findIndex((l) => !said(l) || bare(l.text).length < SHORT)
+  return at < 0 || lines.every(said) ? [] : lines.slice(at)
 }
 /** 同一個人就接著聊，不是新的一段。 */
 export function putChat(row: PhoneRow, chat: PhoneNews['chats'][number]): boolean {
@@ -63,8 +73,30 @@ export function putChat(row: PhoneRow, chat: PhoneNews['chats'][number]): boolea
 /** 回傳有沒有改到。提示變了也算。 */
 export function putLock(row: PhoneRow, lock?: Lock): boolean {
   if (row.lock?.code === lock?.code && (!lock || row.lock?.hint === lock.hint)) return false
+  // 換了密碼，新的那組你還沒猜出來。
+  row.secrets = row.secrets?.filter((x) => x !== 'lock')
   if (lock) row.lock = lock
   else delete row.lock
+  return true
+}
+
+/** 換桌布或配色，沒提到的那一項照舊。 */
+export function putLook(row: PhoneRow, { tone, wall, assetId }: Look): boolean {
+  const old = row.look ?? {}
+  const photo = assetId && assetId !== old.assetId
+  const drawn = !assetId && wall && (old.assetId || !same(wall, old.wall ?? ''))
+  if (!photo && !drawn && (!tone || tone === old.tone)) return false
+  row.look = { tone: tone ?? old.tone, ...(photo ? { assetId } : drawn ? { wall } : { wall: old.wall, ...(old.assetId ? { assetId: old.assetId } : {}) }) }
+  return true
+}
+
+/** 又改了一次：舊的那句變成改過的版本。 */
+export function putDraft(row: PhoneRow, draft: Draft): boolean {
+  const last = row.draft
+  if (last && same(last.text, draft.text)) return false
+  const old = [...(last ? [...last.old, last.text] : []), ...draft.old].filter((x, i, all) => !same(x, draft.text) && all.findIndex((y) => same(x, y)) === i)
+  row.draft = { ...draft, old: old.slice(-MAX.drafts) }
+  row.secrets = row.secrets?.filter((x) => x !== 'draft')
   return true
 }
 

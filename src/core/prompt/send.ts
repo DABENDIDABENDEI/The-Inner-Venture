@@ -41,10 +41,11 @@ export function budgetedLines(ctx: PromptContext): PromptLine[] {
   return fitLines(assemblePrompt(ctx).lines, Math.max(1000, contextLength - maxTokens)).lines
 }
 
-/** 讓他接著說。上一句是他自己說的（或還沒人說話）時，補一句請他主動開口。also：最後再交代一件事（例如順便寫回覆建議）。 */
-export async function askReply(ctx: PromptContext, { also, ...options }: ChatOptions & { also?: string } = {}): Promise<string> {
+/** 讓他接著說。上一句是他自己說的（或還沒人說話）時，補一句請他主動開口。cue：剛發生的事，請他主動提起。also：最後再交代一件事（例如順便寫回覆建議）。 */
+export async function askReply(ctx: PromptContext, { also, cue, ...options }: ChatOptions & { also?: string; cue?: string } = {}): Promise<string> {
   const messages = await toMessages(ctx, budgetedLines(ctx))
-  if (ctx.history.at(-1)?.role !== 'user') messages.push({ role: 'user', content: wording('prompt.goOn', { char: ctx.variables.char, user: ctx.variables.user }) })
+  if (cue) messages.push({ role: 'user', content: wording('prompt.cue', { char: ctx.variables.char, user: ctx.variables.user, moment: cue }) })
+  else if (ctx.history.at(-1)?.role !== 'user') messages.push({ role: 'user', content: wording('prompt.goOn', { char: ctx.variables.char, user: ctx.variables.user }) })
   if (also) messages.push({ role: 'system', content: also })
   return chat(activeProfile.value!, messages, options)
 }
@@ -53,15 +54,18 @@ export async function askReply(ctx: PromptContext, { also, ...options }: ChatOpt
 export const askOnce = async (system: string, content: string, { profile, ...options }: ChatOptions & { profile?: ApiProfile } = {}, imageIds?: string[]): Promise<string> =>
   chat(profile ?? activeProfile.value!, [{ role: 'system', content: system }, { role: 'user', content, ...await pictures(imageIds) }], options)
 
-/** 帶著一段對話的來龍去脈，請他做一件事。一律用線上那組。回傳文字和他寫的標記，要不要照標記做由呼叫的人決定；不會照做的，reach 要寫 none，他才不會說做了。 */
-export async function askAs(thread: PromptThread, task: string, imageIds?: string[], reach: Reach = 'all'): Promise<ReturnType<typeof parseReply>> {
+/** 要寫的東西比平常長時，至少留這麼多字給回覆。使用者設得更大就照使用者的。 */
+const roomy = (p: ApiProfile, tokens = 0): ApiProfile => (p.params.maxTokens >= tokens ? p : { ...p, params: { ...p.params, maxTokens: tokens } })
+
+/** 帶著一段對話的來龍去脈，請他做一件事。一律用線上那組。回傳文字和他寫的標記，要不要照標記做由呼叫的人決定；不會照做的，reach 要寫 none，他才不會說做了。tokens：回覆會很長時，至少要留多少。 */
+export async function askAs(thread: PromptThread, task: string, imageIds?: string[], reach: Reach = 'all', tokens?: number): Promise<ReturnType<typeof parseReply>> {
   const ctx = await contextFor(thread, true, reach)
   const messages = await toMessages(ctx, budgetedLines(ctx))
-  return parseReply(await chat(activeProfile.value!, [...messages, { role: 'user', content: task, ...await pictures(imageIds) }]), knownTags())
+  return parseReply(await chat(roomy(activeProfile.value!, tokens), [...messages, { role: 'user', content: task, ...await pictures(imageIds) }]), knownTags())
 }
 
 /** 在聊天以外的地方以某個角色的身分說一句話（例如空間留言）。會帶上你們最近的聊天和他的世界書。 */
-export async function speakAs(characterId: string, task: string, imageIds?: string[]): Promise<string> {
+export async function speakAs(characterId: string, task: string, imageIds?: string[], tokens?: number): Promise<string> {
   const card = await getCard(characterId)
   if (!card) throw new Error('Unknown character')
   let thread: PromptThread = { contact: { id: `speak:${characterId}`, name: card.name, characterId }, messages: [] }
@@ -69,5 +73,5 @@ export async function speakAs(characterId: string, task: string, imageIds?: stri
     const found = await (await loadRepo<{ latestWith(id: string): Promise<PromptThread | undefined> }>('chat')).latestWith(characterId)
     if (found) thread = { ...found, messages: found.messages.slice(-20) }
   }
-  return (await askAs(thread, task, imageIds, 'none')).text
+  return (await askAs(thread, task, imageIds, 'none', tokens)).text
 }

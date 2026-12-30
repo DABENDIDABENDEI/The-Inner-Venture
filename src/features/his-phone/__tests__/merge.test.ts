@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { putChat, putLock, putMemo, putShot, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
+import { putBill, putChat, putDraft, putLock, putLook, putMemo, putShot, putSong, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
 import type { ChatLine, PhoneRow } from '../types'
 
-const row = (): PhoneRow => ({ id: 'x', shots: [], visits: [], chats: [] })
+const row = (): PhoneRow => ({ id: 'x', shots: [], visits: [], songs: [], bills: [], chats: [] })
 const me = (text: string): ChatLine => ({ from: 'him', text })
 const them = (text: string): ChatLine => ({ from: 'them', text })
 
@@ -51,6 +51,10 @@ describe('照片、瀏覽記錄和聊天', () => {
     // 「嗯」本來就會說很多次，跟著新的話就留著。
     expect(putChat(p, { name: '妈妈', at: 5, lines: [me('嗯'), them('周末回来吗')] })).toBe(true)
     expect(p.chats[0]).toMatchObject({ at: 5, lines: { length: 5 } })
+    // 中間已經多了別的話，又把更早的抄一遍。
+    putChat(p, { name: '小林', at: 6, lines: [me('不去了，今天要陪她'), them('又是她')] })
+    expect(putChat(p, { name: '小林', at: 7, lines: [me('不去了，今天要陪她'), them('那下周')] })).toBe(true)
+    expect(p.chats[0].lines.map((l) => l.text)).toEqual(['打球吗', '不去了，今天要陪她', '又是她', '那下周'])
   })
   it('密碼一樣就不算改', () => {
     const p = row()
@@ -60,5 +64,42 @@ describe('照片、瀏覽記錄和聊天', () => {
     expect(putLock(p, { code: '0412', hint: '海边' })).toBe(true)
     expect(putLock(p)).toBe(true)
     expect(p.lock).toBeUndefined()
+  })
+})
+
+describe('桌布、草稿、歌和帳單', () => {
+  it('桌布一樣就不算換；換成照片時蓋過畫的，換回畫的就拿掉照片', () => {
+    const p = row()
+    expect(putLook(p, { tone: 'mist', wall: '雨夜的窗' })).toBe(true)
+    expect(putLook(p, { wall: '雨夜的窗。' })).toBe(false)
+    expect(putLook(p, { assetId: 'pic' })).toBe(true)
+    expect(putLook(p, { assetId: 'pic' })).toBe(false)
+    expect(p.look).toEqual({ tone: 'mist', assetId: 'pic' })
+    expect(putLook(p, { tone: 'rose' })).toBe(true)
+    expect(p.look).toMatchObject({ tone: 'rose', assetId: 'pic' })
+    expect(putLook(p, { wall: '海边' })).toBe(true)
+    expect(p.look).toEqual({ tone: 'rose', wall: '海边' })
+  })
+  it('草稿改過的版本接在後面，新的草稿又要重新找', () => {
+    const p = { ...row(), secrets: ['draft', 'lock'] }
+    expect(putDraft(p, { text: '晚安', old: ['我想你'], at: 1 })).toBe(true)
+    expect(p.secrets).toEqual(['lock'])
+    expect(putDraft(p, { text: '晚安。', old: [], at: 2 })).toBe(false)
+    expect(putDraft(p, { text: '早点睡', old: ['晚安'], at: 3 })).toBe(true)
+    expect(p.draft).toEqual({ text: '早点睡', old: ['我想你', '晚安'], at: 3 })
+  })
+  it('一樣的歌只留一份；同一天同一筆帳不重複，隔幾天又買可以', () => {
+    const p = row()
+    expect(putSong(p, { name: '晴天', artist: '周杰伦', at: 1 })).toBe(true)
+    expect(putSong(p, { name: '晴天 ', artist: '周杰伦', at: 2 })).toBe(false)
+    const day = 86_400_000
+    expect(putBill(p, { what: '咖啡', amount: -18, at: day })).toBe(true)
+    expect(putBill(p, { what: '咖啡', amount: -18, at: day + 5 })).toBe(false)
+    expect(putBill(p, { what: '咖啡', amount: -18, at: day * 3 })).toBe(true)
+  })
+  it('換了密碼，要重新猜', () => {
+    const p = { ...row(), lock: { code: '1111', hint: '' }, secrets: ['lock'] }
+    putLock(p, { code: '2222', hint: '' })
+    expect(p.secrets).toEqual([])
   })
 })

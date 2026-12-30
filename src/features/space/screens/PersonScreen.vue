@@ -46,7 +46,7 @@ async function block(): Promise<void> {
         </ProfileHead>
         <div v-if="characterId" class="links">
           <RouterLink v-if="isUsable('chat')" class="act" :to="featureRoute('chat', 'room', { with: characterId })"><Icon name="chat" :size="17" />{{ t('space.person.chat') }}</RouterLink>
-          <RouterLink v-if="isUsable('his-phone')" class="act" :to="featureRoute('his-phone', 'home', { with: characterId })"><Icon name="phone" :size="17" />{{ t('space.person.phone') }}</RouterLink>
+          <RouterLink v-if="isUsable('his-phone')" class="act" :to="featureRoute('his-phone', 'phone', { with: characterId })"><Icon name="phone" :size="17" />{{ t('space.person.phone') }}</RouterLink>
         </div>
         <WritingLine :names="busyPosting ? [who.name] : []" class="writing" />
         <section v-if="talks.length" class="talks">

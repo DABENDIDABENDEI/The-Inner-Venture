@@ -23,6 +23,7 @@ export const CORE_TEXTS: PromptText[] = [
   { key: 'prompt.abilities', label: 'prompt.texts.abilities', vars: ['user'] },
   { key: 'prompt.did', label: 'prompt.texts.did' },
   { key: 'prompt.goOn', label: 'prompt.texts.goOn', vars: ['char', 'user'] },
+  { key: 'prompt.cue', label: 'prompt.texts.cue', vars: ['char', 'user', 'moment'] },
 ]
 
 /** 只換認得的 {變數}，其他大括號（例如 JSON 範例）原樣留著。 */

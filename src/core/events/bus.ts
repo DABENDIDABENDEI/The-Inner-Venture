@@ -14,6 +14,8 @@ export interface AppEvents {
   /** 專注了一段時間。task 沒寫就是空的；at 是結束的時間。 */
   'pomodoro:finished': { task: string; minutes: number; at: number }
   'chat:reply-finished': { chatId: string; messageId: string }
+  /** 發生了一件事，讓角色在聊天裡主動提起；要不要說由聊天照使用者的設定決定。about 是寫給角色看的一句話。sure：你正等著他反應，不受「多久說一次」限制。 */
+  'companion:cue': { characterId: string; about: string; sure?: boolean }
 }
 
 type Handler<T> = (payload: T) => void

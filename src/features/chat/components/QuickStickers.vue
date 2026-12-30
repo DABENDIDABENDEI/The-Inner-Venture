@@ -12,7 +12,7 @@ const links = computed(() => {
   const c = props.characterId
   const all: { id: string; icon: IconName; to: object; on: boolean }[] = [
     { id: 'character', icon: 'card-write', to: featureRoute('character', 'edit', { id: c ?? '' }), on: !!c },
-    { id: 'his-phone', icon: 'phone', to: featureRoute('his-phone', 'home', { with: c ?? '' }), on: !!c },
+    { id: 'his-phone', icon: 'phone', to: featureRoute('his-phone', 'phone', { with: c ?? '' }), on: !!c },
     { id: 'space', icon: 'star', to: featureRoute('space', 'person', { c: c ?? '' }), on: !!c },
   ]
   return all.filter((l) => l.on && isUsable(l.id))

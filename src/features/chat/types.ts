@@ -6,6 +6,8 @@ import type { LinkChoices } from '@/core/links'
 export interface Bond { name: string; feeling: string; at: number; past?: { name: string; at: number }[] }
 /** 他現在的心情。name 是短短的心情（可以帶 emoji），line 是心情語。 */
 export interface Mood { name: string; line: string; at: number }
+export const CUE_LEVELS = ['off', 'some', 'often'] as const
+export type CueLevel = (typeof CUE_LEVELS)[number]
 export type StatusKind = 'status' | 'mood' | 'line' | 'days' | 'custom'
 /** 名字下面那一行：平常輪流顯示哪些、幾秒換一次（0＝他更新時才換）、回覆時寫什麼。custom、typing 一行一句。 */
 export interface StatusBar { show: StatusKind[]; custom: string; typing: string; every: number }
@@ -39,10 +41,12 @@ export interface ChatContact {
   pinned?: boolean
   /** 拉黑。until 是解除的時間，沒有就是還在拉黑。照角色算，同一位角色的每段對話都一樣。 */
   block?: { at: number; until?: number }
+  /** 角色多久會自己來找你一次（有事發生時）。沒設過是 some。 */
+  cues?: CueLevel
   /** 陪伴從哪天算起。第一次說話時記下來，清空記錄也留著；你可以自己改。 */
   since?: number
 }
-export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since'>>
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since' | 'cues'>>
 export interface ChatLast { text: string; at: number; image?: boolean }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
 export interface ChatMessage {
@@ -54,5 +58,7 @@ export interface ChatMessage {
   share?: ShareCard
   /** 他在這次回覆順手做的事（發了動態、寫了備忘錄……）。 */
   did?: string[]
+  /** 他主動來找你說的。 */
+  cue?: boolean
 }
 export type NewMessage = Omit<ChatMessage, 'id' | 'at'>

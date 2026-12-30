@@ -42,7 +42,7 @@ shell     ─┼─>  ui  ─>  core
 - `ui` 不能 import `shell`、`features`。
 - `shell` 只能透過 `src/features/registry.ts` 認識功能。
 - **功能之間不能互相 import**。要合作的話用：
-  - 事件（`@/core/events` 的 `on`／`emit`）；
+  - 事件（`@/core/events` 的 `on`／`emit`）。想讓角色主動提起剛發生的事，發 `companion:cue`（`characterId`、`about` 寫給他看的一段話、`sure` 你正等著他反應），要不要說、多久說一次由「對話」決定；
   - 共用角色摘要和使用範圍（`@/core/identity`）；
   - 路由跳轉（`featureRoute('music', 'player')`）；
   - manifest 裡的 `chat`（和聊天的關聯，見下面）、`links`、`tools`。

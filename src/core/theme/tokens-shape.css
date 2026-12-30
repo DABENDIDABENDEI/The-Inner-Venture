@@ -69,11 +69,6 @@
     --blocked-panel: rgb(14 14 20 / 80%);
     --blocked-text: #E8E6DC;
     --blocked-rgb: 242 230 160;
-    /* 他的手機：他自己的桌布和字，不跟著使用者的主題。 */
-    --his-frame: rgb(20 26 50 / 85%);
-    --his-ink-rgb: 255 255 255;
-    --his-lock: radial-gradient(circle at 30% 20%, #8FA6F0 0, transparent 55%), radial-gradient(circle at 80% 85%, #F2A8C8 0, transparent 50%), linear-gradient(180deg, #24305E, #121833);
-    --his-home: radial-gradient(circle at 70% 25%, #C9D6FF 0, transparent 50%), linear-gradient(200deg, #3A4B8E, #161D3D);
     /* 桌布壓暗用的顏色。 */
     --wallpaper-dim: #050818;
     --swatch-mine: linear-gradient(180deg, #8A7DB4 0%, #C9A7D6 60%, #F3C9D4 100%);

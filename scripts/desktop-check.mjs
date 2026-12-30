@@ -203,7 +203,7 @@ async function checkPanes() {
       assert.ok(a.x + a.width <= b.x + 1 && b.x + b.width <= 1220, `${hash} ${height} 沒有左右分欄`)
     }
     // 他的手機：密碼鍵盤整個在手機框裡。
-    await p.goto(`${base}#/app/his-phone/home`)
+    await p.goto(`${base}#/app/his-phone/phone?with=c1`)
     await click('.unlock')
     const frame = await find('[data-part=his-screen]').boundingBox()
     const key = await find('.keys button').last().boundingBox()

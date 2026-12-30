@@ -2,11 +2,10 @@
 // 鎖屏：桌布上顯示日期、農曆和大時間，底部提示上滑解鎖。點提示也能解鎖（鍵盤、讀屏軟體）。
 import { computed } from 'vue'
 import { formatLunar, formatMonthDayWeekday, formatTime, useI18n } from '@/core/i18n'
-import { Icon } from '@/ui'
+import { Icon, useSwipeUnlock } from '@/ui'
 import WallpaperLayer from './WallpaperLayer.vue'
 import { useNow } from '../composables/useNow'
 import { unlock } from '../composables/useLock'
-import { useSwipeUnlock } from '../composables/useSwipeUnlock'
 
 const { t } = useI18n()
 const now = useNow()

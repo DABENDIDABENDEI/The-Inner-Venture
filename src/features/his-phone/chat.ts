@@ -1,7 +1,8 @@
-// 他知道自己手機裡有什麼，也能自己寫備忘錄、存照片、換密碼。已經有的不會再寫一次。
+// 他知道自己手機裡有什麼，也能自己寫備忘錄、存照片、換桌布、換密碼。已經有的不會再寫一次。被他發現你看過手機時，他之後也記得。
 import { loadRepo, type ChatExtension } from '@/core/feature'
 import { formatDateTime, i18n } from '@/core/i18n'
 import { wording } from '@/core/wording'
+import { yourPhotos } from './data/ours'
 import type { HisPhoneRepo } from './data/repo'
 import { BRIEF, describePhone } from './logic/describe'
 import { readLock } from './logic/parse'
@@ -14,12 +15,19 @@ const parts = (text: string): [string, string] => {
   return [first.trim(), rest.join('\n').trim()]
 }
 
-/** 你什麼時候看過他的手機、打開了什麼。 */
+/** 你什麼時候看過他的手機、看到了什麼。沒被發現的不說。 */
 async function peekText(characterId: string, user: string): Promise<string> {
   const { peek } = await (await repo()).contents(characterId)
-  if (!peek || Date.now() - peek.at > REMEMBER) return ''
-  const apps = peek.apps.map((a) => i18n.global.t(`his-phone.apps.${a}`)).join('、') || i18n.global.t('his-phone.ai.none')
-  return wording('his-phone.links.seenText', { user, time: formatDateTime(new Date(peek.at)), recent: apps })
+  if (!peek?.known || Date.now() - peek.at > REMEMBER) return ''
+  const recent = peek.found?.map((x) => `- ${x}`).join('\n') || i18n.global.t('his-phone.ai.none')
+  return wording('his-phone.links.seenText', { user, time: formatDateTime(new Date(peek.at)), recent })
+}
+/** 桌布：畫面的描述，或你最近傳給他的那張照片。 */
+async function setWall(characterId: string, text: string): Promise<false | void> {
+  const what = text.split('\n')[0].trim().slice(0, 60)
+  const photo = /^(照片|圖片|图片|photo)$/i.test(what) ? (await yourPhotos(characterId)).at(-1)?.assetId : undefined
+  if (/^(照片|圖片|图片|photo)$/i.test(what) && !photo) return false
+  return await (await repo()).setLook(characterId, photo ? { assetId: photo } : { wall: what }) ? undefined : false
 }
 async function setPasscode(characterId: string, text: string): Promise<false | void> {
   const [code, hint] = parts(text)
@@ -39,7 +47,7 @@ export const chat: ChatExtension = {
       },
     },
     {
-      id: 'seen', label: 'his-phone.links.seen', short: 'his-phone.links.seenShort', icon: 'eye', defaultOn: false,
+      id: 'seen', label: 'his-phone.links.seen', short: 'his-phone.links.seenShort', icon: 'eye', defaultOn: true,
       build: async ({ characterId, userName }) => (characterId ? peekText(characterId, userName) : ''),
     },
   ],
@@ -57,6 +65,10 @@ export const chat: ChatExtension = {
         const [what, note] = parts(text)
         return characterId && await (await repo()).addShot(characterId, what.slice(0, 80), note.slice(0, 80)) ? undefined : false
       },
+    },
+    {
+      tag: 'wallpaper', label: 'his-phone.links.wall', short: 'his-phone.links.wallShort', icon: 'palette', guide: 'his-phone.links.wallGuide', defaultOn: true, about: 'phone',
+      run: async (text, { characterId }) => (characterId ? setWall(characterId, text) : false),
     },
     {
       tag: 'passcode', label: 'his-phone.links.code', short: 'his-phone.links.codeShort', icon: 'shield', guide: 'his-phone.links.codeGuide', defaultOn: true, anywhere: true, about: 'phone',

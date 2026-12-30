@@ -257,5 +257,9 @@
   {
     "name": "his-phone",
     "hash": "/app/his-phone/home"
+  },
+  {
+    "name": "his-phone-lock",
+    "hash": "/app/his-phone/phone?with=c1"
   }
 ]

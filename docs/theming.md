@@ -56,7 +56,8 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--ok`、`--danger`、`--control`、`--field-border`、`--unread-bg` | 成功、錯誤、滑桿、輸入框邊、未讀底色 |
 | `--piece-one-rgb`、`--piece-two-rgb`、`--piece-dark-rgb`、`--piece-light-rgb`、`--piece-face` | 棋子：先手、後手、黑、白、棋面。棋盤本身用卡片底色和 `--ink-rgb` |
 | `--pen-ink`、`--pen-red`、`--pen-orange`、`--pen-green`、`--pen-blue`、`--pen-paper` | 你畫我猜的畫紙和筆色；送給模型看的圖也用這幾個顏色 |
-| `--code-bg`、`--code-text`、`--his-*`、`--blocked-*` | 寫 CSS 的框、他的手機、短信已拉黑的場景 |
+| `--code-bg`、`--code-text`、`--blocked-*` | 寫 CSS 的框、短信已拉黑的場景 |
+| `--his-*`（`core/theme/tokens-his.css`） | 角色手機：天空、遠近的景、強調色、紙和氣泡。加上 `data-tone="dusk\|mist\|moss\|sand\|rose\|ink"` 就換一種配色 |
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |
 | `--ui-zoom` | 介面大小。設定裡選「小／中／大」時 `<html data-size>` 會是 `small`／`medium`／`large`，整個畫面（含彈窗、鎖屏）依這個比例縮放 |
 

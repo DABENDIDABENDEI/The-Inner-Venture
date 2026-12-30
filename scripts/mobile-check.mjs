@@ -341,18 +341,24 @@ try {
     if (part === parts) {
       await page.locator('.unlock').click()
       for (const digit of '0520') await page.locator('.keys').getByText(digit, { exact: true }).click()
-      for (const id of ['memo', 'album', 'chats', 'browser']) {
+      await page.waitForSelector('[data-app=memo]')
+      await sweep('his-phone-home')
+      // 每個 App 的清單和點進去的那一頁。
+      const inside = { memo: '.memo', album: '.shot', chats: '.chat', browser: '', wallet: '', usage: '', music: '' }
+      for (const [id, first] of Object.entries(inside)) {
         await page.locator('[data-app=' + id + ']').click()
         await page.waitForSelector('[data-screen=his-phone-' + id + ']')
         await sweep(id)
-        if (id === 'album') {
-          await page.locator('.shot').first().click()
-          await checkDialog('album')
+        if (first) {
+          await page.locator(first).nth(1).click()
+          await page.waitForFunction(() => location.hash.includes('item='))
+          await sweep(id + '-item')
         }
-        await page.locator('[data-back]').click()
+        await page.locator('[data-act=home]').click()
+        await page.waitForSelector('[data-app=memo]')
       }
     }
-    console.log((routes.size + (part === parts ? 4 : 0)) * sizes.length, 'layout checks')
+    console.log((routes.size + (part === parts ? 11 : 0)) * sizes.length, 'layout checks')
   }
   assert.deepEqual(failures, [])
 } finally {

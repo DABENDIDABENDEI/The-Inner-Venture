@@ -21,6 +21,7 @@ import { useChatSettings } from '../composables/useChatSettings'
 import { useMyFace } from '../composables/useMyFace'
 import { isBlocked } from '../logic/block'
 import { dayCount } from '../logic/days'
+import { CUE_LEVELS, type CueLevel } from '../types'
 
 const { t } = useI18n()
 const { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe, block } = useChatSettings()
@@ -37,6 +38,7 @@ const groups = computed(() => (['knows', 'actions'] as const).map((kind) => {
 }).filter((g) => g.items.length))
 
 const presetOpen = ref(false)
+const cuesOpen = ref(false)
 const memoryOpen = ref(false)
 const bondOpen = ref(false)
 const daysOpen = ref(false)
@@ -101,6 +103,7 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
           <InfoRow v-if="isUsable('worldbook')" icon="list" data-open="books" :label="t('chat.settings.bookLabel')" :value="t('chat.settings.bookCount', { n: options.books.filter(b => b.on).length })" @click="shelf = true" />
           <InfoRow v-if="presetName" icon="bulb" data-set="preset" :label="t('chat.settings.presetShort')" :value="presetName" @click="presetOpen = true" />
           <InfoRow v-for="g in groups" :key="g.kind" :icon="g.kind === 'knows' ? 'eye' : 'sparkle'" :data-open="g.kind" :label="t(`chat.settings.${g.kind}`)" :value="`${g.on} / ${g.items.length}`" @click="group = g.kind" />
+          <InfoRow v-if="contact.characterId" icon="bell" data-set="cues" :label="t('chat.cues.title')" :value="t(`chat.cues.${form.cues}`)" @click="cuesOpen = true" />
           <InfoRow v-if="isUsable('prompts')" icon="search" data-quick="prompts" :label="t('chat.settings.quick.prompts')" @click="router.push(featureRoute('prompts', 'preview', { chat: id }))" />
         </section>
         <div class="end">
@@ -128,6 +131,7 @@ const lamps = computed({ get: () => !!active.value, set: (open) => { if (!open) 
     </BottomSheet>
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
     <ChoiceSheet v-model:open="presetOpen" :model-value="form.presetId" :title="t('chat.settings.preset')" :options="presets" @update:model-value="save({ presetId: $event })" />
+    <ChoiceSheet v-model:open="cuesOpen" :model-value="form.cues" :title="t('chat.cues.title')" :hint="t('chat.cues.hint')" :options="CUE_LEVELS.map((id) => ({ id, label: t(`chat.cues.${id}`) }))" @update:model-value="save({ cues: $event as CueLevel })" />
     <BondSheet v-model:open="bondOpen" :chat-id="id" :bond="bond" :busy="busy === 'bond'" @save="writeBond" @ask="ask('bond')" />
     <StatusSheet v-model:open="statusOpen" :contact="contact" @save="save" />
     <DaysSheet v-model:open="daysOpen" :since="form.since" @save="save({ since: $event })" />

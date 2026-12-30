@@ -1,19 +1,22 @@
 import { collection } from '@/core/storage'
-import { markFresh, putChat, putLock, putMemo, putShot, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
-import type { HisAppData, HisAppId, PhoneRow } from '../types'
-import { lastFromYou, ourChat, yourPhotos } from './ours'
+import { markFresh, putBill, putChat, putDraft, putLock, putLook, putMemo, putShot, putSong, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
+import type { HisAppData, HisAppId, Notice, PhoneNews, PhoneRow } from '../types'
+import { lastFromYou, ourChat, ourNotes, sinceDay, yourPhotos } from './ours'
 import type { HisPhoneRepo } from './repo'
 import { sampleMemos, samplePhones } from './samples'
 
 const memos = collection<StoredMemo>('his_phone_memos', sampleMemos(), () => undefined)
-const phones = collection<PhoneRow>('his_phone_phones', samplePhones(), () => undefined)
+const phones = collection<PhoneRow>('his_phone_phones', samplePhones(), (row) => row.look?.assetId)
 
-const blank = (id: string): PhoneRow => ({ id, shots: [], visits: [], chats: [] })
-const phone = async (id: string): Promise<PhoneRow> => (await phones.list()).find((p) => p.id === id) ?? blank(id)
+const blank = (id: string): PhoneRow => ({ id, shots: [], visits: [], songs: [], bills: [], chats: [] })
+/** 早一點的版本存的沒有音樂和帳單，補上空的。 */
+const phone = async (id: string): Promise<PhoneRow> => ({ ...blank(id), ...(await phones.list()).find((p) => p.id === id) })
 function edit<R>(id: string, change: (row: PhoneRow) => R): Promise<R> {
   return phones.update((rows) => {
     let row = rows.find((p) => p.id === id)
     if (!row) rows.push(row = blank(id))
+    row.songs ??= []
+    row.bills ??= []
     return change(row)
   })
 }
@@ -21,25 +24,57 @@ const memosOf = async (id: string): Promise<StoredMemo[]> => sortMemos((await me
 const newest = <T extends { at: number }>(list: T[]): T[] => list.sort((a, b) => b.at - a.at)
 
 const LOADERS: { [K in HisAppId]: (id: string) => Promise<HisAppData[K]> } = {
-  memo: memosOf,
+  memo: async (id) => ({ memos: await memosOf(id), ours: await ourNotes(id) }),
   album: async (id) => newest([...await yourPhotos(id), ...(await phone(id)).shots]),
   // 和你的那段放最前面，像置頂。
-  chats: async (id) => [...await ourChat(id), ...(await phone(id)).chats],
-  browser: async (id) => (await phone(id)).visits,
+  chats: async (id) => {
+    const { chats, draft } = await phone(id)
+    const ours = await ourChat(id, !!draft)
+    return { logs: [...(ours ? [ours] : []), ...chats], ...(draft ? { draft } : {}) }
+  },
+  browser: async (id) => newest((await phone(id)).visits),
+  music: async (id) => newest((await phone(id)).songs),
+  wallet: async (id) => newest((await phone(id)).bills),
+  usage: async (id) => { const { usage } = await phone(id); return usage ? [usage] : [] },
+}
+
+const NOTICES = 3
+/** 鎖屏上：你最近傳的那句，和別人最後一句、他還沒回的。 */
+async function noticesOf(id: string): Promise<Notice[]> {
+  const [mine, { chats }] = await Promise.all([lastFromYou(id), phone(id)])
+  const others = chats.filter((c) => c.lines.at(-1)?.from === 'them')
+    .map((c): Notice => ({ id: c.id, app: 'chats', item: c.id, from: c.name, seed: c.seed, avatarId: c.avatarId, text: c.lines.at(-1)!.text, at: c.at }))
+  return newest([...(mine ? [mine] : []), ...others]).slice(0, NOTICES)
+}
+
+/** 把一批新內容放進去，有新東西的 App 亮起來。 */
+function pour(row: PhoneRow, news: PhoneNews): void {
+  const lit = (app: HisAppId, added: unknown[]): void => { if (added.length) markFresh(row, app) }
+  lit('album', news.shots.filter((s) => putShot(row, s)))
+  lit('browser', news.visits.filter((v) => putVisit(row, v)))
+  lit('chats', news.chats.filter((c) => putChat(row, c)))
+  lit('music', news.songs.filter((s) => putSong(row, s)))
+  lit('wallet', news.bills.filter((b) => putBill(row, b)))
+  if (news.draft && putDraft(row, news.draft)) markFresh(row, 'chats')
+  if (news.usage) row.usage = news.usage
+  if (news.lock) putLock(row, news.lock)
+  if (news.look) putLook(row, news.look)
 }
 
 const repo: HisPhoneRepo = {
   async lock(id) {
-    const [{ lock }, notice] = await Promise.all([phone(id), lastFromYou(id)])
-    return { ...(lock ? { lock } : {}), ...(notice ? { notice } : {}) }
+    const [{ lock }, notices] = await Promise.all([phone(id), noticesOf(id)])
+    return { ...(lock ? { lock } : {}), notices }
   },
   async unlock(id, code) {
     const { lock } = await phone(id)
     return !lock || lock.code === code
   },
   setLock: (id, lock) => edit(id, (row) => putLock(row, lock)),
+  setLook: (id, look) => edit(id, (row) => putLook(row, look)),
   app: (characterId, id) => LOADERS[id](characterId),
   contents: async (id) => ({ ...await phone(id), memos: await memosOf(id) }),
+  since: sinceDay,
   async addMemo(id, title, body) {
     const changed = await memos.update((rows) => putMemo(rows, id, { title, body, at: Date.now() }))
     if (changed) await edit(id, (row) => markFresh(row, 'memo'))
@@ -54,26 +89,37 @@ const repo: HisPhoneRepo = {
     const wrote = await memos.update((rows) => news.memos.filter((m) => putMemo(rows, id, m)).length)
     await edit(id, (row) => {
       if (wrote) markFresh(row, 'memo')
-      if (news.shots.filter((s) => putShot(row, s)).length) markFresh(row, 'album')
-      if (news.visits.filter((v) => putVisit(row, v)).length) markFresh(row, 'browser')
-      if (news.chats.filter((c) => putChat(row, c)).length) markFresh(row, 'chats')
-      if (news.lock) putLock(row, news.lock)
+      pour(row, news)
       row.madeAt = now
     })
   },
+  addLine: (id, chatId, text, you) => edit(id, (row) => {
+    const chat = row.chats.find((c) => c.id === chatId)
+    if (!chat) return
+    chat.lines.push(you ? { from: 'him', text, you: true } : { from: 'them', text })
+    chat.at = Date.now()
+    newest(row.chats)
+  }),
   setEvery: (id, hours) => edit(id, (row) => { row.every = hours }),
+  setCatch: (id, chance) => edit(id, (row) => { row.catch = chance }),
   opened: (id) => edit(id, (row) => { row.peek = { at: Date.now(), apps: [] } }),
   looked: (id, app) => edit(id, (row) => {
     row.fresh = row.fresh?.filter((x) => x !== app)
-    const { at = Date.now(), apps = [] } = row.peek ?? {}
-    row.peek = { at, apps: [...new Set([...apps, app])] }
+    const peek = row.peek ?? { at: Date.now(), apps: [] }
+    row.peek = { ...peek, apps: [...new Set([...peek.apps, app])] }
   }),
+  found: (id, secret) => edit(id, (row) => {
+    if (row.secrets?.includes(secret)) return false
+    row.secrets = [...row.secrets ?? [], secret]
+    return true
+  }),
+  caught: (id, saw) => edit(id, (row) => { if (row.peek) row.peek = { ...row.peek, found: saw, known: true } }),
   async clear(id) {
     await memos.update((rows) => { for (const m of rows.filter((x) => x.characterId === id)) rows.splice(rows.indexOf(m), 1) })
     await phones.update((rows) => {
       const old = rows.find((p) => p.id === id)
       const at = old ? rows.indexOf(old) : rows.length
-      rows.splice(at, 1, { ...blank(id), ...(old?.every === undefined ? {} : { every: old.every }) })
+      rows.splice(at, 1, { ...blank(id), ...(old?.every === undefined ? {} : { every: old.every }), ...(old?.catch ? { catch: old.catch } : {}) })
     })
   },
 }

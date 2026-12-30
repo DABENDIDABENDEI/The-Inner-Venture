@@ -1,81 +1,87 @@
 <script setup lang="ts">
-// 他的手機：上面挑一支拿起來；先看到鎖屏，有設密碼的要猜對才進得去他的桌面。打開時太久沒更新，內容會自己更新。
-import { ref, toRef } from 'vue'
-import { useI18n } from '@/core/i18n'
+// 拿著他的手機：先看到鎖屏，解鎖後是他的桌面。拿起來時太久沒更新，內容會自己更新。
+import { onMounted, onUnmounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { featureRoute } from '@/core/feature'
-import { AppScreen, AsyncBlock, EmptyState, GlassButton, Icon, showToast } from '@/ui'
-import LockView from '../components/LockView.vue'
+import { useI18n } from '@/core/i18n'
+import { callMe, meFor } from '@/core/identity'
+import { AsyncBlock, EmptyState, showToast, useBack } from '@/ui'
 import HisHome from '../components/HisHome.vue'
+import LockView from '../components/LockView.vue'
+import PhoneFrame from '../components/PhoneFrame.vue'
 import PhoneSheet from '../components/PhoneSheet.vue'
-import PhoneShelf from '../components/PhoneShelf.vue'
-import { usePhones } from '../composables/usePhones'
+import PhoneStatus from '../components/PhoneStatus.vue'
+import { useFind } from '../composables/useFind'
+import { lookOf, usePhone } from '../composables/usePhone'
 import { useUnlock } from '../composables/useUnlock'
-import { busy, everyOf, failures, phoneRepo, refreshIfDue, refreshPhone } from '../logic/refresh'
+import { busy, failures, phoneRepo, refreshIfDue, refreshPhone } from '../logic/refresh'
+import { begin, hold, letGo } from '../logic/session'
+import type { HisAppId, Notice } from '../types'
 
 const { t } = useI18n()
-const { phones, owner, name, info, phone, loading, error, load, take, reread } = usePhones()
-const { unlocked, code, wrong, misses, press, open, lock } = useUnlock(toRef(owner), (id) => { void pickUp(id) })
+const router = useRouter()
+const id = String(useRoute().query.with ?? '')
+const leave = useBack(() => '/app/his-phone/home')
+const { held, loading, error, load } = usePhone(id)
+const find = useFind(id, load)
+const asking = ref(false)
 const sheet = ref(false)
+const user = ref('')
+let going: Notice | undefined
 
-async function pickUp(id: string): Promise<void> {
+const openApp = (app: HisAppId, item?: string): void => { void router.push({ ...featureRoute('his-phone', 'app', { with: id, id: app, ...(item ? { item } : {}) }), state: { deep: 1 } }) }
+async function opened(solved: boolean): Promise<void> {
+  begin(id)
+  asking.value = false
   await (await phoneRepo()).opened(id)
-  await refreshIfDue(id)
+  const { lock } = held.value?.info ?? {}
+  if (solved && lock?.open) await find('lock', t('his-phone.seen.code', { text: lock.open }), lock.open)
+  const to = going
+  going = undefined
+  if (to) openApp(to.app, to.item)
 }
-/** 桌面上看得到進度；鎖著時用提示說。 */
+const { unlocked, code, wrong, misses, press, open, lock } = useUnlock(id, (solved) => { void opened(solved) })
+function tap(notice?: Notice): void {
+  going = notice
+  if (!held.value?.info.lock) open()
+}
+function back(): void {
+  if (asking.value) { asking.value = false; going = undefined; return }
+  lock()
+  void leave()
+}
+/** 桌面和鎖屏上看得到進度；不在這一頁時用提示說結果。 */
 async function refresh(): Promise<void> {
-  const id = owner.value
-  if (!id) return
-  if (!unlocked.value) showToast(t('his-phone.updating'))
   await refreshPhone(id)
-  if (unlocked.value) return
   const failure = failures[id]
   showToast(t(failure ? `his-phone.failure.${failure}` : 'his-phone.refreshed'), failure ? 'error' : undefined)
 }
-/** 角色可能換了密碼，鎖回去時重讀。 */
-async function putBack(): Promise<void> {
-  await reread()
-  lock()
+async function act(run: (repo: Awaited<ReturnType<typeof phoneRepo>>) => Promise<unknown>): Promise<void> {
+  try { await run(await phoneRepo()); await load() } catch { showToast(t('common.error'), 'error') }
 }
-async function act(run: (id: string) => Promise<void>): Promise<void> {
-  if (!owner.value) return
-  await run(owner.value)
-  await reread()
-}
-const setEvery = (hours: number): Promise<void> => act(async (id) => (await phoneRepo()).setEvery(id, hours))
-const clear = (): Promise<void> => act(async (id) => (await phoneRepo()).clear(id))
+
+onMounted(async () => {
+  hold()
+  if (!id) return router.replace('/app/his-phone/home')
+  if (unlocked.value) begin(id)
+  user.value = callMe(await meFor({ characterId: id }))
+  await refreshIfDue(id)
+})
+onUnmounted(letGo)
 </script>
 
 <template>
-  <AppScreen screen="his-phone" feature="his-phone" :title="t('his-phone.title')" back-to="/">
-    <template #end>
-      <GlassButton v-if="phone" variant="round" :aria-label="t('common.more')" data-act="more" @click="sheet = true"><Icon name="more" /></GlassButton>
-    </template>
+  <PhoneFrame :id="id" screen="his-phone" :look="held?.phone.look ?? lookOf(id)" :dim="asking && !unlocked" :clock="unlocked" :back-label="t('his-phone.putDown')" :data-state="unlocked ? 'open' : 'locked'" @back="back" @more="sheet = true">
     <AsyncBlock :loading="loading" :error="error" @retry="load">
-      <EmptyState v-if="!info || !phone" :text="t('common.person.none')"><RouterLink :to="featureRoute('character', 'edit')">{{ t('common.person.write') }}</RouterLink></EmptyState>
-      <template v-else>
-        <PhoneShelf v-if="phones.length > 1" :phones="phones" :owner="owner" @take="take" />
-        <div class="frame" data-part="his-screen" :data-state="unlocked ? 'open' : 'locked'">
-          <HisHome v-if="unlocked" :phone="phone" @lock="putBack" @refresh="refresh" />
-          <LockView v-else :key="owner" :info="info" :code="code" :wrong="wrong" :misses="misses" @press="press" @open="open" />
-        </div>
-      </template>
+      <EmptyState v-if="!held" :text="t('common.person.none')" />
+      <HisHome v-else-if="unlocked" :phone="held.phone" :since="held.since" :user="user" @open="openApp" @refresh="refresh" />
+      <LockView v-else v-model:asking="asking" :info="held.info" :code="code" :wrong="wrong" :misses="misses" @press="press" @open="tap">
+        <PhoneStatus v-if="busy[id] || failures[id]" :busy="!!busy[id]" :failure="failures[id]" @refresh="refresh" />
+      </LockView>
     </AsyncBlock>
-    <PhoneSheet v-if="phone" v-model:open="sheet" :name="name" :interval="everyOf(phone)" :busy="!!busy[phone.id]" @refresh="refresh" @every="setEvery" @clear="clear" />
-  </AppScreen>
+  </PhoneFrame>
+  <PhoneSheet
+    v-if="held" v-model:open="sheet" :owner="held.owner" :phone="held.phone" :busy="!!busy[id]" :unlocked="unlocked" @refresh="refresh" @lock="lock"
+    @every="act((r) => r.setEvery(id, $event))" @catch="act((r) => r.setCatch(id, $event))" @clear="act((r) => r.clear(id))"
+  />
 </template>
-
-<style scoped>
-@layer features {
-  .frame {
-    height: 560px; border-radius: 36px; overflow: hidden; position: relative;
-    border: 6px solid var(--his-frame); box-shadow: 0 0 0 1px var(--glass-border), 0 18px 24px -16px rgb(var(--shadow-rgb) / 0.4);
-    background: var(--his-lock);
-  }
-  .frame[data-state='open'] { background: var(--his-home); }
-  /* 電腦：維持手機的比例，放在中間。 */
-  @container phone (min-width: 700px) {
-    .frame { width: 330px; height: clamp(390px, 100cqh - 132px, 640px); margin-inline: auto; }
-    .shelf ~ .frame { height: clamp(390px, 100cqh - 222px, 640px); }
-  }
-}
-</style>

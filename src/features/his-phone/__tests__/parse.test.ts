@@ -23,6 +23,27 @@ describe('AI 寫的手機內容', () => {
     expect(news.visits[1].kind).toBe('search')
     expect(news.chats).toEqual([{ name: '妈妈', at: at(30, 18), lines: [{ from: 'them', text: '吃了吗' }, { from: 'him', text: '嗯' }] }])
   })
+  it('草稿、使用時間、歌、帳單、桌布，和藏起來的東西', () => {
+    const news = read({
+      lock: { code: '0412', hint: '那天', open: '4 月 12 日，第一次去海边', give: '0412 都猜不到？' },
+      look: { tone: 'Mist', wall: '雨夜的窗' },
+      draft: { old: ['我想你', ''], text: '晚安' },
+      usage: { pickups: '63', note: '一直停在同一个对话', apps: [{ name: '浏览器', minutes: 20 }, { name: '信息', minutes: 124 }, { name: '相册', minutes: 0 }] },
+      songs: [{ name: '晴天', artist: '周杰伦' }, { artist: '没有歌名' }],
+      bills: [{ what: '花店', amount: '-128' }, { what: '没写金额', amount: 'x' }],
+      photos: [{ what: '你的背影', gone: 99, secret: '怕你看到' }, { what: '晚霞', gone: 3 }],
+      chats: [{ name: '小林', lines: [{ me: true, text: '其实我很怕', gone: true }, { me: false, text: '？', gone: true }] }],
+    })
+    // 解開前看得到的字裡不會有密碼。
+    expect(news.lock).toEqual({ code: '0412', hint: '那天', open: '4 月 12 日，第一次去海边', give: '···· 都猜不到？' })
+    expect(news.look).toEqual({ tone: 'mist', wall: '雨夜的窗' })
+    expect(news.draft).toEqual({ text: '晚安', old: ['我想你'], at: now })
+    expect(news.usage).toEqual({ at: now, pickups: 63, note: '一直停在同一个对话', apps: [{ name: '信息', minutes: 124 }, { name: '浏览器', minutes: 20 }] })
+    expect(news.songs.map((s) => s.name)).toEqual(['晴天'])
+    expect(news.bills.map((b) => [b.what, b.amount])).toEqual([['花店', -128]])
+    expect(news.shots.map(({ gone, secret }) => [gone, secret])).toEqual([[29, '怕你看到'], [undefined, undefined]])
+    expect(news.chats[0].lines.map((l) => l.gone)).toEqual([true, undefined])
+  })
   it('和你的聊天不收；什麼都沒有就是空的', () => {
     expect(isEmpty(read({ chats: [{ name: ' 小雨 ', lines: [{ me: true, text: '在吗' }] }] }))).toBe(true)
     expect(isEmpty(parsePhone('我不想写', { from, now }, '小雨'))).toBe(true)

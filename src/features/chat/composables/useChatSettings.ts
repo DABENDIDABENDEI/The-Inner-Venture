@@ -9,6 +9,7 @@ import { showToast, useBack } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { sinceOf } from '../logic/days'
 import { cancel } from '../logic/engine'
+import { cuesOf } from '../logic/initiative'
 import { fromText } from '../logic/memoryItems'
 import { tidy } from '../logic/memory'
 import type { ChatContact, ContactPatch } from '../types'
@@ -52,9 +53,9 @@ function useTyping(save: (patch: ContactPatch) => Promise<void>) {
 }
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
-const emptyForm = () => ({ nickname: '', memory: '', memoryItems: fromText('', []), presetId: '', pinned: false, links: {} as Record<string, boolean>, since: undefined as number | undefined })
-function formOf({ nickname = '', memory = '', memoryItems, presetId = '', pinned = false, links, since }: ChatContact): ReturnType<typeof emptyForm> {
-  return { nickname, memory, memoryItems: memoryItems ?? fromText(memory, []), presetId, pinned, links: { ...links }, since }
+const emptyForm = () => ({ nickname: '', memory: '', memoryItems: fromText('', []), presetId: '', pinned: false, cues: cuesOf(), links: {} as Record<string, boolean>, since: undefined as number | undefined })
+function formOf({ nickname = '', memory = '', memoryItems, presetId = '', pinned = false, cues, links, since }: ChatContact): ReturnType<typeof emptyForm> {
+  return { nickname, memory, memoryItems: memoryItems ?? fromText(memory, []), presetId, pinned, cues: cuesOf({ cues }), links: { ...links }, since }
 }
 async function optionsFor(contact: ChatContact): Promise<Options> {
   const [list, books] = await Promise.all([presets(), booksFor(contact)])

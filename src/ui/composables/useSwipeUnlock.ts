@@ -12,7 +12,12 @@ export function useSwipeUnlock(onUnlock: () => void) {
   function leave(): void {
     leaving.value = true
     dragging.value = false
-    window.setTimeout(onUnlock, 280)
+    window.setTimeout(() => {
+      onUnlock()
+      // 鎖屏還在（例如接著要輸入密碼）時，放回原位。
+      leaving.value = false
+      offset.value = 0
+    }, 280)
   }
   function down(e: PointerEvent): void {
     // 點提示按鈕直接解鎖；不要抓住指標，不然 click 會跑到整個鎖屏上，按鈕收不到。

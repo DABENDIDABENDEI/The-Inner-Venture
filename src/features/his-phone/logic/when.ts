@@ -27,3 +27,13 @@ export function stampOf(at: number): string {
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`
 }
 export const timeText = (at: number): string => formatDateTime(new Date(at))
+const DAY = 24 * HOUR
+const midnight = (at: number): number => new Date(at).setHours(0, 0, 0, 0)
+/** 從那天算起，今天是第幾天（當天是 1）。 */
+export const dayOf = (since: number, now = Date.now()): number => Math.max(1, Math.round((midnight(now) - midnight(since)) / DAY) + 1)
+/** 照日子分組，順序照原本的。 */
+export function byDay<T extends { at: number }>(rows: T[]): { day: number; rows: T[] }[] {
+  const days = new Map<number, T[]>()
+  for (const r of rows) days.set(midnight(r.at), [...days.get(midnight(r.at)) ?? [], r])
+  return [...days].map(([day, list]) => ({ day, rows: list }))
+}
