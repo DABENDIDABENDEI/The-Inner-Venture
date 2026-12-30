@@ -17,6 +17,7 @@ import InfoSection from '../components/InfoSection.vue'
 import InfoTicket from '../components/InfoTicket.vue'
 import QuickStickers from '../components/QuickStickers.vue'
 import StatusSheet from '../components/StatusSheet.vue'
+import VoiceSheet from '../components/VoiceSheet.vue'
 import { useBond } from '../composables/useBond'
 import { useChatSettings } from '../composables/useChatSettings'
 import { useMyFace } from '../composables/useMyFace'
@@ -35,6 +36,7 @@ const memoryOpen = ref(false)
 const bondOpen = ref(false)
 const daysOpen = ref(false)
 const statusOpen = ref(false)
+const voiceOpen = ref(false)
 const asking = ref<'block' | 'clear' | 'remove'>()
 const confirming = computed({ get: () => !!asking.value, set: (v) => { if (!v) asking.value = undefined } })
 function sure(): void { void (asking.value === 'block' ? block(true) : wipe(asking.value === 'remove')) }
@@ -63,6 +65,7 @@ const notebook = ref(false)
       </InfoSection>
       <InfoPreferences :id="id" :options="options" :preset-id="form.presetId" :agent="!!contact.agent" :links="links" :choices="form.links" @save="save">
         <InfoRow v-if="contact.characterId" icon="bell" data-set="cues" :label="t('chat.cues.title')" :value="t(`chat.cues.${form.cues}`)" @click="cuesOpen = true" />
+        <InfoRow v-if="contact.characterId" icon="mic" data-open="voice" :label="t('chat.voice.sheet')" @click="voiceOpen = true" />
       </InfoPreferences>
     </template>
     <template #end>
@@ -87,6 +90,7 @@ const notebook = ref(false)
       <ChoiceSheet v-model:open="cuesOpen" :model-value="form.cues" :title="t('chat.cues.title')" :hint="t('chat.cues.hint')" :options="CUE_LEVELS.map((id) => ({ id, label: t(`chat.cues.${id}`) }))" @update:model-value="save({ cues: $event as CueLevel })" />
       <BondSheet v-model:open="bondOpen" :chat-id="id" :bond="bond" :busy="busy === 'bond'" @save="writeBond" @ask="ask('bond')" />
       <StatusSheet v-model:open="statusOpen" :contact="contact" @save="save" />
+      <VoiceSheet v-if="contact?.characterId" v-model:open="voiceOpen" :chat-id="id" :character-id="contact.characterId" />
       <DaysSheet v-model:open="daysOpen" :since="form.since" @save="save({ since: $event })" />
       <MemorySheet v-model:open="memoryOpen" :chat-id="id" :items="form.memoryItems" :thinking="thinking" :organize="remember" @change="save({ memoryItems: $event, memory: $event.map(item => item.text).join('\n') })" />
       <ModalDialog

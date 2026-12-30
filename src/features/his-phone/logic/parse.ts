@@ -49,6 +49,11 @@ const lineOf = (r: LooseRow): ChatLine[] => {
   const me = r.me === true || r.me === 'true'
   return text ? [{ from: me ? 'him' : 'them', text, ...(me && r.gone === true ? { gone: true } : {}) }] : []
 }
+/** 只寫幾分鐘，補上看起來像真的秒數。 */
+function secondsIn(minutes: unknown): number {
+  const m = Math.min(600, Math.max(0, Number(minutes) || 0))
+  return m && Math.round(m * 60) + (Number.isInteger(m) ? (m * 17) % 50 : 0)
+}
 const objectAt = (v: unknown): LooseRow => (v && typeof v === 'object' ? v as LooseRow : {})
 /** 只會出現一份的：密碼、桌布、草稿、使用時間。 */
 function singles(data: LooseRow, now: number): Pick<PhoneNews, 'lock' | 'look' | 'draft' | 'usage'> {
@@ -84,6 +89,12 @@ export function parsePhone(raw: string, span: Span, user: string): PhoneNews {
       const amount = Math.round(Number(r.amount) * 100) / 100
       return what && amount && Math.abs(amount) < 1e8 ? { what, amount } : undefined
     }),
+    calls: timed(looseRows(data.calls).slice(0, 5), span, (r) => {
+      const name = cleanText(r.name, 20)
+      const mail = cleanText(r.mail, 200)
+      const out = r.out === true || r.out === 'true'
+      return name && !same(name, user) ? { name, seconds: secondsIn(r.minutes), ...(out ? { out } : {}), ...(mail && !out ? { mail } : {}) } : undefined
+    }),
     visits: timed(looseRows(data.web).slice(0, 12), span, (r) => {
       const text = cleanText(r.text, 100)
       return text ? { kind: r.kind === 'page' ? 'page' as const : 'search' as const, text } : undefined
@@ -95,4 +106,4 @@ export function parsePhone(raw: string, span: Span, user: string): PhoneNews {
     }),
   }
 }
-export const isEmpty = (n: PhoneNews): boolean => !n.memos.length && !n.shots.length && !n.visits.length && !n.chats.length && !n.songs.length && !n.bills.length
+export const isEmpty = (n: PhoneNews): boolean => !n.memos.length && !n.shots.length && !n.visits.length && !n.chats.length && !n.songs.length && !n.bills.length && !n.calls.length

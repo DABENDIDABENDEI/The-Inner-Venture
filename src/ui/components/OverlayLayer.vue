@@ -8,7 +8,7 @@ watch(layer, (node, _, cleanup) => {
   if (!node || !host) return
   const previous = document.activeElement
   const siblings = Array.from(host.children).filter((el): el is HTMLElement =>
-    el instanceof HTMLElement && el !== node && !el.inert && !el.matches('[data-part=toast-host]'))
+    el instanceof HTMLElement && el !== node && !el.inert && !el.matches('[data-part=toast-host], [data-part=call-host]'))
   for (const el of siblings) el.inert = true
   node.focus({ preventScroll: true })
   cleanup(() => {

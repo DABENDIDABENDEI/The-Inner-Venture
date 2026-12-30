@@ -1,19 +1,21 @@
 <script setup lang="ts">
-// 聊天室最下面：上面一整條輸入框，下面一排按鈕（圖片、拍照、回覆建議、表情、更多）。
+// 聊天室最下面：上面一整條輸入框，下面一排按鈕（語音、圖片、拍照、回覆建議、表情、更多）。
 // 回覆建議、表情和「＋」照 QQ，在按鈕下面展開，把訊息往上推，不蓋住聊天。
 import { nextTick, ref } from 'vue'
 import { prepareImage } from '@/core/assets'
 import { useI18n } from '@/core/i18n'
 import { Icon, showToast, useSendKey } from '@/ui'
+import type { Recording } from '../composables/useRecorder'
 import EmojiPanel from './EmojiPanel.vue'
+import VoicePad from './VoicePad.vue'
 
-export type Drawer = '' | 'ideas' | 'emoji' | 'plus'
+export type Drawer = '' | 'voice' | 'ideas' | 'emoji' | 'plus'
 const draft = defineModel<string>({ required: true })
 /** 按鈕下面展開的是哪一個；空的就是收起來。 */
 const drawer = defineModel<Drawer>('drawer', { default: '' })
 /** hasIdeas：有想好的回覆，按鈕上放一個小點。 */
 defineProps<{ writing: boolean; hasIdeas: boolean; hint: string }>()
-const emit = defineEmits<{ send: []; stop: []; image: [picked: { id: string; release: () => void }] }>()
+const emit = defineEmits<{ send: []; stop: []; voice: [recording: Recording]; image: [picked: { id: string; release: () => void }] }>()
 const { t } = useI18n()
 const onKey = useSendKey(() => emit('send'))
 const field = ref<HTMLTextAreaElement>()
@@ -31,6 +33,12 @@ async function upload(e: Event): Promise<void> {
   input.value = ''
   if (!file) return
   try { emit('image', await prepareImage(file)) } catch { showToast(t('common.badImage'), 'error') }
+}
+/** 說的話放進輸入框，改好再傳。 */
+function write(text: string): void {
+  draft.value += text
+  drawer.value = ''
+  void nextTick(() => field.value?.focus())
 }
 /** 放在游標的位置，不把鍵盤叫出來。 */
 function insert(e: string): void {
@@ -51,6 +59,7 @@ function insert(e: string): void {
     <input ref="album" hidden type="file" accept="image/png,image/jpeg,image/webp" :aria-label="t('chat.sendImage')" @change="upload">
     <input ref="camera" hidden type="file" accept="image/*" capture="environment" :aria-label="t('chat.camera')" @change="upload">
     <div class="tools" role="toolbar" :aria-label="t('chat.tools')">
+      <button type="button" data-tool="voice" :aria-label="t('chat.voice.title')" :aria-expanded="drawer === 'voice'" @click="toggle('voice')"><Icon name="mic" :size="26" /></button>
       <button type="button" :aria-label="t('chat.sendImage')" @click="album?.click()"><Icon name="image" :size="26" /></button>
       <button type="button" :aria-label="t('chat.camera')" @click="camera?.click()"><Icon name="camera" :size="26" /></button>
       <button type="button" :aria-label="t('chat.ideas.title')" :aria-expanded="drawer === 'ideas'" :data-dot="hasIdeas || undefined" @click="toggle('ideas')"><Icon name="chat-spark" :size="26" /></button>
@@ -60,6 +69,7 @@ function insert(e: string): void {
     <Transition name="drawer">
       <div v-if="drawer" class="drawer" :data-kind="drawer">
         <EmojiPanel v-if="drawer === 'emoji'" @pick="insert" />
+        <VoicePad v-else-if="drawer === 'voice'" @send="emit('voice', $event)" @write="write" />
         <slot v-else :name="drawer" />
       </div>
     </Transition>
@@ -77,6 +87,7 @@ function insert(e: string): void {
   .send { padding: 0 16px; background: var(--pill-bg); color: var(--pill-text); font-size: 14px; }
   .tools { display: flex; justify-content: space-between; padding: 2px 0 0; }
   @container phone (min-width: 700px) { .tools { justify-content: flex-start; gap: 14px; } }
+  @container phone (max-width: 330px) { .tools button { width: 42px; } }
   /* 看起來矮，手指按得到的範圍還是 44px 高。 */
   .tools button::after { content: ''; position: absolute; inset: -2px 0 -4px; }
   .tools button { position: relative; width: 48px; height: 38px; display: grid; place-items: center; border-radius: 14px; }

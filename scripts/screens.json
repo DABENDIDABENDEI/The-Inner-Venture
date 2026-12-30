@@ -247,6 +247,14 @@
     "hash": "/app/store/item?id=music"
   },
   {
+    "name": "chat-call",
+    "hash": "/app/chat/call?id=him&dial=1"
+  },
+  {
+    "name": "settings-voice",
+    "hash": "/settings/voice"
+  },
+  {
     "name": "space",
     "hash": "/app/space/home"
   },

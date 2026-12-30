@@ -28,6 +28,7 @@ const FIRST = {
   memos: [{ title: '周五前', body: '交报告\n还小说', at: '2026-12-28 09:10' }],
   photos: [{ what: '窗边打瞌睡的猫', note: '又占我位置', at: '2026-12-27 15:00' }, { what: '便利店的热牛奶', at: '2026-12-26 23:20' }, { what: '你走远的背影', gone: 12, secret: '怕你看到' }],
   web: [{ kind: 'search', text: '猫为什么喜欢纸箱', at: '2026-12-27 15:05' }, { kind: 'page', text: '周末看海路线', at: '2026-12-28 12:00' }],
+  calls: [{ name: '房东', out: false, minutes: 0, mail: '水管的事明天去看', at: '2026-12-28 10:00' }, { name: '阿棠', out: true, minutes: 6, at: '2026-12-27 22:00' }],
   chats: [{ name: '阿棠', at: '2026-12-28 18:30', lines: [{ me: false, text: '今晚加班吗' }, { me: true, text: '其实有点想见一个人', gone: true }, { me: true, text: '不加，要早点回去' }] }],
 }
 const NEXT = {
@@ -60,7 +61,7 @@ async function madeOnOpen() {
   assert.equal(asked().length, 1)
   const task = asked()[0].messages.at(-1).content
   for (const part of ['2026-12-22 20:00', '2026-12-29 20:00', '不要写和']) assert.ok(task.includes(part), part)
-  assert.equal(await find('.app .new').count(), 6)
+  assert.equal(await find('.app .new').count(), 7)
   assert.equal(await find('[data-part=his-screen]').first().evaluate((el) => el.closest('[data-tone]').dataset.tone), 'mist')
 }
 async function contents() {
@@ -68,7 +69,7 @@ async function contents() {
   await page.getByText('周五前').click()
   await page.getByText('还小说').waitFor()
   await leave()
-  assert.equal(await find('.app .new').count(), 5)
+  assert.equal(await find('.app .new').count(), 6)
   await enter('album')
   assert.equal(await find('.shot').count(), 2)
   await page.getByRole('button', { name: '又占我位置' }).click()
@@ -91,6 +92,10 @@ async function contents() {
     await find('main, [data-part=his-screen]').first().getByText(text).first().waitFor()
     await leave()
   }
+  await enter('calls')
+  await page.getByRole('button', { name: /房东/ }).click()
+  await page.getByText('水管的事明天去看').waitFor()
+  await leave()
   assert.equal(await find('.app .new').count(), 0)
 }
 /** 藏起來的東西：收回的訊息、刪掉的照片、草稿怎麼改出來的。 */

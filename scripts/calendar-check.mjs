@@ -53,7 +53,8 @@ async function reminders() {
   await page.clock.runFor(60 * 60_000)
   assert.equal(await find('[data-part=toast]').getByText('吃药').count(), 0)
   await page.clock.pauseAt(new Date(2026, 11, 23, 8, 49, 30))
-  await page.clock.runFor(60_000)
+  // 提示只留兩秒多，一小步一小步走才看得到。
+  for (let i = 0; i < 12 && !await find('[data-part=toast]').count(); i++) { await page.clock.runFor(5000); await page.waitForTimeout(100) }
   await toast('计划提醒：今天 09:00 吃药')
   // 晚上沒打開：下次打開時補上。
   await page.route('**/away', (route) => route.fulfill({ contentType: 'text/html', body: '' }))

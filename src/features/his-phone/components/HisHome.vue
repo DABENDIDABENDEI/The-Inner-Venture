@@ -13,7 +13,7 @@ import ShotPic from './ShotPic.vue'
 const props = defineProps<{ phone: PhoneContents; since?: number; user: string }>()
 const emit = defineEmits<{ open: [app: HisAppId]; refresh: [] }>()
 const { t } = useI18n()
-const GRID: { id: HisAppId; icon: IconName }[] = [{ id: 'memo', icon: 'edit' }, { id: 'wallet', icon: 'wallet' }, { id: 'usage', icon: 'chart' }]
+const GRID: { id: HisAppId; icon: IconName }[] = [{ id: 'memo', icon: 'edit' }, { id: 'wallet', icon: 'wallet' }, { id: 'usage', icon: 'chart' }, { id: 'calls', icon: 'call' }]
 const DOCK: { id: HisAppId; icon: IconName }[] = [{ id: 'chats', icon: 'chat' }, { id: 'browser', icon: 'globe' }, { id: 'album', icon: 'photo' }, { id: 'music', icon: 'music' }]
 const days = computed(() => (props.since ? dayOf(props.since) : 0))
 const shot = computed(() => props.phone.shots.find((s) => !s.gone))

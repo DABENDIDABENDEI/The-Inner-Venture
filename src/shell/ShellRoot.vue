@@ -8,7 +8,7 @@ import HomeHost from './screens/HomeHost.vue'
 import PackFilters from './packs/PackFilters.vue'
 import { packAt } from './customize/store'
 import { locked } from './composables/useLock'
-import { ToastHost, showToast } from '@/ui'
+import { CallHost, ToastHost, showToast } from '@/ui'
 import { useI18n } from '@/core/i18n'
 import { homeShown } from './composables/useHomeShown'
 import { useSafeModeGesture } from './composables/useSafeModeGesture'
@@ -47,6 +47,7 @@ useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studi
       <HomeHost v-if="homeReady" />
     </div>
     <LockScreen v-if="locked" />
+    <CallHost />
     <ToastHost />
   </PhoneFrame>
 </template>

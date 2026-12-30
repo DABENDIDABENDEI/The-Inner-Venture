@@ -6,6 +6,7 @@ import { isUsable, loadRepo } from '@/core/feature'
 import type { ChatRepo } from '../data/repo'
 import type { ChatContact, ChatMessage, CueLevel } from '../types'
 import { isBlocked } from './block'
+import { talkingWith } from './call/state'
 import { live, reply } from './engine'
 
 type Cue = AppEvents['companion:cue']
@@ -50,6 +51,8 @@ async function take({ characterId, about, sure }: Cue): Promise<void> {
   const found = await repo.latestWith(characterId)
   // 還沒聊過的角色不主動出現。
   if (!found || isBlocked(found.contact) || !await settled(found.contact.id)) return
+  // 正在和他講電話，就不用再傳訊息。
+  if (talkingWith(found.contact.id)) return
   const thread = await repo.getThread(found.contact.id)
   if (thread && mayStart(cuesOf(thread.contact), thread.messages, sure)) await reply(thread.contact.id, false, about)
 }

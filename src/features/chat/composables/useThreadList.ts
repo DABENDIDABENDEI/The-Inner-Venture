@@ -59,8 +59,9 @@ export function useThreadList() {
     if (now) return fillNames(typingLine(barOf(contact), now.roll, t('chat.typingNow')), { char: contact.name, user: callMe(faceOf(thread) ?? me.value) })
     if (last?.event) return eventText(contact, last.event)
     const who = contact.members && whoIs(contact, last?.who)
-    if (who && last) return `${callMember(who)}：${last.text || t('chat.image')}`
-    return [isBlocked(contact) ? t('chat.block.tag') : '', last?.image ? t('chat.image') : '', last?.text].filter(Boolean).join(' ') || t('chat.noMessages')
+    const kind = last?.call ? t('chat.call.tag') : last?.voice ? t('chat.voice.tag') : last?.image ? t('chat.image') : ''
+    if (who && last) return `${callMember(who)}：${kind}${last.text}`
+    return [isBlocked(contact) ? t('chat.block.tag') : '', kind, last?.text].filter(Boolean).join(' ') || t('chat.noMessages')
   }
   const when = ({ last }: ChatThread): string => (last ? listTime(last.at, words.value) : '')
   // 他在別的畫面回覆時，列表也跟著更新。

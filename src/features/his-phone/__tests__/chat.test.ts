@@ -70,7 +70,7 @@ describe('他自己更新手機', () => {
     expect((await repo.contents('c9')).look).toMatchObject({ wall: '雨夜的窗' })
   })
   it('用他的手機發訊息，記得是你發的；找到的東西只算一次', async () => {
-    await repo.fill('c9', { memos: [], shots: [], visits: [], songs: [], bills: [], chats: [{ name: '小林', at: 1, lines: [{ from: 'them', text: '在？' }] }] })
+    await repo.fill('c9', { memos: [], shots: [], visits: [], songs: [], bills: [], calls: [], chats: [{ name: '小林', at: 1, lines: [{ from: 'them', text: '在？' }] }] })
     const [chat9] = (await repo.contents('c9')).chats
     await repo.addLine('c9', chat9.id, '在的', true)
     await repo.addLine('c9', chat9.id, '周末打球？', false)
@@ -83,6 +83,6 @@ describe('他自己更新手機', () => {
     expect((await repo.contents('c1')).lock?.code).toBe('0520')
     await repo.setEvery('c1', 8)
     await repo.clear('c1')
-    expect(await repo.contents('c1')).toEqual({ id: 'c1', shots: [], visits: [], songs: [], bills: [], chats: [], memos: [], every: 8 })
+    expect(await repo.contents('c1')).toEqual({ id: 'c1', shots: [], visits: [], songs: [], bills: [], calls: [], chats: [], memos: [], every: 8 })
   })
 })

@@ -44,6 +44,8 @@ export interface ChatRepo extends GroupRepo {
   /** 還沒開始聊時換一句開場白。 */
   setGreeting(id: string, greeting: string): Promise<void>
   editMessage(id: string, messageId: string, text: string): Promise<void>
+  /** 語音聽過了。 */
+  heard(id: string, messageId: string): Promise<void>
   removeMessages(id: string, messageIds: string[]): Promise<void>
   markRead(id: string): Promise<void>
 }

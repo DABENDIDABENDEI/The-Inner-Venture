@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { putBill, putChat, putDraft, putLock, putLook, putMemo, putShot, putSong, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
 import type { ChatLine, PhoneRow } from '../types'
 
-const row = (): PhoneRow => ({ id: 'x', shots: [], visits: [], songs: [], bills: [], chats: [] })
+const row = (): PhoneRow => ({ id: 'x', shots: [], visits: [], songs: [], bills: [], calls: [], chats: [] })
 const me = (text: string): ChatLine => ({ from: 'him', text })
 const them = (text: string): ChatLine => ({ from: 'them', text })
 

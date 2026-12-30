@@ -4,8 +4,8 @@ import type { AgentStep } from '@/core/agent'
 import type { Member } from '../types'
 import { findMember } from './group'
 
-/** steps：說完這裡用了哪些工具（Agent 模式），這時沒有 text。 */
-export interface Turn { who?: string; text: string; steps?: AgentStep[] }
+/** steps：說完這裡用了哪些工具（Agent 模式），這時沒有 text。voice：這句是語音。 */
+export interface Turn { who?: string; text: string; steps?: AgentStep[]; voice?: boolean }
 /** at：說完第幾句之後做的。 */
 export interface Deed { tag: string; text: string; who?: string; at?: number }
 const MAX = 20

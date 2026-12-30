@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { mockMode, setMockMode } from '@/core/feature'
+import { voiceSettings } from '@/core/voice'
 import { AppScreen, Icon, ToggleSwitch } from '@/ui'
 import SettingsGroup from '../components/SettingsGroup.vue'
 import SettingsRow from '../components/settings/SettingsRow.vue'
@@ -56,6 +57,7 @@ const sizes = computed(() => ['small', 'medium', 'large'].map(id => ({ id, label
           </SettingsRow>
         </SettingsGroup>
         <SettingsGroup class="system" :title="t('shell.settings.sections.phone')">
+          <SettingsRow icon="mic" :title="t('shell.voice.title')" :to="{ name: 'settings-voice' }" :value="t(`shell.voice.kinds.${voiceSettings.kind}`)" />
           <SettingsRow icon="help" :title="t('shell.help.name')" :to="{ name: 'help' }" />
           <SettingsRow icon="lock" :title="t('shell.settings.lock')" :hint="t('shell.settings.lockHint')">
             <ToggleSwitch v-model="lock" :label="t('shell.settings.lock')" />

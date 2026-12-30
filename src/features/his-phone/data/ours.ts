@@ -1,9 +1,9 @@
 // 你和他真的聊天記錄：他手機裡的那段對話、鎖屏的通知、你傳給他的照片、你們的小本子和認識多久，都從聊天來。
-import { isUsable, loadRepo } from '@/core/feature'
+import { isUsable, loadRepo, type TalkCall } from '@/core/feature'
 import { callMe, meFor, type Me } from '@/core/identity'
-import type { AlbumShot, ChatLog, Notice, OurNote } from '../types'
+import type { AlbumShot, ChatLog, Notice, OurNote, PhoneCall } from '../types'
 
-interface Line { id: string; from: 'me' | 'them'; text: string; at: number; imageId?: string }
+interface Line { id: string; from: 'me' | 'them'; text: string; at: number; imageId?: string; call?: TalkCall }
 interface Contact { since?: number; notes?: OurNote[] }
 interface Talk { lines: Line[]; contact?: Contact; me?: Me }
 /** 和你的那段對話。 */
@@ -34,6 +34,11 @@ export async function yourPhotos(characterId: string): Promise<AlbumShot[]> {
   return lines.flatMap((m) => (m.from === 'me' && m.imageId ? [{ id: `us-${m.id}`, what: '', at: m.at, assetId: m.imageId }] : [])).slice(-30)
 }
 export const ourNotes = async (characterId: string): Promise<OurNote[]> => (await talk(characterId)).contact?.notes ?? []
+/** 你們的通話。取消的那幾通他不會知道。 */
+export async function ourCalls(characterId: string): Promise<PhoneCall[]> {
+  const { lines, me } = await talk(characterId)
+  return lines.flatMap(({ id, from, at, call }) => (!call || call.state === 'cancelled' ? [] : [{ id: `us-${id}`, name: callMe(me), at: call.at ?? at, seconds: call.state === 'done' ? call.seconds ?? 0 : 0, out: from === 'them', ours: true }])).slice(-20)
+}
 /** 從哪天開始算陪伴。 */
 export async function sinceDay(characterId: string): Promise<number | undefined> {
   const { contact, lines } = await talk(characterId)

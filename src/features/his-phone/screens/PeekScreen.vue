@@ -7,6 +7,7 @@ import { useI18n } from '@/core/i18n'
 import { AsyncBlock, showToast, useBack } from '@/ui'
 import AlbumView from '../components/AlbumView.vue'
 import BrowserView from '../components/BrowserView.vue'
+import CallsView from '../components/CallsView.vue'
 import ChatsView from '../components/ChatsView.vue'
 import MemoView from '../components/MemoView.vue'
 import MusicView from '../components/MusicView.vue'
@@ -23,7 +24,7 @@ import { phoneRepo } from '../logic/refresh'
 import { begin, confess, hold, letGo, openApp, openedPhone, saw, sentAs } from '../logic/session'
 import type { HisAppData, HisAppId } from '../types'
 
-const VIEWS: Record<HisAppId, Component> = { memo: MemoView, wallet: WalletView, usage: UsageView, chats: ChatsView, browser: BrowserView, album: AlbumView, music: MusicView }
+const VIEWS: Record<HisAppId, Component> = { memo: MemoView, wallet: WalletView, usage: UsageView, calls: CallsView, chats: ChatsView, browser: BrowserView, album: AlbumView, music: MusicView }
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()

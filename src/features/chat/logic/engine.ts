@@ -83,23 +83,27 @@ async function suggest(chatId: string, messageId: string, list: string[]): Promi
 }
 
 /** 一輪一輪排好：說的話、用了哪些工具、工具放進來的東西。 */
-async function collect(rounds: Said[], contact: ChatContact, ctx: PromptContext, turn: string): Promise<{ bubbles: NewMessage[]; ideas: string }> {
+async function collect(rounds: Said[], contact: ChatContact, ctx: PromptContext, turn: string): Promise<{ bubbles: NewMessage[]; ideas: string; acted: boolean }> {
   const bubbles: NewMessage[] = []
   let ideas = ''
+  let acted = false
   for (const { raw, steps, extras } of rounds) {
     const said = readReply(raw, contact, ctx)
     ideas = said.found.filter((f) => f.tag === IDEA_TAG).map((f) => f.text).join('\n')
+    acted ||= said.found.some((f) => f.tag !== IDEA_TAG)
     bubbles.push(...await toMessages(said, contact, ctx, turn))
     if (steps.length) bubbles.push({ from: 'them', text: '', turn, steps: settle(steps), ...(steps[0].who ? { who: steps[0].who } : {}) })
     bubbles.push(...extras.map(({ who, extra: { text = '', ...x } }) => ({ from: 'them' as const, text, turn, ...(who ? { who } : {}), ...x })))
   }
-  return { bubbles, ideas }
+  return { bubbles, ideas, acted }
 }
 /** 存成氣泡，執行他順手做的事。 */
 async function finish({ contact }: ThreadDetail, ctx: PromptContext, { rounds, replacing, cue, turn }: { rounds: Said[]; replacing: string[]; cue?: string; turn: string }): Promise<void> {
-  const { bubbles: all, ideas } = await collect(rounds, contact, ctx, turn)
+  const { bubbles: all, ideas, acted } = await collect(rounds, contact, ctx, turn)
   const bubbles = all.map((m) => (cue ? { ...m, cue: true } : m))
-  if (!bubbles.length) throw new AiError('empty')
+  if (!bubbles.length && !acted) throw new AiError('empty')
+  // 只做了事、沒說話，例如直接打電話過來。
+  if (!bubbles.length) return void (replacing.length && await (await repo()).add(contact.id, [], { replace: replacing }))
   const away = viewing.value !== contact.id
   const saved = await (await repo()).add(contact.id, bubbles, { replace: replacing, unread: away ? bubbles.filter((b) => !b.steps).length : 0 })
   await suggest(contact.id, saved.at(-1)!.id, readIdeas(ideas, ctx.variables.user))

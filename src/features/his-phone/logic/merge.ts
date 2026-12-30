@@ -4,7 +4,7 @@ import { hashOf } from '@/core/scenes'
 import type { ChatLine, Draft, HisAppId, Lock, Look, Memo, PhoneNews, PhoneRow } from '../types'
 
 export type StoredMemo = Memo & { characterId: string }
-const MAX = { memos: 40, shots: 60, visits: 60, songs: 40, bills: 60, chats: 10, lines: 60, drafts: 4 }
+const MAX = { memos: 40, shots: 60, visits: 60, songs: 40, bills: 60, calls: 40, chats: 10, lines: 60, drafts: 4 }
 
 /** 標點、空白和大小寫不同也算同一件事。 */
 const bare = (s: string): string => s.toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '') || s.trim()
@@ -44,6 +44,9 @@ const DAY = 86_400_000
 /** 每天都可能買一樣的東西，同一天同樣金額的才算重複。 */
 export const putBill = (row: PhoneRow, bill: PhoneNews['bills'][number]): boolean =>
   put(row.bills, bill, (x) => same(x.what, bill.what) && x.amount === bill.amount && Math.abs(x.at - bill.at) < DAY, MAX.bills)
+
+const HOUR = 3_600_000
+export const putCall = (row: PhoneRow, call: PhoneNews['calls'][number]): boolean => put(row.calls, call, (x) => same(x.name, call.name) && !!x.out === !!call.out && (call.mail ? same(x.mail ?? '', call.mail) : Math.abs(x.at - call.at) < HOUR), MAX.calls)
 
 /** 「嗯」「好」這種短句本來就會說很多次。 */
 const SHORT = 5

@@ -1,0 +1,10 @@
+/* 通話：畫面固定是深色的，不跟著深淺色和套組。接聽、掛斷的顏色全 App 一樣。 */
+@layer tokens {
+  :root {
+    --call-ink: #FFFFFF;
+    --call-ink-rgb: 255 255 255;
+    --call-shade-rgb: 13 14 26;
+    --call-end: #E5484D;
+    --call-take: #2FA866;
+  }
+}

@@ -8,6 +8,7 @@ import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { callMe } from '@/core/identity'
 import { withStamps } from '@/core/talk'
+import { secondsOf } from '@/core/voice'
 import { AppScreen, AsyncBlock, AvatarBlob, BlockedBar, ChatBubble, EmptyState, Icon, IdentitySheet, TypingDots } from '@/ui'
 import ChatBackdrop from '../components/ChatBackdrop.vue'
 import MemberSheet from '../components/MemberSheet.vue'
@@ -23,6 +24,7 @@ import RoomNotice from '../components/RoomNotice.vue'
 import ShareSheet from '../components/ShareSheet.vue'
 import StepList from '../components/StepList.vue'
 import StatusLine from '../components/StatusLine.vue'
+import VoiceBubble from '../components/VoiceBubble.vue'
 import StatusSheet from '../components/StatusSheet.vue'
 import { useChatLook } from '../composables/useChatLook'
 import { provideLookArt } from '../composables/useLookArt'
@@ -33,6 +35,7 @@ import { useDraft } from '../composables/useDraft'
 import { useIdeas } from '../composables/useIdeas'
 import { useStatusLine } from '../composables/useStatusLine'
 import { useMessageMenu } from '../composables/useMessageMenu'
+import { useVoice } from '../composables/useVoice'
 import { decide } from '../logic/agent'
 import { isBlocked } from '../logic/block'
 import { greetingsOf } from '../logic/cards'
@@ -48,7 +51,8 @@ const look = useChatLook(id)
 const { text: statusText, typing } = useStatusLine(contact, writing, () => callMe(me.value))
 const statusOpen = ref(false)
 provideLookArt(() => look.value)
-const menu = useMessageMenu(room)
+const voice = useVoice(room)
+const menu = useMessageMenu(room, voice.dial)
 const { open: menuOpen, message: picked, isLast, isLastTurn } = menu
 const draft = useDraft(id)
 /** 輸入列下面展開的（回覆建議、表情或「＋」），和從「＋」選了要分享哪一種。 */
@@ -115,27 +119,27 @@ function swap(): void {
       <div v-else ref="scroller" class="log" role="log" :aria-label="t('chat.log')" @click="drawer = ''">
         <template v-for="{ m, stamp, face, label, event, name, speaker: by } in rows" :key="m.id">
           <p v-if="stamp" class="stamp chip">{{ stamp }}</p>
-          <MessageItem v-if="m.from === 'me'" :message="m" :look="look" :face="me" :face-label="t('chat.me.open', { name: me?.name ?? '' })" :read="m.id === lastRead" :event="event" :shake="shaking === 'me'" @open="menu.show(m)" @face="choosing = true" />
+          <MessageItem v-if="m.from === 'me'" :message="m" :look="look" :face="me" :face-label="t('chat.me.open', { name: me?.name ?? '' })" :read="m.id === lastRead" :event="event" :shake="shaking === 'me'" @open="menu.show(m)" @play="voice.play(m)" @face="choosing = true" />
           <MessageItem
             v-else :message="m" :look="look" :face="face" :face-label="label" :name="name" :speaker="by" :event="event" :shake="shaking === (m.who ?? contact.characterId)"
-            @open="menu.show(m)" @face="m.who ? who = m.who : router.push(infoRoute)" @poke="poke(m.who)"
+            @open="menu.show(m)" @play="voice.play(m)" @face="m.who ? who = m.who : router.push(infoRoute)" @poke="poke(m.who)"
           />
         </template>
         <template v-for="(line, i) in writing?.bubbles" :key="i">
           <StepList v-if="line.steps" :steps="line.steps" @decide="decide" />
-          <ChatRow v-else side="him" :look="look" :face="speaker(line.who) ?? contact" :name="nameOver(line.who, writing!.bubbles[i - 1])"><ChatBubble role="char">{{ line.text }}</ChatBubble></ChatRow>
+          <ChatRow v-else side="him" :look="look" :face="speaker(line.who) ?? contact" :name="nameOver(line.who, writing!.bubbles[i - 1])"><ChatBubble role="char"><VoiceBubble v-if="line.voice" id="writing" :voice="{ seconds: secondsOf(line.text) }" :text="line.text" /><template v-else>{{ line.text }}</template></ChatBubble></ChatRow>
         </template>
         <ChatRow v-if="writing && !waiting" side="him" :look="look" :face="contact"><ChatBubble role="char"><TypingDots :label="t('chat.typing', { name: contact.name })" /></ChatBubble></ChatRow>
-        <RoomNotice v-else-if="!writing && !blocked" class="chip" :failure="failure" :ready="aiReady" :waiting="messages.at(-1)?.from === 'me'" :swappable="swappable" @again="again()" @swap="swap" />
+        <RoomNotice v-else-if="!writing && !blocked" class="chip" :failure="failure" :ready="aiReady" :waiting="messages.at(-1)?.from === 'me' && !messages.at(-1)?.call" :swappable="swappable" @again="again()" @swap="swap" />
       </div>
     </AsyncBlock>
     <template #bottom>
       <div v-if="contact" class="bottom">
         <BlockedBar v-if="blocked" :text="t('chat.block.shut')" :action="t('chat.block.free')" @free="act((r) => r.setBlocked(contact!.characterId!, false))" />
         <MentionBar v-if="hits.length || everyone" :members="hits" :everyone="everyone" @pick="mention" />
-        <RoomComposer v-if="!blocked" v-model="draft" v-model:drawer="drawer" :writing="!!writing" :has-ideas="ideas.length > 0" :hint="t(contact.agent ? 'chat.agent.placeholder' : 'chat.placeholder')" @send="submit" @stop="stop" @image="image">
+        <RoomComposer v-if="!blocked" v-model="draft" v-model:drawer="drawer" :writing="!!writing" :has-ideas="ideas.length > 0" :hint="t(contact.agent ? 'chat.agent.placeholder' : 'chat.placeholder')" @send="submit" @stop="stop" @image="image" @voice="voice.speak">
           <template #ideas><IdeaPanel :list="ideas" :state="ideaState" @pick="fill" @send="send({ text: $event })" @refresh="newIdeas" @settings="ideaOpen = true" /></template>
-          <template #plus><PlusPanel :chat-id="id" :agent="!!contact.agent" @pick="source = $event" @speak="speak" /></template>
+          <template #plus><PlusPanel :chat-id="id" :agent="!!contact.agent" :can-call="!!contact.characterId" @pick="source = $event" @speak="speak" @dial="voice.dial" /></template>
         </RoomComposer>
       </div>
     </template>
@@ -144,7 +148,7 @@ function swap(): void {
     <StatusSheet v-model:open="statusOpen" :contact="contact" @save="act((r) => r.update(id, $event))" />
     <IdeaSheet v-model:open="ideaOpen" :chat-id="id" />
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />
-    <MessageSheet v-model:open="menuOpen" :message="picked" :is-last="isLast" :is-last-turn="isLastTurn" :mute="blocked" @act="menu.onAct" @edit="menu.onEdit" />
+    <MessageSheet v-model:open="menuOpen" :message="picked" :is-last="isLast" :is-last-turn="isLastTurn" :mute="blocked" :name="contact?.name" @act="menu.onAct" @edit="menu.onEdit" />
   </AppScreen>
 </template>
 

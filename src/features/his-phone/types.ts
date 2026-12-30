@@ -1,4 +1,4 @@
-export const HIS_APPS = ['memo', 'wallet', 'usage', 'chats', 'browser', 'album', 'music'] as const
+export const HIS_APPS = ['memo', 'wallet', 'usage', 'calls', 'chats', 'browser', 'album', 'music'] as const
 export type HisAppId = (typeof HIS_APPS)[number]
 export const TONES = ['dusk', 'mist', 'moss', 'sand', 'rose', 'ink'] as const
 export type Tone = (typeof TONES)[number]
@@ -18,6 +18,8 @@ export interface Visit { id: string; kind: 'search' | 'page'; text: string; at: 
 export interface Song { id: string; name: string; artist: string; at: number }
 /** amount：花掉的寫負數。 */
 export interface Bill { id: string; what: string; amount: number; at: number }
+/** 一通電話。out：他打出去的。seconds：0 是沒接通。mail：對方留下的語音留言。ours：和你的，來自聊天。 */
+export interface PhoneCall { id: string; name: string; at: number; seconds: number; out?: boolean; mail?: string; ours?: boolean }
 /** 打好沒送出的話。old 是前面改過的，舊的在前。 */
 export interface Draft { text: string; old: string[]; at: number }
 /** 今天的使用時間。apps 的 minutes 由多到少。 */
@@ -33,6 +35,7 @@ export interface HisAppData {
   memo: { memos: Memo[]; ours: OurNote[] }
   wallet: Bill[]
   usage: Usage[]
+  calls: PhoneCall[]
   chats: { logs: ChatLog[]; draft?: Draft }
   browser: Visit[]
   album: AlbumShot[]
@@ -50,6 +53,7 @@ export interface PhoneNews {
   visits: Omit<Visit, 'id'>[]
   songs: Omit<Song, 'id'>[]
   bills: Omit<Bill, 'id'>[]
+  calls: Omit<PhoneCall, 'id'>[]
   chats: { name: string; at: number; lines: ChatLine[] }[]
 }
 
@@ -69,6 +73,7 @@ export interface PhoneRow {
   visits: Visit[]
   songs: Song[]
   bills: Bill[]
+  calls: PhoneCall[]
   chats: ChatLog[]
   madeAt?: number
   every?: number

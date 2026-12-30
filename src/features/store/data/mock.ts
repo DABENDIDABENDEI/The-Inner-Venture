@@ -10,7 +10,6 @@ const packs: ThemePack[] = [
 
 const wishes = collection<{ id: string }>('store_wishes', [], () => undefined)
 const soon: Omit<SoonItem, 'wished'>[] = [
-  { id: 'call', icon: 'phone' },
   { id: 'diary', icon: 'book' },
   { id: 'letters', icon: 'send' },
 ]

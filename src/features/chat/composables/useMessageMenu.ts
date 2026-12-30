@@ -13,7 +13,7 @@ interface Room {
   act: (run: (r: ChatRepo) => Promise<unknown>) => Promise<boolean>; again: (redo?: boolean) => Promise<void>
 }
 
-export function useMessageMenu({ id, contact, messages, act, again }: Room) {
+export function useMessageMenu({ id, contact, messages, act, again }: Room, dial: () => void) {
   const { t } = useI18n()
   const open = ref(false)
   const message = shallowRef<ChatMessage>()
@@ -40,6 +40,7 @@ export function useMessageMenu({ id, contact, messages, act, again }: Room) {
     again: () => again(true),
     rewind: async (m) => { if (await act((r) => r.removeMessages(id.value, after(m)))) await again() },
     note: toNote,
+    call: async () => dial(),
     remove: (m) => act((r) => r.removeMessages(id.value, [m.id])),
     removeAfter: (m) => act((r) => r.removeMessages(id.value, after(m))),
   }

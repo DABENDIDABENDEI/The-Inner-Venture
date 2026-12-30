@@ -44,6 +44,12 @@ export const samplePhones = (): PhoneRow[] => [{
     { id: 'w3', what: '花店 白色桔梗', amount: -128, at: ago(6, 15, 20) },
     { id: 'w4', what: '工资', amount: 9200, at: ago(8, 9, 0) },
   ],
+  calls: [
+    { id: 'p1', name: '妈妈', seconds: 0, at: ago(1, 19, 42), mail: '喂，是妈妈。你上次说她喜欢喝汤，我炖了一锅放冰箱，记得过来拿。没什么事，就这样。' },
+    { id: 'p2', name: '花店', seconds: 74, at: ago(6, 15, 25), out: true },
+    { id: 'p3', name: '小林', seconds: 1326, at: ago(3, 23, 10), out: true },
+    { id: 'p4', name: '海边民宿', seconds: 208, at: ago(2, 12, 58), out: true },
+  ],
   visits: [
     { id: 'b1', kind: 'search', text: '女朋友失眠怎么办', at: ago(1, 2, 13) },
     { id: 'b2', kind: 'search', text: '热可可怎么煮才好喝', at: ago(1, 2, 21) },

@@ -3,6 +3,7 @@ import { knownTags, parseReply, runActions } from '@/core/links'
 import type { PromptContext } from '@/core/prompt'
 import type { TalkExtra } from '@/core/feature'
 import { splitBubbles } from '@/core/talk'
+import { secondsOf } from '@/core/voice'
 import type { ChatContact, NewMessage } from '../types'
 import { whoIs } from './group'
 import { IDEA_TAG } from './ideas'
@@ -11,15 +12,28 @@ import { readTurns, type Deed, type Turn } from './turns'
 /** 回覆裡要拿掉的標記：各功能的動作，加上順便寫的回覆建議。 */
 const tags = (): string[] => [...knownTags(), IDEA_TAG]
 
+const SOUND = '\u0002'
+const VOICE = /<voice>([\s\S]*?)<\/voice>/gi
+/** 語音先換成自成一行的記號，才知道是第幾句。敘述式的互動模式和關掉語音的對話，就當成一般的話。 */
+function markVoice(raw: string, on: boolean): string {
+  return raw.replace(VOICE, (_, said: string) => (on ? `\n${SOUND}${said.replace(/\s+/g, ' ').trim()}\n` : said))
+}
+const spokenLine = ({ text, ...line }: Turn): Turn => (text.startsWith(SOUND) ? { ...line, text: text.slice(1).trim(), voice: true } : { ...line, text: text.replaceAll(SOUND, '') })
+
 /** open：還在寫。 */
-export function readReply(raw: string, contact: ChatContact, ctx: PromptContext, open = false): { lines: Turn[]; found: Deed[] } {
+export function readReply(written: string, contact: ChatContact, ctx: PromptContext, open = false): { lines: Turn[]; found: Deed[] } {
   const { char, user } = ctx.variables
-  if (contact.members) return readTurns(raw, contact.members, tags(), user, open)
+  const whole = ctx.mode === 'interact'
+  const raw = markVoice(written, !whole && contact.links?.['chat/voice'] !== false)
+  const { lines, found } = contact.members ? readTurns(raw, contact.members, tags(), user, open) : solo(raw, [char, contact.name], whole)
+  return { lines: lines.map(spokenLine).filter((l) => l.text), found }
+}
+function solo(raw: string, names: string[], whole: boolean): { lines: Turn[]; found: Deed[] } {
   const { text, found } = parseReply(raw, tags())
-  return { lines: splitBubbles(text, [char, contact.name], ctx.mode === 'interact').map((line) => ({ text: line })), found }
+  return { lines: splitBubbles(text, names, whole).map((line) => ({ text: line })), found }
 }
 
-const bubble = (text: string, turn: string, who?: string): NewMessage => ({ from: 'them', text, turn, ...(who ? { who } : {}) })
+const bubble = (text: string, turn: string, who?: string, voice?: boolean): NewMessage => ({ from: 'them', text, turn, ...(who ? { who } : {}), ...(voice ? { voice: { seconds: secondsOf(text) } } : {}) })
 
 /** 做一件事，回傳要顯示的字，和他順手多傳的（分享卡、拍一拍）。 */
 async function carry(deed: Deed, contact: ChatContact, ctx: PromptContext): Promise<{ did: string[]; extras: TalkExtra[] }> {
@@ -46,7 +60,7 @@ export async function toMessages({ lines, found }: { lines: Turn[]; found: Deed[
     out.push(...extras.map(({ text = '', ...x }) => ({ ...bubble(text, turn, deed.who), ...x })))
   }
   for (let i = 0; i <= lines.length; i++) {
-    if (i) out.push(bubble(lines[i - 1].text, turn, lines[i - 1].who))
+    if (i) out.push(bubble(lines[i - 1].text, turn, lines[i - 1].who, lines[i - 1].voice))
     for (const deed of deeds) if ((deed.at ?? lines.length) === i) await put(deed)
   }
   return out

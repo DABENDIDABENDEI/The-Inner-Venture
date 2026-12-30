@@ -8,6 +8,6 @@ export function scriptOf(contact: ChatContact, messages: ChatMessage[], { user, 
   return messages.flatMap((m) => {
     const { content } = historyLine(m, nameOf)
     if (!content) return []
-    return [m.event ? content : `${m.from === 'me' ? user : nameOf(m.who)}：${content}`]
+    return [m.event || m.call ? content : `${m.from === 'me' ? user : nameOf(m.who)}：${content}`]
   })
 }

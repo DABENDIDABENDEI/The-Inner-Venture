@@ -21,6 +21,7 @@ const SHAPE = {
   photos: [{ what: '…', note: '…', at: AT }, { what: '…', at: AT, gone: 12, secret: '…' }],
   songs: [{ name: '…', artist: '…', at: AT }],
   bills: [{ what: '…', amount: -36, at: AT }],
+  calls: [{ name: '…', out: true, minutes: 12, at: AT }, { name: '…', out: false, minutes: 0, mail: '…', at: AT }],
   web: [{ kind: 'search', text: '…', at: AT }, { kind: 'page', text: '…', at: AT }],
   chats: [{ name: '…', at: AT, lines: [{ me: true, text: '…', gone: true }, { me: false, text: '…' }] }],
 }

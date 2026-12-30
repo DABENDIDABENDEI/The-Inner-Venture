@@ -1,15 +1,15 @@
 import { collection } from '@/core/storage'
-import { markFresh, putBill, putChat, putDraft, putLock, putLook, putMemo, putShot, putSong, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
+import { markFresh, putBill, putCall, putChat, putDraft, putLock, putLook, putMemo, putShot, putSong, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
 import type { HisAppData, HisAppId, Notice, PhoneNews, PhoneRow } from '../types'
-import { lastFromYou, ourChat, ourNotes, sinceDay, yourPhotos } from './ours'
+import { lastFromYou, ourCalls, ourChat, ourNotes, sinceDay, yourPhotos } from './ours'
 import type { HisPhoneRepo } from './repo'
 import { sampleMemos, samplePhones } from './samples'
 
 const memos = collection<StoredMemo>('his_phone_memos', sampleMemos(), () => undefined)
 const phones = collection<PhoneRow>('his_phone_phones', samplePhones(), (row) => row.look?.assetId)
 
-const blank = (id: string): PhoneRow => ({ id, shots: [], visits: [], songs: [], bills: [], chats: [] })
-/** 早一點的版本存的沒有音樂和帳單，補上空的。 */
+const blank = (id: string): PhoneRow => ({ id, shots: [], visits: [], songs: [], bills: [], calls: [], chats: [] })
+/** 早一點的版本存的沒有音樂、帳單和通話，補上空的。 */
 const phone = async (id: string): Promise<PhoneRow> => ({ ...blank(id), ...(await phones.list()).find((p) => p.id === id) })
 function edit<R>(id: string, change: (row: PhoneRow) => R): Promise<R> {
   return phones.update((rows) => {
@@ -17,6 +17,7 @@ function edit<R>(id: string, change: (row: PhoneRow) => R): Promise<R> {
     if (!row) rows.push(row = blank(id))
     row.songs ??= []
     row.bills ??= []
+    row.calls ??= []
     return change(row)
   })
 }
@@ -35,6 +36,7 @@ const LOADERS: { [K in HisAppId]: (id: string) => Promise<HisAppData[K]> } = {
   browser: async (id) => newest((await phone(id)).visits),
   music: async (id) => newest((await phone(id)).songs),
   wallet: async (id) => newest((await phone(id)).bills),
+  calls: async (id) => newest([...await ourCalls(id), ...(await phone(id)).calls]),
   usage: async (id) => { const { usage } = await phone(id); return usage ? [usage] : [] },
 }
 
@@ -55,6 +57,7 @@ function pour(row: PhoneRow, news: PhoneNews): void {
   lit('chats', news.chats.filter((c) => putChat(row, c)))
   lit('music', news.songs.filter((s) => putSong(row, s)))
   lit('wallet', news.bills.filter((b) => putBill(row, b)))
+  lit('calls', news.calls.filter((c) => putCall(row, c)))
   if (news.draft && putDraft(row, news.draft)) markFresh(row, 'chats')
   if (news.usage) row.usage = news.usage
   if (news.lock) putLock(row, news.lock)

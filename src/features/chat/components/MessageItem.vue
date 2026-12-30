@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 一則訊息：文字、圖片或分享卡，下面是他順手做的事。點一下（或 Enter）打開操作。只有圖片時不畫氣泡。
+// 一則訊息：文字、語音、圖片、分享卡或通話記錄，下面是他順手做的事。點一下（或 Enter）打開操作。只有圖片時不畫氣泡。
 import { computed } from 'vue'
 import { useAssetUrl } from '@/core/assets'
 import { formatTime, useI18n } from '@/core/i18n'
@@ -7,13 +7,15 @@ import { ChatBubble } from '@/ui'
 import type { ChatLook } from '../looks'
 import type { ChatMessage } from '../types'
 import type { Face } from './ChatFace.vue'
+import CallNote from './CallNote.vue'
 import ChatRow from './ChatRow.vue'
 import ShareCardView from './ShareCardView.vue'
 import StepList from './StepList.vue'
+import VoiceBubble from './VoiceBubble.vue'
 
 /** name：群聊時寫在氣泡上面。speaker：做了事的是誰（群聊）。event：發生了什麼，寫成一行小字。 */
 const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean; name?: string; speaker?: string; shake?: boolean; event?: string }>()
-const emit = defineEmits<{ open: []; face: []; poke: [] }>()
+const emit = defineEmits<{ open: []; face: []; poke: []; play: [] }>()
 const { t } = useI18n()
 const image = useAssetUrl(() => props.message.imageId)
 const side = computed(() => (props.message.from === 'me' ? 'me' : 'him'))
@@ -28,7 +30,7 @@ function open(): void {
 <template>
   <ChatBubble v-if="event" role="system" :data-event="message.event?.kind">{{ event }}</ChatBubble>
   <StepList v-else-if="message.steps" :steps="message.steps" />
-  <ChatRow v-else-if="message.text || message.imageId || message.share" :side="side" :look="look" :face="face" :label="faceLabel" :name="name" :shake="shake" @face="emit('face')" @poke="emit('poke')">
+  <ChatRow v-else-if="message.text || message.imageId || message.share || message.call" :side="side" :look="look" :face="face" :label="faceLabel" :name="name" :shake="shake" @face="emit('face')" @poke="emit('poke')">
     <ChatBubble
       :role="side === 'me' ? 'user' : 'char'" :meta="read ? t('chat.read', { time: formatTime(new Date(message.at)) }) : undefined" class="msg" :class="{ bare }"
       tabindex="0" :data-message="message.id" @click="open" @keydown.enter.self="open"
@@ -36,7 +38,9 @@ function open(): void {
       <ShareCardView v-if="message.share" :card="message.share" />
       <img v-if="message.imageId && image" :src="image" :alt="t('chat.image')" class="img">
       <span v-else-if="message.imageId">{{ t('chat.image') }}</span>
-      <span v-if="message.text">{{ message.text }}</span>
+      <CallNote v-if="message.call" :call="message.call" :mine="side === 'me'" />
+      <VoiceBubble v-if="message.voice" :id="message.id" :voice="message.voice" :text="message.text" :mine="side === 'me'" @play="emit('play')" @menu="emit('open')" />
+      <span v-else-if="message.text">{{ message.text }}</span>
     </ChatBubble>
   </ChatRow>
   <ChatBubble v-if="did" role="system">{{ speaker ? t('chat.didBy', { name: speaker, what: did }) : t('chat.did', { what: did }) }}</ChatBubble>

@@ -1,5 +1,5 @@
 import type { GroupMember, MemoryItem } from '@/core/prompt'
-import type { ShareCard, TalkEvent } from '@/core/feature'
+import type { ShareCard, TalkCall, TalkEvent, TalkVoice } from '@/core/feature'
 import type { LinkChoices } from '@/core/links'
 import type { AgentStep } from '@/core/agent'
 
@@ -63,7 +63,7 @@ export interface ChatContact {
 }
 export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since' | 'cues' | 'talk' | 'recall' | 'agent'>>
 /** who、event：群聊的最後一則是誰說的、發生了什麼。 */
-export interface ChatLast { text: string; at: number; image?: boolean; who?: string; event?: TalkEvent }
+export interface ChatLast { text: string; at: number; image?: boolean; voice?: boolean; call?: boolean; who?: string; event?: TalkEvent }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
 export interface ChatMessage {
   id: string; from: 'me' | 'them'; text: string; at: number
@@ -74,6 +74,10 @@ export interface ChatMessage {
   who?: string
   /** 不是說話，是發生了一件事（拍一拍、改群名、進群、離開）。 */
   event?: TalkEvent
+  /** 語音訊息，text 是說的內容。 */
+  voice?: TalkVoice
+  /** 通話記錄，沒有 text。 */
+  call?: TalkCall
   imageId?: string
   share?: ShareCard
   /** 他在這次回覆順手做的事（發了動態、寫了備忘錄……）。 */

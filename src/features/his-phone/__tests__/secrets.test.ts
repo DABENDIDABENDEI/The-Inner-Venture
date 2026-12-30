@@ -5,7 +5,7 @@ import { toneOf, viewOf, VIEWS } from '../logic/wall'
 import { byDay, dayOf } from '../logic/when'
 import { TONES, type PhoneRow } from '../types'
 
-const row = (more: Partial<PhoneRow> = {}): PhoneRow => ({ id: 'x', shots: [], visits: [], songs: [], bills: [], chats: [], ...more })
+const row = (more: Partial<PhoneRow> = {}): PhoneRow => ({ id: 'x', shots: [], visits: [], songs: [], bills: [], calls: [], chats: [], ...more })
 
 describe('藏起來的東西', () => {
   it('數得出有幾個、找到幾個；換掉之後找到的不多算', () => {

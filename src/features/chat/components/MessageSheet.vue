@@ -5,11 +5,12 @@ import { isUsable } from '@/core/feature'
 import { formatTime, useI18n } from '@/core/i18n'
 import { BottomSheet, GlassButton, TextField, useDraft } from '@/ui'
 import type { ChatMessage } from '../types'
+import CallLines from './CallLines.vue'
 
-export type MessageAction = 'copy' | 'again' | 'rewind' | 'note' | 'remove' | 'removeAfter'
+export type MessageAction = 'copy' | 'again' | 'rewind' | 'note' | 'call' | 'remove' | 'removeAfter'
 const open = defineModel<boolean>('open', { required: true })
 /** mute：他現在不能回（拉黑中）。 */
-const props = defineProps<{ message?: ChatMessage; isLastTurn: boolean; isLast: boolean; mute?: boolean }>()
+const props = defineProps<{ message?: ChatMessage; isLastTurn: boolean; isLast: boolean; mute?: boolean; name?: string }>()
 const emit = defineEmits<{ act: [action: MessageAction]; edit: [text: string] }>()
 const { t } = useI18n()
 const editing = ref(false)
@@ -20,7 +21,8 @@ const actions = computed<MessageAction[]>(() => {
   if (!m) return []
   return [
     ...(m.text ? ['copy' as const] : []),
-    ...(m.from === 'them' && props.isLastTurn && !props.mute ? ['again' as const] : []),
+    ...(m.call && !props.mute ? ['call' as const] : []),
+    ...(m.from === 'them' && props.isLastTurn && !props.mute && !m.call ? ['again' as const] : []),
     ...(m.from === 'me' && !props.mute ? ['rewind' as const] : []),
     ...(m.text && isUsable('notes') ? ['note' as const] : []),
     'remove',
@@ -44,6 +46,7 @@ function save(): void {
   <BottomSheet v-model:open="open" :title="editing ? t('chat.message.edit') : `${t('chat.message.title')} · ${message ? formatTime(new Date(message.at)) : ''}`" :dirty="dirty" @save="save">
     <TextField v-if="editing" v-model="text" multiline :rows="5" :label="t('chat.message.text')" />
     <div v-else class="list">
+      <CallLines v-if="message?.call?.lines?.length" :lines="message.call.lines" :name="name ?? ''" :label="t('chat.call.lines')" />
       <button v-if="message?.text" type="button" class="row" @click="startEdit">{{ t('chat.message.edit') }}</button>
       <button v-for="a in actions" :key="a" type="button" class="row" :data-action="a" @click="emit('act', a)">{{ t(`chat.message.${a}`) }}</button>
     </div>

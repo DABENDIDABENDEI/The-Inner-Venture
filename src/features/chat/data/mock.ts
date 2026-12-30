@@ -3,6 +3,7 @@ import { emit } from '@/core/events'
 import { callMe, listCharacters, meFor, resolveIdentity, type CharacterSummary } from '@/core/identity'
 import { fillNames } from '@/core/prompt'
 import { collection, newId } from '@/core/storage'
+import { secondsOf } from '@/core/voice'
 import type { ChatRepo } from './repo'
 import type { ChatContact, ChatLast, ChatMessage } from '../types'
 import { isBlocked } from '../logic/block'
@@ -16,7 +17,7 @@ interface Row { contact: ChatContact; unread: number; last?: ChatLast }
 
 const lastOf = (rows: ChatMessage[]): ChatLast | undefined => {
   const m = rows.at(-1)
-  return m && { text: m.text || m.share?.title || m.did?.at(-1) || '', at: m.at, ...(m.imageId ? { image: true } : {}), ...(m.who ? { who: m.who } : {}), ...(m.event ? { event: m.event } : {}) }
+  return m && { text: m.text || m.share?.title || m.did?.at(-1) || '', at: m.at, ...(m.imageId ? { image: true } : {}), ...(m.voice ? { voice: true } : {}), ...(m.call ? { call: true } : {}), ...(m.who ? { who: m.who } : {}), ...(m.event ? { event: m.event } : {}) }
 }
 /** 畫面傳來的可能是 Vue 的響應物件，資料庫存不了，先變回普通資料。 */
 const plain = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
@@ -27,7 +28,7 @@ const withClub = (rows: Row[]): Row[] => { for (const { contact } of rows) joinC
 const threads = { list: async () => withClub(await stored.list()), update: <R>(run: (rows: Row[]) => R): Promise<R> => stored.update((rows) => run(withClub(rows))) }
 /** 名字、顏色、頭像只在讀出時照角色卡換上，不寫回資料庫。 */
 const dressed = (contact: ChatContact, chars: CharacterSummary[]): ChatContact => (contact.members ? resolveGroup(contact, chars) : resolveIdentity(contact, chars))
-const log = (id: string) => collection<ChatMessage>(`chat_messages:${id}`, LOGS[id] ?? [], (m) => m.imageId)
+const log = (id: string) => collection<ChatMessage>(`chat_messages:${id}`, LOGS[id] ?? [], (m) => [m.imageId, m.voice?.clip])
 const changed = (chatId: string): void => emit('chat:changed', { chatId })
 
 async function patchRow(id: string, change: (row: Row) => void): Promise<void> {
@@ -180,7 +181,14 @@ const repo: ChatRepo = {
   },
   editMessage: (id, messageId, text) => editLog(id, (rows) => {
     const m = rows.find((x) => x.id === messageId)
-    if (m) m.text = text
+    if (!m) return
+    m.text = text
+    // 改了他說的內容，長度也跟著變。
+    if (m.voice && !m.voice.clip) m.voice.seconds = secondsOf(text)
+  }),
+  heard: (id, messageId) => editLog(id, (rows) => {
+    const m = rows.find((x) => x.id === messageId)
+    if (m?.voice) m.voice.heard = true
   }),
   removeMessages: (id, ids) => editLog(id, (rows) => drop(rows, ids)),
   async markRead(id) {
