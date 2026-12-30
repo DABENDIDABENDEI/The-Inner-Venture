@@ -7,6 +7,7 @@ import { lastTurn } from '@/core/talk'
 import { showToast } from '@/ui'
 import type { MessageAction } from '../components/MessageSheet.vue'
 import type { ChatRepo } from '../data/repo'
+import { keepSticker } from '../data/stickers'
 import { whoIs } from '../logic/group'
 import type { ChatContact, ChatMessage } from '../types'
 
@@ -37,6 +38,9 @@ export function useMessageMenu({ id, contact, messages, act, again }: Room, { di
   }
   const run: Record<MessageAction, (m: ChatMessage) => Promise<unknown>> = {
     quote: async (m) => quote(m),
+    keep: async ({ sticker, imageId }) => {
+      try { showToast(t(await keepSticker({ name: sticker?.name ?? '', url: sticker?.url, imageId }) ? 'chat.sticker.kept' : 'chat.sticker.had')) } catch { showToast(t('common.error'), 'error') }
+    },
     copy: async (m) => {
       try { await navigator.clipboard.writeText(m.text); showToast(t('chat.message.copied')) } catch { showToast(t('common.error'), 'error') }
     },

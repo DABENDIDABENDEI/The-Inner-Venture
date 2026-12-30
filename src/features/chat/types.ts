@@ -1,5 +1,5 @@
 import type { GroupMember, MemoryItem } from '@/core/prompt'
-import type { ShareCard, TalkCall, TalkEvent, TalkQuote, TalkVoice } from '@/core/feature'
+import type { ShareCard, TalkCall, TalkEvent, TalkQuote, TalkSticker, TalkVoice } from '@/core/feature'
 import type { LinkChoices } from '@/core/links'
 import type { AgentStep } from '@/core/agent'
 
@@ -63,7 +63,7 @@ export interface ChatContact {
 }
 export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since' | 'cues' | 'talk' | 'recall' | 'agent'>>
 /** who、event：群聊的最後一則是誰說的、發生了什麼。 */
-export interface ChatLast { text: string; at: number; image?: boolean; voice?: boolean; call?: boolean; who?: string; event?: TalkEvent }
+export interface ChatLast { text: string; at: number; image?: boolean; sticker?: string; voice?: boolean; call?: boolean; who?: string; event?: TalkEvent }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
 export interface ChatMessage {
   id: string; from: 'me' | 'them'; text: string; at: number
@@ -80,6 +80,8 @@ export interface ChatMessage {
   voice?: TalkVoice
   /** 通話記錄，沒有 text。 */
   call?: TalkCall
+  /** 表情包。自己上傳的圖在 imageId。 */
+  sticker?: TalkSticker
   imageId?: string
   share?: ShareCard
   /** 他在這次回覆順手做的事（發了動態、寫了備忘錄……）。 */

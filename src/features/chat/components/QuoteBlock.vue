@@ -4,6 +4,7 @@ import { useAssetUrl } from '@/core/assets'
 import { useI18n } from '@/core/i18n'
 import { Icon } from '@/ui'
 import type { ShownQuote } from '../composables/useQuote'
+import StickerImage from './StickerImage.vue'
 
 const props = defineProps<{ quote: ShownQuote; closable?: boolean }>()
 defineEmits<{ jump: []; close: [] }>()
@@ -15,7 +16,8 @@ const image = useAssetUrl(() => props.quote.imageId)
   <div class="quote" :data-bar="closable || undefined">
     <button type="button" class="to" data-role="quote" :aria-label="t('chat.quote.jump', { name: quote.name, text: quote.text })" @click.stop="$emit('jump')" @keydown.enter.stop>
       <span class="words"><span class="by">{{ quote.name }}</span><span class="text">{{ quote.text }}</span></span>
-      <img v-if="image" :src="image" alt="" class="pic">
+      <StickerImage v-if="quote.sticker" :sticker="{ ...quote.sticker, imageId: quote.imageId }" quiet class="pic" />
+      <img v-else-if="image" :src="image" alt="" class="pic">
     </button>
     <button v-if="closable" type="button" class="close" :aria-label="t('chat.quote.cancel')" @click="$emit('close')"><Icon name="close" :size="16" /></button>
   </div>

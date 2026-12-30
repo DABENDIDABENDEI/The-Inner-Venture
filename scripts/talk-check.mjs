@@ -1,6 +1,6 @@
 // 聊天補強的整條路：引用、表情包、自動整理記憶、收藏和查找。用假的 API，不會連到真的服務。
 import assert from 'node:assert/strict'
-import { openWithFakeApi } from './fake-api.mjs'
+import { openWithFakeApi, tinyGif } from './fake-api.mjs'
 
 const { page, sent, answer, find, go, say, systemOf, until, setApi, runSteps } = await openWithFakeApi(process.argv[2] ?? 'http://localhost:5173/')
 const shot = async (name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }) }
@@ -80,5 +80,86 @@ async function groupQuote() {
   await shot('group-quote')
 }
 
+/** 傳內建的表情、打名稱時的提示、角色傳回來、送給 AI 的寫法。 */
+async function stickers() {
+  await go('chat/room?id=him')
+  await find('.tools [aria-label=表情]').click()
+  await find('[data-tab=built-in]').click()
+  await page.waitForTimeout(300)
+  await shot('sticker-panel')
+  answer.text = '抱紧。\n<sticker>抱抱</sticker>\n<voice>乖</voice>'
+  await find('.stickers [data-sticker=miss]').click()
+  await until('抱紧。')
+  assert.match(lastUser(), /（发来一张表情包：想你）/)
+  assert.match(systemOf(sent.at(-1)), /<sticker>…<\/sticker>/)
+  assert.match(systemOf(sent.at(-1)), /可用的表情包：[^\n]*抱抱、/)
+  await find('.log [data-side=him] img[alt="[抱抱]"]').last().waitFor()
+  await find('[data-tab=recent]').click()
+  await find('.stickers [data-sticker=miss]').waitFor()
+  answer.text = '晚安。'
+  await find('form textarea').fill('晚安')
+  await find('[data-hint=night]').waitFor()
+  await shot('sticker-hint')
+  await find('[data-hint=night]').click()
+  await find('.log [data-side=me] img[alt="[晚安]"]').waitFor()
+  await until('晚安。')
+  assert.equal(await find('form textarea').inputValue(), '')
+  assert.ok(sent.at(-1).messages.some((m) => m.role === 'assistant' && m.content.includes('<sticker>抱抱</sticker>')))
+  await page.waitForTimeout(300)
+  await shot('stickers')
+}
+/** 上傳、AI 命名、連結清單、分組、改名、刪除；圖片直接收進表情包。 */
+async function manage() {
+  await page.route('https://pics.test/**', (route) => (route.request().url().includes('ok') ? route.fulfill({ contentType: 'image/gif', headers: { 'access-control-allow-origin': '*' }, body: tinyGif.buffer }) : route.abort()))
+  await go('chat/stickers')
+  const box = find('[data-screen=chat-stickers]')
+  await box.locator('.packs').waitFor()
+  await find('input[multiple]').setInputFiles([tinyGif, { ...tinyGif, name: '转圈圈.gif', buffer: Buffer.concat([tinyGif.buffer, Buffer.from([0])]) }])
+  await box.getByText('已添加').or(page.getByText('已添加 2 个表情')).first().waitFor()
+  await box.getByText('转圈圈').waitFor()
+  const mine = box.locator('.grid .cell')
+  assert.equal(await mine.count(), 2)
+  // move.gif 有意義，先清空再請 AI 取名。
+  await mine.first().click()
+  await find('[data-part=sheet] input').fill('')
+  await find('[data-act=sticker-save]').click()
+  await box.getByText('1 个表情没有名称').waitFor()
+  answer.text = '1. 「红蓝灯」'
+  await find('[data-act=sticker-name]').click()
+  await box.getByText('红蓝灯').waitFor()
+  const asked = sent.at(-1).messages.at(-1).content
+  assert.equal(asked.filter((p) => p.type === 'image_url').length, 1)
+  await find('[data-act=pack-new]').click()
+  await find('[data-part=sheet] input').fill('猫猫')
+  await find('[data-act=sticker-done]').click()
+  await box.locator('.pack[aria-selected=true]').getByText('猫猫').waitFor()
+  await find('[data-act=sticker-import]').click()
+  await find('[data-part=sheet] textarea').fill('探头 https://pics.test/ok.gif\n离线｜https://pics.test/no.png')
+  await find('[data-act=sticker-done]').click()
+  await box.getByText('离线', { exact: true }).waitFor()
+  assert.equal(await mine.count(), 2)
+  await shot('sticker-manage')
+  await mine.first().click()
+  await find('[data-place=mine]').click()
+  await shot('sticker-edit')
+  await find('[data-act=sticker-save]').click()
+  await page.waitForFunction(() => document.querySelectorAll('[data-screen=chat-stickers] .grid .cell').length === 1)
+  await page.reload()
+  await find('[data-pack=mine]').click()
+  await box.getByText('探头', { exact: true }).waitFor()
+  await find('.packs .pack', { hasText: '猫猫' }).filter({ hasText: '猫猫' }).click()
+  await find('[data-act=pack-remove]').click()
+  await find('[data-role=danger]').click()
+  await find('.packs .pack').filter({ hasText: '猫猫' }).waitFor({ state: 'detached' })
+  await go('chat/room?id=him')
+  await find('input[type=file]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 60, height: 60 } }) })
+  await find('.log img.img').last().click()
+  await find('[data-action=keep]').click()
+  await page.getByText('已添加到「我的表情」').waitFor()
+  await find('.tools [aria-label=表情]').click()
+  await find('[data-tab=mine]').click()
+  assert.equal(await find('.stickers [data-sticker]').count(), 4)
+}
+
 await go('chat/home')
-await runSteps([setApi, quote, far, groupQuote], 'talk ok')
+await runSteps([setApi, quote, far, groupQuote, stickers, manage], 'talk ok')

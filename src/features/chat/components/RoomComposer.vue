@@ -6,6 +6,7 @@ import { prepareImage } from '@/core/assets'
 import { useI18n } from '@/core/i18n'
 import { Icon, showToast, useSendKey } from '@/ui'
 import type { Recording } from '../composables/useRecorder'
+import type { Sticker } from '../data/stickers'
 import EmojiPanel from './EmojiPanel.vue'
 import VoicePad from './VoicePad.vue'
 
@@ -15,7 +16,7 @@ const draft = defineModel<string>({ required: true })
 const drawer = defineModel<Drawer>('drawer', { default: '' })
 /** hasIdeas：有想好的回覆，按鈕上放一個小點。 */
 defineProps<{ writing: boolean; hasIdeas: boolean; hint: string }>()
-const emit = defineEmits<{ send: []; stop: []; voice: [recording: Recording]; image: [picked: { id: string; release: () => void }] }>()
+const emit = defineEmits<{ send: []; stop: []; voice: [recording: Recording]; sticker: [sticker: Sticker]; image: [picked: { id: string; release: () => void }] }>()
 const { t } = useI18n()
 const onKey = useSendKey(() => emit('send'))
 const field = ref<HTMLTextAreaElement>()
@@ -69,7 +70,7 @@ defineExpose({ focus: () => field.value?.focus() })
     </div>
     <Transition name="drawer">
       <div v-if="drawer" class="drawer" :data-kind="drawer">
-        <EmojiPanel v-if="drawer === 'emoji'" @pick="insert" />
+        <EmojiPanel v-if="drawer === 'emoji'" @pick="insert" @send="emit('sticker', $event)" />
         <VoicePad v-else-if="drawer === 'voice'" @send="emit('voice', $event)" @write="write" />
         <slot v-else :name="drawer" />
       </div>
@@ -103,7 +104,7 @@ defineExpose({ focus: () => field.value?.focus() })
     --under: var(--room-bg, var(--pack-paper, var(--bar-bg))); height: min(204px, 38vh); margin-top: 4px; overflow: hidden; background: var(--under);
     box-shadow: 0 0 0 100vmax var(--under); clip-path: inset(0 -100vmax calc(var(--foot) * -1));
   }
-  .drawer[data-kind='ideas'] { height: min(252px, 42vh); }
+  .drawer[data-kind='ideas'], .drawer[data-kind='emoji'] { height: min(252px, 42vh); }
   @container phone (min-width: 600px) { .drawer[data-kind='plus'] { height: 112px; } }
   .drawer-enter-active, .drawer-leave-active { transition: height 0.2s ease-out, margin-top 0.2s ease-out; }
   .drawer.drawer-enter-from, .drawer.drawer-leave-to { height: 0; margin-top: 0; }

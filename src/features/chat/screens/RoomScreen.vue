@@ -8,7 +8,6 @@ import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { callMe } from '@/core/identity'
 import { withStamps } from '@/core/talk'
-import { secondsOf } from '@/core/voice'
 import { AppScreen, AsyncBlock, AvatarBlob, BlockedBar, ChatBubble, EmptyState, Icon, IdentitySheet, TypingDots } from '@/ui'
 import ChatBackdrop from '../components/ChatBackdrop.vue'
 import MemberSheet from '../components/MemberSheet.vue'
@@ -26,8 +25,8 @@ import RoomComposer, { type Drawer } from '../components/RoomComposer.vue'
 import RoomNotice from '../components/RoomNotice.vue'
 import ShareSheet from '../components/ShareSheet.vue'
 import StepList from '../components/StepList.vue'
+import StickerHint from '../components/StickerHint.vue'
 import StatusLine from '../components/StatusLine.vue'
-import VoiceBubble from '../components/VoiceBubble.vue'
 import StatusSheet from '../components/StatusSheet.vue'
 import { useChatLook } from '../composables/useChatLook'
 import { provideLookArt } from '../composables/useLookArt'
@@ -39,11 +38,13 @@ import { useInvite } from '../composables/useInvite'
 import { useIdeas } from '../composables/useIdeas'
 import { useQuote } from '../composables/useQuote'
 import { useStatusLine } from '../composables/useStatusLine'
+import { useStickers } from '../composables/useStickers'
 import { useMessageMenu } from '../composables/useMessageMenu'
 import { useVoice } from '../composables/useVoice'
 import { decide } from '../logic/agent'
 import { isBlocked } from '../logic/block'
 import { greetingsOf } from '../logic/cards'
+import { drafted } from '../logic/speak'
 import { lookVars } from '../looks'
 
 const { t } = useI18n()
@@ -62,6 +63,7 @@ const composer = ref<InstanceType<typeof RoomComposer>>()
 const menu = useMessageMenu(room, { dial: voice.dial, quote: (m) => { quote(m); composer.value?.focus() } })
 const { open: menuOpen, message: picked, isLast, isLastTurn } = menu
 const draft = useDraft(id)
+const { hinted, sticker } = useStickers(draft, send)
 /** 輸入列下面展開的（回覆建議、表情或「＋」），和從「＋」選了要分享哪一種。 */
 const drawer = ref<Drawer>('')
 const source = ref('')
@@ -136,7 +138,7 @@ function swap(): void {
         </template>
         <template v-for="(line, i) in writing?.bubbles" :key="i">
           <StepList v-if="line.steps" :steps="line.steps" @decide="decide" />
-          <ChatRow v-else side="him" :look="look" :face="speaker(line.who) ?? contact" :name="nameOver(line.who, writing!.bubbles[i - 1])"><ChatBubble role="char" class="live"><QuoteBlock v-if="line.quote" :quote="quoted(line.quote)!" @jump="jump(line.quote)" /><VoiceBubble v-if="line.voice" id="writing" :voice="{ seconds: secondsOf(line.text) }" :text="line.text" /><template v-else>{{ line.text }}</template></ChatBubble></ChatRow>
+          <MessageItem v-else :message="drafted(line, i)" :look="look" :face="speaker(line.who) ?? contact" :name="nameOver(line.who, writing!.bubbles[i - 1])" :quote="quoted(line.quote)" live @jump="jump(line.quote!)" />
         </template>
         <ChatRow v-if="writing && !waiting" side="him" :look="look" :face="contact"><ChatBubble role="char"><TypingDots :label="t('chat.typing', { name: contact.name })" /></ChatBubble></ChatRow>
         <RoomNotice v-else-if="!writing && !blocked" class="chip" :failure="failure" :ready="aiReady" :waiting="messages.at(-1)?.from === 'me' && !messages.at(-1)?.call && messages.at(-1)?.event?.kind !== 'accept'" :swappable="swappable" @again="again()" @swap="swap" />
@@ -148,7 +150,8 @@ function swap(): void {
         <BlockedBar v-if="blocked" :text="t('chat.block.shut')" :action="t('chat.block.free')" @free="act((r) => r.setBlocked(contact!.characterId!, false))" />
         <QuoteBlock v-if="quoting && !blocked" :quote="quoting" closable @jump="jump(quoting)" @close="drop" />
         <MentionBar v-if="hits.length || everyone" :members="hits" :everyone="everyone" @pick="mention" />
-        <RoomComposer v-if="!blocked" ref="composer" v-model="draft" v-model:drawer="drawer" :writing="!!writing" :has-ideas="ideas.length > 0" :hint="t(contact.agent ? 'chat.agent.placeholder' : 'chat.placeholder')" @send="submit" @stop="stop" @image="image" @voice="voice.speak">
+        <StickerHint v-if="hinted.length && !blocked" :list="hinted" @pick="sticker($event, true)" />
+        <RoomComposer v-if="!blocked" ref="composer" v-model="draft" v-model:drawer="drawer" :writing="!!writing" :has-ideas="ideas.length > 0" :hint="t(contact.agent ? 'chat.agent.placeholder' : 'chat.placeholder')" @send="submit" @stop="stop" @image="image" @sticker="sticker" @voice="voice.speak">
           <template #ideas><IdeaPanel :list="ideas" :state="ideaState" @pick="fill" @send="send({ text: $event })" @refresh="newIdeas" @settings="ideaOpen = true" /></template>
           <template #plus><PlusPanel :chat-id="id" :agent="!!contact.agent" :can-call="!!(contact.characterId || contact.members)" @pick="source = $event" @speak="speak" @dial="voice.dial" /></template>
         </RoomComposer>

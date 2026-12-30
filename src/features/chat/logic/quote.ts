@@ -2,6 +2,7 @@
 import type { TalkQuote } from '@/core/feature'
 import { i18n } from '@/core/i18n'
 import type { ChatMessage } from '../types'
+import { stickerTag } from './sticker'
 import type { Turn } from './turns'
 
 const MARK = '\u0003'
@@ -12,9 +13,9 @@ const ALL = new RegExp(HELD.source, 'g')
 const BACK = 300
 
 /** 一則訊息寫成一行：引用時顯示、找的時候比對。 */
-export function gistOf(m: Pick<ChatMessage, 'text' | 'imageId' | 'voice' | 'call' | 'share'>): string {
+export function gistOf(m: Pick<ChatMessage, 'text' | 'imageId' | 'sticker' | 'voice' | 'call' | 'share'>): string {
   const t = (key: string): string => i18n.global.t(`chat.${key}`)
-  const kind = m.call ? t('call.tag') : m.voice ? t('voice.tag') : m.imageId ? t('image') : ''
+  const kind = m.call ? t('call.tag') : m.voice ? t('voice.tag') : m.sticker ? stickerTag(m.sticker.name) : m.imageId ? t('image') : ''
   return [kind.trim(), m.text || m.share?.title].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
 }
 /** from 是你時記成 me；一對一裡他說的不用寫是誰。 */

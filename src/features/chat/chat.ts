@@ -11,6 +11,7 @@ import { dayCount, nextMark, sinceOf } from './logic/days'
 import { groupActs, groupTalk } from './logic/groupActs'
 import { inviteActs, myInvites } from './logic/inviteActs'
 import { nextMood } from './logic/statusBar'
+import { stickerNames } from './logic/sticker'
 import type { ChatContact, ContactPatch } from './types'
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
@@ -75,8 +76,13 @@ export const chat: ChatExtension = {
       tag: 'plan', label: 'chat.links.plan', short: 'chat.links.planShort', icon: 'checklist', guide: 'chat.links.planGuide', defaultOn: true, group: 'also',
       run: (text, { chatId }) => edit(chatId, ({ notes }) => ({ notes: nextNotes(notes, text, 'him', newId) })),
     },
-    // 引用和語音在讀回覆時就換成氣泡了，這裡只登記開關和說明。
+    // 引用、表情包和語音在讀回覆時就換成氣泡了，這裡只登記開關和說明。
     { tag: 'quote', label: 'chat.quote.link', short: 'chat.quote.title', icon: 'reply', guide: 'chat.quote.guide', groupGuide: 'chat.quote.guideGroup', defaultOn: true, group: 'also', run: async () => false },
+    {
+      tag: 'sticker', label: 'chat.sticker.link', short: 'chat.sticker.title', icon: 'smile', guide: 'chat.sticker.guide', defaultOn: true, group: 'also',
+      state: async () => { const names = await stickerNames(); return names ? wording('chat.sticker.state', { names }) : wording('chat.sticker.none') },
+      run: async () => false,
+    },
     { tag: 'voice', label: 'chat.voice.link', short: 'chat.voice.title', icon: 'mic', guide: 'chat.voice.guide', defaultOn: true, group: 'also', run: async () => false },
     {
       tag: 'call', label: 'chat.call.link', short: 'chat.call.title', icon: 'call', guide: 'chat.call.guide', groupGuide: 'chat.call.guideGroup', defaultOn: true, group: 'also',

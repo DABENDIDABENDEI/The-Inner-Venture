@@ -38,8 +38,11 @@ export function useQuote({ messages, reveal, send }: Room, nameOf: (who?: string
     if (!sent) picked.value = quote
     return sent
   }
-  /** 顯示用：誰說的、說了什麼、是圖片的話是哪一張。 */
-  const shown = (quote?: TalkQuote) => quote && { ...quote, name: nameOf(quote.who), imageId: messages.value.find((m) => m.id === quote.id)?.imageId }
+  /** 顯示用：誰說的、說了什麼、是圖片或表情包的話是哪一張。 */
+  const shown = (quote?: TalkQuote) => {
+    const from = quote && messages.value.find((m) => m.id === quote.id)
+    return quote && { ...quote, name: nameOf(quote.who), imageId: from?.imageId, sticker: from?.sticker }
+  }
   return { quoting: computed(() => shown(picked.value)), shown, marked, jump, say, quote: (m: ChatMessage) => { picked.value = quoteOf(m) }, drop: () => { picked.value = undefined } }
 }
 /** 一則引用要顯示的內容。 */

@@ -7,7 +7,7 @@ import { BottomSheet, GlassButton, TextField, useDraft } from '@/ui'
 import type { ChatMessage } from '../types'
 import CallLines from './CallLines.vue'
 
-export type MessageAction = 'quote' | 'copy' | 'again' | 'rewind' | 'note' | 'call' | 'remove' | 'removeAfter'
+export type MessageAction = 'quote' | 'keep' | 'copy' | 'again' | 'rewind' | 'note' | 'call' | 'remove' | 'removeAfter'
 const open = defineModel<boolean>('open', { required: true })
 /** mute：他現在不能回（拉黑中）。 */
 const props = defineProps<{ message?: ChatMessage; isLastTurn: boolean; isLast: boolean; mute?: boolean; nameOf: (who?: string) => string }>()
@@ -22,6 +22,7 @@ const actions = computed<(MessageAction | 'edit')[]>(() => {
   return [
     ...(props.mute ? [] : ['quote' as const]),
     ...(m.text ? ['edit' as const, 'copy' as const] : []),
+    ...(m.imageId || m.sticker?.url ? ['keep' as const] : []),
     ...(m.call && !props.mute ? ['call' as const] : []),
     ...(m.from === 'them' && props.isLastTurn && !props.mute && !m.call ? ['again' as const] : []),
     ...(m.from === 'me' && !props.mute ? ['rewind' as const] : []),

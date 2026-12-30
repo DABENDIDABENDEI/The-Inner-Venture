@@ -19,6 +19,7 @@ import { calledBy, lastSaid, shouldReply, whoIs } from './group'
 import { dropIdeas, IDEA_TAG, ideaApi, ideaMode, ideaNote, makeIdeas, readIdeas, saveIdeas } from './ideas'
 import { settleQuotes } from './quote'
 import { readReply, toMessages } from './speak'
+import { forgetPicks, stickerTag } from './sticker'
 import type { Turn } from './turns'
 
 export type Failure = AiError['kind']
@@ -116,9 +117,10 @@ async function finish(thread: ThreadDetail, ctx: PromptContext, { rounds, replac
 /** 不在聊天室裡時，從上面滑下來。群聊顯示最後說話的那位。 */
 export function banner(contact: ChatContact, bubbles: NewMessage[]): void {
   const to = featureRoute('chat', 'room', { id: contact.id })
-  const last = bubbles.filter((b) => b.text).at(-1)
+  const said = (b: NewMessage): string => (b.sticker ? stickerTag(b.sticker.name) : b.text)
+  const last = bubbles.filter(said).at(-1)
   const who = whoIs(contact, last?.who)
-  const text = who ? `${callMember(who)}：${last!.text}` : bubbles.map((b) => b.text).filter(Boolean).join(' ') || bubbles.at(-1)?.did?.[0]
+  const text = who ? `${callMember(who)}：${said(last!)}` : bubbles.map(said).filter(Boolean).join(' ') || bubbles.at(-1)?.did?.[0]
   if (text) showMessage({ name: contact.name, seed: (who ?? contact).seed, avatarId: (who ?? contact).avatarId, to }, text)
 }
 
@@ -152,6 +154,7 @@ async function answerOnce(chatId: string, job: Job, again: boolean, current: () 
 export async function reply(chatId: string, again = false, cue?: string): Promise<void> {
   cancel(chatId)
   dropIdeas(chatId)
+  forgetPicks()
   const job: Job = { abort: new AbortController(), rounds: [], keep: false, cue, tools: [] }
   jobs.set(chatId, job)
   delete failures[chatId]

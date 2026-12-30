@@ -4,7 +4,7 @@ import { callMe, meFor, type Me } from '@/core/identity'
 import { lineText } from '../logic/lines'
 import type { AlbumShot, ChatLine, ChatLog, Face, Notice, OurNote, PhoneCall } from '../types'
 
-interface Line { id: string; from: 'me' | 'them'; who?: string; text: string; at: number; imageId?: string; voice?: unknown; share?: { title: string }; call?: TalkCall }
+interface Line { id: string; from: 'me' | 'them'; who?: string; text: string; at: number; imageId?: string; sticker?: { name: string }; voice?: unknown; share?: { title: string }; call?: TalkCall }
 interface Contact { since?: number; notes?: OurNote[] }
 interface Talk { lines: Line[]; contact?: Contact; me?: Me }
 interface Person { id: string; name: string; nick?: string; muted?: boolean; seed: number; avatarId?: string }
@@ -28,6 +28,7 @@ async function talk(characterId: string): Promise<Talk> {
 
 /** 一則訊息在他手機裡的樣子。拍一拍、改群名這些不是說話的不列。 */
 function shown(m: Line): Omit<ChatLine, 'from'> | undefined {
+  if (m.sticker) return { text: `[${m.sticker.name || '…'}]` }
   if (m.imageId) return { kind: 'photo', assetId: m.imageId, text: m.text }
   if (m.voice) return { kind: 'voice', text: m.text }
   if (m.call) return m.call.state === 'cancelled' ? undefined : { kind: 'call', text: '' }
@@ -73,7 +74,7 @@ export async function noticesFrom(characterId: string): Promise<Notice[]> {
 }
 export async function yourPhotos(characterId: string): Promise<AlbumShot[]> {
   const { lines } = await talk(characterId)
-  return lines.flatMap((m) => (m.from === 'me' && m.imageId ? [{ id: `us-${m.id}`, what: '', at: m.at, assetId: m.imageId }] : [])).slice(-30)
+  return lines.flatMap((m) => (m.from === 'me' && m.imageId && !m.sticker ? [{ id: `us-${m.id}`, what: '', at: m.at, assetId: m.imageId }] : [])).slice(-30)
 }
 export const ourNotes = async (characterId: string): Promise<OurNote[]> => (await talk(characterId)).contact?.notes ?? []
 /** 你們的通話。取消的那幾通他不會知道。 */

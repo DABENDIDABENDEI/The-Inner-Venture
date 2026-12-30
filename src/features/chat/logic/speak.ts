@@ -4,10 +4,11 @@ import type { PromptContext } from '@/core/prompt'
 import type { TalkExtra } from '@/core/feature'
 import { splitBubbles } from '@/core/talk'
 import { secondsOf } from '@/core/voice'
-import type { ChatContact, NewMessage } from '../types'
+import type { ChatContact, ChatMessage, NewMessage } from '../types'
 import { whoIs } from './group'
 import { IDEA_TAG } from './ideas'
 import { liftQuotes, markQuotes } from './quote'
+import { liftSticker, markStickers, sentSticker } from './sticker'
 import { readTurns, type Deed, type Turn } from './turns'
 
 /** 回覆裡要拿掉的標記：各功能的動作，加上順便寫的回覆建議。 */
@@ -26,10 +27,10 @@ export function readReply(written: string, contact: ChatContact, ctx: PromptCont
   const { char, user } = ctx.variables
   const whole = ctx.mode === 'interact'
   const may = (tag: string): boolean => !whole && contact.links?.[`chat/${tag}`] !== false
-  const raw = markVoice(markQuotes(written, may('quote')), may('voice'))
+  const raw = markStickers(markVoice(markQuotes(written, may('quote')), may('voice')), may('sticker'))
   const { lines, found } = contact.members ? readTurns(raw, contact.members, tags(), user, open) : solo(raw, [char, contact.name], whole)
   const said = liftQuotes(lines.map(spokenLine), open)
-  return { lines: said.lines, found: found.map((d) => (d.at === undefined ? d : { ...d, at: said.at(d.at) })) }
+  return { lines: said.lines.map(liftSticker), found: found.map((d) => (d.at === undefined ? d : { ...d, at: said.at(d.at) })) }
 }
 function solo(raw: string, names: string[], whole: boolean): { lines: Turn[]; found: Deed[] } {
   const { text, found } = parseReply(raw, tags())
@@ -37,7 +38,10 @@ function solo(raw: string, names: string[], whole: boolean): { lines: Turn[]; fo
 }
 
 const bubble = (text: string, turn: string, who?: string): NewMessage => ({ from: 'them', text, turn, ...(who ? { who } : {}) })
-const spoken = ({ text, who, voice, quote }: Turn, turn: string): NewMessage => ({ ...bubble(text, turn, who), ...(voice ? { voice: { seconds: secondsOf(text) } } : {}), ...(quote ? { quote } : {}) })
+const spoken = ({ text, who, voice, quote, sticker }: Turn, turn: string): NewMessage => ({ ...bubble(text, turn, who), ...(sticker ? sentSticker(sticker) : {}), ...(voice ? { voice: { seconds: secondsOf(text) } } : {}), ...(quote ? { quote } : {}) })
+
+/** 還在寫的一句，先當成訊息顯示。 */
+export const drafted = (line: Turn, i: number): ChatMessage => ({ ...spoken(line, 'writing'), id: `writing-${i}`, at: 0 })
 
 /** 做一件事，回傳要顯示的字，和他順手多傳的（分享卡、拍一拍）。 */
 async function carry(deed: Deed, contact: ChatContact, ctx: PromptContext): Promise<{ did: string[]; extras: TalkExtra[] }> {

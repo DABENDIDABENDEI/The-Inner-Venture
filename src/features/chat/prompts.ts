@@ -66,6 +66,9 @@ export const prompts: PromptExtension = {
     { key: 'chat.call.quiet', label: 'chat.call.labels.quiet', vars: ['user'] },
     { key: 'chat.call.missedCue', label: 'chat.call.labels.missed', vars: ['user'] },
     { key: 'chat.call.declinedCue', label: 'chat.call.labels.declined', vars: ['user'] },
+    { key: 'chat.sticker.state', label: 'chat.sticker.stateLabel', vars: ['names'] },
+    { key: 'chat.sticker.none', label: 'chat.sticker.noneLabel', vars: [] },
+    { key: 'chat.sticker.naming', label: 'chat.sticker.namingLabel', vars: [] },
     { key: 'chat.call.laterState', label: 'chat.call.labels.later', vars: ['text'] },
   ],
 }

@@ -17,7 +17,7 @@ interface Row { contact: ChatContact; unread: number; last?: ChatLast }
 
 const lastOf = (rows: ChatMessage[]): ChatLast | undefined => {
   const m = rows.at(-1)
-  return m && { text: m.text || m.share?.title || m.did?.at(-1) || '', at: m.at, ...(m.imageId ? { image: true } : {}), ...(m.voice ? { voice: true } : {}), ...(m.call ? { call: true } : {}), ...(m.who ? { who: m.who } : {}), ...(m.event ? { event: m.event } : {}) }
+  return m && { text: m.text || m.share?.title || m.did?.at(-1) || '', at: m.at, ...(m.sticker ? { sticker: m.sticker.name } : m.imageId ? { image: true } : {}), ...(m.voice ? { voice: true } : {}), ...(m.call ? { call: true } : {}), ...(m.who ? { who: m.who } : {}), ...(m.event ? { event: m.event } : {}) }
 }
 /** 畫面傳來的可能是 Vue 的響應物件，資料庫存不了，先變回普通資料。 */
 const plain = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
