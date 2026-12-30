@@ -8,6 +8,12 @@ export class LocateError extends Error {
 /** 系統通知的授權。unsupported：這個瀏覽器沒有這個功能。 */
 export type NotifyState = 'granted' | 'denied' | 'default' | 'unsupported'
 
+/**
+ * 可以怎麼加到主畫面。done：已經是從主畫面打開的；ask：可以直接叫出系統的安裝視窗；
+ * ios：iPhone、iPad 要自己從分享選單加；app：在別的 App 裡打開的，要先換到瀏覽器；menu：從瀏覽器選單加。
+ */
+export type InstallWay = 'done' | 'ask' | 'ios' | 'app' | 'menu'
+
 export interface Platform {
   kind: PlatformKind
   isNative: boolean
@@ -28,6 +34,11 @@ export interface Platform {
   /** 問系統的授權，只在使用者按下時呼叫。 */
   askNotify(): Promise<NotifyState>
   notify(note: { title: string; body: string; tag: string; path?: string }): Promise<void>
+  installWay(): InstallWay
+  /** 可以怎麼加變了（瀏覽器準備好了、裝好了）就通知。 */
+  onInstallChange(run: () => void): () => void
+  /** 叫出系統的安裝視窗，只在使用者按下時呼叫。回傳有沒有裝。 */
+  install(): Promise<boolean>
   /** 把檔案交給使用者（網頁版是下載）。 */
   saveFile(name: string, blob: Blob): void
 }

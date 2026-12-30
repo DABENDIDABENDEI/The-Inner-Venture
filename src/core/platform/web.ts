@@ -1,4 +1,5 @@
 import { LocateError, type Platform } from './types'
+import { webInstall } from './webInstall'
 import { webNotify } from './webNotify'
 
 export function createWebPlatform(): Platform {
@@ -31,6 +32,7 @@ export function createWebPlatform(): Platform {
       })
     },
     ...webNotify,
+    ...webInstall,
     saveFile(name, blob) {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')

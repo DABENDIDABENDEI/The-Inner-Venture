@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { mockMode, setMockMode } from '@/core/feature'
 import { voiceSettings } from '@/core/voice'
@@ -9,7 +9,9 @@ import SettingsRow from '../components/settings/SettingsRow.vue'
 import ProfileCard from '../components/settings/ProfileCard.vue'
 import QuickLinks from '../components/settings/QuickLinks.vue'
 import InlineChoice from '../components/settings/InlineChoice.vue'
+import InstallSheet from '../components/settings/InstallSheet.vue'
 import { useAppearance } from '../composables/useAppearance'
+import { useInstall } from '../composables/useInstall'
 import { lockEnabled, passcode } from '../composables/useLock'
 import { useStorageUsage } from '../composables/useStorageUsage'
 import { useRelativeTime } from '../composables/useRelativeTime'
@@ -19,6 +21,8 @@ const { t } = useI18n()
 const { size, glassLite, locale } = useAppearance()
 const { used } = useStorageUsage()
 const relative = useRelativeTime()
+const way = useInstall()
+const installing = ref(false)
 const mock = computed({ get: () => mockMode.value, set: setMockMode })
 const languages = [{ id: 'zh-CN', label: '简体中文' }, { id: 'zh-TW', label: '繁體中文' }]
 const sizes = computed(() => ['small', 'medium', 'large'].map(id => ({ id, label: t(`shell.settings.size.${id}`) })))
@@ -58,6 +62,8 @@ const sizes = computed(() => ['small', 'medium', 'large'].map(id => ({ id, label
         <SettingsGroup class="system" :title="t('shell.settings.sections.phone')">
           <SettingsRow icon="mic" :title="t('shell.voice.title')" :to="{ name: 'settings-voice' }" :value="t(`shell.voice.kinds.${voiceSettings.kind}`)" />
           <SettingsRow icon="help" :title="t('shell.help.name')" :to="{ name: 'help' }" />
+          <SettingsRow v-if="way !== 'done'" icon="phone" data-act="install" :title="t('shell.install.title')" action @action="installing = true" />
+          <SettingsRow v-else icon="phone" :title="t('shell.install.title')" :value="t('shell.install.done')" />
           <SettingsRow icon="lock" :title="t('shell.lock.title')" :to="{ name: 'settings-lock' }" :value="t(passcode ? 'shell.lock.withCode' : lockEnabled ? 'shell.lock.on' : 'shell.lock.off')" />
         </SettingsGroup>
         <details class="advanced">
@@ -69,6 +75,7 @@ const sizes = computed(() => ['small', 'medium', 'large'].map(id => ({ id, label
         </details>
       </div>
     </div>
+    <InstallSheet v-model:open="installing" :way="way" />
   </AppScreen>
 </template>
 

@@ -46,9 +46,10 @@ function starD(r) {
 const blush = (o = 0.75) => both((x) => `<ellipse cx="${x * 1.72}" cy="12" rx="8.500" ry="5.500" fill="${PINK}" opacity="${o}"/>`)
 
 /** 頭：耳朵從頭頂兩側垂下來。ear：耳朵揚起幾度。 */
+export { head as bunnyHead }
 function head({ x = 100, y = 84, turn = 0, eyes = 'dot', mouth = 'cat', ear = 0, red = 0.75, t = 0, s = 1, over = '', fy = 0 }) {
   const flap = (side) => at(side * 40, -34, path(`M0 0Q${side * 22} -8 ${side * 30} 16Q${side * 36} 44 ${side * 22} 58Q${side * 9} 64 ${side * 3} 44Q${side * -3} 20 0 0Z`, FUR) + plain(`M${side * 10} 10Q${side * 20} 10 ${side * 23} 28Q${side * 25} 44 ${side * 18} 49Q${side * 11} 48 ${side * 10} 30Z`, EAR), { turn: -side * ear })
-  return at(x, y, `${path('M0 -47Q56 -47 57 2Q57 44 0 44Q-57 44 -57 2Q-56 -47 0 -47Z', FUR)}${flap(-1)}${flap(1)}${plain('M-41 -36Q-30 -48 0 -47Q30 -48 41 -36Q24 -42 0 -42Q-24 -42 -41 -36Z', FUR)}${path('M-6 -46Q-8 -57 1 -60M3 -46Q3 -54 11 -56', 'none', 4.5)}${at(-36, -33, plain(starD(11), STAR, st(4)), { turn: -14 })}<g transform="translate(0 ${6 + fy})">${blush(red)}${EYES[eyes](t)}<g transform="translate(0 13)">${MOUTH[mouth](t)}</g></g>${over}`, { turn, s })
+  return at(x, y, `${path('M0 -47Q56 -47 57 2Q57 44 0 44Q-57 44 -57 2Q-56 -47 0 -47Z', FUR)}${flap(-1)}${flap(1)}${path('M-6 -46Q-8 -57 1 -60M3 -46Q3 -54 11 -56', 'none', 4.5)}${at(-36, -33, plain(starD(11), STAR, st(4)), { turn: -14 })}<g transform="translate(0 ${6 + fy})">${blush(red)}${EYES[eyes](t)}<g transform="translate(0 13)">${MOUTH[mouth](t)}</g></g>${over}`, { turn, s })
 }
 /** 身體和兩隻腳。 */
 const body = ({ x = 100, y = 146, sx = 1, sy = 1, feet = true } = {}) => at(x, y, `${feet ? `${path('M-24 26Q-28 40 -14 40Q-3 40 -4 28Z', FUR)}${path('M24 26Q28 40 14 40Q3 40 4 28Z', FUR)}` : ''}${path('M-26 -22Q-38 8 -30 24Q-24 34 0 34Q24 34 30 24Q38 8 26 -22Z', FUR)}`, { sx, sy })
