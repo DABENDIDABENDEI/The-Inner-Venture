@@ -1,4 +1,6 @@
 // 有型別的事件匯流排。事件名稱和內容型別由各模組透過 declaration merging 擴充 AppEvents。
+import type { ShareCard } from '@/core/feature'
+
 export interface AppEvents {
   'app:ready': void
   /** 對話或訊息有變動，開著的畫面要重讀。 */
@@ -14,6 +16,12 @@ export interface AppEvents {
   /** 專注了一段時間。task 沒寫就是空的；at 是結束的時間。 */
   'pomodoro:finished': { task: string; minutes: number; at: number }
   'chat:reply-finished': { chatId: string; messageId: string }
+  /** 他把一樣東西拿來給你（寫好的日記、一封信）：在聊天裡說 text 這句話，附上卡片。沒聊過、被拉黑或聊天停用時，改用 notice 通知。 */
+  'companion:tell': { characterId: string; text: string; share?: ShareCard; notice: { from: string; text: string } }
+  /** 交換日記有變動。 */
+  'diary:changed': void
+  /** 信件有變動。 */
+  'letters:changed': void
   /** 發生了一件事，讓角色在聊天裡主動提起；要不要說由聊天照使用者的設定決定。about 是寫給角色看的一句話。sure：你正等著他反應，不受「多久說一次」限制。 */
   'companion:cue': { characterId: string; about: string; sure?: boolean }
 }

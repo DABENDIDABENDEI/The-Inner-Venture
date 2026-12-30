@@ -130,7 +130,20 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 
 預設排版在 `src/shell/layout/homeLayout.ts`。使用者在編輯模式改過的排版會覆蓋預設值；新功能也可以從編輯模式的「＋」加進桌面。
 
-主畫面會一直留著，組件只掛載一次。資料用 `useRepoQuery` 拿，回到主畫面時會自動重讀；不要只在 `onMounted` 或 setup 裡算一次「今天」這類會變的東西。
+主畫面會一直留著，組件只掛載一次。資料用 `useRepoQuery` 拿，回到主畫面時會自動重讀；不要只在 `onMounted` 或 setup 裡算一次「今天」這類會變的東西。`2x2` 的組件高度寫 `var(--square-height, 168px)`，才會和旁邊的一樣高。
+
+### 寫在紙上的東西
+
+要做成手寫的樣子（日記、信、便條）用 `core/paper` 和 `ui` 的這幾個，不要自己再寫一套：
+
+- `PaperSheet`（一張紙：底色、橫線、紙膠帶、筆跡）、`PaperText`（內文：`~~劃掉~~`、`==重點==`、別人寫在旁邊的字）、`StickerArt`（貼紙）、`PaperPick`（選紙和膠帶）、`PenPick`（選筆跡和墨水）。
+- 筆跡跟著人走：`penOf(角色 id)`、你自己是 `penOf('me')`，在哪裡寫都一樣。角色第一次寫東西時請他自己選（`hasPen` 是 false 時），存進 `setPen`。
+- 字型很大，`loadHand` 會在用到時才載入；`PaperSheet` 已經處理好。
+- 加新的紙、膠帶、墨水、貼紙：`core/paper/types.ts` 補名字、`core/theme/tokens-sheet.css` 補顏色、核心語言檔 `common.paper` 補名稱；貼紙的形狀在 `StickerArt.vue`。
+
+### 他拿東西來找你
+
+功能裡的角色做好了一件東西（寫完日記、信送到了），用 `emit('companion:tell', { characterId, text, share, notice })`：`text` 是他說的話，和那件東西同一次 API 一起寫好，不用再問；`share` 是點了會打開的卡片。沒聊過、被封鎖或聊天停用時會改用 `notice`。只是發生了一件事、想讓他自己決定要不要說，用 `companion:cue`（會用一次 API，而且有次數限制）。
 
 ## 6. 截圖和檢查
 

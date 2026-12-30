@@ -1,0 +1,24 @@
+/* 紙：日記和信件寫在上面的東西。紙和墨水是真的顏色，不跟著主題變。 */
+@layer tokens {
+  :root {
+    --sheet-lined: #FFFEFA; --sheet-grid: #FCFDFB; --sheet-dot: #FFFDF8; --sheet-plain: #FBF6EC; --sheet-kraft: #D9BE98; --sheet-aged: #EFDFBE; --sheet-night: #1D2230;
+    --sheet-rule: rgb(96 128 176 / 0.26);
+    --sheet-shade-rgb: 60 46 30;
+    --sheet-margin: rgb(214 92 92 / 0.32);
+    --ink-black: #26262B; --ink-blue: #2B4C9B; --ink-crimson: #8F2335; --ink-berry: #A12D62; --ink-green: #2A614A; --ink-pencil: #5D636C; --ink-brown: #5A3D2B; --ink-purple: #5B3F8F; --ink-white: #F1ECE2; --ink-gold: #DDBC66;
+    --tape-yellow: rgb(246 222 130 / 0.72); --tape-mint: rgb(168 219 200 / 0.75); --tape-pink: rgb(247 190 205 / 0.75); --tape-blue: rgb(170 200 236 / 0.75); --tape-gold: rgb(222 190 118 / 0.7); --tape-kraft: rgb(190 152 106 / 0.72);
+    --hand-neat: 'LXGW WenKai TC', 'Kaiti TC', 'Kaiti SC', STKaiti, KaiTi, serif;
+    --hand-round: 'LXGW Marker Gothic', 'Yuanti TC', 'Yuanti SC', var(--font-cjk);
+    --hand-loose: 'Long Cang', 'Iansui', 'Xingkai SC', STXingkai, cursive;
+    /* 貼紙。 */
+    --stick-gold: #F6BE3B; --stick-rose: #F2809B; --stick-lilac: #A494EC; --stick-sky: #7FB8EC; --stick-leaf: #7FBF86; --stick-cream: #FFF3DF; --stick-cocoa: #7A5238; --stick-white: #FFFFFF; --stick-peach: #F5AE76;
+    /* 日記本封面。 */
+    --book-navy: #2F3E63; --book-wine: #6E2F40; --book-forest: #2F5548; --book-camel: #B08858; --book-rose: #C98C92; --book-slate: #59606E;
+    --book-foil: #E9D3A0; --book-gloss-rgb: 255 255 255;
+    /* 信封和火漆印。 */
+    --envelope-cream: #F3E8D6; --envelope-sky: #CFDDEB; --envelope-blush: #F1D3D3; --envelope-sage: #CFDCCB; --envelope-kraft: #D0AF85;
+    --wax-rgb: 158 40 48; --postmark-rgb: 74 78 92;
+  }
+  /* 繁體沒有龍藏體的字，整段都用芫荽才不會混在一起。 */
+  :root[lang='zh-TW'] { --hand-loose: 'Iansui', 'Xingkai TC', cursive; }
+}

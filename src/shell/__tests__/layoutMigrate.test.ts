@@ -1,4 +1,4 @@
-// 桌面排版搬家：第 1 版的 shell:settings（當時是美化）改成美化並補上設置；第 3 版把小遊戲圖示放回主頁；第 4 版多了天氣，第 5 版多了幫助。
+// 桌面排版搬家：第 1 版的 shell:settings（當時是美化）改成美化並補上設置；第 3 版把小遊戲圖示放回主頁；第 4 版多了天氣，第 5 版多了幫助，第 6 版多了交換日記和信件。
 import { describe, it, expect } from 'vitest'
 import { migrate } from '../layout/layoutStore'
 import type { HomeItem, HomePage } from '../layout/homeLayout'
@@ -20,7 +20,7 @@ function v1(mainItems: HomeItem[], rightItems: HomeItem[] = []): { pages: HomePa
 describe('桌面排版搬家', () => {
   it('第 1 版：舊的美化改名，設置放在最後，小遊戲留著', () => {
     const out = migrate(v1([app('store'), app('games'), app('music'), { kind: 'shell', id: 'settings' }]))
-    expect(out.v).toBe(5)
+    expect(out.v).toBe(6)
     expect(keys(out.pages[1].items)).toEqual(['store', 'games', 'music', 'shell:beautify', 'shell:settings', 'shell:help', 'weather'])
   })
 
@@ -54,8 +54,16 @@ describe('桌面排版搬家', () => {
     expect(from([{ kind: 'shell', id: 'help' }, { kind: 'shell', id: 'settings' }])).toEqual(['shell:help', 'shell:settings', 'games'])
   })
 
+  it('第 5 版：右頁沒動過就換成新的預設，動過的在最後一頁加圖示，已經有的不重複', () => {
+    const w = (feature: string, widget: string): HomeItem => ({ kind: 'widget', feature, widget })
+    const from = (right: HomeItem[]) => keys(migrate({ v: 5, ...v1([app('games'), app('weather'), { kind: 'shell', id: 'help' }, { kind: 'shell', id: 'settings' }], right) }).pages[2].items)
+    expect(from([w('pomodoro', 'timer'), w('music', 'now-playing'), w('games', 'continue')])).toEqual(['w:pomodoro', 'w:diary', 'w:letters', 'w:music', 'w:games'])
+    expect(from([w('music', 'now-playing')])).toEqual(['w:music', 'diary', 'letters'])
+    expect(from([app('diary'), w('letters', 'mailbox')])).toEqual(['diary', 'w:letters'])
+  })
+
   it('已經是最新版就不動', () => {
-    const saved = { v: 5, ...v1([{ kind: 'shell', id: 'settings' }]) }
+    const saved = { v: 6, ...v1([{ kind: 'shell', id: 'settings' }]) }
     expect(migrate(saved)).toBe(saved)
   })
 })

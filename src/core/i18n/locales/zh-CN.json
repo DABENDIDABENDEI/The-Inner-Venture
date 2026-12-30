@@ -52,6 +52,63 @@
       "play": "声音播放失败，请重试",
       "denied": "无法使用麦克风，请在浏览器设置中允许",
       "unsupported": "此浏览器不支持语音识别"
+    },
+    "paper": {
+      "paper": "纸张",
+      "tape": "纸胶带",
+      "pen": "笔迹",
+      "hand": "字体",
+      "ink": "墨水",
+      "sample": "今天天气很好，想写点什么。",
+      "papers": {
+        "lined": "横线",
+        "grid": "方格",
+        "dot": "点阵",
+        "plain": "空白",
+        "kraft": "牛皮纸",
+        "aged": "旧纸",
+        "night": "深色"
+      },
+      "hands": {
+        "neat": "工整",
+        "round": "圆润",
+        "loose": "潦草"
+      },
+      "inks": {
+        "black": "黑色",
+        "blue": "蓝色",
+        "crimson": "红色",
+        "berry": "莓红",
+        "green": "绿色",
+        "pencil": "铅笔灰",
+        "brown": "棕色",
+        "purple": "紫色",
+        "white": "白色",
+        "gold": "金色"
+      },
+      "tapes": {
+        "none": "无",
+        "yellow": "黄色",
+        "mint": "薄荷绿",
+        "pink": "粉色",
+        "blue": "蓝色",
+        "gold": "金色",
+        "kraft": "牛皮纸"
+      },
+      "stickers": {
+        "star": "星星",
+        "heart": "爱心",
+        "moon": "月亮",
+        "sun": "太阳",
+        "cloud": "云",
+        "rain": "雨滴",
+        "flower": "花",
+        "leaf": "叶子",
+        "coffee": "咖啡",
+        "cake": "蛋糕",
+        "cat": "猫",
+        "note": "音符"
+      }
     }
   },
   "prompt": {
@@ -147,7 +204,8 @@
       "question": "题目",
       "since": "上次更新时间",
       "group": "群名",
-      "results": "执行结果"
+      "results": "执行结果",
+      "pages": "日记内容"
     },
     "events": {
       "poke": "（{by}拍了拍{to}{text}）",

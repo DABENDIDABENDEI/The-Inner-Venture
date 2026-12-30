@@ -52,6 +52,63 @@
       "play": "聲音播放失敗，請重試",
       "denied": "無法使用麥克風，請在瀏覽器設定中允許",
       "unsupported": "此瀏覽器不支援語音識別"
+    },
+    "paper": {
+      "paper": "紙張",
+      "tape": "紙膠帶",
+      "pen": "筆跡",
+      "hand": "字型",
+      "ink": "墨水",
+      "sample": "今天天氣很好，想寫點什麼。",
+      "papers": {
+        "lined": "橫線",
+        "grid": "方格",
+        "dot": "點陣",
+        "plain": "空白",
+        "kraft": "牛皮紙",
+        "aged": "舊紙",
+        "night": "深色"
+      },
+      "hands": {
+        "neat": "工整",
+        "round": "圓潤",
+        "loose": "潦草"
+      },
+      "inks": {
+        "black": "黑色",
+        "blue": "藍色",
+        "crimson": "紅色",
+        "berry": "莓紅",
+        "green": "綠色",
+        "pencil": "鉛筆灰",
+        "brown": "棕色",
+        "purple": "紫色",
+        "white": "白色",
+        "gold": "金色"
+      },
+      "tapes": {
+        "none": "無",
+        "yellow": "黃色",
+        "mint": "薄荷綠",
+        "pink": "粉色",
+        "blue": "藍色",
+        "gold": "金色",
+        "kraft": "牛皮紙"
+      },
+      "stickers": {
+        "star": "星星",
+        "heart": "愛心",
+        "moon": "月亮",
+        "sun": "太陽",
+        "cloud": "雲",
+        "rain": "雨滴",
+        "flower": "花",
+        "leaf": "葉子",
+        "coffee": "咖啡",
+        "cake": "蛋糕",
+        "cat": "貓",
+        "note": "音符"
+      }
     }
   },
   "prompt": {
@@ -147,7 +204,8 @@
       "question": "題目",
       "since": "上次更新時間",
       "group": "群名",
-      "results": "執行結果"
+      "results": "執行結果",
+      "pages": "日記內容"
     },
     "events": {
       "poke": "（{by}拍了拍{to}{text}）",

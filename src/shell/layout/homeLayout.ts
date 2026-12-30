@@ -55,7 +55,9 @@ export const DEFAULT_PAGES: HomePage[] = [
   {
     id: 'right', header: 'small-clock', items: [
       { kind: 'widget', feature: 'pomodoro', widget: 'timer' },
-      { kind: 'widget', feature: 'music', widget: 'now-playing' },
+      { kind: 'widget', feature: 'diary', widget: 'latest' },
+      { kind: 'widget', feature: 'letters', widget: 'mailbox' },
+      { kind: 'widget', feature: 'music', widget: 'now-playing', size: '4x1' },
       { kind: 'widget', feature: 'games', widget: 'continue' },
     ],
   },
@@ -87,6 +89,14 @@ export const DEFAULT_WIDE: HomePage[] = [
       { kind: 'widget', feature: 'calendar', widget: 'month' },
       { kind: 'widget', feature: 'weather', widget: 'now', size: '4x1' },
       { kind: 'widget', feature: 'music', widget: 'now-playing' },
+    ],
+  },
+  {
+    id: 'p3', header: 'small-clock', items: [
+      { kind: 'widget', feature: 'diary', widget: 'latest' },
+      { kind: 'widget', feature: 'letters', widget: 'mailbox' },
+      { kind: 'widget', feature: 'games', widget: 'continue', size: '2x2' },
+      { kind: 'widget', feature: 'sms', widget: 'unread', size: '2x2' },
     ],
   },
 ]

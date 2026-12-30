@@ -180,6 +180,8 @@
   [data-pack='plush'][data-feature='notes'] { --glass-bg: #FAE3A0; --hairline: transparent; }
   [data-surface='home'] [data-pack='plush'][data-feature='notes'][data-size='2x2'] { --quote-size: 18px; }
   [data-pack='plush'][data-feature='calendar'] { --glass-bg: #FFFDF6; }
+  [data-pack='plush'][data-feature='diary'] { --glass-bg: #F9DCE2; }
+  [data-pack='plush'][data-feature='letters'] { --glass-bg: #F3E8D3; }
   [data-pack='plush'][data-feature='weather'] { --glass-bg: #C3DEF8; }
   [data-pack='plush'][data-feature='sms'] { --glass-bg: #A9E0B4; }
   [data-pack='plush'][data-feature='music'] { --glass-bg: #C3DEF8; }

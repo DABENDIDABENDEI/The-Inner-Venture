@@ -2,7 +2,7 @@
 // 分享到聊天的小卡：封面、標題、一行說明，點開回到原本的 App。
 import { featureRoute, isUsable, type ShareCard } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { AvatarBlob } from '@/ui'
+import { CardCover } from '@/ui'
 
 defineProps<{ card: ShareCard }>()
 const { t } = useI18n()
@@ -10,7 +10,7 @@ const { t } = useI18n()
 
 <template>
   <div class="card">
-    <AvatarBlob v-if="card.seed !== undefined || card.src" :seed="card.seed" :src="card.src" :size="42" />
+    <CardCover v-if="card.seed !== undefined || card.src || card.icon" :seed="card.seed" :src="card.src" :icon="card.icon" />
     <span class="main">
       <span class="title">{{ card.title }}</span>
       <span v-if="card.note" class="note">{{ card.note }}</span>

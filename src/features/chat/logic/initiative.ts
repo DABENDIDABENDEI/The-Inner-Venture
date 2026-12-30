@@ -35,7 +35,7 @@ export function mayStart(level: CueLevel, messages: ChatMessage[], sure = false,
 const WAIT = 5000
 const TRIES = 12
 /** 他正在回你時，等他說完。 */
-async function settled(chatId: string): Promise<boolean> {
+export async function settled(chatId: string): Promise<boolean> {
   for (let i = 0; live[chatId]; i++) {
     if (i >= TRIES) return false
     await new Promise((r) => { setTimeout(r, WAIT) })

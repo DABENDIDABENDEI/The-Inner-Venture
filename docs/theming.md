@@ -59,6 +59,8 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--code-bg`、`--code-text`、`--blocked-*` | 寫 CSS 的框、短信已拉黑的場景 |
 | `--his-*`（`core/theme/tokens-his.css`） | 角色手機：天空、遠近的景、強調色、紙和氣泡。加上 `data-tone="dusk\|mist\|moss\|sand\|rose\|ink"` 就換一種配色 |
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |
+| `--sheet-*`、`--ink-*`、`--tape-*`、`--stick-*`、`--book-*`、`--envelope-*`、`--wax-rgb` | 日記和信件的紙、墨水、紙膠帶、貼紙、封面、信封（`core/theme/tokens-sheet.css`）。紙是真的顏色，不跟著深淺色變 |
+| `--hand-neat`、`--hand-round`、`--hand-loose` | 三種筆跡的字型 |
 | `--ui-zoom` | 介面大小。設定裡選「小／中／大」時 `<html data-size>` 會是 `small`／`medium`／`large`，整個畫面（含彈窗、鎖屏）依這個比例縮放 |
 
 「玻璃」套組的主畫面是平面底色加發光外框：`[data-look='glass']` 會把 `--glass-*`、`--icon-*` 換成 `--row-bg` 底色，只留外框的光，裡面不發光。要改主畫面的卡片，請寫在 `[data-screen='home']` 上，寫在 `:root` 只會影響其他地方。面板裡的主畫面預覽加 `:data-look="deskPack"` 就會套同一組值。

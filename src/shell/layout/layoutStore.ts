@@ -8,15 +8,18 @@ import { defaultWide, migrateWide, type WideSaved } from './wideLayout'
 
 interface Saved { v?: number; pages: HomePage[]; dock: HomeItem[] }
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
-const VERSION = 5
+const VERSION = 6
 /** 第 3 版左頁的預設。 */
 const V3_LEFT = 'widget:calendar/month,widget:sms/unread'
+/** 第 5 版右頁的預設。 */
+const V5_RIGHT = 'widget:pomodoro/timer,widget:music/now-playing,widget:games/continue'
 
 /**
  * 第 1 版的 shell:settings 是「美化」。第 2 版起美化和設置分成兩個 App：舊的改名成美化，後面補上設置。
  * 第 3 版：小遊戲圖示放回主頁（第 2 版曾經拿掉）；主頁放不下時改由 useFitPages 收緊時鐘。
  * 第 4 版：多了天氣。左頁沒改過就換成新的預設，改過的在主頁最後加圖示。
  * 第 5 版：多了幫助，放在設置後面。
+ * 第 6 版：多了交換日記和信件。右頁沒改過就換成新的預設，改過的在最後一頁加圖示。
  */
 export function migrate(saved: Saved): Saved {
   if ((saved.v ?? 1) >= VERSION) return saved
@@ -36,6 +39,7 @@ export function migrate(saved: Saved): Saved {
   }
   if ((saved.v ?? 1) < 4) addWeather(saved.pages, main, has)
   if (!has((it) => it.kind === 'shell' && it.id === 'help')) addHelp(main?.items)
+  addPaper(saved.pages, has)
   return { ...saved, v: VERSION }
 }
 
@@ -45,6 +49,14 @@ function addWeather(pages: HomePage[], main: HomePage | undefined, has: (match: 
   const sized = left?.items.some((it) => it.kind === 'widget' && it.size)
   if (left && !sized && left.items.map(itemKey).join() === V3_LEFT) left.items = clone(DEFAULT_PAGES[0].items)
   else main?.items.push({ kind: 'app', feature: 'weather' })
+}
+
+function addPaper(pages: HomePage[], has: (match: (it: HomeItem) => boolean) => boolean): void {
+  const right = pages.find((p) => p.id === 'right')
+  const missing = ['diary', 'letters'].filter((id) => !has((it) => it.kind !== 'shell' && it.feature === id))
+  const sized = right?.items.some((it) => it.kind === 'widget' && it.size)
+  if (missing.length === 2 && right && !sized && right.items.map(itemKey).join() === V5_RIGHT) right.items = clone(DEFAULT_PAGES[2].items)
+  else pages.at(-1)?.items.push(...missing.map((feature): HomeItem => ({ kind: 'app', feature })))
 }
 
 export const layout = reactive<Saved>(migrate(readSetting<Saved>('home.layout', { v: VERSION, pages: clone(DEFAULT_PAGES), dock: clone(DEFAULT_DOCK) })))

@@ -281,5 +281,35 @@
   {
     "name": "his-phone-lock",
     "hash": "/app/his-phone/phone?with=c1"
+  },
+  {
+    "name": "diary",
+    "hash": "/app/diary/home",
+    "desktop": true
+  },
+  {
+    "name": "diary-book",
+    "hash": "/app/diary/book?with=c1",
+    "tw": true,
+    "desktop": true
+  },
+  {
+    "name": "diary-write",
+    "hash": "/app/diary/write?with=c1"
+  },
+  {
+    "name": "letters",
+    "hash": "/app/letters/home",
+    "tw": true,
+    "desktop": true
+  },
+  {
+    "name": "letters-letter",
+    "hash": "/app/letters/letter?id=l1",
+    "desktop": true
+  },
+  {
+    "name": "letters-write",
+    "hash": "/app/letters/write"
   }
 ]

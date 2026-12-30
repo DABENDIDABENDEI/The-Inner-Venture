@@ -1,10 +1,10 @@
 // 寬畫面排版的版本轉換。第 1 版只有一區組件，App 固定在側邊欄；第 2 版分成右邊（wide）和側邊欄（side），兩邊都能放。
-// 第 3 版多了天氣。
+// 第 3 版多了天氣，第 4 版多了交換日記和信件。
 import { installed } from '@/core/feature'
 import { DEFAULT_WIDE, SHELL_IDS, itemKey, type HomeItem, type HomePage } from './homeLayout'
 
 export interface WideSaved { v?: number; pages: HomePage[] }
-export const WIDE_VERSION = 3
+export const WIDE_VERSION = 4
 const V1_DEFAULT = 'widget:calendar/month,widget:notes/latest,widget:music/now-playing'
 /** 換成第 2 版時移到側邊欄的組件；第 2 版側邊欄的預設也是這兩個。 */
 const TO_SIDE = ['widget:calendar/month', 'widget:music/now-playing']
@@ -45,7 +45,7 @@ function paginate(items: HomeItem[]): HomePage[] {
 /** 側邊欄沒改過就放天氣組件，改過的在右邊最後加圖示。 */
 function addWeather(saved: WideSaved): WideSaved {
   const pages = JSON.parse(JSON.stringify(saved.pages)) as HomePage[]
-  const next = { v: WIDE_VERSION, pages }
+  const next = { v: 3, pages }
   if (pages.some((p) => p.items.some((it) => it.kind !== 'shell' && it.feature === 'weather'))) return next
   const side = pages.find((p) => p.id === 'side')
   if (side?.items.map(itemKey).join() === TO_SIDE.join()) side.items.splice(1, 0, { kind: 'widget', feature: 'weather', widget: 'now', size: '4x1' })
@@ -53,10 +53,21 @@ function addWeather(saved: WideSaved): WideSaved {
   return next
 }
 
+/** 沒有翻頁的（只有一頁）多放一頁組件，其他的在最後一頁加圖示。 */
+function addPaper(saved: WideSaved): WideSaved {
+  const pages = JSON.parse(JSON.stringify(saved.pages)) as HomePage[]
+  const missing = ['diary', 'letters'].filter((id) => !pages.some((p) => p.items.some((it) => it.kind !== 'shell' && it.feature === id)))
+  const flips = pages.filter((p) => p.id !== 'side')
+  if (missing.length === 2 && flips.length === 1) pages.push(JSON.parse(JSON.stringify(DEFAULT_WIDE.at(-1))) as HomePage)
+  else flips.at(-1)?.items.push(...missing.map((feature): HomeItem => ({ kind: 'app', feature })))
+  return { v: WIDE_VERSION, pages }
+}
+
 /** 沒改過舊預設的直接換成新預設；改過的保留組件，日曆和音樂移到側邊欄，沒有組件代表的 App 放到右邊最前面。 */
 export function migrateWide(saved: WideSaved, phone: HomeItem[]): WideSaved {
   if ((saved.v ?? 1) >= WIDE_VERSION) return saved
-  if (saved.v === 2) return addWeather(saved)
+  if (saved.v === 2) return addPaper(addWeather(saved))
+  if (saved.v === 3) return addPaper(saved)
   const items = saved.pages[0]?.items ?? []
   if (items.map(itemKey).join() === V1_DEFAULT) return defaultWide()
   const shown = new Set(items.flatMap((it) => (it.kind === 'widget' ? [it.feature] : [])))

@@ -2,7 +2,7 @@
 // 動態附上的歌、隨筆、照片：點開回到原本的 App。
 import { computed } from 'vue'
 import { featureRoute, isUsable, type ShareCard } from '@/core/feature'
-import { AvatarBlob, Icon } from '@/ui'
+import { CardCover, Icon } from '@/ui'
 
 const props = defineProps<{ card: ShareCard; still?: boolean }>()
 const to = computed(() => {
@@ -13,7 +13,7 @@ const to = computed(() => {
 
 <template>
   <component :is="to ? 'RouterLink' : 'span'" :to="to" class="card">
-    <AvatarBlob :seed="card.seed ?? 2" :src="card.src" :size="40" />
+    <CardCover :seed="card.seed" :src="card.src" :icon="card.icon" :size="40" />
     <span class="main"><span class="title">{{ card.title }}</span><span v-if="card.note" class="note">{{ card.note }}</span></span>
     <Icon v-if="to" name="forward" :size="16" />
   </component>

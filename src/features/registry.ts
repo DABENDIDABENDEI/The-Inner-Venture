@@ -7,6 +7,8 @@ import pomodoro from './pomodoro'
 import music from './music'
 import photoWall from './photo-wall'
 import notes from './notes'
+import diary from './diary'
+import letters from './letters'
 import games from './games'
 import chat from './chat'
 import character from './character'
@@ -25,6 +27,8 @@ export const FEATURES: FeatureManifest[] = [
   music,
   photoWall,
   notes,
+  diary,
+  letters,
   games,
   chat,
   character,

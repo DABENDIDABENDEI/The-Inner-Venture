@@ -86,6 +86,8 @@ export interface ShareCard {
   /** 封面漸層編號或圖片網址 */
   seed?: number
   src?: string
+  /** 沒有封面時用的圖示。 */
+  icon?: string
   text: string
   link?: { feature: string; screen?: string; query?: Record<string, string> }
 }

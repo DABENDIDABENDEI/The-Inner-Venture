@@ -9,6 +9,7 @@ import { surfaceFor } from '../layout/surface'
 import { allApps, WIDE_VERSION, defaultWide, migrateWide } from '../layout/wideLayout'
 
 const keys = (page = 0) => activePages()[page].items.map(itemKey)
+const PAPER = ['widget:diary/latest', 'widget:letters/mailbox', 'widget:games/continue', 'widget:sms/unread']
 const widgets = () => keys().filter((k) => k.startsWith('widget:'))
 beforeAll(() => installFeatures(FEATURES))
 afterEach(() => { surface.value = 'phone'; resetLayout() })
@@ -59,6 +60,7 @@ describe('側邊欄和右邊', () => {
   it('右邊放不下就到下一頁；側邊欄不算一頁，空了也留著', () => {
     surface.value = 'wide'
     const phone = JSON.stringify(layout.pages)
+    wide.pages = wide.pages.filter((p) => p.id !== 'p3')
     const last = keys().at(-1) as string
     pushToNextPage(last, 0)
     expect(flipPages().map((p) => p.id)).toEqual(['wide', 'p3'])
@@ -108,7 +110,8 @@ describe('舊的寬畫面排版', () => {
   })
   it('改過的留著組件，日曆和音樂移到側邊欄，App 移到右邊', () => {
     const next = migrateWide(old([w('pomodoro', 'timer'), w('calendar', 'month')]), [{ kind: 'app', feature: 'store' }])
-    const [right, side] = next.pages.map((p) => p.items.map(itemKey))
+    const [first, side, ...rest] = next.pages.map((p) => p.items.map(itemKey))
+    const right = [...first, ...rest.flat()]
     expect(side).toEqual(['widget:calendar/month'])
     expect(right[0]).toBe('app:store')
     expect(right.at(-1)).toBe('widget:pomodoro/timer')
@@ -120,9 +123,16 @@ describe('舊的寬畫面排版', () => {
     const from = (side: ReturnType<typeof w>[]) => migrateWide({
       v: 2, pages: [{ id: 'wide', header: 'small-clock', items: [w('notes', 'latest')] }, { id: 'side', header: 'small-clock', items: side }],
     }, []).pages.map((p) => p.items.map(itemKey))
-    expect(from([w('calendar', 'month'), w('music', 'now-playing')])).toEqual([['widget:notes/latest'], ['widget:calendar/month', 'widget:weather/now', 'widget:music/now-playing']])
-    expect(from([w('calendar', 'month')])).toEqual([['widget:notes/latest', 'app:weather'], ['widget:calendar/month']])
-    expect(from([w('weather', 'now')])).toEqual([['widget:notes/latest'], ['widget:weather/now']])
+    expect(from([w('calendar', 'month'), w('music', 'now-playing')])).toEqual([['widget:notes/latest'], ['widget:calendar/month', 'widget:weather/now', 'widget:music/now-playing'], PAPER])
+    expect(from([w('calendar', 'month')])).toEqual([['widget:notes/latest', 'app:weather'], ['widget:calendar/month'], PAPER])
+    expect(from([w('weather', 'now')])).toEqual([['widget:notes/latest'], ['widget:weather/now'], PAPER])
+  })
+  it('第 3 版：只有一頁的多放一頁組件，已經有好幾頁的在最後一頁加圖示', () => {
+    const page = (id: string, items: ReturnType<typeof w>[]) => ({ id, header: 'small-clock' as const, items })
+    const from = (pages: ReturnType<typeof page>[]) => migrateWide({ v: 3, pages }, []).pages.map((p) => p.items.map(itemKey))
+    expect(from([page('wide', []), page('side', [])])).toEqual([[], [], PAPER])
+    expect(from([page('wide', []), page('side', []), page('p3', [w('notes', 'latest')])])).toEqual([[], [], ['widget:notes/latest', 'app:diary', 'app:letters']])
+    expect(from([page('wide', [w('diary', 'latest'), w('letters', 'mailbox')]), page('side', [])])).toEqual([['widget:diary/latest', 'widget:letters/mailbox'], []])
   })
   it('東西太多時分成好幾頁，一個都不少', () => {
     const many = [w('pomodoro', 'timer'), w('notes', 'latest'), w('photo-wall', 'grid'), w('sms', 'unread'), w('games', 'continue')]

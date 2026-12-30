@@ -111,7 +111,7 @@ async function finish({ contact }: ThreadDetail, ctx: PromptContext, { rounds, r
   if (away) banner(contact, bubbles)
 }
 /** 不在聊天室裡時，從上面滑下來。群聊顯示最後說話的那位。 */
-function banner(contact: ChatContact, bubbles: NewMessage[]): void {
+export function banner(contact: ChatContact, bubbles: NewMessage[]): void {
   const to = featureRoute('chat', 'room', { id: contact.id })
   const last = bubbles.filter((b) => b.text).at(-1)
   const who = whoIs(contact, last?.who)

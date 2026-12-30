@@ -10,6 +10,7 @@ import './tokens-light.css'
 import './tokens-dark.css'
 import './tokens-his.css'
 import './tokens-call.css'
+import './tokens-sheet.css'
 import './base.css'
 
 export { themeMode, glassLevel, resolvedTheme, uiSize, setThemeMode, setGlassLevel, setUiSize, restoreTheme } from './mode'

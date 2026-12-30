@@ -152,6 +152,8 @@
   [data-pack='cookie'][data-feature='notes'] { --glass-bg: #EFA27A; --hairline: transparent; }
   [data-surface='home'] [data-pack='cookie'][data-feature='notes'][data-size='2x2'] { --quote-size: 18px; }
   [data-pack='cookie'][data-feature='calendar'] { --glass-bg: #FCE8D0; --text: #34458F; }
+  [data-pack='cookie'][data-feature='diary'] { --glass-bg: #F9DDE0; --text: #34458F; }
+  [data-pack='cookie'][data-feature='letters'] { --glass-bg: #FCE8D0; --text: #34458F; }
   [data-pack='cookie'][data-feature='weather'] { --glass-bg: #FBE3A6; --text: #34458F; }
   [data-pack='cookie'][data-feature='sms'] { --glass-bg: #BFD0EE; --text: #2F3F86; }
   [data-pack='cookie'][data-feature='music'] { --glass-bg: #D8E3C5; --text: #37502F; }

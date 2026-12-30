@@ -9,10 +9,8 @@ const packs: ThemePack[] = [
 ]
 
 const wishes = collection<{ id: string }>('store_wishes', [], () => undefined)
-const soon: Omit<SoonItem, 'wished'>[] = [
-  { id: 'diary', icon: 'book' },
-  { id: 'letters', icon: 'send' },
-]
+/** 即將推出的功能：在這裡補一列，名稱和一句話寫在語言檔 store.soon。空的就不顯示這一區。 */
+const soon: Omit<SoonItem, 'wished'>[] = [{ id: 'groupCall', icon: 'group' }]
 
 const repo: StoreRepo = {
   async featured() { return { featureId: 'music' } },

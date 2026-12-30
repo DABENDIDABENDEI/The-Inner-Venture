@@ -19,7 +19,7 @@ baby機 是一支「手機裡的手機」：一個桌面（主畫面）加上很
 
 ```
 src/
-  core/       基礎服務：feature（功能註冊）、i18n、storage、theme、events、platform
+  core/       基礎服務：feature（功能註冊）、i18n、storage、theme、events、platform、paper（紙張和筆跡）
   ui/         共用元件（玻璃卡片、按鈕、列表列、抽屜、彈窗、聊天泡泡……）
   shell/      外殼：主畫面、編輯模式、美化、設定、路由
   features/   每個功能一個資料夾，registry.ts 是功能清單
@@ -42,7 +42,7 @@ shell     ─┼─>  ui  ─>  core
 - `ui` 不能 import `shell`、`features`。
 - `shell` 只能透過 `src/features/registry.ts` 認識功能。
 - **功能之間不能互相 import**。要合作的話用：
-  - 事件（`@/core/events` 的 `on`／`emit`）。想讓角色主動提起剛發生的事，發 `companion:cue`（`characterId`、`about` 寫給他看的一段話、`sure` 你正等著他反應），要不要說、多久說一次由「對話」決定；
+  - 事件（`@/core/events` 的 `on`／`emit`）。他做好了一樣東西要拿給你（寫好的日記、一封信），發 `companion:tell`：話已經寫好，直接存進聊天，不再用 API；想讓角色主動提起剛發生的事，發 `companion:cue`（`characterId`、`about` 寫給他看的一段話、`sure` 你正等著他反應），要不要說、多久說一次由「對話」決定；
   - 共用角色摘要和使用範圍（`@/core/identity`）；
   - 路由跳轉（`featureRoute('music', 'player')`）；
   - manifest 裡的 `chat`（和聊天的關聯，見下面）、`links`、`tools`。
@@ -187,7 +187,7 @@ node scripts/desktop-check.mjs http://localhost:5199/
 
 ## 桌面排版的版本
 
-桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。第 3 版把小遊戲放回主頁（插在應用商城後面；已經在別頁的不會重複加）。第 4 版多了天氣：左頁沒改過的換成新預設，改過的只在主頁最後加一個圖示。第 5 版多了外殼的「幫助」，放在設置後面（`addHelp`）。
+桌面排版存在 `home.layout`，裡面有版本號 `v`。改了外殼 App 的意義或位置時，要在 `src/shell/layout/layoutStore.ts` 的 `migrate` 把舊排版轉成新的，並在 `src/shell/__tests__/layoutMigrate.test.ts` 加測試。第 2 版把原本的 `shell:settings`（當時是美化）改成 `shell:beautify`，另外加上真正的 `shell:settings`（設置）。第 3 版把小遊戲放回主頁（插在應用商城後面；已經在別頁的不會重複加）。第 4 版多了天氣：左頁沒改過的換成新預設，改過的只在主頁最後加一個圖示。第 5 版多了外殼的「幫助」，放在設置後面（`addHelp`）。第 6 版多了交換日記和信件：右頁沒改過的換成新預設，改過的在最後一頁加圖示（`addPaper`）。
 
 內建的頁是 `left`、`main`、`right`（`BUILTIN_PAGES`）。編輯時一頁放不下會自動加頁，新頁的 id 是 `p4`、`p5`…，存在同一份排版裡，不需要升版本；離開編輯時只會拿掉這種自動加出來的空白頁（`pruneEmptyPages`），內建三頁就算空了也留著。擠頁的邏輯在 `src/shell/composables/usePageSpill.ts`。
 
@@ -222,7 +222,7 @@ node scripts/desktop-check.mjs http://localhost:5199/
 - 寬畫面的排版存在 `home.wide`，有兩區：`wide`（右邊）和 `side`（側邊欄），App 和組件都可以放在任一邊。它和手機的 `home.layout` 分開；新增、刪除、拖動、改尺寸都經過 `activePages()`，只動目前畫面上的那一份。同一個鍵的外觀設定兩邊共用。
 - 翻頁用 `flipPages()`（不含側邊欄），第一頁是 `wide`，其他是 `p3`、`p4`…。自動加頁、擠頁、離開編輯時拿掉空白頁都和手機共用同一套。視窗太小、一頁放不下時，那一頁自己往下捲。
 - 編輯時可以直接拖過去，也可以點開後按「移到側邊欄／移到右邊」（`switchArea`）。
-- `home.wide` 的版本是 `v: 3`（第 3 版多了天氣；「幫助」預設不放，圖示才剛好兩排），轉換在 `layout/wideLayout.ts`。它要知道有哪些 App，所以由 `setupShell` 在功能登記完以後呼叫 `upgradeWide()`，不能在模組載入時跑。
+- `home.wide` 的版本是 `v: 4`（第 3 版多了天氣；第 4 版多了一頁：交換日記、信件、小遊戲、短信；「幫助」預設不放，圖示才剛好兩排），轉換在 `layout/wideLayout.ts`。它要知道有哪些 App，所以由 `setupShell` 在功能登記完以後呼叫 `upgradeWide()`，不能在模組載入時跑。
 - 右邊是 12 欄：App 佔 2 欄、`2x2` 佔 3 欄、`4x*` 佔 6 欄（窄時改成 3、6、12），高度照列數。內距、間距由 `WideHomeScreen` 統一給，組件要能填滿格子的高度。
 - 側邊欄只有一種寬度，同樣高的尺寸只留一種（`sideSizes`），高度由內容決定。組件的窄版排法寫在 `@container side-column (max-width: 300px)`。
 

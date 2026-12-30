@@ -339,6 +339,7 @@ try {
       }
     }
     if (part === parts) {
+      await go('/app/his-phone/phone?with=c1')
       await page.locator('.unlock').click()
       for (const digit of '0520') await page.locator('.keys').getByText(digit, { exact: true }).click()
       await page.waitForSelector('[data-app=memo]')

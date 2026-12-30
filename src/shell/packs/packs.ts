@@ -61,8 +61,8 @@ const TONES: Record<Tone, string[]> = {
   green: ['chat', 'games', 'pomodoro', 'bubble-bunny'],
   blue: ['weather', 'sms', 'worldbook', 'music', 'beautify', 'help', 'folder-cat', 'bubble-seal', 'cloud-sleep'],
   yellow: ['space', 'prompts', 'notes', 'settings'],
-  oat: ['his-phone', 'character', 'photo-wall', 'folder-dog', 'paw'],
-  pink: ['persona', 'store', 'calendar', 'folder-bunny'],
+  oat: ['letters', 'his-phone', 'character', 'photo-wall', 'folder-dog', 'paw'],
+  pink: ['diary', 'persona', 'store', 'calendar', 'folder-bunny'],
 }
 const tones = new Map(Object.entries(TONES).flatMap(([tone, names]) => names.map((n) => [urls.get(`plush/${n}`), tone as Tone] as const)))
 export const artTone = (url: string): Tone | undefined => tones.get(url)

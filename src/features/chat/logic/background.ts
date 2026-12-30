@@ -2,8 +2,10 @@
 import { on } from '@/core/events'
 import { watchCalls } from './call/incoming'
 import { onCue } from './initiative'
+import { onTell } from './tell'
 
 export default function start(): void {
   on('companion:cue', (cue) => { void onCue(cue) })
+  on('companion:tell', (it) => { onTell(it).catch((err) => { console.warn('[chat] tell failed', err) }) })
   watchCalls()
 }
