@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import type { LyricLine } from '../types'
 import { lyricWindow } from '../logic/text'
-const props = defineProps<{ lines: LyricLine[]; current: number }>()
+const props = defineProps<{ lines: LyricLine[]; current: number; state: 'loading' | 'ready' | 'none' }>()
 const { t } = useI18n()
 const rows = computed(() => lyricWindow(props.lines, props.current, 3))
 const SIZE = [20, 15, 14, 13]
@@ -13,11 +13,12 @@ const OP = [1, 0.7, 0.5, 0.35]
 
 <template>
   <section class="ly" :aria-label="t('music.lyrics')" data-part="lyrics">
+    <p v-if="!lines.length" class="none">{{ t(state === 'loading' ? 'music.loadingLyrics' : 'music.noLyrics') }}</p>
     <p
-      v-for="r in rows" :key="r.line.at" :class="{ cur: r.dist === 0 }" :aria-current="r.dist === 0 ? 'true' : undefined"
+      v-for="r in rows" :key="r.i" :class="{ cur: r.dist === 0 }" :aria-current="r.dist === 0 ? 'true' : undefined"
       :style="{ fontSize: `${SIZE[r.dist]}px`, opacity: OP[r.dist] }"
     >
-      {{ r.line.text }}
+      {{ r.line.text }}<small v-if="r.line.sub">{{ r.line.sub }}</small>
     </p>
   </section>
 </template>
@@ -33,6 +34,8 @@ const OP = [1, 0.7, 0.5, 0.35]
     mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent 100%);
   }
   p { line-height: 1.55; }
+  small { display: block; font-size: 0.72em; opacity: 0.8; letter-spacing: 0; }
+  .none { font-size: 14px; opacity: 0.75; }
   .cur { font-weight: var(--weight-regular); color: var(--text); letter-spacing: 2px; text-shadow: var(--text-glow-soft); }
 }
 </style>

@@ -1,0 +1,54 @@
+// 公開音源：GD 音乐台（music.gdstudio.xyz）的免費 API，不用登入也不用設定。
+// 條件是標示出處、不做商業使用；五分鐘最多 50 次，所以能少問就少問（封面網址自己算，不另外問）。
+import { MusicError, type Quality, type Track, type TrackList } from '../../types'
+import { picUrl, seedOf } from '../../logic/covers'
+import { readRef, refOf } from '../../logic/links'
+import { parseLrc } from '../../logic/lrc'
+import { secure, toPlaylist, toTracks, type RawPlaylist } from '../../logic/raw'
+import { settings } from '../settings'
+import { askJson } from './http'
+import type { MusicSource } from './types'
+
+const API = 'https://music-api.gdstudio.xyz/api.php'
+const BITRATE: Record<Quality, string> = { standard: '128', high: '320', lossless: '999' }
+const COUNT = 30
+const LONGEST = 1000
+
+export interface FoundSong { id: number | string; name?: string; artist?: string[] | string; album?: string; pic_id?: string | number }
+const ask = <T>(types: string, query: Record<string, string>): Promise<T> => askJson<T>(`${API}?${new URLSearchParams({ types, source: 'netease', ...query })}`)
+
+export const fromFound = (x: FoundSong): Track => ({
+  id: `n:${x.id}`, title: x.name ?? '', artist: [x.artist ?? []].flat().join(' / '), album: x.album || undefined,
+  duration: 0, cover: seedOf(String(x.id)), pic: picUrl(x.pic_id),
+})
+
+async function playlist(id: string): Promise<{ list: TrackList; tracks: Track[] }> {
+  const { playlist: raw } = await ask<{ playlist?: RawPlaylist }>('playlist', { id, limit: String(LONGEST), offset: '0' })
+  if (!raw) throw new MusicError('gone')
+  const tracks = toTracks(raw.tracks)
+  // 有的歌單只回歌曲，沒有名字。
+  return { list: { ...toPlaylist({ ...raw, id: Number(id), name: raw.name ?? refOf({ type: 'pl', id }) }), count: raw.trackCount ?? tracks.length }, tracks }
+}
+
+export const publicSource: MusicSource = {
+  cats: ['songs'],
+  async search(query) {
+    const found = await ask<FoundSong[]>('search', { name: query, count: String(COUNT), pages: '1' })
+    if (!Array.isArray(found)) throw new MusicError('data')
+    return { tracks: found.filter((x) => x.id && x.name).map(fromFound), lists: [] }
+  },
+  async play(track) {
+    const { url } = await ask<{ url?: string }>('url', { id: track.id.slice(2), br: BITRATE[settings.value.quality] })
+    if (!url) throw new MusicError('paid')
+    return { url: secure(url)! }
+  },
+  async lyric(track) {
+    const { lyric, tlyric } = await ask<{ lyric?: string; tlyric?: string }>('lyric', { id: track.id.slice(2) })
+    return parseLrc(lyric ?? '', tlyric ?? '')
+  },
+  async open(ref) {
+    const r = readRef(ref)
+    if (r?.type !== 'pl') throw new MusicError(r ? 'setup' : 'link')
+    return playlist(r.id)
+  },
+}

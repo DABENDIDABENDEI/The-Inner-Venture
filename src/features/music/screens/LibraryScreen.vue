@@ -1,49 +1,95 @@
 <script setup lang="ts">
-// 我的音樂：個人卡、收藏／歌單／最近三個分頁、底部迷你播放器。
+// 我的音樂：個人卡、收藏／歌單／最近三個分頁、底部迷你播放器。右上角是音樂設置。
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
-import { featureRoute, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock, GlassButton, Icon, showToast, useKept } from '@/ui'
+import { featureRoute, loadRepo, useRepoQuery } from '@/core/feature'
+import { AppScreen, AsyncBlock, EmptyState, Icon, ModalDialog, useKept } from '@/ui'
 import LibraryProfile from '../components/LibraryProfile.vue'
 import LibraryTabs from '../components/LibraryTabs.vue'
 import CollectionRow from '../components/CollectionRow.vue'
+import ImportSheet from '../components/ImportSheet.vue'
+import LoginSheet from '../components/LoginSheet.vue'
+import NameSheet from '../components/NameSheet.vue'
 import TrackRow from '../components/TrackRow.vue'
+import TrackMenuSheets from '../components/TrackMenuSheets.vue'
 import MiniPlayer from '../components/MiniPlayer.vue'
+import { useAccount } from '../composables/useAccount'
+import { libraryChanged, touchLibrary, useFaves } from '../composables/useFaves'
 import { usePlayback } from '../composables/usePlayback'
+import { useTrackMenu } from '../composables/useTrackMenu'
 import type { MusicRepo } from '../data/repo'
-import type { LibTab } from '../types'
+import { mmss } from '../logic/text'
+import type { LibTab, ListRole } from '../types'
 
 const { t } = useI18n()
+const router = useRouter()
 const tab = useKept<LibTab>('tab', 'favs')
 const pb = usePlayback()
-const { data, loading, error, reload } = useRepoQuery('music', async (r: MusicRepo) => {
-  const [profile, favs, playlists, recent] = await Promise.all([r.getProfile(), r.listCollections(), r.listPlaylists(), r.listRecent()])
-  return { profile, favs, playlists, recent }
+const menu = useTrackMenu()
+const { isFaved, toggleFave } = useFaves()
+const { login, usesServer, syncing, sync, syncIfOld } = useAccount()
+const { data, loading, error, reload, refresh } = useRepoQuery('music', async (r: MusicRepo) => {
+  const [profile, lists, heard] = await Promise.all([r.profile(), r.lists(), r.heard()])
+  return { profile, lists, heard }
 })
-const soon = (): void => showToast(t('music.soon'))
+watch(libraryChanged, refresh)
+onMounted(syncIfOld)
+
+const mine = computed(() => data.value?.lists.filter((x) => x.kind !== 'netease') ?? [])
+const ROLES: ListRole[] = ['liked', 'created', 'followed', 'imported']
+const groups = computed(() => ROLES.map((role) => ({ role, items: data.value?.lists.filter((x) => x.kind === 'netease' && x.role === role) ?? [] })).filter((g) => g.items.length))
+const now = new Date()
+const clock = mmss(now.getHours() * 60 + now.getMinutes())
+const naming = ref(false)
+const importing = ref(false)
+const signing = ref(false)
+const clearing = ref(false)
+const open = (id: string) => featureRoute('music', 'collection', { id })
+const repo = (): Promise<MusicRepo> => loadRepo<MusicRepo>('music')
+async function create(name: string): Promise<void> {
+  const { id } = await (await repo()).create(name)
+  void router.push(open(id))
+}
+async function clearHeard(): Promise<void> {
+  await (await repo()).clearHeard()
+  touchLibrary()
+}
 </script>
 
 <template>
-  <AppScreen screen="music-library" feature="music" :title="t('music.library.title')" :scroll="false" :back-to="'/app/music/home'">
+  <AppScreen screen="music-library" feature="music" :title="t('music.library.title')" :scroll="false" back-to="/app/music/home">
     <template #end>
-      <GlassButton variant="round" :aria-label="t('music.share')" @click="soon"><Icon name="share" :size="20" /></GlassButton>
+      <RouterLink :to="featureRoute('music', 'source')" class="gear" :aria-label="t('music.source.title')"><Icon name="gear" :size="20" /></RouterLink>
     </template>
-    <AsyncBlock :loading="loading" :error="error" @retry="reload">
+    <AsyncBlock :loading="loading && !data" :error="error" @retry="reload">
       <div v-if="data" class="col">
-        <LibraryProfile :profile="data.profile" />
+        <LibraryProfile :profile="data.profile" :clock="clock" />
         <LibraryTabs v-model="tab" />
         <section class="panel" role="tabpanel" :aria-label="t(`music.library.tabs.${tab}`)" data-part="panel">
-          <template v-if="tab !== 'recent'">
-            <CollectionRow
-              v-for="(c, i) in tab === 'favs' ? data.favs : data.playlists" :key="c.id" :item="c" :index="i" :active="i === 0"
-              :to="featureRoute('music', 'collection', { id: c.id })" @more="soon"
-            />
-            <button v-if="tab === 'favs'" type="button" class="new" @click="soon"><Icon name="plus" :size="16" />{{ t('music.library.new') }}</button>
+          <template v-if="tab === 'favs'">
+            <CollectionRow v-for="(x, i) in mine" :key="x.id" :item="x" :index="i" :active="i === 0" :to="open(x.id)" />
+            <button type="button" class="new" data-act="new-list" @click="naming = true"><Icon name="plus" :size="16" />{{ t('music.library.new') }}</button>
+          </template>
+          <template v-else-if="tab === 'playlists'">
+            <div class="acts">
+              <button type="button" class="new" data-act="import" @click="importing = true"><Icon name="link" :size="16" />{{ t('music.library.import') }}</button>
+              <button v-if="login && usesServer" type="button" class="new" data-act="sync" :disabled="syncing" @click="sync()"><Icon name="refresh" :size="16" />{{ t(syncing ? 'music.library.syncing' : 'music.library.sync') }}</button>
+              <button v-else type="button" class="new" data-act="login" @click="signing = true"><Icon name="user" :size="16" />{{ t('music.library.account') }}</button>
+            </div>
+            <EmptyState v-if="!groups.length" :text="t(syncing ? 'music.library.syncing' : 'music.library.noLists')" />
+            <template v-for="g in groups" :key="g.role">
+              <h2 class="role">{{ t(`music.role.${g.role}`) }}</h2>
+              <CollectionRow v-for="(x, i) in g.items" :key="x.id" :item="x" :index="i" :to="open(x.id)" />
+            </template>
           </template>
           <template v-else>
+            <EmptyState v-if="!data.heard.length" :text="t('music.library.noHeard')" />
             <TrackRow
-              v-for="(tr, i) in data.recent" :key="tr.id" :track="tr" :index="i" :current="pb.track.value?.id === tr.id"
-              :to="featureRoute('music', 'player')" @open="pb.playTrack(tr.id)" @fav="soon" @more="soon"
+              v-for="(x, i) in data.heard" :key="x.id" :track="x" :index="i" :faved="isFaved(x)" :current="pb.track.value?.id === x.id" :playing="pb.playing.value"
+              @open="pb.playFrom(data.heard, x.id)" @fav="toggleFave(x)" @more="menu.open(x)"
             />
+            <button v-if="data.heard.length" type="button" class="new" @click="clearing = true"><Icon name="trash" :size="16" />{{ t('music.library.clearHeard') }}</button>
           </template>
         </section>
       </div>
@@ -51,11 +97,20 @@ const soon = (): void => showToast(t('music.soon'))
     <template #bottom>
       <MiniPlayer class="mini" />
     </template>
+    <TrackMenuSheets :actions="menu" />
+    <NameSheet v-model:open="naming" :title="t('music.library.new')" @save="create" />
+    <ImportSheet v-model:open="importing" />
+    <LoginSheet v-model:open="signing" @done="sync(true)" />
+    <ModalDialog v-model:open="clearing" :title="t('music.library.clearHeardAsk')" :confirm-text="t('music.clear')" danger @confirm="clearHeard" />
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
+  .gear {
+    width: var(--bar-button); height: var(--bar-button); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: var(--soft-glow, 0 0 10px var(--hairline)); color: inherit;
+  }
   .col { height: 100%; display: flex; flex-direction: column; }
   .panel {
     flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 14px;
@@ -63,10 +118,13 @@ const soon = (): void => showToast(t('music.soon'))
     box-shadow: var(--soft-glow, 0 0 10px var(--hairline)); display: flex; flex-direction: column; gap: 6px;
   }
   .panel > [data-part="list-row"] { flex: none; }
+  .acts { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .acts .new { flex: 1 1 130px; margin: 0; }
   .new {
-    margin-top: 6px; height: 32px; flex: none; border: 1px dashed var(--ghost-border); border-radius: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: inherit; opacity: 0.85;
+    margin-top: 6px; min-height: 40px; flex: none; padding: 4px 12px; border: 1px dashed var(--ghost-border); border-radius: 20px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: inherit; opacity: 0.9;
   }
+  .role { flex: none; margin: 8px 4px 0; font-size: 12.5px; font-weight: var(--weight-regular); letter-spacing: 1px; opacity: 0.8; }
   .mini { margin-top: var(--space-3); }
   @container phone (max-height: 680px) {
     .col { overflow-y: auto; overscroll-behavior: contain; }

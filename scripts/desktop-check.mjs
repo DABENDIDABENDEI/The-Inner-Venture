@@ -1,6 +1,7 @@
 // 使用獨立瀏覽器資料，檢查舊電腦偏好、滑鼠操作、設定切換和視窗縮放。
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { fakeMusic, listenOnce } from './fake-music.mjs'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
@@ -185,6 +186,8 @@ async function checkWide() {
 
 // 電腦的內頁要左右分欄：後面那塊在前面那塊的右邊，而且沒有蓋到。
 async function checkPanes() {
+  await fakeMusic(p)
+  await listenOnce(p, base)
   const panes = [
     ['/beautify', '.tabs', '.track'], ['/app/calendar/home', '.month', '.day'], ['/app/sms/home', '.tabs', '.body'],
     ['/app/music/player', '.stage', '.ly'], ['/app/pomodoro/home', '.peek', '.wrap'], ['/app/character/edit?id=c1', '.top', '.form'],

@@ -42,10 +42,10 @@ tables: [
 
 ```
 manifest.json        格式版本、建立時間、有哪些表（版本、列數）、有哪些圖片、是否含金鑰
-settings.json        所有 `baby:` 開頭的設定，密鑰一律是空的；`backup.last`、`api.log`、`app.errors`、`pomodoro.timer` 是這台裝置自己的，不放進去
+settings.json        所有 `baby:` 開頭的設定，密鑰一律是空的；`LOCAL_ONLY` 裡的是這台裝置自己的（例如番茄鐘的倒數、網易雲的登入），不放進去
 secrets.json         只有打開「包含 API 密鑰」時才有：配置 id → 密鑰
 tables/<表名>.jsonl  每列一行 JSON；分成好幾份的放在 tables/<表名>/<哪一份>.jsonl
-media/<編號>.<類型>  圖片
+media/<編號>.<類型>  圖片和自己加的音樂檔
 ```
 
 第 1 版是只有設定的 JSON，還是可以還原。`format` 或某張表的 `version` 比這個 App 新時，會請使用者先更新。

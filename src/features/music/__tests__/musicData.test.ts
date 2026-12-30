@@ -1,0 +1,128 @@
+import { createHash } from 'node:crypto'
+import { describe, expect, it } from 'vitest'
+import { keepLogin } from '../data/account'
+import { cleanServer } from '../data/settings'
+import { relatedArtists } from '../logic/charts'
+import { coverOf, picUrl, sized } from '../logic/covers'
+import { listLink, parseLink, readRef, shortLink, songLink } from '../logic/links'
+import { parseLrc } from '../logic/lrc'
+import { md5 } from '../logic/md5'
+import { dropFrom, insertNext, startQueue, step } from '../logic/queue'
+import { toPlaylist, toTracks } from '../logic/raw'
+import { fromFileName, readTags } from '../logic/tags'
+import type { Track } from '../types'
+
+const track = (id: string, artist = ''): Track => ({ id, title: id, artist, duration: 0, cover: 0 })
+const code = (run: () => unknown): string => { try { run(); return '' } catch (err) { return (err as { code: string }).code } }
+
+describe('網易雲連結', () => {
+  it('電腦版、手機版、連著分享文字的都認得', () => {
+    expect(parseLink('https://music.163.com/#/playlist?id=24381616')).toEqual({ type: 'pl', id: '24381616' })
+    expect(parseLink('分享歌单: 睡前 https://y.music.163.com/m/playlist?id=123456&userid=42 (来自@网易云音乐)')).toEqual({ type: 'pl', id: '123456' })
+    expect(parseLink('https://music.163.com/playlist/123456/42/?userid=9')).toEqual({ type: 'pl', id: '123456' })
+    expect(parseLink('https://music.163.com/#/album?id=77')).toEqual({ type: 'al', id: '77' })
+    expect(parseLink('https://y.music.163.com/m/user?id=42')).toEqual({ type: 'us', id: '42' })
+    expect(parseLink('https://music.163.com/#/discover/toplist?id=3778678')).toEqual({ type: 'pl', id: '3778678' })
+    expect(parseLink(' 3778678 ')).toEqual({ type: 'pl', id: '3778678' })
+  })
+  it('短網址和別的網站分開說明', () => {
+    expect(shortLink('看看 http://163cn.tv/aB3x')).toBe('http://163cn.tv/aB3x')
+    expect(code(() => parseLink('http://163cn.tv/aB3x'))).toBe('short')
+    expect(code(() => parseLink('https://music.163.com.evil.test/playlist?id=123456'))).toBe('link')
+    expect(code(() => parseLink('https://music.163.com/#/song?id=5'))).toBe('link')
+  })
+  it('分享用的連結', () => {
+    expect(songLink('n:5')).toBe('https://music.163.com/song?id=5')
+    expect(songLink('f:abc')).toBeUndefined()
+    expect(listLink('al:7')).toBe('https://music.163.com/album?id=7')
+    expect(readRef('xx:1')).toBeUndefined()
+  })
+})
+
+describe('歌詞檔', () => {
+  it('照時間排好、配上翻譯、去掉開頭的製作名單', () => {
+    const lines = parseLrc('[00:00.00]作词 : 海月\n[00:01.00]作曲 : 海月\n[00:20.50][00:05.00]水面很亮\n[00:10.12]你说：别走\n[00:12.00]\n', '[00:05.00]The water is bright\n[00:10.12]你说：别走')
+    expect(lines).toEqual([{ at: 5, text: '水面很亮', sub: 'The water is bright' }, { at: 10.12, text: '你说：别走' }, { at: 20.5, text: '水面很亮' }])
+  })
+  it('沒有時間的當作沒有', () => expect(parseLrc('水面很亮\n你在下面听')).toEqual([]))
+})
+
+describe('播放清單', () => {
+  const list = ['a', 'b', 'c', 'd'].map((x) => track(x))
+  it('到底了回到第一首；單曲循環只有自己按才換', () => {
+    const q = startQueue(list, 'd', 'list')
+    expect(step(q, 1, false)).toBe(0)
+    expect(step({ ...q, mode: 'one' }, 1, false)).toBe(3)
+    expect(step({ ...q, mode: 'one' }, 1, true)).toBe(0)
+    for (const r of [0, 0.5, 0.99]) expect(step({ ...q, mode: 'shuffle' }, 1, true, () => r)).not.toBe(3)
+  })
+  it('插播和拿掉不影響正在播的', () => {
+    const q = startQueue(list, 'c', 'list')
+    const next = insertNext(q, track('a'))
+    expect([next.tracks.map((x) => x.id).join(''), next.tracks[next.index].id]).toEqual(['bcad', 'c'])
+    const less = dropFrom(q, 'a')
+    expect(less.tracks[less.index].id).toBe('c')
+  })
+  it('太長的清單只留目前這首前後', () => {
+    const q = startQueue(Array.from({ length: 2000 }, (_, i) => track(String(i))), '1500', 'list')
+    expect([q.tracks.length, q.tracks[q.index].id]).toEqual([500, '1500'])
+  })
+})
+
+describe('網易雲的資料', () => {
+  it('歌：毫秒換成秒、圖片換成 https、沒有名字的不列', () => {
+    expect(toTracks([{ id: 5, name: '水底', ar: [{ name: '海月' }, { name: '阿深' }], al: { name: '电台', picUrl: 'http://p1.music.126.net/a.jpg' }, dt: 60_400 }, { id: 6 }]))
+      .toMatchObject([{ id: 'n:5', title: '水底', artist: '海月 / 阿深', album: '电台', duration: 60, pic: 'https://p1.music.126.net/a.jpg' }])
+  })
+  it('分得出喜歡的、自己建的、收藏的', () => {
+    const role = (extra: object) => toPlaylist({ id: 1, name: 'x', creator: { userId: 42 }, ...extra }, '42').role
+    expect([role({ specialType: 5 }), role({}), role({ creator: { userId: 7 } }), role({ specialType: 5, creator: { userId: 7 } })]).toEqual(['liked', 'created', 'followed', 'followed'])
+  })
+  it('搜尋的就是歌手時給歌手卡，其他歌手放進相關搜尋', () => {
+    const got = relatedArtists([track('1', '海月'), track('2', '海月 / 阿深')], '海月')
+    expect([got.exact?.name, got.others]).toEqual(['海月', ['阿深']])
+    expect(relatedArtists([track('1', '海月')], '水底').exact).toBeUndefined()
+  })
+})
+
+describe('封面圖', () => {
+  it('md5 和標準的一樣', () => {
+    for (const text of ['', 'a', 'x'.repeat(55), 'x'.repeat(64), '月亮']) {
+      expect(Buffer.from(md5(new TextEncoder().encode(text))).toString('hex')).toBe(createHash('md5').update(text).digest('hex'))
+    }
+  })
+  it('只對網易雲的圖指定大小，沒有圖就用漸層', () => {
+    expect(sized('https://p1.music.126.net/a.jpg?param=1y1', 48)).toBe('https://p1.music.126.net/a.jpg?param=100y100')
+    expect(sized('https://a.test/a.jpg', 48)).toBe('https://a.test/a.jpg')
+    expect(coverOf({ cover: 0 })).not.toContain('url(')
+    expect(picUrl('109951165796416308')).toMatch(/^https:\/\/p3\.music\.126\.net\/[\w-]{22}==\/109951165796416308\.jpg$/)
+    expect(picUrl('')).toBeUndefined()
+  })
+})
+
+describe('自己的音樂檔', () => {
+  it('讀檔案裡的歌名、歌手、歌詞', () => {
+    const frame = (id: string, body: number[]) => [...Buffer.from(id), 0, 0, 0, body.length, 0, 0, ...body]
+    const utf8 = (text: string) => [3, ...Buffer.from(text)]
+    const body = [...frame('TIT2', utf8('水底')), ...frame('TPE1', utf8('海月')), ...frame('USLT', [3, 1, 1, 1, 0, ...Buffer.from('[00:01.00]水面很亮')])]
+    expect(readTags(Uint8Array.from([...Buffer.from('ID3'), 3, 0, 0, 0, 0, 0, body.length, ...body]))).toEqual({ title: '水底', artist: '海月', lyric: '[00:01.00]水面很亮' })
+    expect(readTags(Uint8Array.from([1, 2, 3, 4]))).toEqual({})
+  })
+  it('沒有標籤時看檔名', () => {
+    expect(fromFileName('01. 海月 - 水底.mp3')).toEqual({ artist: '海月', title: '水底' })
+    expect(fromFileName('我录的歌.wav')).toEqual({ title: '我录的歌' })
+  })
+})
+
+describe('登入和伺服器', () => {
+  it('只留認得帳號的項目', () => {
+    expect(keepLogin('os=pc; MUSIC_U=abc; Path=/; __csrf=x1; NMTID=00Oz; other=1')).toBe('MUSIC_U=abc; __csrf=x1; NMTID=00Oz')
+    expect(keepLogin('MUSIC_U=abc;Max-Age=1; HTTPOnly;__csrf=x1')).toBe('MUSIC_U=abc; __csrf=x1')
+    expect(keepLogin('NMTID=00Oz')).toBe('')
+  })
+  it('網址補上 https、去掉斜線', () => {
+    expect(cleanServer(' my-music.name.workers.dev/ ')).toBe('https://my-music.name.workers.dev')
+    expect(cleanServer('192.168.1.5:3000')).toBe('http://192.168.1.5:3000')
+    expect([cleanServer('abc'), cleanServer('')]).toEqual(['', ''])
+  })
+})

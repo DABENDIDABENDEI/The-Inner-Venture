@@ -95,7 +95,11 @@
   },
   {
     "name": "music-collection",
-    "hash": "/app/music/collection?id=c1"
+    "hash": "/app/music/collection?id=faved"
+  },
+  {
+    "name": "music-chart",
+    "hash": "/app/music/collection?id=pl:3778678"
   },
   {
     "name": "music-player",
@@ -104,6 +108,10 @@
   {
     "name": "music-together",
     "hash": "/app/music/player?together=1"
+  },
+  {
+    "name": "music-source",
+    "hash": "/app/music/source"
   },
   {
     "name": "theme-studio",

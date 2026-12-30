@@ -3,14 +3,14 @@
 import { useI18n } from '@/core/i18n'
 import type { SearchCat } from '../types'
 const model = defineModel<SearchCat>({ required: true })
+defineProps<{ cats: SearchCat[] }>()
 const { t } = useI18n()
-const CATS: SearchCat[] = ['all', 'songs', 'playlists', 'albums', 'artists', 'together']
 </script>
 
 <template>
   <nav class="cats" :aria-label="t('music.cats.label')" data-part="tabs">
     <button
-      v-for="c in CATS" :key="c" type="button" class="cat" :aria-pressed="model === c"
+      v-for="c in cats" :key="c" type="button" class="cat" :aria-pressed="model === c"
       :data-state="model === c ? 'on' : 'off'" @click="model = c"
     >
       {{ t(`music.cats.${c}`) }}<span v-if="model === c" class="line" aria-hidden="true" />

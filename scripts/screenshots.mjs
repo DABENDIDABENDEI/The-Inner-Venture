@@ -2,6 +2,7 @@
 // 用法：先 `npm run dev -- --port 5199`，再 `node scripts/screenshots.mjs [網址前綴] [只拍含這段的名稱]`
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
+import { fakeMusic, listenOnce } from './fake-music.mjs'
 
 // 用環境裡預先裝好的 Playwright（不寫進 package.json）。
 const { chromium } = createRequire(import.meta.url)('playwright')
@@ -21,6 +22,10 @@ async function shoot(browser, { name, hash, width = 390, height = 844, theme, lo
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  if (name.startsWith('music')) {
+    await fakeMusic(page)
+    await listenOnce(page, BASE)
+  }
   await page.goto(BASE + '#' + hash)
   await page.waitForTimeout(900)
   if (scrollTo !== undefined) {

@@ -4,13 +4,13 @@ import type { LyricLine } from '../types'
 export interface TextPart { text: string; hit: boolean }
 
 export function splitHighlight(text: string, query: string): TextPart[] {
-  const q = query.trim()
+  const q = query.trim().toLowerCase()
   if (!q) return [{ text, hit: false }]
   const parts: TextPart[] = []
   let rest = text
-  for (let i = rest.indexOf(q); i >= 0; i = rest.indexOf(q)) {
+  for (let i = rest.toLowerCase().indexOf(q); i >= 0; i = rest.toLowerCase().indexOf(q)) {
     if (i > 0) parts.push({ text: rest.slice(0, i), hit: false })
-    parts.push({ text: q, hit: true })
+    parts.push({ text: rest.slice(i, i + q.length), hit: true })
     rest = rest.slice(i + q.length)
   }
   if (rest) parts.push({ text: rest, hit: false })
@@ -39,7 +39,7 @@ export function currentLine(lines: LyricLine[], position: number): number {
 }
 
 /** 以目前行為中心取一段歌詞，回傳每行和它離中心的距離（給大小和透明度用）。 */
-export function lyricWindow(lines: LyricLine[], current: number, radius = 3): { line: LyricLine; dist: number }[] {
+export function lyricWindow(lines: LyricLine[], current: number, radius = 3): { line: LyricLine; dist: number; i: number }[] {
   const from = Math.max(0, current - radius)
-  return lines.slice(from, current + radius + 1).map((line, i) => ({ line, dist: Math.abs(from + i - current) }))
+  return lines.slice(from, current + radius + 1).map((line, i) => ({ line, i: from + i, dist: Math.abs(from + i - current) }))
 }

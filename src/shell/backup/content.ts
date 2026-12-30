@@ -12,7 +12,7 @@ export interface Manifest {
   createdAt: number
   secrets: boolean
   tables: Record<string, SavedTable>
-  /** 圖片編號 → 檔案類型。 */
+  /** 圖片和音樂檔的編號 → 檔案類型。 */
   images: Record<string, string>
 }
 /** 每份資料有幾列。 */
@@ -21,7 +21,7 @@ export type Counts = Record<string, number>
 export const baseName = (key: string): string => key.split(':')[0]
 const tableOf = (key: string) => installed.value.flatMap((f) => f.tables ?? []).find((x) => x.name === baseName(key))
 const tableFile = (key: string): string => `tables/${key.split(':').map(encodeURIComponent).join('/')}.jsonl`
-const imageFile = (id: string, type: string): string => `media/${id}.${/^image\/(\w+)/.exec(type)?.[1] ?? 'bin'}`
+const imageFile = (id: string, type: string): string => `media/${id}.${/^(?:image|audio)\/(\w+)/.exec(type)?.[1] ?? 'bin'}`
 const text = (value: string): Blob => new Blob([value])
 const json = (value: unknown): Blob => text(JSON.stringify(value, null, 2))
 

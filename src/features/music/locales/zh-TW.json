@@ -1,7 +1,7 @@
 {
   "name": "音樂",
   "search": "搜尋音樂",
-  "searchPlaceholder": "歌名、歌手、歌詞",
+  "searchPlaceholder": "歌名、歌手",
   "clear": "清除",
   "cats": {
     "label": "搜尋分類",
@@ -14,34 +14,33 @@
   },
   "artist": {
     "kicker": "歌手",
-    "meta": "歌曲 {songs} · 專輯 {albums} · 已收藏 {faved} 首",
+    "meta": "收藏 {faved} 首",
     "play": "播放{name}的熱門歌曲"
   },
   "song": {
     "withAlbum": "{artist} · 專輯《{album}》",
     "play": "播放 {title}"
   },
-  "tag": {
-    "original": "原唱",
-    "live": "現場",
-    "backing": "伴奏"
-  },
   "singles": "單曲",
   "all": "全部",
   "playAll": "播放全部",
-  "expandAll": "全部展開",
   "related": "相關搜尋",
   "artistChip": "歌手：{name}",
   "recent": "最近搜尋",
+  "charts": "排行榜",
+  "chart": {
+    "hot": "熱歌榜",
+    "new": "新歌榜",
+    "rise": "飆升榜",
+    "original": "原創榜"
+  },
   "noResult": "未找到相關歌曲",
-  "soon": "此功能即將開放",
+  "noTogether": "一起聽過的歌曲中沒有相關結果",
   "fav": "收藏",
   "unfav": "取消收藏",
   "addTo": "加入收藏夾",
   "more": "更多",
   "moreOf": "{name} 更多選項",
-  "share": "分享",
-  "repeat": "循環播放",
   "shuffle": "隨機播放",
   "prev": "上一首",
   "next": "下一首",
@@ -51,7 +50,27 @@
   "progress": "播放進度",
   "nowPlaying": "正在播放",
   "lyrics": "歌詞",
-  "inCollection": "收藏於「{name}」",
+  "noLyrics": "暫無歌詞",
+  "loadingLyrics": "正在載入歌詞…",
+  "trial": "試聽",
+  "trialToast": "此歌曲僅可試聽片段",
+  "cantPlay": "無法播放《{title}》：{reason}",
+  "from": "來自「{name}」",
+  "mode": {
+    "list": "列表循環",
+    "one": "單曲循環",
+    "shuffle": "隨機播放"
+  },
+  "list": {
+    "faved": "收藏的歌曲",
+    "files": "本地音樂"
+  },
+  "role": {
+    "liked": "我喜歡的音樂",
+    "created": "我建立的歌單",
+    "followed": "我收藏的歌單",
+    "imported": "匯入的歌單"
+  },
   "library": {
     "title": "我的音樂",
     "profile": "個人資料",
@@ -62,27 +81,174 @@
       "recent": "最近"
     },
     "count": "{n} 首",
-    "new": "新增收藏夾"
+    "new": "新增收藏夾",
+    "import": "匯入歌單",
+    "account": "登入網易雲音樂",
+    "sync": "更新歌單",
+    "syncing": "正在更新…",
+    "synced": "歌單已更新",
+    "noHeard": "暫無播放記錄",
+    "clearHeard": "清除播放記錄",
+    "clearHeardAsk": "清除播放記錄？",
+    "noLists": "暫無歌單"
   },
   "collection": {
-    "title": "收藏夾",
-    "kicker": "收藏夾",
-    "settings": "收藏夾設定",
-    "meta": "{n} 首 · {minutes} 分鐘 · 建立於 {created}",
-    "songs": "收藏的歌 · {n}",
-    "order": "依加入時間"
+    "title": "歌曲列表",
+    "settings": "列表設定",
+    "kicker": {
+      "faved": "收藏",
+      "files": "本地音樂",
+      "mine": "收藏夾",
+      "netease": "網易雲音樂"
+    },
+    "owner": "建立者 {name}",
+    "songs": "歌曲 · {n}",
+    "empty": "暫無歌曲",
+    "keep": "儲存到歌單",
+    "kept": "已儲存到歌單",
+    "update": "從網易雲音樂更新",
+    "updated": "已更新",
+    "rename": "重新命名",
+    "name": "名稱",
+    "remove": "刪除",
+    "removeAsk": "刪除「{name}」？",
+    "removeMine": "收藏夾中的歌曲也會移除。",
+    "removeNetease": "只會從此裝置移除，不影響網易雲音樂中的歌單。",
+    "copyLink": "複製連結",
+    "copied": "已複製連結",
+    "addFiles": "新增音樂檔案",
+    "adding": "正在新增 {n} / {all}",
+    "added": "已新增 {n} 首",
+    "notAdded": "{n} 個檔案無法新增：{reason}"
+  },
+  "menu": {
+    "next": "下一首播放",
+    "nextDone": "已新增到下一首",
+    "share": "分享",
+    "take": "從列表移除",
+    "deleteFile": "刪除檔案",
+    "deleteFileAsk": "刪除《{title}》？",
+    "deleteFileHint": "檔案會從此裝置刪除，所有收藏夾中的這首歌也會移除。",
+    "added": "已新增到「{name}」",
+    "already": "「{name}」中已有這首歌"
+  },
+  "queueSheet": {
+    "empty": "播放清單為空",
+    "clear": "清空播放清單",
+    "drop": "移除 {title}"
+  },
+  "import": {
+    "title": "匯入歌單",
+    "label": "歌單連結或 ID",
+    "placeholder": "貼上網易雲音樂的分享連結",
+    "hint": "在網易雲音樂開啟歌單，點擊「分享」並複製連結。使用自己的伺服器時，也可貼上個人主頁連結，匯入公開的歌單。",
+    "go": "匯入",
+    "reading": "正在讀取…",
+    "done": "已匯入「{name}」",
+    "pick": "選擇要匯入的歌單",
+    "noPublic": "沒有公開的歌單"
+  },
+  "source": {
+    "title": "音樂設定",
+    "account": "網易雲音樂帳號",
+    "notLogged": "未登入",
+    "notLoggedHint": "登入後可讀取我喜歡的音樂、建立和收藏的歌單",
+    "login": "登入",
+    "logout": "退出登入",
+    "logoutAsk": "退出網易雲音樂帳號？",
+    "logoutHint": "帳號的歌單會從此裝置移除，匯入的歌單和收藏的歌曲會保留。",
+    "from": "音樂來源",
+    "public": "公開音源",
+    "publicHint": "無需設定。可搜尋歌曲、匯入歌單，不支援登入。由 GD 音樂台（music.gdstudio.xyz）提供，非官方服務，每 5 分鐘限 50 次請求。",
+    "server": "自己的伺服器",
+    "serverHint": "支援登入、搜尋歌單與專輯。支援 NeteaseCloudMusicApi，也可按下方步驟免費搭建。",
+    "address": "伺服器地址",
+    "test": "測試連線",
+    "testing": "正在測試…",
+    "ok": "連線成功",
+    "badAddress": "請輸入正確的網址",
+    "guide": "搭建伺服器",
+    "quality": "音質",
+    "q": {
+      "standard": "標準",
+      "high": "較高",
+      "lossless": "無損"
+    },
+    "qualityHint": "部分歌曲需要會員才能播放較高音質"
+  },
+  "guide": {
+    "title": "搭建伺服器",
+    "intro": "使用免費的 Cloudflare Workers，約需 5 分鐘。",
+    "step1": "註冊並登入 Cloudflare（dash.cloudflare.com）。",
+    "step2": "進入「Workers 和 Pages」，點擊「建立」，選擇「建立 Worker」，直接點擊「部署」。",
+    "step3": "點擊「編輯程式碼」，刪除原有內容，貼上下方程式碼，再次點擊「部署」。",
+    "step4": "複製 Worker 的網址（以 workers.dev 結尾），貼上到「伺服器地址」。",
+    "copy": "複製程式碼",
+    "copied": "已複製程式碼",
+    "open": "開啟 Cloudflare",
+    "note": "伺服器只轉發請求，不儲存登入資訊。請勿使用陌生人提供的伺服器地址，對方可以看到你的登入資訊。部分地區無法訪問 workers.dev，需要綁定自己的域名。"
+  },
+  "login": {
+    "title": "登入網易雲音樂",
+    "needServer": "登入需要自己的伺服器。請先在「音樂設定」中將來源改為「自己的伺服器」並填寫地址。",
+    "goSettings": "前往設定",
+    "qr": "掃碼",
+    "phone": "手機號",
+    "cookie": "Cookie",
+    "qrAlt": "登入 QR Code",
+    "qrMaking": "正在生成 QR Code…",
+    "waiting": "使用網易雲音樂 App 掃描 QR Code",
+    "samePhone": "在同一部手機上使用時，可改用「手機號」登入；或儲存 QR Code，再從 App 掃一掃的相簿中選擇。",
+    "scanned": "已掃描，請在手機上確認登入",
+    "expired": "QR Code 已過期",
+    "again": "重新生成",
+    "saveQr": "儲存 QR Code",
+    "cookieLabel": "MUSIC_U",
+    "cookiePlaceholder": "貼上 Cookie 中 MUSIC_U 的值",
+    "cookieHint": "在電腦瀏覽器登入 music.163.com，按 F12 開啟開發者工具，在「應用」→「Cookie」中找到 MUSIC_U 並複製它的值。其他方式無法登入時可使用此方式。",
+    "cookieGo": "登入",
+    "checking": "正在登入…",
+    "done": "已登入：{name}",
+    "note": "此為非官方登入方式，可能觸發網易雲音樂的安全驗證。登入資訊只儲存在此裝置，不會加入備份。",
+    "area": "區號",
+    "phoneLabel": "手機號",
+    "codeLabel": "短信驗證碼",
+    "send": "取得驗證碼",
+    "resend": "{n} 秒後重新取得",
+    "sent": "驗證碼已傳送"
+  },
+  "error": {
+    "offline": "網路未連線",
+    "server": "無法連線音樂服務，請稍後再試或更換來源",
+    "limit": "請求過於頻繁，請稍後再試",
+    "login": "需要登入網易雲音樂，或登入已過期",
+    "paid": "需要會員，或暫無版權",
+    "gone": "內容不存在或已失效",
+    "risk": "觸發安全驗證，請先在網易雲音樂 App 中確認帳號正常，或改用 Cookie 登入",
+    "expired": "QR Code 已過期",
+    "link": "無法識別此連結，請貼上網易雲音樂歌單的連結",
+    "short": "無法讀取短連結。請在瀏覽器中開啟後複製完整網址",
+    "data": "音樂服務返回的內容有誤，請稍後再試",
+    "setup": "目前來源不支援，請在「音樂設定」中使用自己的伺服器",
+    "format": "格式不支援",
+    "full": "儲存空間不足",
+    "captcha": "驗證碼錯誤或已過期",
+    "cookie": "未找到 MUSIC_U，請重新複製"
   },
   "player": {
     "title": "正在播放",
-    "comments": "評論",
-    "together": "一起聽"
+    "together": "一起聽",
+    "empty": "未在播放",
+    "find": "搜尋歌曲"
   },
   "together": {
     "label": "正在一起聽 · {title}",
     "invite": "選擇角色",
     "session": "本次時長",
     "minutes": "已一起聽 {n} 分鐘",
-    "chat": "聊天"
+    "chat": "聊天",
+    "end": "結束一起聽",
+    "nothing": "未在播放"
   },
   "mini": {
     "label": "迷你播放器",
@@ -92,30 +258,53 @@
   },
   "widget": {
     "label": "音樂",
-    "position": "{name} · 第 {i} 首 / 共 {n} 首"
+    "empty": "未在播放",
+    "find": "點擊搜尋歌曲",
+    "position": "{artist} · 第 {i} 首 / 共 {n} 首"
+  },
+  "backup": {
+    "lists": "{n} 個歌單",
+    "songs": "{n} 首歌"
   },
   "help": {
-    "intro": "播放音樂、查看歌詞，或與角色一起聽。",
-    "tips": "點擊歌曲播放，點擊底部播放條查看歌詞\n點擊「一起聽」可與角色聊天",
+    "intro": "搜尋和播放音樂，匯入網易雲音樂的歌單，或與角色一起聽。",
+    "tips": "無需登入即可搜尋、播放和匯入歌單\n登入網易雲音樂後，可讀取我喜歡的音樂和所有歌單\n點擊「一起聽」可與角色一起聽，角色會知道正在播放的歌曲\n在「收藏」中可新增自己的音樂檔案",
     "faq": {
+      "login": {
+        "q": "怎樣登入網易雲音樂？",
+        "k": "登陸 帳號 掃碼 QR Code 我喜歡的音樂 同步 伺服器",
+        "a": "開啟「我的音樂」，點擊右上角進入「音樂設定」。登入需要自己的伺服器：點擊「搭建伺服器」，按步驟操作，約 5 分鐘，免費。填寫地址後點擊「登入」，可選擇掃碼、手機號或 Cookie。登入後，歌單會出現在「歌單」中。"
+      },
+      "import": {
+        "q": "不登入可以使用自己的歌單嗎？",
+        "k": "匯入 連結 分享 歌單",
+        "a": "可以。在「我的音樂」的「歌單」中點擊「匯入歌單」，貼上網易雲音樂的歌單連結。歌單需要是公開的。歌單有變化時，開啟歌單，在「列表設定」中點擊「從網易雲音樂更新」。"
+      },
       "play": {
-        "q": "為什麼播放沒有聲音？",
-        "k": "沒聲音 播放不了 聽歌",
-        "a": "目前的歌曲、歌單和歌詞都是範例內容，只能預覽介面，還不能播放真實的音樂。"
+        "q": "為什麼有些歌無法播放？",
+        "k": "沒聲音 播放不了 聽不了 會員 VIP 灰色 試聽",
+        "a": "需要會員或沒有版權的歌曲無法播放，或只能試聽片段。如果所有歌曲都無法播放，可能是音樂服務暫時中斷，請稍後再試，或在「音樂設定」中更換來源。"
+      },
+      "qr": {
+        "q": "無法登入網易雲音樂怎麼辦？",
+        "k": "安全驗證 風控 8821 失敗 掃碼 驗證碼",
+        "a": "網易雲音樂可能限制非官方的登入方式。請先在網易雲音樂 App 中確認帳號可正常使用，稍後再試，或更換登入方式；仍然失敗時，請使用「Cookie」登入。"
       },
       "upload": {
-        "q": "可以匯入自己的音樂嗎？",
-        "a": "目前不支援。"
+        "q": "可以新增自己的音樂檔案嗎？",
+        "k": "匯入 本地 上傳 MP3",
+        "a": "可以。在「我的音樂」的「收藏」中開啟「本地音樂」，點擊「新增音樂檔案」。支援的格式取決於瀏覽器，MP3 和 M4A 通常都可以播放。檔案儲存在此裝置，會佔用儲存空間。"
       },
       "together": {
         "q": "一起聽有什麼用？",
-        "a": "選擇角色後，角色會知道你正在聽的歌曲。可以點擊「聊天」與角色聊天。"
+        "a": "在播放頁點擊「一起聽」並選擇角色後，會累計一起聽的時長，角色在聊天中也會知道你們正在聽的歌曲。點擊「結束一起聽」停止計時。"
       }
     }
   },
   "links": {
     "listening": "正在聽的歌曲",
     "listeningText": "正在聽：《{title}》— {artist}",
+    "togetherText": "正在和你一起聽：《{title}》— {artist}（這次已經一起聽了 {n} 分鐘）",
     "song": "歌曲",
     "shareText": "[分享了一首歌：《{title}》— {artist}]",
     "listeningShort": "正在聽"

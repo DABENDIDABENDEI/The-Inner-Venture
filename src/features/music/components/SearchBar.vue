@@ -3,9 +3,10 @@
 import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
 import { HelpButton, Icon, useBack } from '@/ui'
-import { coverOf } from '../logic/covers'
+import CoverTile from './CoverTile.vue'
 const query = defineModel<string>({ required: true })
-defineProps<{ avatar: number }>()
+defineProps<{ avatar: { cover: number; pic?: string } }>()
+defineEmits<{ enter: [] }>()
 const { t } = useI18n()
 const back = useBack()
 </script>
@@ -15,12 +16,12 @@ const back = useBack()
     <button type="button" data-back class="round" :aria-label="t('common.back')" @click="back()"><Icon name="back" :size="18" /></button>
     <label class="field">
       <Icon name="search" :size="18" />
-      <input v-model="query" type="search" enterkeyhint="search" :aria-label="t('music.search')" :placeholder="t('music.searchPlaceholder')">
+      <input v-model="query" type="search" enterkeyhint="search" :aria-label="t('music.search')" :placeholder="t('music.searchPlaceholder')" @keyup.enter="$emit('enter')">
       <button v-if="query" type="button" class="clear" :aria-label="t('music.clear')" @click="query = ''"><Icon name="close" :size="16" /></button>
     </label>
     <HelpButton help-key="music.help" :title="t('music.name')" />
     <RouterLink class="round me" :to="featureRoute('music', 'library')" :aria-label="t('music.library.title')">
-      <span class="ava" :style="{ background: coverOf(avatar) }" />
+      <CoverTile :item="avatar" :size="26" shape="round" />
     </RouterLink>
   </div>
 </template>
@@ -34,7 +35,6 @@ const back = useBack()
   }
   .round::after { content: ''; position: absolute; inset: -6px -4px; }
   .me { padding: 2px; }
-  .ava { width: 100%; height: 100%; border-radius: 50%; }
   .field {
     flex: 1; min-width: 0; height: var(--bar-height); padding: 0 4px 0 12px; border-radius: 17px; display: flex; align-items: center; gap: 8px;
     border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow);

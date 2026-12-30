@@ -1,18 +1,17 @@
 <script setup lang="ts">
-// 我的音樂上方的個人卡：背景大大的模糊時間、一句英文、唱片頭像。
+// 我的音樂上方的個人卡：背景大大的模糊時間、唱片頭像、收藏和一起聽的統計。
 import { useI18n } from '@/core/i18n'
 import { GlassCard } from '@/ui'
 import CoverTile from './CoverTile.vue'
 import type { MusicProfile } from '../types'
-defineProps<{ profile: MusicProfile }>()
+defineProps<{ profile: MusicProfile; clock: string }>()
 const { t } = useI18n()
 </script>
 
 <template>
   <GlassCard class="pf" pad="12px 14px" :aria-label="t('music.library.profile')">
-    <span class="clock" aria-hidden="true">{{ profile.clock }}</span>
-    <span class="serif motto" aria-hidden="true">{{ profile.motto }}</span>
-    <CoverTile :cover="profile.cover" :size="64" shape="disc" class="disc" />
+    <span class="clock" aria-hidden="true">{{ clock }}</span>
+    <CoverTile :item="{ cover: profile.seed, pic: profile.pic }" :size="64" shape="disc" class="disc" />
     <div class="who">
       <span class="name">{{ profile.name }}</span>
       <span class="meta">{{ t('music.library.stats', { fav: profile.favCount, minutes: profile.togetherMinutes }) }}</span>
@@ -27,7 +26,6 @@ const { t } = useI18n()
     position: absolute; left: -4px; top: -14px; font-size: 72px; font-weight: var(--weight-thin); line-height: 1; letter-spacing: -2px;
     color: var(--digits); filter: blur(3px); transform: skewX(-6deg); text-shadow: none; pointer-events: none;
   }
-  .motto { position: absolute; left: 16px; top: 12px; font-size: 13px; letter-spacing: 2px; color: var(--text-faint); }
   .disc { position: absolute; right: 14px; top: 14px; }
   .who { position: relative; display: flex; flex-direction: column; gap: 2px; }
   .name { font-size: 17px; font-weight: var(--weight-regular); letter-spacing: 1px; }

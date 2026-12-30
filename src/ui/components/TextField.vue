@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// 輸入框。多行的在右上角有「展開編輯」。
+// 輸入框。多行的在右上角有「展開編輯」。keyboard 決定手機跳出哪種鍵盤；autocomplete 讓系統自動填入（例如簡訊驗證碼）。
 import { useId } from 'vue'
 import ExpandEditor from './ExpandEditor.vue'
 
 const model = defineModel<string>({ default: '' })
-withDefaults(defineProps<{ label?: string; placeholder?: string; multiline?: boolean; rows?: number; type?: string }>(), {
+withDefaults(defineProps<{ label?: string; placeholder?: string; multiline?: boolean; rows?: number; type?: string; keyboard?: 'text' | 'url' | 'tel' | 'numeric'; autocomplete?: string }>(), {
   rows: 3, type: 'text',
 })
 const id = useId()
@@ -20,7 +20,7 @@ const id = useId()
   </div>
   <label v-else data-part="input" class="field">
     <span v-if="label" class="label">{{ label }}</span>
-    <input v-model="model" class="control" :type="type" :placeholder="placeholder" />
+    <input v-model="model" class="control" :type="type" :inputmode="keyboard" :autocomplete="autocomplete" :placeholder="placeholder" />
   </label>
 </template>
 

@@ -7,8 +7,8 @@ import IconBtn from './IconBtn.vue'
 import type { Together } from '../types'
 import { mmss } from '../logic/text'
 const open = defineModel<boolean>('open', { required: true })
-defineProps<{ info: Together; title: string; seconds: number }>()
-const emit = defineEmits<{ invite: [] }>()
+defineProps<{ info: Together; title?: string; seconds: number }>()
+const emit = defineEmits<{ invite: []; end: [] }>()
 const { t } = useI18n()
 useEscape(open)
 </script>
@@ -16,10 +16,10 @@ useEscape(open)
 <template>
   <OverlayLayer v-if="open">
     <div class="scrim" aria-hidden="true" @click="open = false" />
-    <section class="card" role="dialog" aria-modal="true" :aria-label="t('music.together.label', { title })" data-part="together">
+    <section class="card" role="dialog" aria-modal="true" :aria-label="t('music.player.together')" data-part="together">
       <div class="top">
         <IconBtn icon="users" :label="t('music.together.invite')" @click="emit('invite')" />
-        <span class="ttl">{{ t('music.together.label', { title }) }}</span>
+        <span class="ttl">{{ title ? t('music.together.label', { title }) : t('music.together.nothing') }}</span>
         <IconBtn icon="close" :label="t('common.close')" @click="open = false" />
       </div>
       <div class="details">
@@ -29,9 +29,10 @@ useEscape(open)
           <div class="side"><button type="button" class="ava" data-role="companion" :aria-label="t('music.together.invite')" @click="emit('invite')"><AvatarBlob :seed="info.partner?.seed" :asset-id="info.partner?.avatarId" :size="64" shape="round" /></button><span class="name">{{ info.partner?.name }}</span></div>
         </div>
         <div class="clock" :aria-label="t('music.together.session')">{{ mmss(seconds) }}</div>
-        <span class="sum">{{ t('music.together.minutes', { n: info.minutes }) }}</span>
+        <span class="sum">{{ t('music.together.minutes', { n: info.minutes + Math.floor(seconds / 60) }) }}</span>
       </div>
       <RouterLink v-if="isUsable('chat')" class="chat" :to="info.partner ? featureRoute('chat', 'room', { with: info.partner.id }) : featureRoute('chat')"><Icon name="chat" :size="16" />{{ t('music.together.chat') }}</RouterLink>
+      <button type="button" class="end" @click="emit('end')">{{ t('music.together.end') }}</button>
     </section>
   </OverlayLayer>
 </template>
@@ -46,9 +47,10 @@ useEscape(open)
     display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
   .details { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; overflow-y: auto; width: 100%; }
-  .details > *, .chat, .top { flex: none; }
+  .details > *, .chat, .top, .end { flex: none; }
+  .end { min-height: 40px; margin: -6px 0 -8px; padding: 0 16px; font-size: 12.5px; color: inherit; opacity: 0.85; }
   .top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
-  .ttl { font-size: 14px; font-weight: var(--weight-regular); letter-spacing: 1px; }
+  .ttl { min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: var(--weight-regular); letter-spacing: 1px; }
   .pair { display: flex; align-items: flex-start; gap: 4px; padding-top: 14px; }
   .side { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .ava { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 14px rgb(var(--halo-rgb) / 0.7); }

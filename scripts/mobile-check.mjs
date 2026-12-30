@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { fakeMusic, listenOnce } from './fake-music.mjs'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const base = process.argv[2] ?? 'http://127.0.0.1:3000/'
@@ -234,6 +235,7 @@ async function gestures() {
   await resize(390, 844)
   await page.reload()
 
+  await listenOnce(page, base)
   await go('/app/music/player')
   const slider = page.getByRole('slider')
   const rect = await slider.boundingBox()
@@ -316,6 +318,10 @@ async function stable() {
 }
 
 try {
+  // 音樂先聽過一首、收藏幾首，畫面才有東西可以量。
+  await fakeMusic(page)
+  // 手勢那一段要看返回鍵，不能先逛過別的畫面，它自己會聽。
+  if (!process.argv.includes('--gestures')) await listenOnce(page, base)
   if (process.argv.includes('--desktop')) await desktop()
   else if (process.argv.includes('--stable')) await stable()
   else if (process.argv.includes('--gestures')) await gestures()

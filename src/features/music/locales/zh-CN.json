@@ -1,7 +1,7 @@
 {
   "name": "音乐",
   "search": "搜索音乐",
-  "searchPlaceholder": "歌名、歌手、歌词",
+  "searchPlaceholder": "歌名、歌手",
   "clear": "清除",
   "cats": {
     "label": "搜索分类",
@@ -14,34 +14,33 @@
   },
   "artist": {
     "kicker": "歌手",
-    "meta": "歌曲 {songs} · 专辑 {albums} · 已收藏 {faved} 首",
+    "meta": "收藏 {faved} 首",
     "play": "播放{name}的热门歌曲"
   },
   "song": {
     "withAlbum": "{artist} · 专辑《{album}》",
     "play": "播放 {title}"
   },
-  "tag": {
-    "original": "原唱",
-    "live": "现场",
-    "backing": "伴奏"
-  },
   "singles": "单曲",
   "all": "全部",
   "playAll": "播放全部",
-  "expandAll": "全部展开",
   "related": "相关搜索",
   "artistChip": "歌手：{name}",
   "recent": "最近搜索",
+  "charts": "排行榜",
+  "chart": {
+    "hot": "热歌榜",
+    "new": "新歌榜",
+    "rise": "飙升榜",
+    "original": "原创榜"
+  },
   "noResult": "未找到相关歌曲",
-  "soon": "此功能即将开放",
+  "noTogether": "一起听过的歌曲中没有相关结果",
   "fav": "收藏",
   "unfav": "取消收藏",
   "addTo": "添加到收藏夹",
   "more": "更多",
   "moreOf": "{name} 更多选项",
-  "share": "分享",
-  "repeat": "循环播放",
   "shuffle": "随机播放",
   "prev": "上一首",
   "next": "下一首",
@@ -51,7 +50,27 @@
   "progress": "播放进度",
   "nowPlaying": "正在播放",
   "lyrics": "歌词",
-  "inCollection": "收藏于「{name}」",
+  "noLyrics": "暂无歌词",
+  "loadingLyrics": "正在加载歌词…",
+  "trial": "试听",
+  "trialToast": "此歌曲仅可试听片段",
+  "cantPlay": "无法播放《{title}》：{reason}",
+  "from": "来自「{name}」",
+  "mode": {
+    "list": "列表循环",
+    "one": "单曲循环",
+    "shuffle": "随机播放"
+  },
+  "list": {
+    "faved": "收藏的歌曲",
+    "files": "本地音乐"
+  },
+  "role": {
+    "liked": "我喜欢的音乐",
+    "created": "我创建的歌单",
+    "followed": "我收藏的歌单",
+    "imported": "导入的歌单"
+  },
   "library": {
     "title": "我的音乐",
     "profile": "个人资料",
@@ -62,27 +81,174 @@
       "recent": "最近"
     },
     "count": "{n} 首",
-    "new": "新建收藏夹"
+    "new": "新建收藏夹",
+    "import": "导入歌单",
+    "account": "登录网易云音乐",
+    "sync": "更新歌单",
+    "syncing": "正在更新…",
+    "synced": "歌单已更新",
+    "noHeard": "暂无播放记录",
+    "clearHeard": "清除播放记录",
+    "clearHeardAsk": "清除播放记录？",
+    "noLists": "暂无歌单"
   },
   "collection": {
-    "title": "收藏夹",
-    "kicker": "收藏夹",
-    "settings": "收藏夹设置",
-    "meta": "{n} 首 · {minutes} 分钟 · 建立于 {created}",
-    "songs": "收藏的歌 · {n}",
-    "order": "按加入时间"
+    "title": "歌曲列表",
+    "settings": "列表设置",
+    "kicker": {
+      "faved": "收藏",
+      "files": "本地音乐",
+      "mine": "收藏夹",
+      "netease": "网易云音乐"
+    },
+    "owner": "创建者 {name}",
+    "songs": "歌曲 · {n}",
+    "empty": "暂无歌曲",
+    "keep": "保存到歌单",
+    "kept": "已保存到歌单",
+    "update": "从网易云音乐更新",
+    "updated": "已更新",
+    "rename": "重命名",
+    "name": "名称",
+    "remove": "删除",
+    "removeAsk": "删除「{name}」？",
+    "removeMine": "收藏夹中的歌曲也会移除。",
+    "removeNetease": "只会从此设备移除，不影响网易云音乐中的歌单。",
+    "copyLink": "复制链接",
+    "copied": "已复制链接",
+    "addFiles": "添加音乐文件",
+    "adding": "正在添加 {n} / {all}",
+    "added": "已添加 {n} 首",
+    "notAdded": "{n} 个文件无法添加：{reason}"
+  },
+  "menu": {
+    "next": "下一首播放",
+    "nextDone": "已添加到下一首",
+    "share": "分享",
+    "take": "从列表移除",
+    "deleteFile": "删除文件",
+    "deleteFileAsk": "删除《{title}》？",
+    "deleteFileHint": "文件会从此设备删除，所有收藏夹中的这首歌也会移除。",
+    "added": "已添加到「{name}」",
+    "already": "「{name}」中已有这首歌"
+  },
+  "queueSheet": {
+    "empty": "播放列表为空",
+    "clear": "清空播放列表",
+    "drop": "移除 {title}"
+  },
+  "import": {
+    "title": "导入歌单",
+    "label": "歌单链接或 ID",
+    "placeholder": "粘贴网易云音乐的分享链接",
+    "hint": "在网易云音乐打开歌单，点击「分享」并复制链接。使用自己的服务器时，也可粘贴个人主页链接，导入公开的歌单。",
+    "go": "导入",
+    "reading": "正在读取…",
+    "done": "已导入「{name}」",
+    "pick": "选择要导入的歌单",
+    "noPublic": "没有公开的歌单"
+  },
+  "source": {
+    "title": "音乐设置",
+    "account": "网易云音乐账号",
+    "notLogged": "未登录",
+    "notLoggedHint": "登录后可读取我喜欢的音乐、创建和收藏的歌单",
+    "login": "登录",
+    "logout": "退出登录",
+    "logoutAsk": "退出网易云音乐账号？",
+    "logoutHint": "账号的歌单会从此设备移除，导入的歌单和收藏的歌曲会保留。",
+    "from": "音乐来源",
+    "public": "公开音源",
+    "publicHint": "无需设置。可搜索歌曲、导入歌单，不支持登录。由 GD 音乐台（music.gdstudio.xyz）提供，非官方服务，每 5 分钟限 50 次请求。",
+    "server": "自己的服务器",
+    "serverHint": "支持登录、搜索歌单与专辑。支持 NeteaseCloudMusicApi，也可按下方步骤免费搭建。",
+    "address": "服务器地址",
+    "test": "测试连接",
+    "testing": "正在测试…",
+    "ok": "连接成功",
+    "badAddress": "请输入正确的网址",
+    "guide": "搭建服务器",
+    "quality": "音质",
+    "q": {
+      "standard": "标准",
+      "high": "较高",
+      "lossless": "无损"
+    },
+    "qualityHint": "部分歌曲需要会员才能播放较高音质"
+  },
+  "guide": {
+    "title": "搭建服务器",
+    "intro": "使用免费的 Cloudflare Workers，约需 5 分钟。",
+    "step1": "注册并登录 Cloudflare（dash.cloudflare.com）。",
+    "step2": "进入「Workers 和 Pages」，点击「创建」，选择「创建 Worker」，直接点击「部署」。",
+    "step3": "点击「编辑代码」，删除原有内容，粘贴下方代码，再次点击「部署」。",
+    "step4": "复制 Worker 的网址（以 workers.dev 结尾），粘贴到「服务器地址」。",
+    "copy": "复制代码",
+    "copied": "已复制代码",
+    "open": "打开 Cloudflare",
+    "note": "服务器只转发请求，不保存登录信息。请勿使用陌生人提供的服务器地址，对方可以看到你的登录信息。部分地区无法访问 workers.dev，需要绑定自己的域名。"
+  },
+  "login": {
+    "title": "登录网易云音乐",
+    "needServer": "登录需要自己的服务器。请先在「音乐设置」中将来源改为「自己的服务器」并填写地址。",
+    "goSettings": "前往设置",
+    "qr": "扫码",
+    "phone": "手机号",
+    "cookie": "Cookie",
+    "qrAlt": "登录二维码",
+    "qrMaking": "正在生成二维码…",
+    "waiting": "使用网易云音乐 App 扫描二维码",
+    "samePhone": "在同一部手机上使用时，可改用「手机号」登录；或保存二维码，再从 App 扫一扫的相册中选择。",
+    "scanned": "已扫描，请在手机上确认登录",
+    "expired": "二维码已过期",
+    "again": "重新生成",
+    "saveQr": "保存二维码",
+    "cookieLabel": "MUSIC_U",
+    "cookiePlaceholder": "粘贴 Cookie 中 MUSIC_U 的值",
+    "cookieHint": "在电脑浏览器登录 music.163.com，按 F12 打开开发者工具，在「应用」→「Cookie」中找到 MUSIC_U 并复制它的值。其他方式无法登录时可使用此方式。",
+    "cookieGo": "登录",
+    "checking": "正在登录…",
+    "done": "已登录：{name}",
+    "note": "此为非官方登录方式，可能触发网易云音乐的安全验证。登录信息只保存在此设备，不会加入备份。",
+    "area": "区号",
+    "phoneLabel": "手机号",
+    "codeLabel": "短信验证码",
+    "send": "获取验证码",
+    "resend": "{n} 秒后重新获取",
+    "sent": "验证码已发送"
+  },
+  "error": {
+    "offline": "网络未连接",
+    "server": "无法连接音乐服务，请稍后再试或更换来源",
+    "limit": "请求过于频繁，请稍后再试",
+    "login": "需要登录网易云音乐，或登录已过期",
+    "paid": "需要会员，或暂无版权",
+    "gone": "内容不存在或已失效",
+    "risk": "触发安全验证，请先在网易云音乐 App 中确认账号正常，或改用 Cookie 登录",
+    "expired": "二维码已过期",
+    "link": "无法识别此链接，请粘贴网易云音乐歌单的链接",
+    "short": "无法读取短链接。请在浏览器中打开后复制完整网址",
+    "data": "音乐服务返回的内容有误，请稍后再试",
+    "setup": "当前来源不支持，请在「音乐设置」中使用自己的服务器",
+    "format": "格式不支持",
+    "full": "存储空间不足",
+    "captcha": "验证码错误或已过期",
+    "cookie": "未找到 MUSIC_U，请重新复制"
   },
   "player": {
     "title": "正在播放",
-    "comments": "评论",
-    "together": "一起听"
+    "together": "一起听",
+    "empty": "未在播放",
+    "find": "搜索歌曲"
   },
   "together": {
     "label": "正在一起听 · {title}",
     "invite": "选择角色",
     "session": "本次时长",
     "minutes": "已一起听 {n} 分钟",
-    "chat": "聊天"
+    "chat": "聊天",
+    "end": "结束一起听",
+    "nothing": "未在播放"
   },
   "mini": {
     "label": "迷你播放器",
@@ -92,30 +258,53 @@
   },
   "widget": {
     "label": "音乐",
-    "position": "{name} · 第 {i} 首 / 共 {n} 首"
+    "empty": "未在播放",
+    "find": "点击搜索歌曲",
+    "position": "{artist} · 第 {i} 首 / 共 {n} 首"
+  },
+  "backup": {
+    "lists": "{n} 个歌单",
+    "songs": "{n} 首歌"
   },
   "help": {
-    "intro": "播放音乐、查看歌词，或与角色一起听。",
-    "tips": "点击歌曲播放，点击底部播放条查看歌词\n点击「一起听」可与角色聊天",
+    "intro": "搜索和播放音乐，导入网易云音乐的歌单，或与角色一起听。",
+    "tips": "无需登录即可搜索、播放和导入歌单\n登录网易云音乐后，可读取我喜欢的音乐和所有歌单\n点击「一起听」可与角色一起听，角色会知道正在播放的歌曲\n在「收藏」中可添加自己的音乐文件",
     "faq": {
+      "login": {
+        "q": "怎样登录网易云音乐？",
+        "k": "登陆 账号 扫码 二维码 我喜欢的音乐 同步 服务器",
+        "a": "打开「我的音乐」，点击右上角进入「音乐设置」。登录需要自己的服务器：点击「搭建服务器」，按步骤操作，约 5 分钟，免费。填写地址后点击「登录」，可选择扫码、手机号或 Cookie。登录后，歌单会出现在「歌单」中。"
+      },
+      "import": {
+        "q": "不登录可以使用自己的歌单吗？",
+        "k": "导入 链接 分享 歌单",
+        "a": "可以。在「我的音乐」的「歌单」中点击「导入歌单」，粘贴网易云音乐的歌单链接。歌单需要是公开的。歌单有变化时，打开歌单，在「列表设置」中点击「从网易云音乐更新」。"
+      },
       "play": {
-        "q": "为什么播放没有声音？",
-        "k": "没声音 播放不了 听歌",
-        "a": "目前的歌曲、歌单和歌词都是示例内容，只能预览界面，还不能播放真实的音乐。"
+        "q": "为什么有些歌无法播放？",
+        "k": "没声音 播放不了 听不了 会员 VIP 灰色 试听",
+        "a": "需要会员或没有版权的歌曲无法播放，或只能试听片段。如果所有歌曲都无法播放，可能是音乐服务暂时中断，请稍后再试，或在「音乐设置」中更换来源。"
+      },
+      "qr": {
+        "q": "无法登录网易云音乐怎么办？",
+        "k": "安全验证 风控 8821 失败 扫码 验证码",
+        "a": "网易云音乐可能限制非官方的登录方式。请先在网易云音乐 App 中确认账号可正常使用，稍后再试，或更换登录方式；仍然失败时，请使用「Cookie」登录。"
       },
       "upload": {
-        "q": "可以导入自己的音乐吗？",
-        "a": "目前不支持。"
+        "q": "可以添加自己的音乐文件吗？",
+        "k": "导入 本地 上传 MP3",
+        "a": "可以。在「我的音乐」的「收藏」中打开「本地音乐」，点击「添加音乐文件」。支持的格式取决于浏览器，MP3 和 M4A 通常都可以播放。文件保存在此设备，会占用存储空间。"
       },
       "together": {
         "q": "一起听有什么用？",
-        "a": "选择角色后，角色会知道你正在听的歌曲。可以点击「聊天」与角色聊天。"
+        "a": "在播放页点击「一起听」并选择角色后，会累计一起听的时长，角色在聊天中也会知道你们正在听的歌曲。点击「结束一起听」停止计时。"
       }
     }
   },
   "links": {
     "listening": "正在听的歌曲",
     "listeningText": "正在听：《{title}》— {artist}",
+    "togetherText": "正在和你一起听：《{title}》— {artist}（这次已经一起听了 {n} 分钟）",
     "song": "歌曲",
     "shareText": "[分享了一首歌：《{title}》— {artist}]",
     "listeningShort": "正在听"

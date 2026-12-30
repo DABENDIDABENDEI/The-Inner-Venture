@@ -5,15 +5,19 @@ import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
 import { Icon, useEscape } from '@/ui'
 import IconBtn from './IconBtn.vue'
+import QueueSheet from './QueueSheet.vue'
 import ProgressBar from './ProgressBar.vue'
 import PlayerControls from './PlayerControls.vue'
+import { useFaves } from '../composables/useFaves'
 import { usePlayback } from '../composables/usePlayback'
 import { coverOf } from '../logic/covers'
 import { mss } from '../logic/text'
 
 const { t } = useI18n()
 const pb = usePlayback()
+const { isFaved, toggleFave } = useFaves()
 const open = ref(false)
+const queueOpen = ref(false)
 useEscape(open)
 const tr = pb.track
 </script>
@@ -22,29 +26,30 @@ const tr = pb.track
   <section v-if="tr" class="mini" :data-back-panel="open || undefined" :class="{ open }" :aria-label="t('music.mini.label')" data-part="mini-player">
     <div class="bar" :inert="open">
       <button type="button" class="info" :aria-label="t('music.mini.expand', { title: tr.title })" :aria-expanded="false" @click="open = true">
-        <span class="dot" :style="{ background: coverOf(tr.cover) }" />
-        <span class="txt"><span class="ttl">{{ tr.title }}</span><span class="sub">{{ tr.artist }} · {{ mss(pb.position.value) }} / {{ mss(tr.duration) }}</span></span>
+        <span class="dot" :style="{ background: coverOf(tr, 46) }" />
+        <span class="txt"><span class="ttl">{{ tr.title }}</span><span class="sub">{{ tr.artist }} · {{ mss(pb.position.value) }} / {{ mss(pb.duration.value) }}</span></span>
       </button>
-      <IconBtn :icon="pb.playing.value ? 'pause' : 'play'" :label="pb.playing.value ? t('music.pause') : t('music.play')" class="solid" @click="pb.toggle()" />
-      <IconBtn icon="list" :label="t('music.queue')" />
+      <IconBtn :icon="pb.active.value ? 'pause' : 'play'" :label="pb.active.value ? t('music.pause') : t('music.play')" class="solid" @click="pb.toggle()" />
+      <IconBtn icon="list" :label="t('music.queue')" @click="queueOpen = true" />
     </div>
     <div class="full" :inert="!open">
       <div class="top">
         <RouterLink :to="featureRoute('music', 'player')" class="link" :aria-label="t('music.mini.openPlayer')">
           <span class="art">
-            <span class="vinyl"><span class="lbl" :style="{ background: coverOf(tr.cover) }" /></span>
-            <span class="sq" :style="{ background: coverOf(tr.cover) }" />
+            <span class="vinyl"><span class="lbl" :style="{ background: coverOf(tr, 20) }" /></span>
+            <span class="sq" :style="{ background: coverOf(tr, 76) }" />
           </span>
-          <span class="txt"><span class="big">{{ tr.title }}</span><span class="sub">{{ tr.artist }}</span><span class="sub2">{{ t('music.inCollection', { name: pb.now.value?.collectionName ?? '' }) }}</span></span>
+          <span class="txt"><span class="big">{{ tr.title }}</span><span class="sub">{{ tr.artist }}</span><span v-if="pb.queue.value.from" class="sub2">{{ t('music.from', { name: pb.queue.value.from.name }) }}</span></span>
         </RouterLink>
         <button type="button" class="fold" :aria-label="t('music.mini.collapse')" :aria-expanded="true" @click="open = false"><Icon name="down" :size="20" /></button>
       </div>
-      <ProgressBar class="pg" :progress="pb.progress.value" :position="pb.position.value" :duration="pb.duration.value" :label="t('music.progress')" @seek="pb.seek" />
+      <ProgressBar class="pg" :progress="pb.progress.value" :position="pb.position.value" :duration="pb.duration.value" :label="t('music.progress')" @seek="pb.seekTo" />
       <PlayerControls
-        class="ctl" :playing="pb.playing.value" :big="50" lead="fav" :faved="tr.faved" list
-        @toggle="pb.toggle()" @prev="pb.prev()" @next="pb.next()" @fav="pb.toggleFav()"
+        class="ctl" :playing="pb.active.value" :big="50" lead="fav" :faved="isFaved(tr)" list
+        @toggle="pb.toggle()" @prev="pb.move(-1)" @next="pb.move(1)" @fav="toggleFave(tr)" @list="queueOpen = true"
       />
     </div>
+    <QueueSheet v-model:open="queueOpen" />
   </section>
 </template>
 
@@ -73,7 +78,7 @@ const tr = pb.track
   .vinyl { position: absolute; left: 34px; top: 4px; width: 68px; height: 68px; border-radius: 50%; background: repeating-radial-gradient(circle, var(--vinyl-1) 0 2px, var(--vinyl-2) 2px 4px); box-shadow: 0 0 0 1px rgb(var(--line-rgb) / 0.3), 0 0 12px rgb(var(--halo-rgb) / 0.4); }
   .lbl { position: absolute; left: 24px; top: 24px; width: 20px; height: 20px; border-radius: 50%; }
   .sq { position: absolute; left: 0; top: 0; width: 76px; height: 76px; border-radius: 14px; border: 1px solid rgb(var(--ink-rgb) / 0.6); box-shadow: 0 6px 18px rgb(var(--shadow-rgb) / 0.35), 0 0 12px rgb(var(--halo-rgb) / 0.5); }
-  .big { font-size: 17px; font-weight: var(--weight-regular); letter-spacing: 1px; }
+  .big { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: var(--weight-regular); letter-spacing: 1px; }
   .sub2 { font-size: 11px; opacity: 0.65; }
   .fold { width: 36px; height: 36px; margin: -4px -4px 0 0; flex: none; display: flex; align-items: center; justify-content: center; color: inherit; }
   .pg { margin-top: 2px; }

@@ -37,6 +37,11 @@ export default tseslint.config(
     languageOptions: { parserOptions: { parser: tseslint.parser } },
   },
   {
+    // 貼到 Cloudflare Workers 的伺服器：單獨一個檔案，不和 src 共用。
+    files: ['server/**/*.js'],
+    languageOptions: { globals: { ...globals.serviceworker } },
+  },
+  {
     files: ['src/**/*.{ts,vue}'],
     languageOptions: { globals: { ...globals.browser } },
     plugins: { 'import-x': importX, '@intlify/vue-i18n': vueI18n },

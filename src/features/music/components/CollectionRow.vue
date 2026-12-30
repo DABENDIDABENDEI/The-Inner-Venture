@@ -1,11 +1,9 @@
 <script setup lang="ts">
-// 收藏夾列表的一列：編號、封面、名字、說明、更多。
+// 收藏夾、歌單、專輯的一列：編號、封面、名字、數量和建立的人。
 import { useI18n } from '@/core/i18n'
 import CoverTile from './CoverTile.vue'
-import IconBtn from './IconBtn.vue'
-import type { Collection } from '../types'
-defineProps<{ item: Collection; index: number; to: object; active?: boolean }>()
-defineEmits<{ more: [] }>()
+import type { TrackList } from '../types'
+defineProps<{ item: TrackList; index: number; to: object; active?: boolean }>()
 const { t } = useI18n()
 </script>
 
@@ -13,13 +11,13 @@ const { t } = useI18n()
   <div class="row" data-part="list-row" :data-state="active ? 'active' : undefined">
     <RouterLink :to="to" class="main">
       <span class="no">{{ String(index + 1).padStart(2, '0') }}</span>
-      <CoverTile :cover="item.cover" :size="48" />
+      <CoverTile :item="item" :size="48" />
       <span class="txt">
         <span class="name">{{ item.name }}</span>
-        <span class="meta">{{ t('music.library.count', { n: item.count }) }} · {{ item.note }}</span>
+        <span class="meta">{{ [item.count ? t('music.library.count', { n: item.count }) : '', item.owner ?? ''].filter(Boolean).join(' · ') }}</span>
       </span>
     </RouterLink>
-    <IconBtn icon="more" :label="t('music.moreOf', { name: item.name })" @click="$emit('more')" />
+    <slot />
   </div>
 </template>
 

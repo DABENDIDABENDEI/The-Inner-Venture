@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { tinyGif, openWithFakeApi } from './fake-api.mjs'
+import { fakeMusic } from './fake-music.mjs'
 
 const { page, sent, answer, find, go, say, systemOf, until, setApi, runSteps } = await openWithFakeApi(process.argv[2] ?? 'http://localhost:5173/')
 const bubbles = () => find('.log [data-part=bubble]').allInnerTexts()
@@ -497,8 +498,10 @@ async function prompts() {
   assert.match(await find('main').innerText(), /副本/)
 }
 async function links() {
-  await go('music/player')
-  await find('.stage').first().waitFor()
+  await fakeMusic(page)
+  await go('music/home?q=水底')
+  await page.getByRole('button', { name: '播放 水底', exact: true }).click()
+  await find('[data-screen=music-player] [data-part=lyrics]').getByText('水面很亮').first().waitFor()
   await go('chat/room?id=cat')
   await page.getByRole('button', { name: '更多功能' }).click()
   await find('[data-source="music/song"]').click()

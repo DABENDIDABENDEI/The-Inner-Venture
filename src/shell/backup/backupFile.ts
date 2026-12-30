@@ -1,8 +1,8 @@
 // 備份檔裡的設定，和檔名、大小這些小工具。純函式，方便測試。內容（聊天、角色卡、圖片……）在 content.ts。
 /** 第 1 版是只有設定的 JSON；第 2 版是 zip，內容也在裡面（見 docs/backup.md）。 */
 export const BACKUP_FORMAT = 2
-/** 這些是這台裝置自己的狀態，不放進備份，也不會被還原蓋掉。 */
-export const LOCAL_ONLY = ['backup.last', 'api.log', 'app.errors', 'pomodoro.timer']
+/** 這些是這台裝置自己的狀態，不放進備份，也不會被還原蓋掉。music.login 是網易雲的登入資訊，等於帳號的鑰匙。 */
+export const LOCAL_ONLY = ['backup.last', 'api.log', 'app.errors', 'pomodoro.timer', 'music.login', 'music.device', 'music.at']
 
 export type Settings = Record<string, unknown>
 /** 每組 API 配置的密鑰，用配置的 id 找。 */
