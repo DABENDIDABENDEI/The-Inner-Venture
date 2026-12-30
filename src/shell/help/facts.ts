@@ -4,6 +4,7 @@ import { activeProfile, aiLog, aiReady, freshFailures, testConnection } from '@/
 import { installed, isEnabled } from '@/core/feature'
 import { i18n } from '@/core/i18n'
 import { settingSizes, tryWrite } from '@/core/storage'
+import { auto, marks, PLACE_IDS } from '../backup/auto/state'
 import { formatBytes } from '../backup/backupFile'
 import { lastBackup } from '../backup/useBackup'
 import { reasonOf, type Connection, type Facts } from './checks'
@@ -38,13 +39,25 @@ export async function testApi(): Promise<void> {
   tested.value = { of, result }
 }
 
+/** 啟用中的地方才看；停用的不算數。 */
+function backups(): Pick<Facts, 'lastBackup' | 'localBackup' | 'backupProblem'> {
+  const using = auto.on ? PLACE_IDS.filter((id) => auto.places[id]) : []
+  const broken = using.find((id) => marks[id]?.problem && marks[id]?.problem !== 'offline')
+  const { t } = i18n.global
+  return {
+    lastBackup: Math.max(lastBackup.value, ...using.filter((id) => id !== 'local').map((id) => marks[id]?.at ?? 0)),
+    localBackup: using.includes('local') ? marks.local?.at ?? 0 : 0,
+    backupProblem: broken && { place: t(`shell.backup.auto.place.${broken}`), reason: t(`shell.backup.auto.problem.${marks[broken]!.problem}`) },
+  }
+}
+
 /** 還沒檢查完時沒有。 */
 export function factsNow(): Facts | undefined {
   if (!slow.value) return undefined
   return {
     ...slow.value, profile: activeProfile.value, ready: aiReady.value,
     connection: tested.value?.of === profileKey() ? tested.value.result : { state: 'untested' },
-    okAt: aiLog.okAt, failures: freshFailures(), online: navigator.onLine, lastBackup: lastBackup.value,
+    okAt: aiLog.okAt, failures: freshFailures(), online: navigator.onLine, ...backups(),
     off: installed.value.filter((f) => !isEnabled(f.id)).map((f) => i18n.global.t(f.name)), errors: recentErrors().length, now: Date.now(),
   }
 }

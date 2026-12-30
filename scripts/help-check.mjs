@@ -51,7 +51,7 @@ async function fromPage() {
   const system = systemOf(sent.at(-1))
   assert.match(system, /从这个页面打开帮助：日历/)
   assert.match(system, /calendar｜日历/)
-  assert.match(system, /备份：从未备份/)
+  assert.match(system, /备份：(从未备份|仅本设备有自动备份)/)
   assert.ok(!system.includes('fake.test'))
   assert.equal(await find('.pages a').count(), 1)
   await find('.pages a').click()

@@ -11,6 +11,7 @@ import { restoreTheme } from '@/core/theme'
 import { installFeatures, startBackground } from '@/core/feature'
 import { platform } from '@/core/platform'
 import { FEATURES } from '@/features/registry'
+import { startAutoBackup } from './backup/auto/schedule'
 import { tidyUndo } from './backup/useBackup'
 import { upgradeWide } from './layout/layoutStore'
 import { mountUserCss } from './customize/userCss'
@@ -32,4 +33,5 @@ export async function setupShell(): Promise<void> {
   startBackground()
   void platform.requestPersistentStorage()
   void tidyUndo().catch((err) => console.warn('[backup] tidy failed', err))
+  startAutoBackup()
 }

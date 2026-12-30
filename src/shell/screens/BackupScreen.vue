@@ -5,18 +5,21 @@ import { useI18n } from '@/core/i18n'
 import { AppScreen, GlassButton, Icon, ModalDialog, ToggleSwitch } from '@/ui'
 import SettingsGroup from '../components/SettingsGroup.vue'
 import SettingsRow from '../components/settings/SettingsRow.vue'
+import AutoBackupGroup from '../backup/AutoBackupGroup.vue'
 import { formatBytes } from '../backup/backupFile'
 import RestoreSheet from '../backup/RestoreSheet.vue'
+import SavedBackups from '../backup/SavedBackups.vue'
 import { summarize } from '../backup/summary'
 import { lastBackup, useBackup } from '../backup/useBackup'
 import { useRelativeTime } from '../composables/useRelativeTime'
 
 const { t } = useI18n()
-const { counts, images, undo, pending, busy, progress, exportFile, pick, restore, goBack, forget } = useBackup()
+const { counts, images, undo, pending, busy, progress, exportFile, pick, openSaved, restore, goBack, forget } = useBackup()
 const relative = useRelativeTime()
 const items = computed(() => summarize(counts.value, t))
 const secrets = ref(false)
 const withImages = ref(true)
+const browsing = ref(false)
 const asking = ref<'' | 'back' | 'forget'>('')
 const ask = (what: 'back' | 'forget') => computed({ get: () => asking.value === what, set: (v: boolean) => { if (!v && asking.value === what) asking.value = '' } })
 const backOpen = ask('back')
@@ -38,6 +41,7 @@ function onFile(e: Event): void {
         <GlassButton :disabled="!!busy" @click="asking = 'back'"><Icon name="reset" :size="16" />{{ t('shell.backup.undoGo') }}</GlassButton>
       </div>
     </SettingsGroup>
+    <AutoBackupGroup />
     <SettingsGroup :title="t('shell.backup.export')">
       <SettingsRow icon="clock" tint="gray" :title="t('shell.backup.last')" :value="lastBackup ? relative(lastBackup) : t('shell.backup.never')" />
       <div class="pad contents">
@@ -59,12 +63,14 @@ function onFile(e: Event): void {
       </div>
     </SettingsGroup>
     <SettingsGroup :title="t('shell.backup.restore')" :note="t('shell.backup.restoreNote')">
-      <div class="pad">
+      <div class="pad stack">
+        <GlassButton variant="ghost" block data-act="saved" :disabled="!!busy" @click="browsing = true"><Icon name="clock" :size="16" />{{ t('shell.backup.auto.saved') }}</GlassButton>
         <GlassButton variant="ghost" block :disabled="!!busy" @click="input?.click()"><Icon name="archive" :size="16" />{{ t(busy === 'read' ? 'shell.backup.reading' : 'shell.backup.pick') }}</GlassButton>
         <!-- 不限制檔案類型：有些手機會把備份檔當成別的類型，變成灰色選不到。內容讀進來再檢查。 -->
         <input ref="input" type="file" class="file" :aria-label="t('shell.backup.pick')" @change="onFile">
       </div>
     </SettingsGroup>
+    <SavedBackups v-model:open="browsing" :busy="busy === 'read'" @pick="openSaved($event).then(() => { browsing = false })" />
     <RestoreSheet :backup="pending" :now="counts" :busy="busy === 'restore'" @close="pending = null" @restore="restore" />
     <ModalDialog v-model:open="backOpen" :title="t('shell.backup.undoTitle')" :message="t('shell.backup.undoBody')" :confirm-text="t('shell.backup.undoGo')" danger @confirm="goBack" />
     <ModalDialog v-model:open="forgetOpen" :title="t('shell.backup.dropTitle')" :message="t('shell.backup.dropBody')" :confirm-text="t('shell.backup.undoDrop')" @confirm="forget" />
@@ -75,6 +81,7 @@ function onFile(e: Event): void {
 @layer components {
   .pad { padding: 12px var(--row-pad) 14px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stack { display: grid; gap: 10px; }
   .contents { padding-top: 6px; }
   .sub { margin-bottom: 8px; font-size: 13px; font-weight: 400; color: var(--settings-muted); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }

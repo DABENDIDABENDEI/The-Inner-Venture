@@ -5,6 +5,8 @@ import { useI18n } from '@/core/i18n'
 import { platform } from '@/core/platform'
 import { dropUndo, readSetting, replaceAllSettings, rollBack, undoAt, writeSetting } from '@/core/storage'
 import { showToast } from '@/ui'
+import { PLACES } from './auto/run'
+import { PlaceError, problemOf, type Saved } from './auto/types'
 import { BackupError, backupFileName } from './backupFile'
 import { currentCounts, currentImages, openBackup, packBackup, type Counts, type OpenBackup } from './content'
 import { itemOf } from './summary'
@@ -32,7 +34,8 @@ function useBusy() {
     try { await run() } catch (err) {
       console.warn('[backup]', err)
       const full = err instanceof DOMException && err.name === 'QuotaExceededError'
-      showToast(t(`shell.backup.${err instanceof BackupError ? err.code : full ? 'full' : fallback}`), 'error')
+      const why = err instanceof BackupError ? err.code : err instanceof PlaceError ? `auto.problem.${err.code}` : full ? 'full' : fallback
+      showToast(t(`shell.backup.${why}`), 'error')
     } finally { busy.value = '' }
   }
   return { busy, during }
@@ -66,6 +69,11 @@ export function useBackup() {
   const pick = (file: File | undefined): Promise<void> => during('read', 'invalid', async () => {
     if (file) pending.value = await openBackup(file)
   })
+  /** 從自動備份裡選了一份。 */
+  const openSaved = ({ place, id }: Saved): Promise<void> => during('read', 'invalid', async () => {
+    const file = await PLACES[place].open(id).catch((err) => { throw new PlaceError(problemOf(err)) })
+    pending.value = await openBackup(file)
+  })
   const restore = (picked: ReadonlySet<string>): Promise<void> => during('restore', 'failed', async () => {
     await pending.value?.restore({ settings: picked.has(SETTINGS), table: (key) => picked.has(itemOf(key)) })
     location.reload()
@@ -79,5 +87,5 @@ export function useBackup() {
     undo.value = 0
     showToast(t('shell.backup.dropped'))
   })
-  return { counts, images, undo, pending, busy, progress, exportFile, pick, restore, goBack, forget }
+  return { counts, images, undo, pending, busy, progress, exportFile, pick, openSaved, restore, goBack, forget }
 }

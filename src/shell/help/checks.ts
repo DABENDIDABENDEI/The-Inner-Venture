@@ -18,7 +18,12 @@ export interface Facts {
   online: boolean
   storage: { ok: boolean; used: string; quota: string; percent: number | null }
   kept: boolean
+  /** 上次備份到這台裝置以外的時間（下載、資料夾、GitHub）。 */
   lastBackup: number
+  /** 上次在這台裝置上自動備份的時間。 */
+  localBackup: number
+  /** 自動備份出的問題，已經是一句話。 */
+  backupProblem?: { place: string; reason: string }
   newer?: boolean
   off: string[]
   errors: number
@@ -63,10 +68,12 @@ const storage: Judge = ({ storage: { ok, used, quota, percent } }, { t }) => {
   if ((percent ?? 0) > FULL) return { state: 'bad', text: t('text.storeTight', { used, quota }), go: 'manage' }
   return { state: 'ok', text: quota ? t('text.storeOf', { used, quota }) : t('text.storeOk', { used }) }
 }
-const backup: Judge = ({ lastBackup, now }, { t, ago }) => {
-  if (!lastBackup) return { state: 'bad', text: t('text.backupNever'), go: 'backup' }
-  const time = ago(lastBackup)
-  return now - lastBackup > OLD_BACKUP ? { state: 'bad', text: t('text.backupOld', { time }), go: 'backup' } : { state: 'ok', text: t('text.backupOk', { time }) }
+const backup: Judge = ({ lastBackup, localBackup, backupProblem, now }, { t, ago }) => {
+  if (backupProblem) return { state: 'bad', text: t('text.backupFail', backupProblem), go: 'backup' }
+  if (lastBackup && now - lastBackup <= OLD_BACKUP) return { state: 'ok', text: t('text.backupOk', { time: ago(lastBackup) }) }
+  // 只存在這台裝置上的，手機壞了或清掉瀏覽器就沒了。
+  if (localBackup) return { state: 'info', text: t('text.backupLocal', { time: ago(localBackup) }), go: 'backup' }
+  return { state: 'bad', text: lastBackup ? t('text.backupOld', { time: ago(lastBackup) }) : t('text.backupNever'), go: 'backup' }
 }
 const version: Judge = ({ newer }, { t }) => {
   if (newer === undefined) return { state: 'info', text: t('text.versionUnknown') }

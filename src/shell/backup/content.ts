@@ -38,31 +38,39 @@ export async function currentImages(): Promise<{ n: number; bytes: number }> {
 }
 
 export interface PackOptions { secrets: boolean; images: boolean; step?: (done: number, all: number) => void }
-export async function packBackup({ secrets, images, step }: PackOptions, now = Date.now()): Promise<Blob> {
+/** 備份裡的檔案，一個一個來。目錄最後才寫，沒有目錄就是沒做完的備份。 */
+export async function* backupFiles({ secrets, images, step }: PackOptions, now: number): AsyncGenerator<ZipFile> {
   const split = splitSettings(allSettings())
   const keys = await contentKeys()
   const pictures = images ? keys.images : []
   const manifest: Manifest = { app: 'baby', format: BACKUP_FORMAT, createdAt: now, secrets, tables: {}, images: {} }
-  async function* files(): AsyncGenerator<ZipFile> {
-    yield { name: 'settings.json', data: json(split.settings) }
-    if (secrets) yield { name: 'secrets.json', data: json(split.secrets) }
-    for (const key of keys.tables) {
-      const table = tableOf(key)
-      if (table?.backup === false) continue
-      const rows = await readRows(key)
-      manifest.tables[key] = { version: table?.version ?? 1, rows: rows.length }
-      yield { name: tableFile(key), data: text(rows.map((r) => JSON.stringify(r)).join('\n')) }
-    }
-    for (const [i, id] of pictures.entries()) {
-      const blob = await readImage(id)
-      step?.(i + 1, pictures.length)
-      if (!blob) continue
-      manifest.images[id] = blob.type
-      yield { name: imageFile(id, blob.type), data: blob }
-    }
-    yield { name: 'manifest.json', data: json(manifest) }
+  yield { name: 'settings.json', data: json(split.settings) }
+  if (secrets) yield { name: 'secrets.json', data: json(split.secrets) }
+  for (const key of keys.tables) {
+    const table = tableOf(key)
+    if (table?.backup === false) continue
+    const rows = await readRows(key)
+    manifest.tables[key] = { version: table?.version ?? 1, rows: rows.length }
+    yield { name: tableFile(key), data: text(rows.map((r) => JSON.stringify(r)).join('\n')) }
   }
-  return writeZip(files(), new Date(now))
+  for (const [i, id] of pictures.entries()) {
+    const blob = await readImage(id)
+    step?.(i + 1, pictures.length)
+    if (!blob) continue
+    manifest.images[id] = blob.type
+    yield { name: imageFile(id, blob.type), data: blob }
+  }
+  yield { name: 'manifest.json', data: json(manifest) }
+}
+export const packBackup = (options: PackOptions, now = Date.now()): Promise<Blob> => writeZip(backupFiles(options, now), new Date(now))
+
+/** 內容的指紋：跟上次一樣就不用再備份。圖片換了編號就會換，不用讀圖片本身。 */
+export async function fingerprint(): Promise<string> {
+  const parts: string[] = []
+  for await (const { name, data } of backupFiles({ secrets: false, images: false }, 0)) if (name !== 'manifest.json') parts.push(name, await data.text())
+  parts.push(...(await contentKeys()).images.sort())
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('\u0000'))))
+  return Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 export interface OpenBackup {

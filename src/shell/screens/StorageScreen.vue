@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
-import { clearContent, clearAllSettings, settingSizes } from '@/core/storage'
+import { clearAllSettings, clearContent, clearDevice, settingSizes } from '@/core/storage'
 import { AppScreen, ModalDialog, showToast } from '@/ui'
 import SettingsGroup from '../components/SettingsGroup.vue'
 import SettingsRow, { type RowTint } from '../components/settings/SettingsRow.vue'
@@ -33,7 +33,10 @@ function doResetLayout(): void {
   showToast(t('shell.storage.layoutDone'))
 }
 async function wipe(): Promise<void> {
-  try { await clearContent() } catch { return showToast(t('common.error')) }
+  try {
+    await clearContent()
+    await clearDevice()
+  } catch { return showToast(t('common.error')) }
   clearAllSettings()
   void router.replace('/').then(() => location.reload())
 }

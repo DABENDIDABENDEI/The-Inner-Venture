@@ -47,7 +47,7 @@ describe('送給 AI 的資料', () => {
     const text = ask()
     for (const topic of topicsIn()) expect(text).toContain(topic.intro)
     expect(text).toContain('使用範圍包含這個角色或對話')
-    expect(text).toContain('群聊、自動備份')
+    expect(text).toContain('群聊、多裝置即時同步')
     expect(text).toContain('worldbook｜世界書')
     expect(ask({ text: '角色沒有回覆怎麼辦' })).not.toContain('怎麼悔棋')
   })
@@ -82,7 +82,7 @@ describe('讀回答', () => {
 const NOW = 1_800_000_000_000
 const good: Facts = {
   profile: { name: '主要', model: 'm', params: { ...DEFAULT_PARAMS } }, ready: true, connection: { state: 'ok' }, okAt: NOW, failures: [], online: true,
-  storage: { ok: true, used: '1 MB', quota: '1 GB', percent: 1 }, kept: true, lastBackup: NOW, newer: false, off: [], errors: 0, now: NOW,
+  storage: { ok: true, used: '1 MB', quota: '1 GB', percent: 1 }, kept: true, lastBackup: NOW, localBackup: NOW, newer: false, off: [], errors: 0, now: NOW,
 }
 const state = (id: CheckId, over: Partial<Facts>): string => {
   const item = judge({ ...good, ...over }, { t: (key) => key, ago: () => '' }).find((i) => i.id === id)!
@@ -106,8 +106,10 @@ describe('自檢', () => {
     ['storage', { storage: { ...good.storage, ok: false } }, 'bad text.storeBad'],
     ['storage', { storage: { ...good.storage, percent: 92 } }, 'bad text.storeTight → manage'],
     ['keep', { kept: false }, 'info text.keepNo'],
-    ['backup', { lastBackup: 0 }, 'bad text.backupNever → backup'],
-    ['backup', { lastBackup: NOW - 20 * 86_400_000 }, 'bad text.backupOld → backup'],
+    ['backup', { lastBackup: 0, localBackup: 0 }, 'bad text.backupNever → backup'],
+    ['backup', { lastBackup: NOW - 20 * 86_400_000, localBackup: 0 }, 'bad text.backupOld → backup'],
+    ['backup', { lastBackup: 0 }, 'info text.backupLocal → backup'],
+    ['backup', { backupProblem: { place: 'GitHub', reason: '' } }, 'bad text.backupFail → backup'],
     ['version', { newer: true }, 'bad text.versionNew → reload'],
     ['version', { newer: undefined }, 'info text.versionUnknown'],
     ['apps', { off: ['音樂'] }, 'info text.appsOff → store'],

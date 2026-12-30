@@ -29,6 +29,10 @@
     "hash": "/settings/backup"
   },
   {
+    "name": "settings-backup-github",
+    "hash": "/settings/backup/github"
+  },
+  {
     "name": "settings-storage",
     "hash": "/settings/storage"
   },
