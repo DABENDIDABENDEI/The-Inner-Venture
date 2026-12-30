@@ -4,7 +4,8 @@ import { callMe, meFor } from '@/core/identity'
 import { speakAs } from '@/core/prompt'
 import { wording } from '@/core/wording'
 import { TONES, type PhoneContents, type PhoneNews } from '../types'
-import { describePhone, FULL } from './describe'
+import { ourMoney } from '../data/ours'
+import { describePhone, FULL, moneyText } from './describe'
 import { isEmpty, parsePhone } from './parse'
 import { sinceOf, stampOf } from './when'
 
@@ -21,6 +22,7 @@ const SHAPE = {
   photos: [{ what: '…', note: '…', at: AT }, { what: '…', at: AT, gone: 12, secret: '…' }],
   songs: [{ name: '…', artist: '…', at: AT }],
   bills: [{ what: '…', amount: -36, at: AT }],
+  balance: 3260.5,
   calls: [{ name: '…', out: true, minutes: 12, at: AT }, { name: '…', out: false, minutes: 0, mail: '…', at: AT }],
   web: [{ kind: 'search', text: '…', at: AT }, { kind: 'page', text: '…', at: AT }],
   chats: [{ name: '…', at: AT, lines: [{ me: true, text: '…', gone: true }, { me: false, text: '…' }] }],
@@ -29,7 +31,7 @@ const SHAPE = {
 export async function writeNews(characterId: string, phone: PhoneContents, now = Date.now()): Promise<PhoneNews> {
   const user = callMe(await meFor({ characterId }))
   const from = sinceOf(phone.madeAt, now)
-  const recent = describePhone(phone, FULL)
+  const recent = [describePhone(phone, FULL), moneyText(await ourMoney(characterId), user)].filter(Boolean).join('\n')
   const task = [
     wording('his-phone.ai.task', { user, since: stampOf(from), now: stampOf(now) }),
     ...(recent ? [wording('his-phone.ai.have', { recent })] : []),

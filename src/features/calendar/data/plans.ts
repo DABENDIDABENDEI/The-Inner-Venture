@@ -1,4 +1,5 @@
 // 計劃的存取。重複的只存一份，看某一天時才換成那天的樣子。
+import { emit } from '@/core/events'
 import { collection, newId } from '@/core/storage'
 import { todayKey, toKey, toNum } from '../logic/dates'
 import { occursOn, onDay } from '../logic/repeat'
@@ -39,11 +40,19 @@ export const removePlan = (id: string, date?: string): Promise<void> => db.updat
   if (date && row?.repeat) row.skip = [...row.skip ?? [], date]
   else rows.splice(0, rows.length, ...rows.filter((k) => k.id !== id))
 })
-export const togglePlan = (id: string, date?: string): Promise<void> => db.update((rows) => {
-  const row = rows.find((k) => k.id === id)
-  if (row?.repeat) row.doneOn = flip(row.doneOn, date ?? row.date)
-  else if (row) row.done = !row.done
-})
+/** 完成時發 calendar:task-done，取消完成不發。 */
+export async function togglePlan(id: string, date?: string): Promise<void> {
+  const done = await db.update((rows) => {
+    const row = rows.find((k) => k.id === id)
+    if (!row) return
+    const day = date ?? row.date
+    if (row.repeat) row.doneOn = flip(row.doneOn, day)
+    else row.done = !row.done
+    // 只有你的計劃算，角色的是角色自己做的。
+    return row.ownerId === 'me' && (row.repeat ? row.doneOn?.includes(day) : row.done) ? { id, date: day, name: row.name } : undefined
+  })
+  if (done) emit('calendar:task-done', done)
+}
 export const addFocus = (ownerId: string, date: string, name: string, minutes: number): Promise<void> => db.update((rows) => {
   const row = rows.find((k) => k.ownerId === ownerId && !k.repeat && k.date === date && k.name === name)
   if (row) row.focus = (row.focus ?? 0) + minutes

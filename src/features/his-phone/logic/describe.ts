@@ -1,6 +1,6 @@
 // 把手機裡有的東西說給 AI 聽：更新內容時避免重複；聊天時他也知道自己手機裡有什麼。
 import { i18n } from '@/core/i18n'
-import type { ChatLine, Memo, PhoneCall, PhoneContents } from '../types'
+import type { ChatLine, HisMoney, Memo, PhoneCall, PhoneContents } from '../types'
 import { sortMemos } from './merge'
 
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`his-phone.${key}`, args)
@@ -22,6 +22,12 @@ const lineText = (l: ChatLine, name: string): string => `${l.from === 'him' ? t(
 const shotText = (s: PhoneContents['shots'][number]): string => `${s.what}${s.note ? `（${s.note}）` : ''}${s.gone ? t('ai.deleted', { why: s.secret }) : ''}`
 
 const callText = (c: PhoneCall): string => `${t(`calls.${kindOf(c)}`)} ${c.name}${c.mail ? t('ai.mail', { text: c.mail }) : ''}`
+
+/** 他和你之間的帳、餘額。寫新內容時要對得上，也不要再寫一次。 */
+export function moneyText({ bills, cents }: HisMoney, user: string): string {
+  const rows = bills.slice(0, FULL.bills).map((b) => `${b.what} ${b.amount}`).join('；')
+  return [cents === undefined ? '' : t('ai.balance', { n: (cents / 100).toFixed(2) }), rows && t('ai.between', { user, text: rows })].filter(Boolean).join('\n')
+}
 
 export function describePhone(p: PhoneContents, max: Limits): string {
   const parts: [string, string][] = [

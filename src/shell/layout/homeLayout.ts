@@ -47,6 +47,7 @@ export const DEFAULT_PAGES: HomePage[] = [
       { kind: 'app', feature: 'store' },
       { kind: 'app', feature: 'games' },
       { kind: 'app', feature: 'music' },
+      { kind: 'app', feature: 'wallet' },
       { kind: 'shell', id: 'beautify' },
       { kind: 'shell', id: 'settings' },
       { kind: 'shell', id: 'help' },
@@ -72,7 +73,7 @@ export const DEFAULT_DOCK: HomeItem[] = [
 
 /** 寬畫面（電腦）的兩區：右邊的大區域（'wide'）和側邊欄（'side'）。App 和組件都可以放在任一邊；和手機的排版分開存。 */
 /** 圖示剛好排滿兩排，組件才放得進同一屏；幫助從設置和每頁的「?」進去。 */
-const NOT_WIDE = ['app:music', 'shell:help']
+const NOT_WIDE = ['app:music', 'app:wallet', 'shell:help']
 
 export const DEFAULT_WIDE: HomePage[] = [
   {
@@ -97,6 +98,7 @@ export const DEFAULT_WIDE: HomePage[] = [
       { kind: 'widget', feature: 'letters', widget: 'mailbox' },
       { kind: 'widget', feature: 'games', widget: 'continue', size: '2x2' },
       { kind: 'widget', feature: 'sms', widget: 'unread', size: '2x2' },
+      { kind: 'widget', feature: 'wallet', widget: 'purse' },
     ],
   },
 ]

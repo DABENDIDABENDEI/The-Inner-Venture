@@ -1,5 +1,5 @@
 // 聊天和其他功能的關聯：從每個開著的功能的 manifest `chat` 收集「他知道的」「可以分享的」「他能做的」。
-import { installed, isUsable, type ChatAction, type ChatExtension, type ChatLinkContext, type FeatureManifest } from '@/core/feature'
+import { installed, isUsable, type ChatAction, type ChatExtension, type ChatLinkContext, type FeatureManifest, type ShareCard } from '@/core/feature'
 import { i18n } from '@/core/i18n'
 import { wording } from '@/core/wording'
 
@@ -48,6 +48,14 @@ export function shareSources() {
   return usable().flatMap(({ feature: f, chat }) => (chat.shares ?? []).map((s) => ({ ...s, key: `${f.id}/${s.id}`, label: t(s.label) })))
 }
 
+/** 「＋」裡會打開功能自己的抽屜的那幾格。 */
+export const plusSheets = () => usable().flatMap(({ feature: f, chat }) => (chat.sheets ?? []).map((s) => ({ ...s, key: `${f.id}/${s.id}`, label: t(s.label) })))
+/** 這張卡片由哪個功能畫。那個功能停用了就沒有，改用一般的分享卡。 */
+export function cardOf(key?: string) {
+  const [id, card] = (key ?? '').split('/')
+  return usable().find((x) => x.feature.id === id)?.chat.cards?.find((c) => c.id === card)
+}
+
 /** 要替角色做事，所以只有綁了角色卡的對話才有。 */
 function openActions(ctx: ChatLinkContext, choices: LinkChoices, reach: Reach) {
   if (!ctx.characterId || reach === 'none') return []
@@ -68,7 +76,9 @@ const deedLines = (deeds: Deed[], labels: string[]): string[] => deeds
 
 /** 他能做什麼、現在記了什麼、最近做過什麼。 */
 export async function abilityText(ctx: ChatLinkContext, choices: LinkChoices = {}, reach: Reach = 'all', recent: Deed[] = []): Promise<string> {
-  const list = openActions(ctx, choices, reach)
+  const all = openActions(ctx, choices, reach)
+  const ready = await Promise.all(all.map((a) => (a.ready ? a.ready(ctx).catch(() => false) : true)))
+  const list = all.filter((_, i) => ready[i])
   if (!list.length) return ''
   const lines = await Promise.all(list.map(async (a) => {
     const state = a.told && await a.state?.(ctx).catch((err) => { console.warn('[links] state failed', a.tag, err); return '' })
@@ -97,3 +107,6 @@ export async function runActions(found: { tag: string; text: string }[], ctx: Ch
 export const knownTags = (): string[] => installed.value.flatMap((f) => (f.chat?.actions ?? []).map((a) => a.tag))
 export { acceptInvite, inviteName, makeInvite, openInvites, togetherNow, type OpenInvite } from './invites'
 export { parseReply } from './tags'
+
+/** 功能自己畫的卡片在列表和通知裡寫成一行：[红包] 恭喜发财。 */
+export const cardTag = (card?: ShareCard): string => (card?.view ? [`[${card.title}]`, card.note?.split('\n')[0]].filter(Boolean).join(' ') : '')

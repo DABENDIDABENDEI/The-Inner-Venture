@@ -323,5 +323,16 @@
   {
     "name": "letters-write",
     "hash": "/app/letters/write"
+  },
+  {
+    "name": "wallet",
+    "hash": "/app/wallet/home",
+    "tw": true,
+    "desktop": true
+  },
+  {
+    "name": "wallet-gifts",
+    "hash": "/app/wallet/home?tab=gifts",
+    "desktop": true
   }
 ]

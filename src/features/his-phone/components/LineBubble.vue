@@ -10,7 +10,7 @@ import ShotPic from './ShotPic.vue'
 const props = defineProps<{ line: ChatLine; first?: boolean }>()
 const { t } = useI18n()
 const ICONS: Partial<Record<NonNullable<ChatLine['kind']>, IconName>> = { voice: 'mic', call: 'call', card: 'share' }
-const icon = computed(() => props.line.kind && ICONS[props.line.kind])
+const icon = computed(() => (props.line.icon as IconName | undefined) ?? (props.line.kind && ICONS[props.line.kind]))
 const words = computed(() => (props.line.kind === 'call' ? t('his-phone.chats.called') : props.line.text))
 const tail = computed(() => (props.line.gone ? 'recalled' : props.line.you ? 'byYou' : ''))
 </script>

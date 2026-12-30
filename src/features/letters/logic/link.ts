@@ -4,7 +4,7 @@ import { i18n } from '@/core/i18n'
 import { listCharacters } from '@/core/identity'
 import type { Letter } from '../types'
 import { cardOf, lettersRepo, mailed } from './post'
-import { readWhen } from './when'
+import { readWhen } from '@/core/talk'
 import { lookFor, stamp } from './write'
 
 const HOUR = 3_600_000

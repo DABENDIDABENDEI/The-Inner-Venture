@@ -1,4 +1,4 @@
-// 從角色卡拿開場白。卡片只讀，聊天不改它。
+// 從角色卡拿開場白（只讀，聊天不改它）。
 import { isUsable, loadRepo } from '@/core/feature'
 
 interface Card { name: string; greeting: string; greetings?: string[] }

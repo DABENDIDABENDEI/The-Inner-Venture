@@ -1,15 +1,15 @@
 // 他帶東西來找你：說的話拆成幾則、卡片放最後；沒聊過或被拉黑時改發通知。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const box = vi.hoisted(() => ({ contact: undefined as Record<string, unknown> | undefined, added: [] as unknown[][], sent: [] as unknown[], viewing: { value: '' }, banner: vi.fn(), usable: ['chat', 'sms'] }))
-vi.mock('../logic/engine', () => ({ banner: box.banner, viewing: box.viewing, live: {}, reply: vi.fn() }))
+const box = vi.hoisted(() => ({ contact: undefined as Record<string, unknown> | undefined, added: [] as unknown[][], sent: [] as unknown[], viewing: { value: '' }, banner: vi.fn(), answer: vi.fn(), usable: ['chat', 'sms'] }))
+vi.mock('../logic/engine', () => ({ answer: box.answer, banner: box.banner, viewing: box.viewing, live: {}, reply: vi.fn() }))
 vi.mock('@/ui', () => ({ showToast: (text: string) => box.sent.push(text) }))
 vi.mock('@/core/events', () => ({ emit: (_: string, x: unknown) => box.sent.push(x) }))
 vi.mock('@/core/feature', () => ({
   isUsable: (id: string) => box.usable.includes(id),
-  loadRepo: async () => ({ latestWith: async () => (box.contact ? { contact: box.contact } : undefined), add: async (...args: unknown[]) => { box.added.push(args) } }),
+  loadRepo: async () => ({ getContact: async (id: string) => (box.contact?.id === id ? box.contact : undefined), latestWith: async () => (box.contact ? { contact: box.contact } : undefined), add: async (...args: unknown[]) => { box.added.push(args) } }),
 }))
-const { onTell } = await import('../logic/tell')
+const { onEvent, onTell } = await import('../logic/tell')
 const share = { title: '交换日记 第 2 页', text: '[日记]' }
 const gift = { characterId: 'c1', text: '写好了\n自己翻', share, notice: { from: 'diary', text: '小林写好了' } }
 
@@ -38,5 +38,21 @@ describe('他帶東西來找你', () => {
     await onTell(gift)
     expect(box.added).toEqual([])
     expect(box.sent).toEqual([gift.notice, '小林写好了'])
+  })
+})
+
+describe('別的功能在對話裡寫一行', () => {
+  beforeEach(() => { box.contact = { id: 'him', name: '小林' }; box.added = []; box.answer.mockClear() })
+  const event = { kind: 'take' as const, by: 'c1', to: 'me', text: '红包' }
+  it('誰做的就算誰的；ask 才接著回話', async () => {
+    await onEvent({ chatId: 'him', event })
+    await onEvent({ chatId: 'him', event: { ...event, by: 'me', to: 'c1' }, ask: true })
+    expect(box.added.map(([, messages]) => (messages as { from: string; who?: string }[])[0])).toMatchObject([{ from: 'them', who: 'c1' }, { from: 'me' }])
+    expect(box.answer).toHaveBeenCalledExactlyOnceWith('him')
+  })
+  it('對話已經刪掉就不寫', async () => {
+    await onEvent({ chatId: 'gone', event, ask: true })
+    expect(box.added).toEqual([])
+    expect(box.answer).not.toHaveBeenCalled()
   })
 })

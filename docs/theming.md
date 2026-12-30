@@ -60,6 +60,8 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--his-*`（`core/theme/tokens-his.css`） | 角色手機：天空、遠近的景、強調色、紙和氣泡。加上 `data-tone="dusk\|mist\|moss\|sand\|rose\|ink"` 就換一種配色 |
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |
 | `--sheet-*`、`--ink-*`、`--tape-*`、`--stick-*`、`--book-*`、`--envelope-*`、`--wax-rgb` | 日記和信件的紙、墨水、紙膠帶、貼紙、封面、信封（`core/theme/tokens-sheet.css`）。紙是真的顏色，不跟著深淺色變 |
+| `--packet-*`、`--slip-*`、`--box-*`、`--scene-*` | 紅包、轉帳單、禮物盒、拆開時的全螢幕底（`core/theme/tokens-packet.css`）。東西本身的顏色，不跟著深淺色變；禮物盒加 `data-wrap="rose\|lilac\|sky\|mint"` 換包裝紙 |
+| `--purse-1`～`--purse-3` | 錢包上面那張餘額卡的漸層，每個套組在自己的 css 換成自己的顏色 |
 | `--hand-neat`、`--hand-round`、`--hand-loose` | 三種筆跡的字型 |
 | `--ui-zoom` | 介面大小。設定裡選「小／中／大」時 `<html data-size>` 會是 `small`／`medium`／`large`，整個畫面（含彈窗、鎖屏）依這個比例縮放 |
 

@@ -1,5 +1,7 @@
 /* 墨與色塊：米色的紙上，毛筆畫的線壓在一塊平塗的顏色上。 */
 @layer tokens {
+  /* 錢包上面那張卡。 */
+  [data-look='wash'] { --purse-1: #742C22; --purse-2: #A5473A; --purse-3: #DB9F84; }
   [data-look='wash'],
   [data-look='wash'] [data-screen][data-feature] {
     --pack-paper: #F7F1E4;
@@ -180,6 +182,7 @@
   [data-pack='wash'][data-feature='calendar'] { --glass-bg: #FFFBF2; }
   [data-pack='wash'][data-feature='diary'] { --glass-bg: #C9D8EE; }
   [data-pack='wash'][data-feature='letters'] { --glass-bg: #E8D9BE; }
+  [data-pack='wash'][data-feature='wallet'] { --glass-bg: #F5DFD4; }
   [data-pack='wash'][data-feature='weather'] { --glass-bg: #F6D0CA; }
   [data-pack='wash'][data-feature='sms'] { --glass-bg: #BFD8CC; }
   [data-pack='wash'][data-feature='music'] { --glass-bg: #BFD8CC; }

@@ -9,6 +9,7 @@ import photoWall from './photo-wall'
 import notes from './notes'
 import diary from './diary'
 import letters from './letters'
+import wallet from './wallet'
 import games from './games'
 import chat from './chat'
 import character from './character'
@@ -29,6 +30,7 @@ export const FEATURES: FeatureManifest[] = [
   notes,
   diary,
   letters,
+  wallet,
   games,
   chat,
   character,

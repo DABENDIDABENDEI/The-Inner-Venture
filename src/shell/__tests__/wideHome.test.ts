@@ -9,7 +9,7 @@ import { surfaceFor } from '../layout/surface'
 import { allApps, WIDE_VERSION, defaultWide, migrateWide } from '../layout/wideLayout'
 
 const keys = (page = 0) => activePages()[page].items.map(itemKey)
-const PAPER = ['widget:diary/latest', 'widget:letters/mailbox', 'widget:games/continue', 'widget:sms/unread']
+const PAPER = ['widget:diary/latest', 'widget:letters/mailbox', 'widget:games/continue', 'widget:sms/unread', 'widget:wallet/purse']
 const widgets = () => keys().filter((k) => k.startsWith('widget:'))
 beforeAll(() => installFeatures(FEATURES))
 afterEach(() => { surface.value = 'phone'; resetLayout() })
@@ -131,8 +131,14 @@ describe('舊的寬畫面排版', () => {
     const page = (id: string, items: ReturnType<typeof w>[]) => ({ id, header: 'small-clock' as const, items })
     const from = (pages: ReturnType<typeof page>[]) => migrateWide({ v: 3, pages }, []).pages.map((p) => p.items.map(itemKey))
     expect(from([page('wide', []), page('side', [])])).toEqual([[], [], PAPER])
-    expect(from([page('wide', []), page('side', []), page('p3', [w('notes', 'latest')])])).toEqual([[], [], ['widget:notes/latest', 'app:diary', 'app:letters']])
-    expect(from([page('wide', [w('diary', 'latest'), w('letters', 'mailbox')]), page('side', [])])).toEqual([['widget:diary/latest', 'widget:letters/mailbox'], []])
+    expect(from([page('wide', []), page('side', []), page('p3', [w('notes', 'latest')])])).toEqual([[], [], ['widget:notes/latest', 'app:diary', 'app:letters', 'app:wallet']])
+    expect(from([page('wide', [w('diary', 'latest'), w('letters', 'mailbox')]), page('side', [])])).toEqual([['widget:diary/latest', 'widget:letters/mailbox', 'app:wallet'], []])
+  })
+  it('第 4 版：最後一頁沒改過就放錢包組件，改過的加圖示', () => {
+    const from = (last: ReturnType<typeof w>[]) => migrateWide({ v: 4, pages: [{ id: 'wide', header: 'small-clock', items: [] }, { id: 'side', header: 'small-clock', items: [] }, { id: 'p3', header: 'small-clock', items: last }] }, []).pages.at(-1)!.items.map(itemKey)
+    expect(from([w('diary', 'latest'), w('letters', 'mailbox'), w('games', 'continue'), w('sms', 'unread')])).toEqual(PAPER)
+    expect(from([w('diary', 'latest')])).toEqual(['widget:diary/latest', 'app:wallet'])
+    expect(from([w('wallet', 'purse')])).toEqual(['widget:wallet/purse'])
   })
   it('東西太多時分成好幾頁，一個都不少', () => {
     const many = [w('pomodoro', 'timer'), w('notes', 'latest'), w('photo-wall', 'grid'), w('sms', 'unread'), w('games', 'continue')]

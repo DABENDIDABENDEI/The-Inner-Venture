@@ -3,8 +3,9 @@ import { reactive, ref } from 'vue'
 import { toolLabel, type AgentTool } from '@/core/agent'
 import { AiError, aiReady, type AiMessage } from '@/core/ai'
 import { emit } from '@/core/events'
-import { featureRoute, loadRepo } from '@/core/feature'
+import { featureRoute, loadRepo, type CardRef } from '@/core/feature'
 import { i18n } from '@/core/i18n'
+import { cardTag } from '@/core/links'
 import { askReply, callMember, contextFor, type PromptContext } from '@/core/prompt'
 import { newId } from '@/core/storage'
 import { lastTurn } from '@/core/talk'
@@ -26,6 +27,8 @@ export type Failure = AiError['kind']
 /** roll：每次回覆抽一次，決定「正在輸入」顯示哪一句。turn：這次回覆的編號，存進去的訊息也是這個，畫面才不會同時出現兩份。 */
 export interface Live { turn: string; bubbles: Turn[]; replacing: string[]; roll: number }
 /** cue：剛發生的事，他是為了這件事主動來說的。 */
+/** dropping：重新生成時會一起換掉的卡片（還沒拆的紅包）。 */
+interface Written { rounds: Said[]; replacing: string[]; dropping: CardRef[]; cue?: string; turn: string }
 interface Job { abort: AbortController; rounds: Said[]; keep: boolean; cue?: string; tools: AgentTool[] }
 
 /** 正在回覆的對話，和目前寫到哪裡。 */
@@ -101,8 +104,10 @@ async function collect(rounds: Said[], { contact, messages }: ThreadDetail, ctx:
   return { bubbles, ideas, acted }
 }
 /** 存成氣泡，執行他順手做的事。 */
-async function finish(thread: ThreadDetail, ctx: PromptContext, { rounds, replacing, cue, turn }: { rounds: Said[]; replacing: string[]; cue?: string; turn: string }): Promise<void> {
+async function finish(thread: ThreadDetail, ctx: PromptContext, { rounds, replacing, dropping, cue, turn }: Written): Promise<void> {
   const { contact } = thread
+  // 換掉的那次發的紅包先收回，這次才能再發。
+  if (dropping.length && rounds.some((r) => r.raw.trim())) emit('chat:dropped', { refs: dropping })
   const { bubbles: all, ideas, acted } = await collect(rounds, thread, ctx, turn)
   const bubbles = all.map((m) => (cue ? { ...m, cue: true } : m))
   if (!bubbles.length && !acted) throw new AiError('empty')
@@ -117,7 +122,7 @@ async function finish(thread: ThreadDetail, ctx: PromptContext, { rounds, replac
 /** 不在聊天室裡時，從上面滑下來。群聊顯示最後說話的那位。 */
 export function banner(contact: ChatContact, bubbles: NewMessage[]): void {
   const to = featureRoute('chat', 'room', { id: contact.id })
-  const said = (b: NewMessage): string => (b.sticker ? stickerTag(b.sticker.name) : b.text)
+  const said = (b: NewMessage): string => (b.sticker ? stickerTag(b.sticker.name) : b.text || cardTag(b.share))
   const last = bubbles.filter(said).at(-1)
   const who = whoIs(contact, last?.who)
   const text = who ? `${callMember(who)}：${said(last!)}` : bubbles.map(said).filter(Boolean).join(' ') || bubbles.at(-1)?.did?.[0]
@@ -131,6 +136,7 @@ async function answerOnce(chatId: string, job: Job, again: boolean, current: () 
   const before = thread.messages
   const replacing = again ? lastTurn(before).map((m) => m.id) : []
   live[chatId].replacing = replacing
+  const dropping = before.flatMap((m) => (replacing.includes(m.id) && m.share?.view ? [m.share.view] : []))
   thread.messages = before.filter((m) => !replacing.includes(m.id))
   // 他自己主動來說話時不用工具，免得你沒在看時一直用 API。
   job.tools = job.cue ? [] : toolsOf(thread.contact)
@@ -146,7 +152,7 @@ async function answerOnce(chatId: string, job: Job, again: boolean, current: () 
     if (!kept) failed = err
     return job.rounds
   })
-  if (current()) await finish(thread, ctx, { rounds, replacing, cue: job.cue, turn: live[chatId].turn })
+  if (current()) await finish(thread, ctx, { rounds, replacing, dropping, cue: job.cue, turn: live[chatId].turn })
   if (failed) throw failed
 }
 

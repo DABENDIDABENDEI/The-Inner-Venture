@@ -16,6 +16,8 @@ export interface ChatLine {
   from: 'him' | 'them'; text: string; gone?: boolean; you?: boolean
   /** 來自聊天的真的訊息：語音、照片（assetId）、通話、分享。 */
   kind?: 'voice' | 'photo' | 'call' | 'card'
+  /** 紅包、禮物這種卡片前面的圖示。 */
+  icon?: string
   assetId?: string
   /** 群聊裡是誰說的。 */
   by?: Face
@@ -42,9 +44,12 @@ export interface LockInfo { lock?: Lock; notices: Notice[] }
 
 /** 他收藏的你說過的話。at 是你說的時間；group 是在哪個群說的。 */
 export interface KeptLine { text: string; at: number; group?: string }
+/** 他的錢包：他自己的開銷，加上錢包 App 裡和你有關的帳、你送他的禮物。cents 是餘額，還不知道就沒有。 */
+export interface HisGift { id: string; name: string; art: string; note: string; at: number }
+export interface HisMoney { bills: Bill[]; gifts: HisGift[]; cents?: number }
 export interface HisAppData {
   memo: { memos: Memo[]; ours: OurNote[] }
-  wallet: Bill[]
+  wallet: HisMoney
   usage: Usage[]
   calls: PhoneCall[]
   chats: { logs: ChatLog[]; draft?: Draft; kept?: KeptLine[] }
@@ -64,6 +69,8 @@ export interface PhoneNews {
   visits: Omit<Visit, 'id'>[]
   songs: Omit<Song, 'id'>[]
   bills: Omit<Bill, 'id'>[]
+  /** 他現在有多少錢（元）。 */
+  balance?: number
   calls: Omit<PhoneCall, 'id'>[]
   chats: { name: string; at: number; lines: ChatLine[] }[]
 }

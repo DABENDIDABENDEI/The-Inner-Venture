@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue'
 import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { shareSources } from '@/core/links'
+import { plusSheets, shareSources } from '@/core/links'
 import { Icon, type IconName } from '@/ui'
 
 const props = defineProps<{ chatId: string; agent: boolean; canCall: boolean }>()
@@ -12,8 +12,11 @@ const { t } = useI18n()
 const PAGE = 8
 const SPEAK = 'speak'
 const CALL = 'call'
-/** 邀請排最前面，其他照功能的順序。 */
-const sources = () => shareSources().sort((a, b) => Number(b.key === 'chat/invite') - Number(a.key === 'chat/invite'))
+/** 邀請排最前面，再來是有自己抽屜的（紅包禮物），其他照功能的順序。 */
+const sources = () => {
+  const all = shareSources()
+  return [...all.filter((s) => s.key === 'chat/invite'), ...plusSheets(), ...all.filter((s) => s.key !== 'chat/invite')]
+}
 const pages = computed(() => {
   const all = [
     { key: SPEAK, label: t('chat.letHim'), icon: 'chat' as IconName, to: undefined, on: false },

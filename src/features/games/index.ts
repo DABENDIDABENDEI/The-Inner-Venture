@@ -28,5 +28,6 @@ export default defineFeature({
   chat,
   prompts,
   background: () => import('./logic/background'),
+  emits: ['games:finished'],
   ai: { slots: ['games-host'] },
 })

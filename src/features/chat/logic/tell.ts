@@ -7,7 +7,7 @@ import { showToast } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import type { NewMessage } from '../types'
 import { isBlocked } from './block'
-import { banner, viewing } from './engine'
+import { answer, banner, viewing } from './engine'
 import { settled } from './initiative'
 
 export async function onTell({ characterId, text, share, notice }: AppEvents['companion:tell']): Promise<void> {
@@ -22,4 +22,13 @@ export async function onTell({ characterId, text, share, notice }: AppEvents['co
   const away = viewing.value !== contact.id
   await repo.add(contact.id, said, { unread: away ? said.length : 0 })
   if (away) banner(contact, said)
+}
+
+/** 別的功能在對話裡寫一行發生了什麼（收下紅包、誰搶到了）。ask：要他接著回話。 */
+export async function onEvent({ chatId, event, ask }: AppEvents['chat:event']): Promise<void> {
+  if (!isUsable('chat')) return
+  const repo = await loadRepo<ChatRepo>('chat')
+  if (!await repo.getContact(chatId)) return
+  await repo.add(chatId, [event.by === 'me' ? { from: 'me', state: 'sent', text: '', event } : { from: 'them', text: '', who: event.by, event }])
+  if (ask) await answer(chatId)
 }

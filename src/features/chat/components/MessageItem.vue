@@ -2,6 +2,7 @@
 // 一則訊息：文字、語音、圖片、表情包、分享卡、邀請或通話記錄，下面是他順手做的事和自動記下的事。點一下（或 Enter）打開操作。只有圖片或表情包時不畫氣泡。
 import { computed } from 'vue'
 import { useAssetUrl } from '@/core/assets'
+import type { ChatLinkContext } from '@/core/feature'
 import { formatTime, useI18n } from '@/core/i18n'
 import { ChatBubble, Icon } from '@/ui'
 import type { ChatLook } from '../looks'
@@ -11,19 +12,20 @@ import type { Face } from './ChatFace.vue'
 import CallNote from './CallNote.vue'
 import ChatRow from './ChatRow.vue'
 import InviteCard from './InviteCard.vue'
+import OwnCard from './OwnCard.vue'
 import QuoteBlock from './QuoteBlock.vue'
 import ShareCardView from './ShareCardView.vue'
 import StepList from './StepList.vue'
 import StickerImage from './StickerImage.vue'
 import VoiceBubble from './VoiceBubble.vue'
 
-/** name：群聊時寫在氣泡上面。speaker：做了事的是誰（群聊）。who：邀請卡上寫誰邀你。event：發生了什麼，寫成一行小字。quote：引用了哪一句。mark：剛跳到這一則，亮一下。live：還在寫，沒有操作可以選。 */
-const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean; name?: string; speaker?: string; who?: string; shake?: boolean; event?: string; quote?: ShownQuote; mark?: boolean; live?: boolean }>()
+/** name：群聊時寫在氣泡上面。speaker：做了事的是誰（群聊）。who：邀請卡上寫誰邀你。event：發生了什麼，寫成一行小字。quote：引用了哪一句。mark：剛跳到這一則，亮一下。live：還在寫，沒有操作可以選。context：給功能自己畫的卡片用。 */
+const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean; name?: string; speaker?: string; who?: string; shake?: boolean; event?: string; quote?: ShownQuote; mark?: boolean; live?: boolean; context?: ChatLinkContext }>()
 const emit = defineEmits<{ open: []; face: []; poke: []; play: []; memory: []; answer: [yes: boolean]; jump: [] }>()
 const { t } = useI18n()
 const image = useAssetUrl(() => props.message.imageId)
 const side = computed(() => (props.message.from === 'me' ? 'me' : 'him'))
-const bare = computed(() => !!props.message.share?.invite || (!props.quote && (!!props.message.sticker || (!!image.value && !props.message.text && !props.message.share))))
+const bare = computed(() => !!props.message.share?.invite || !!props.message.share?.view || (!props.quote && (!!props.message.sticker || (!!image.value && !props.message.text && !props.message.share))))
 const did = computed(() => props.message.did?.join(t('chat.and')))
 /** 正在選取文字時不要跳出操作。 */
 function open(): void {
@@ -41,6 +43,7 @@ function open(): void {
     >
       <QuoteBlock v-if="quote" :quote="quote" @jump="emit('jump')" />
       <InviteCard v-if="message.share?.invite" :card="message.share" :mine="side === 'me'" :face="face" :name="who" @answer="emit('answer', $event)" />
+      <OwnCard v-else-if="message.share?.view" :card="message.share" :mine="side === 'me'" :context="context" />
       <ShareCardView v-else-if="message.share" :card="message.share" />
       <StickerImage v-if="message.sticker" :sticker="{ ...message.sticker, imageId: message.imageId }" class="sent" />
       <img v-else-if="message.imageId && image" :src="image" :alt="t('chat.image')" class="img">

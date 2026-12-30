@@ -65,7 +65,10 @@ export async function toMessages({ lines, found }: { lines: Turn[]; found: Deed[
       if (said) said.did = [...said.did ?? [], ...did]
       else out.push({ ...bubble('', turn, deed.who), did })
     }
-    out.push(...extras.map(({ text = '', ...x }) => ({ ...bubble(text, turn, deed.who), ...x })))
+    for (const { text = '', first, ...x } of extras) {
+      const at = first ? out.findIndex((m) => m.who === deed.who) : -1
+      out.splice(at < 0 ? out.length : at, 0, { ...bubble(text, turn, deed.who), ...x })
+    }
   }
   for (let i = 0; i <= lines.length; i++) {
     if (i) out.push(spoken(lines[i - 1], turn))

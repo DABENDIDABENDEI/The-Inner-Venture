@@ -1,6 +1,8 @@
 // 對話列一個集合，每段對話的訊息各自一個集合，聊很久也只讀寫自己那一段。
 import { emit } from '@/core/events'
+import type { CardRef } from '@/core/feature'
 import { callMe, listCharacters, meFor, resolveIdentity, type CharacterSummary } from '@/core/identity'
+import { cardTag } from '@/core/links'
 import { fillNames } from '@/core/prompt'
 import { collection, newId } from '@/core/storage'
 import { secondsOf } from '@/core/voice'
@@ -17,7 +19,7 @@ interface Row { contact: ChatContact; unread: number; last?: ChatLast }
 
 const lastOf = (rows: ChatMessage[]): ChatLast | undefined => {
   const m = rows.at(-1)
-  return m && { text: m.text || m.share?.title || m.did?.at(-1) || '', at: m.at, ...(m.sticker ? { sticker: m.sticker.name } : m.imageId ? { image: true } : {}), ...(m.voice ? { voice: true } : {}), ...(m.call ? { call: true } : {}), ...(m.who ? { who: m.who } : {}), ...(m.event ? { event: m.event } : {}) }
+  return m && { text: m.text || cardTag(m.share) || m.share?.title || m.did?.at(-1) || '', at: m.at, ...(m.sticker ? { sticker: m.sticker.name } : m.imageId ? { image: true } : {}), ...(m.voice ? { voice: true } : {}), ...(m.call ? { call: true } : {}), ...(m.who ? { who: m.who } : {}), ...(m.event ? { event: m.event } : {}) }
 }
 /** 畫面傳來的可能是 Vue 的響應物件，資料庫存不了，先變回普通資料。 */
 const plain = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
@@ -31,6 +33,13 @@ const dressed = (contact: ChatContact, chars: CharacterSummary[]): ChatContact =
 const log = (id: string) => collection<ChatMessage>(`chat_messages:${id}`, LOGS[id] ?? [], (m) => [m.imageId, m.voice?.clip])
 const changed = (chatId: string): void => emit('chat:changed', { chatId })
 
+/** 這些訊息裡由功能自己畫的卡片。不見了要跟那個功能說一聲，沒拆的紅包才會收回。 */
+const refsIn = (rows: ChatMessage[]): CardRef[] => rows.flatMap((m) => (m.share?.view ? [m.share.view] : []))
+function tellDropped(before: CardRef[], after: CardRef[]): void {
+  const refs = before.filter((b) => !after.some((a) => a.key === b.key && a.ref === b.ref))
+  if (refs.length) emit('chat:dropped', { refs })
+}
+
 async function patchRow(id: string, change: (row: Row) => void): Promise<void> {
   await threads.update((rows) => {
     const row = rows.find((r) => r.contact.id === id)
@@ -40,11 +49,13 @@ async function patchRow(id: string, change: (row: Row) => void): Promise<void> {
 }
 /** 改訊息，並讓列表上的最後一則跟著更新。 */
 async function editLog<R>(id: string, change: (rows: ChatMessage[]) => R, unread = 0): Promise<R> {
-  const { result, last, first } = await log(id).update((rows) => {
+  const { result, last, first, refs } = await log(id).update((rows) => {
     const before = rows[0]?.at
+    const refs = refsIn(rows)
     const result = change(rows)
-    return { result, last: lastOf(rows), first: before ?? rows[0]?.at }
+    return { result, last: lastOf(rows), first: before ?? rows[0]?.at, refs: [refs, refsIn(rows)] as const }
   })
+  tellDropped(...refs)
   await patchRow(id, (row) => {
     row.last = last
     row.unread += unread
@@ -63,7 +74,7 @@ async function removeRows(match: (c: ChatContact) => boolean): Promise<void> {
   })
   // 清空訊息，附的圖片才會一起釋放。
   for (const id of ids) {
-    await log(id).update((rows) => { rows.length = 0 })
+    tellDropped(await log(id).update((rows) => { const refs = refsIn(rows); rows.length = 0; return refs }), [])
     await dropLook(id)
     changed(id)
   }

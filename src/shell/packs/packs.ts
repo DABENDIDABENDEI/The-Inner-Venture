@@ -68,7 +68,7 @@ export type Tone = 'green' | 'blue' | 'oat' | 'pink' | 'yellow'
 const TONES: Record<Tone, string[]> = {
   green: ['chat', 'games', 'pomodoro', 'bubble-bunny'],
   blue: ['weather', 'sms', 'worldbook', 'music', 'beautify', 'help', 'folder-cat', 'bubble-seal', 'cloud-sleep'],
-  yellow: ['space', 'prompts', 'notes', 'settings'],
+  yellow: ['space', 'prompts', 'notes', 'settings', 'wallet'],
   oat: ['letters', 'his-phone', 'character', 'photo-wall', 'folder-dog', 'paw'],
   pink: ['diary', 'persona', 'store', 'calendar', 'folder-bunny'],
 }

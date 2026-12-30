@@ -1,6 +1,8 @@
 // 一來一往的訊息（對話、短信）共用：回覆切成幾則、哪幾則是同一次回覆、日期怎麼顯示。純函式。
 import { formatMonthDayWeekday, formatTime } from '@/core/i18n'
 
+export { FAR, monthsOn, readWhen } from './when'
+
 /** turn：同一次回覆拆成的幾則共用一個。 */
 export interface TalkLine { from: string; at: number; turn?: string }
 export interface DayWords { today: string; yesterday: string }

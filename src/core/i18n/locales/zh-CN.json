@@ -114,6 +114,50 @@
     "pass": {
       "typed": "已输入 {n} 位",
       "del": "删除"
+    },
+    "gifts": {
+      "flowers": "花束",
+      "cake": "草莓蛋糕",
+      "tea": "珍珠奶茶",
+      "chocolate": "巧克力礼盒",
+      "plush": "小熊玩偶",
+      "scarf": "围巾",
+      "ring": "戒指",
+      "necklace": "项链",
+      "perfume": "香水",
+      "lamp": "星星灯",
+      "book": "书",
+      "record": "黑胶唱片",
+      "camera": "相机",
+      "phones": "耳机",
+      "mug": "马克杯",
+      "umbrella": "雨伞",
+      "warm": "暖宝宝",
+      "lipstick": "口红",
+      "watch": "手表",
+      "keyring": "垂耳兔挂件",
+      "fruit": "草莓",
+      "candle": "香薰蜡烛",
+      "game": "游戏手柄",
+      "ticket": "电影票",
+      "meal": "热汤面",
+      "wish": "小礼物"
+    },
+    "shops": {
+      "flower": "花店",
+      "dessert": "甜品店",
+      "drink": "饮品店",
+      "food": "餐厅",
+      "home": "家居店",
+      "book": "书店",
+      "digital": "数码店",
+      "jewel": "首饰店",
+      "beauty": "香氛美妆店",
+      "clothes": "服饰店",
+      "toy": "玩具店",
+      "mart": "便利店",
+      "cinema": "票务",
+      "other": "礼品店"
     }
   },
   "prompt": {
@@ -222,7 +266,11 @@
       "join": "（{by}邀请{to}进了群）",
       "leave": "（{to}离开了群聊）",
       "accept": "（{by}接受了{to}的邀请：{text}）",
-      "decline": "（{by}这次先不了，没有接受{to}的邀请：{text}）"
+      "decline": "（{by}这次先不了，没有接受{to}的邀请：{text}）",
+      "take": "（{by}收下了{to}的{text}）",
+      "back": "（{by}把{to}的{text}退了回去，没有收）",
+      "paid": "（{by}替{to}付了{text}）",
+      "unpaid": "（{by}这次没有替{to}付{text}）"
     },
     "group": {
       "scene": "这是一个叫「{group}」的群聊，群里有{names}，还有{user}。\n你同时扮演{names}，写出他们在群里发的消息。每个人都有自己的性格、立场和说话习惯，彼此之间也有关系，别让他们变得像同一个人。",

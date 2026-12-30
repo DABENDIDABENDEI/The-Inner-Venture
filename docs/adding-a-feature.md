@@ -60,6 +60,9 @@ export default defineFeature({
   - `shares`：「＋」裡可以分享的東西。`{ id, label, icon, list(ctx) }`，回傳 `ShareCard[]`（`title`／`note` 給人看，`text` 給 AI 看，`link` 點開回到你的畫面）。
   - `actions`：他能做的事。`{ tag, label, short, icon, guide, groupGuide?, defaultOn, anywhere?, group?, state?(ctx), run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。改使用者資料的（日曆、天氣城市）要做到「不重複改」：`state` 回傳現在記了什麼，寫在說明下面，他才知道要不要問、要不要改；`about` 寫是 `knows` 的哪一項，使用者關掉那一項時就不說；`label` 寫成做完的樣子（「更新了日历」），`run` 只回傳改了什麼（一行字），兩個會接成「更新了日历：明天看電影」顯示在訊息下面，也會在下次告訴他最近做過，本來就那樣、沒有改到就回傳 `false`，不顯示也不算做過。`anywhere: true` 表示短信裡也能做；空間留言、小遊戲這些地方只說話，不給操作。`group`：`also` 群聊也能做、`only` 只有群聊、`never` 群聊不行；群聊裡 `ctx.characterId` 是說話的那位。`ctx.post?.({ share })` 可以在這次回覆裡多放一張卡片。例子：`features/calendar/chat.ts`、`logic/edits.ts`。
   - `invites`：可以一起做的事，角色和使用者都能拿來邀請對方。`{ id, label, icon, detail?, needs?, card(ctx, detail), accept?(ctx, detail) }`。`card` 做出邀請卡（標題、一句話、接受後打開哪裡），現在不能邀就回傳 `undefined`；`accept` 是接受後要先存的東西；`detail` 是語言檔的 key，告訴角色「｜」後面怎麼寫，一定要寫的加 `needs: true`。接受後會打開 `card` 的 `link`，沒有 `link` 就留在聊天，由角色接著說。例子：`features/games/chat.ts`（`?with=角色` 進來直接開局）、`features/calendar/invite.ts`（約定）。
+  - `sheets`：「⊕」裡的一格，點了打開你自己的抽屜。`{ id, label, icon, component }`，元件收到 `open`（v-model）、`context`、`people`（`TalkPerson`）、`group`，填好後送出 `send` 事件、帶一張 `ShareCard`；訊息由聊天存。
+  - `cards`：你自己畫的聊天卡片。`{ id, component }`，元件收到 `card`、`mine`、`context`；分享卡（`ShareCard`）的 `view: { key: '功能/id', ref }` 指到它，`ref` 是你那邊的編號。狀態（拆了沒、收了沒）存在你的功能裡，卡片打開時自己查。功能停用時會改用一般的分享卡，所以 `title`、`note` 照樣要寫；`mark` 是列表和通知裡方括號的字（`[红包] 祝福语`）。
+  - 例子：`features/wallet/chat.ts`。
   - `now`：現在正和這位角色一起做的事，顯示在聊天室上方。`{ id, build(ctx) }` 回傳 `{ icon, text, link, same? }`，沒有就 `undefined`。使用者收起後，字有變才會再出現；字會一直變的（剩幾分鐘、播到哪首）用 `same` 認出是同一件事。
   - 要在你的畫面裡把東西拿去問某位角色：`loadRepo('chat')` 的 `shareTo(角色, card)` 會放進對話並回傳對話 id，再開 `featureRoute('chat', 'room', { id, ask: '1' })`，他就會接著說話。
   - 例子：`features/space/chat.ts`、`features/music/chat.ts`。
@@ -144,6 +147,12 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 - 字型很大，`loadHand` 會在用到時才載入；`PaperSheet` 已經處理好。
 - 加新的紙、膠帶、墨水、貼紙：`core/paper/types.ts` 補名字、`core/theme/tokens-sheet.css` 補顏色、核心語言檔 `common.paper` 補名稱；貼紙的形狀在 `StickerArt.vue`。
 
+### 對話裡發生了一件事
+
+不是誰說的話，是一行小字（「他收下了你的紅包」）：在 `actions` 裡用 `ctx.post?.({ event })`，加 `first: true` 就放在他這次說的話前面；不是在回覆裡發生的（使用者自己點的、時間到了）發 `chat:event`。訊息被刪掉或重新生成時會發 `chat:dropped`，裡面有那幾張卡片，功能自己把還沒完成的收回來。
+
+動作現在沒有東西可以做時，用 `ready(ctx)` 回傳 `false`（沒有還沒收的紅包就不教他怎麼收），提示詞會短一點。
+
 ### 他拿東西來找你
 
 功能裡的角色做好了一件東西（寫完日記、信送到了），用 `emit('companion:tell', { characterId, text, share, notice })`：`text` 是他說的話，和那件東西同一次 API 一起寫好，不用再問；`share` 是點了會打開的卡片。沒聊過、被封鎖或聊天停用時會改用 `notice`。只是發生了一件事、想讓他自己決定要不要說，用 `companion:cue`（會用一次 API，而且有次數限制；和哪一項 `knows` 有關就寫 `topic: '功能/id'`）。一次玩好幾局、聽好幾首這種，離開時總結成一次再發，不要每一次都發。
@@ -151,7 +160,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 ## 6. 截圖和檢查
 
 1. 在 `scripts/screens.json` 加上畫面網址。
-2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到引用、表情包、記憶、收藏或聊天記錄時跑 `talk-check.mjs`，動到短信或拉黑時跑 `sms-check.mjs`，動到下棋時跑 `games-check.mjs`，動到猜詞、你畫我猜、二十問、真心話時跑 `rounds-check.mjs`，動到番茄鐘時跑 `pomodoro-check.mjs`，動到幫助時跑 `help-check.mjs`，動到空間時跑 `space-check.mjs`，動到美化包時跑 `pack-check.mjs`（可以加 `--part=1/4` 分段）（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
+2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到引用、表情包、記憶、收藏或聊天記錄時跑 `talk-check.mjs`，動到短信或拉黑時跑 `sms-check.mjs`，動到下棋時跑 `games-check.mjs`，動到猜詞、你畫我猜、二十問、真心話時跑 `rounds-check.mjs`，動到番茄鐘時跑 `pomodoro-check.mjs`，動到幫助時跑 `help-check.mjs`，動到空間時跑 `space-check.mjs`，動到錢包、紅包或禮物時跑 `wallet-check.mjs`，動到美化包時跑 `pack-check.mjs`（可以加 `--part=1/4` 分段）（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
 3. `npm run i18n:tw`，檢查繁體用詞。
 4. `npm run lint`、`npm test` 都要過才能 commit。
 5. 在 [features.md](features.md) 補上這個功能。

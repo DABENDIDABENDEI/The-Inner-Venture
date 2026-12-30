@@ -79,6 +79,14 @@ describe('在群裡做事', () => {
     expect(new Set(out.map((m) => m.turn))).toEqual(new Set(['t']))
     expect(act.run.mock.calls.map(([, link, , reach]) => [link.characterId, link.charName, reach])).toEqual([['c2', '小林', 'group'], ['c1', '陆沉', 'group']])
   })
+  it('收下紅包這種 first 的，寫在他這次說的話前面，不管標記寫在哪', async () => {
+    const id = await repo.createGroup({ members: ['c1', 'c2'] })
+    const { contact } = await open(id)
+    act.run.mockImplementation(async (_, link) => { link.post({ first: true, event: { kind: 'take', by: link.characterId, to: 'me' } }); return [] })
+    const out = await toMessages(readReply('陆沉：早\n小林：谢谢\n小林：下次请你\n<post>收下</post>', contact, ctx), contact, ctx, 't')
+    expect(out.map((m) => [m.who, m.text || m.event?.kind])).toEqual([['c1', '早'], ['c2', 'take'], ['c2', '谢谢'], ['c2', '下次请你']])
+    expect(out.every((m) => !('first' in m))).toBe(true)
+  })
   it('拍一拍看得懂拍誰、拍哪裡', () => {
     const group = { members: [{ id: 'c1', name: '陆沉', nick: '老陆', seed: 1 }, { id: 'c2', name: '小林', seed: 3 }] }
     expect(readPoke('小林 的脑袋', group, '阿渡')).toEqual({ to: 'c2', text: '的脑袋' })

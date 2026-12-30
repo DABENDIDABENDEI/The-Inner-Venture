@@ -28,6 +28,11 @@ function readDraft(r: LooseRow, now: number): Draft | undefined {
   const old = (Array.isArray(r.old) ? r.old : []).map((x) => cleanText(x, 200)).filter(Boolean).slice(-4)
   return text ? { text, old, at: now } : undefined
 }
+/** 餘額，元。沒寫或看不懂就不改。 */
+function balanceOf(v: unknown): { balance?: number } {
+  const n = Math.round(Number(typeof v === 'string' ? v.replace(/[,，元]/g, '') : v ?? NaN) * 100) / 100
+  return v !== '' && Number.isFinite(n) && n >= 0 && n < 1e9 ? { balance: n } : {}
+}
 const count = (v: unknown, max: number): number => Math.min(max, Math.max(0, Math.round(Number(v) || 0)))
 function readUsage(r: LooseRow, now: number): Usage | undefined {
   const apps = looseRows(r.apps).slice(0, 6).flatMap((a) => {
@@ -89,6 +94,7 @@ export function parsePhone(raw: string, span: Span, user: string): PhoneNews {
       const amount = Math.round(Number(r.amount) * 100) / 100
       return what && amount && Math.abs(amount) < 1e8 ? { what, amount } : undefined
     }),
+    ...balanceOf(data.balance),
     calls: timed(looseRows(data.calls).slice(0, 5), span, (r) => {
       const name = cleanText(r.name, 20)
       const mail = cleanText(r.mail, 200)

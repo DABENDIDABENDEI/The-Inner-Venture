@@ -1,10 +1,11 @@
-// 你和他真的聊天記錄：他手機裡和你的那段對話、你們都在的群聊、鎖屏的通知、你傳給他的照片、你們的小本子和認識多久，都從聊天來。
-import { isUsable, loadRepo, type TalkCall } from '@/core/feature'
+// 你和他真的有過的事：和你的那段對話、你們都在的群聊、鎖屏的通知、你傳給他的照片、小本子和認識多久，從聊天來；你們之間的紅包、轉帳和禮物，從錢包來。
+import { isUsable, loadRepo, type ShareCard, type TalkCall } from '@/core/feature'
 import { callMe, meFor, type Me } from '@/core/identity'
+import { cardTag } from '@/core/links'
 import { lineText } from '../logic/lines'
-import type { AlbumShot, ChatLine, ChatLog, Face, KeptLine, Notice, OurNote, PhoneCall } from '../types'
+import type { AlbumShot, ChatLine, ChatLog, Face, HisMoney, KeptLine, Notice, OurNote, PhoneCall } from '../types'
 
-interface Line { id: string; from: 'me' | 'them'; who?: string; text: string; at: number; imageId?: string; sticker?: { name: string }; voice?: unknown; share?: { title: string }; call?: TalkCall; stars?: { by: string; at: number }[] }
+interface Line { id: string; from: 'me' | 'them'; who?: string; text: string; at: number; imageId?: string; sticker?: { name: string }; voice?: unknown; share?: ShareCard; call?: TalkCall; stars?: { by: string; at: number }[] }
 interface Contact { since?: number; notes?: OurNote[] }
 interface Talk { lines: Line[]; contact?: Contact; me?: Me }
 interface Person { id: string; name: string; nick?: string; muted?: boolean; seed: number; avatarId?: string }
@@ -32,6 +33,7 @@ function shown(m: Line): Omit<ChatLine, 'from'> | undefined {
   if (m.imageId) return { kind: 'photo', assetId: m.imageId, text: m.text }
   if (m.voice) return { kind: 'voice', text: m.text }
   if (m.call) return m.call.state === 'cancelled' ? undefined : { kind: 'call', text: '' }
+  if (m.share?.view) return { text: cardTag(m.share), icon: m.share.icon }
   if (m.share) return { kind: 'card', text: m.share.title }
   return m.text ? { text: m.text } : undefined
 }
@@ -98,4 +100,12 @@ export async function ourCalls(characterId: string): Promise<PhoneCall[]> {
 export async function sinceDay(characterId: string): Promise<number | undefined> {
   const { contact, lines } = await talk(characterId)
   return contact?.since ?? lines[0]?.at
+}
+
+interface Wallet { hisSide(id: string): Promise<HisMoney>; tally(id: string, cents: number | undefined, spent: number): Promise<void> }
+/** 你們之間的紅包、轉帳，你送他的禮物，和他的餘額。 */
+export const ourMoney = async (characterId: string): Promise<HisMoney> => (isUsable('wallet') ? (await loadRepo<Wallet>('wallet')).hisSide(characterId) : { bills: [], gifts: [] })
+/** 手機裡多了幾筆開銷，錢包的餘額也跟著變。balance、spent 都是元。 */
+export async function settle(characterId: string, balance: number | undefined, spent: number): Promise<void> {
+  if (isUsable('wallet')) await (await loadRepo<Wallet>('wallet')).tally(characterId, balance === undefined ? undefined : Math.round(balance * 100), Math.round(spent * 100))
 }

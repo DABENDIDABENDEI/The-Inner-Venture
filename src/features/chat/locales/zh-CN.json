@@ -672,7 +672,11 @@
     "join": "{by}邀请{to}加入了群聊",
     "leave": "{to}已离开群聊",
     "accept": "{by}接受了{to}的邀请",
-    "decline": "{by}暂时没有接受{to}的邀请"
+    "decline": "{by}暂时没有接受{to}的邀请",
+    "take": "{by}收下了{to}的{text}",
+    "back": "{by}退回了{to}的{text}",
+    "paid": "{by}替{to}付了{text}",
+    "unpaid": "{by}没有替{to}付{text}"
   },
   "group": {
     "start": "发起群聊",

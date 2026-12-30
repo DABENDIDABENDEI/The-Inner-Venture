@@ -64,8 +64,8 @@ export interface LinkDef {
   defaultOn: boolean
 }
 
-/** 不是說話，是發生了一件事：拍一拍、改群名、改群暱稱、有人進群或離開、你接受或拒絕了邀請。by／to 是 me 或角色 id，to 可以用逗號連好幾位。 */
-export interface TalkEvent { kind: 'poke' | 'rename' | 'nick' | 'join' | 'leave' | 'accept' | 'decline'; by?: string; to?: string; text?: string }
+/** 不是說話，是發生了一件事：拍一拍、改群名、改群暱稱、有人進群或離開、接受或拒絕了邀請、收下或退回了對方給的東西（text 是什麼東西）、付了錢。by／to 是 me 或角色 id，to 可以用逗號連好幾位。 */
+export interface TalkEvent { kind: 'poke' | 'rename' | 'nick' | 'join' | 'leave' | 'accept' | 'decline' | 'take' | 'back' | 'paid' | 'unpaid'; by?: string; to?: string; text?: string }
 /** 引用了哪一句。who 是 me 或角色 id，沒寫就是這段對話的角色。text 是當時的內容，原本那句刪掉了也看得到。 */
 export interface TalkQuote { id: string; who?: string; text: string }
 /** 表情包，name 是它的名稱（AI 看的是這個）。art：內建的哪一張；url：網路上的圖；都沒有就是自己上傳的，圖在訊息的 imageId。 */
@@ -74,8 +74,8 @@ export interface TalkSticker { name: string; art?: string; url?: string }
 export interface TalkVoice { seconds: number; clip?: string; heard?: boolean }
 /** 一通電話，誰打的看訊息的 from。lines：電話裡說的話，me 是你說的。at：約好的時間（baby机 沒開著，錯過了）。 */
 export interface TalkCall { state: 'done' | 'missed' | 'declined' | 'cancelled'; seconds?: number; at?: number; lines?: { me?: boolean; who?: string; text: string }[]; who?: string[] }
-/** 角色在這次回覆裡順手多傳的一則：分享卡，或發生了一件事。 */
-export interface TalkExtra { text?: string; share?: ShareCard; event?: TalkEvent }
+/** 角色在這次回覆裡順手多傳的一則：分享卡，或發生了一件事。first：放在他這次說的話前面（先收下紅包，才說謝謝）。 */
+export interface TalkExtra { text?: string; share?: ShareCard; event?: TalkEvent; first?: boolean }
 /**
  * 哪一段對話要資料。群聊或沒綁角色卡的對話沒有 characterId；群聊執行動作時是說話的那位。
  * personaId／userName：你在這段對話裡是誰、他怎麼叫你。
@@ -96,7 +96,13 @@ export interface ShareCard {
   link?: FeatureLink
   /** 有就是邀請：對方可以接受或拒絕。 */
   invite?: CardInvite
+  /** 有就用功能自己的卡片畫（紅包、禮物），不用一般的分享卡。 */
+  view?: CardRef
+  /** 他是寫什麼標記發出來的。聊天記錄裡照這個給他看，下次才會寫對。 */
+  mark?: string
 }
+/** key 是「功能/chat.cards 的 id」，ref 是那個功能裡的編號：狀態（拆了沒）存在功能裡，不存在訊息裡。 */
+export interface CardRef { key: string; ref: string }
 export interface FeatureLink { feature: string; screen?: string; query?: Record<string, string> }
 /** key 是「功能/邀請的 id」，detail 是邀請時寫的細節（歌名、約定的時間）。state 沒有就是還沒回應。 */
 export interface CardInvite { key: string; detail?: string; state?: 'yes' | 'no' }
@@ -112,6 +118,15 @@ export interface InviteDef {
   card: (ctx: ChatLinkContext, detail: string) => Promise<ShareCard | undefined>
   accept?: (ctx: ChatLinkContext, detail: string) => Promise<void>
 }
+/** 對話裡的一位。 */
+export interface TalkPerson { id: string; name: string; seed: number; avatarId?: string }
+/**
+ * 「＋」裡的一格，點了打開功能自己的抽屜（紅包、禮物這種要先填好才送的）。
+ * component 收到 open（v-model）、context、people（這段對話的角色）、group（是不是群聊），填好後送出 `send: [card: ShareCard]`。
+ */
+export interface SheetDef { id: string; label: string; icon: string; component: LazyComponent }
+/** 功能自己畫的卡片，配合 ShareCard.view。component 收到 card、mine（你發的）、context。功能停用時改用一般的分享卡。 */
+export interface CardDef { id: string; component: LazyComponent }
 /** 你們正在一起做的事：顯示在和他的聊天上方，點了回到那裡。same：字會一直變（剩幾分鐘、播到哪首）時，用來認出是同一件事，收起後才不會又冒出來。 */
 export interface NowItem { icon: string; text: string; link: FeatureLink; same?: string }
 
@@ -120,10 +135,12 @@ export interface NowItem { icon: string; text: string; link: FeatureLink; same?:
  * state：現在記了什麼，寫在說明下面，他才知道要不要問、要不要改。about：說的是 knows 的哪一項；使用者不讓他知道那一項時，state 和做過的都不說。
  * run 回傳改了什麼（會顯示，也讓他記得做過）；false 是本來就這樣，什麼都沒改，或已經用 post 顯示出來。
  * anywhere：不只聊天，短信和群聊裡也能做。group：also 是群聊裡也能做，only 是只有群聊裡能做，never 是連 anywhere 也不包括群聊。
+ * ready：現在有沒有東西可以做（有沒有還沒收的紅包）；沒有就不寫進提示詞，省一點長度。
  */
 export interface ChatAction {
   tag: string; label: string; short: string; icon: string; guide: string; groupGuide?: string; defaultOn: boolean; anywhere?: boolean; group?: 'also' | 'only' | 'never'
   about?: string
+  ready?: (ctx: ChatLinkContext) => Promise<boolean>
   state?: (ctx: ChatLinkContext) => Promise<string>
   run: (text: string, ctx: ChatLinkContext) => Promise<string | false | void>
 }
@@ -136,6 +153,8 @@ export interface ChatExtension {
   shares?: { id: string; label: string; icon: string; list: (ctx: ChatLinkContext) => Promise<ShareCard[]> }[]
   actions?: ChatAction[]
   invites?: InviteDef[]
+  sheets?: SheetDef[]
+  cards?: CardDef[]
   now?: { id: string; build: (ctx: ChatLinkContext) => Promise<NowItem | undefined> }[]
 }
 

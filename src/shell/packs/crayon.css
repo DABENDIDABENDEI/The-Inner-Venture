@@ -1,5 +1,7 @@
 /* 蠟筆小人：白紙上的蠟筆畫。每張圖都有一個小人，卡片的邊是手畫的。 */
 @layer tokens {
+  /* 錢包上面那張卡。 */
+  [data-look='crayon'] { --purse-1: #2F5C98; --purse-2: #5C90CB; --purse-3: #A6D3EC; }
   [data-look='crayon'],
   [data-look='crayon'] [data-screen][data-feature] {
     --pack-paper: #FFFDF6;
@@ -183,6 +185,7 @@
   [data-pack='crayon'][data-feature='calendar'] { --glass-bg: #FFFFFF; }
   [data-pack='crayon'][data-feature='diary'] { --glass-bg: #FBD6E0; }
   [data-pack='crayon'][data-feature='letters'] { --glass-bg: #FFE4C9; }
+  [data-pack='crayon'][data-feature='wallet'] { --glass-bg: #E2F3DC; }
   [data-pack='crayon'][data-feature='weather'] { --glass-bg: #CDE8F8; }
   [data-pack='crayon'][data-feature='sms'] { --glass-bg: #D3EDCB; }
   [data-pack='crayon'][data-feature='music'] { --glass-bg: #E5D8F5; }

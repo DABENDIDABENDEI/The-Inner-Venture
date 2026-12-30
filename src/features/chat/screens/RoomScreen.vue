@@ -7,6 +7,7 @@ import type { ShareCard } from '@/core/feature'
 import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { callMe } from '@/core/identity'
+import { callMember } from '@/core/prompt'
 import { withStamps } from '@/core/talk'
 import { AppScreen, AsyncBlock, AvatarBlob, BlockedBar, ChatBubble, EmptyState, Icon, IdentitySheet, TypingDots } from '@/ui'
 import ChatBackdrop from '../components/ChatBackdrop.vue'
@@ -20,6 +21,7 @@ import MessageItem from '../components/MessageItem.vue'
 import MessageSheet from '../components/MessageSheet.vue'
 import NowBar from '../components/NowBar.vue'
 import PlusPanel from '../components/PlusPanel.vue'
+import PlusSheet from '../components/PlusSheet.vue'
 import QuoteBlock from '../components/QuoteBlock.vue'
 import RoomComposer, { type Drawer } from '../components/RoomComposer.vue'
 import RoomNotice from '../components/RoomNotice.vue'
@@ -81,6 +83,8 @@ const waiting = computed(() => writing.value?.bubbles.some((b) => b.steps?.some(
 const blocked = computed(() => isBlocked(contact.value))
 const infoRoute = computed(() => featureRoute('chat', group.value ? 'group' : 'settings', { id: id.value }))
 const context = computed(() => ({ chatId: id.value, characterId: contact.value?.characterId, personaId: me.value?.id, charName: contact.value?.name ?? '', userName: callMe(me.value) }))
+/** 這段對話裡的角色。被禁言的還在群裡，一樣收得到紅包。 */
+const everybody = computed(() => contact.value?.members?.map((m) => ({ id: m.id, name: callMember(m), seed: m.seed, avatarId: m.avatarId })) ?? (contact.value?.characterId ? [{ ...contact.value, id: contact.value.characterId }] : []))
 const respond = useInvite(room, context)
 const swappable = computed(() => messages.value.length === 1 && messages.value[0].from === 'them' && greetings.value.length > 1)
 watch(() => contact.value?.characterId, async (card) => { greetings.value = await greetingsOf(card).catch(() => []) })
@@ -130,9 +134,9 @@ function swap(): void {
         <NowBar v-if="!group" :context="context" />
         <template v-for="{ m, stamp, face, label, event, name, speaker: by } in rows" :key="m.id">
           <p v-if="stamp" class="stamp chip">{{ stamp }}</p>
-          <MessageItem v-if="m.from === 'me'" :message="m" :look="look" :face="me" :face-label="t('chat.me.open', { name: me?.name ?? '' })" :read="m.id === lastRead" :event="event" :shake="shaking === 'me'" :quote="quoted(m.quote)" :mark="marked === m.id" @jump="jump(m.quote!)" @answer="respond(m, $event)" @open="menu.show(m)" @play="voice.play(m)" @face="choosing = true" />
+          <MessageItem v-if="m.from === 'me'" :message="m" :look="look" :face="me" :face-label="t('chat.me.open', { name: me?.name ?? '' })" :read="m.id === lastRead" :event="event" :shake="shaking === 'me'" :quote="quoted(m.quote)" :mark="marked === m.id" :context="context" @jump="jump(m.quote!)" @answer="respond(m, $event)" @open="menu.show(m)" @play="voice.play(m)" @face="choosing = true" />
           <MessageItem
-            v-else :message="m" :look="look" :face="face" :face-label="label" :name="name" :who="by ?? contact.name" :speaker="by" :event="event" :shake="shaking === (m.who ?? contact.characterId)" :quote="quoted(m.quote)" :mark="marked === m.id"
+            v-else :message="m" :look="look" :face="face" :face-label="label" :name="name" :who="by ?? contact.name" :speaker="by" :event="event" :shake="shaking === (m.who ?? contact.characterId)" :quote="quoted(m.quote)" :mark="marked === m.id" :context="context"
             @jump="jump(m.quote!)" @answer="respond(m, $event)" @open="menu.show(m)" @play="voice.play(m)" @face="m.who ? who = m.who : router.push(infoRoute)" @poke="poke(m.who)" @memory="router.push({ ...infoRoute, query: { ...infoRoute.query, open: 'memory' } })"
           />
         </template>
@@ -159,6 +163,7 @@ function swap(): void {
     </template>
     <MemberSheet v-model:open="memberOpen" :member="member" :gone="gone" in-room @poke="poke" @mention="mention" @change="change" @remove="remove" />
     <ShareSheet v-model:source="source" :context="context" @share="share" />
+    <PlusSheet v-model:source="source" :context="context" :people="everybody" :group="group" @send="share" />
     <StatusSheet v-model:open="statusOpen" :contact="contact" @save="act((r) => r.update(id, $event))" />
     <IdeaSheet v-model:open="ideaOpen" :chat-id="id" />
     <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.hint')" @pick="become" />

@@ -1,0 +1,25 @@
+/* 紅包、轉帳單、禮物盒：東西本身的顏色，不跟著深淺色和套組變。想換紅包封面就改這幾個。 */
+@layer tokens {
+  :root {
+    --packet-top: #F0604F; --packet-body: #DE4438; --packet-deep: #B7302A;
+    --packet-gold: #F8CF7B; --packet-gold-deep: #DB9C3B; --packet-gold-ink: #7A4210;
+    --packet-ink: #FFF4E3; --packet-ink-soft: rgb(255 244 227 / 0.78); --packet-foil-rgb: 255 220 150;
+    --packet-shade-rgb: 92 18 14;
+    /* 領過的。 */
+    --packet-old-top: #F9DDD6; --packet-old-body: #F4CDC4; --packet-old-ink: #8C3A2E;
+    /* 拆開以後裡面的紙。 */
+    --packet-paper: #FFFBF4; --packet-paper-ink: #3A2A24; --packet-paper-soft: #7E6A60; --packet-money: #C24332;
+    /* 轉帳單：紙、上面的字和線、收款章、作廢章；top、body、ink 是有顏色的那一塊。 */
+    --slip-paper: #F1F8F2; --slip-text: #1D4239; --slip-soft: #55756B; --slip-line-rgb: 53 120 104; --slip-shade-rgb: 16 48 40; --slip-stamp: #C23B2E; --slip-void: #6B7370;
+    --slip-top: #4C9E8C; --slip-body: #2C7463; --slip-ink: #F2FFFA;
+    /* 禮物盒：四種包裝紙，緞帶共用一組對比色。 */
+    --box-line: #5A4650; --box-light: rgb(255 255 255 / 0.45); --box-glow-rgb: 255 236 190;
+    --scene-shade: rgb(26 18 34 / 0.78); --scene-ink: #FFFFFF; --scene-ink-soft: rgb(255 255 255 / 0.82);
+    /* 錢包 App 上面那張卡。 */
+    --purse-1: #6B5BA8; --purse-2: #A778B8; --purse-3: #F0A9A6; --purse-ink: #FFFFFF; --purse-ink-soft: rgb(255 255 255 / 0.86); --purse-shine-rgb: 255 255 255;
+  }
+  [data-wrap='rose'] { --box-body: #FFB3BF; --box-lid: #FF9DB1; --box-band: #FFFDFB; --box-bow: #F2657C; }
+  [data-wrap='lilac'] { --box-body: #D6C9FF; --box-lid: #C2B0FA; --box-band: #FFF3C4; --box-bow: #FFD75E; }
+  [data-wrap='sky'] { --box-body: #BCDDF6; --box-lid: #9ECBF0; --box-band: #FFFDFB; --box-bow: #FF9DB1; }
+  [data-wrap='mint'] { --box-body: #C6E8D2; --box-lid: #A8D9BA; --box-band: #FFFDFB; --box-bow: #F2657C; }
+}

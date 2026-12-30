@@ -8,7 +8,7 @@ import { defaultWide, migrateWide, type WideSaved } from './wideLayout'
 
 interface Saved { v?: number; pages: HomePage[]; dock: HomeItem[] }
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
-const VERSION = 6
+const VERSION = 7
 /** 第 3 版左頁的預設。 */
 const V3_LEFT = 'widget:calendar/month,widget:sms/unread'
 /** 第 5 版右頁的預設。 */
@@ -20,6 +20,7 @@ const V5_RIGHT = 'widget:pomodoro/timer,widget:music/now-playing,widget:games/co
  * 第 4 版：多了天氣。左頁沒改過就換成新的預設，改過的在主頁最後加圖示。
  * 第 5 版：多了幫助，放在設置後面。
  * 第 6 版：多了交換日記和信件。右頁沒改過就換成新的預設，改過的在最後一頁加圖示。
+ * 第 7 版：多了錢包。圖示接在音樂後面；主頁沒有音樂的放在最後一頁。
  */
 export function migrate(saved: Saved): Saved {
   if ((saved.v ?? 1) >= VERSION) return saved
@@ -40,6 +41,7 @@ export function migrate(saved: Saved): Saved {
   if ((saved.v ?? 1) < 4) addWeather(saved.pages, main, has)
   if (!has((it) => it.kind === 'shell' && it.id === 'help')) addHelp(main?.items)
   addPaper(saved.pages, has)
+  addWallet(saved.pages, main, has)
   return { ...saved, v: VERSION }
 }
 
@@ -57,6 +59,14 @@ function addPaper(pages: HomePage[], has: (match: (it: HomeItem) => boolean) => 
   const sized = right?.items.some((it) => it.kind === 'widget' && it.size)
   if (missing.length === 2 && right && !sized && right.items.map(itemKey).join() === V5_RIGHT) right.items = clone(DEFAULT_PAGES[2].items)
   else pages.at(-1)?.items.push(...missing.map((feature): HomeItem => ({ kind: 'app', feature })))
+}
+
+function addWallet(pages: HomePage[], main: HomePage | undefined, has: (match: (it: HomeItem) => boolean) => boolean): void {
+  if (has((it) => it.kind !== 'shell' && it.feature === 'wallet')) return
+  const icon: HomeItem = { kind: 'app', feature: 'wallet' }
+  const at = main?.items.findIndex((it) => itemKey(it) === 'app:music') ?? -1
+  if (at >= 0) main?.items.splice(at + 1, 0, icon)
+  else pages.at(-1)?.items.push(icon)
 }
 
 export const layout = reactive<Saved>(migrate(readSetting<Saved>('home.layout', { v: VERSION, pages: clone(DEFAULT_PAGES), dock: clone(DEFAULT_DOCK) })))

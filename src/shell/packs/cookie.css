@@ -1,5 +1,7 @@
 /* 果醬餅乾：奶油底、平塗色塊、手寫圓字。data-look 放在主畫面、單獨換風格的組件和各種預覽上。 */
 @layer tokens {
+  /* 錢包上面那張卡。 */
+  [data-look='cookie'] { --purse-1: #874A2C; --purse-2: #BD733F; --purse-3: #EDBA7C; }
   [data-look='cookie'],
   [data-look='cookie'] [data-screen][data-feature] {
     --pack-paper: #FFFBF3;
@@ -154,6 +156,7 @@
   [data-pack='cookie'][data-feature='calendar'] { --glass-bg: #FCE8D0; --text: #34458F; }
   [data-pack='cookie'][data-feature='diary'] { --glass-bg: #F9DDE0; --text: #34458F; }
   [data-pack='cookie'][data-feature='letters'] { --glass-bg: #FCE8D0; --text: #34458F; }
+  [data-pack='cookie'][data-feature='wallet'] { --glass-bg: #FDEBC6; --text: #34458F; }
   [data-pack='cookie'][data-feature='weather'] { --glass-bg: #FBE3A6; --text: #34458F; }
   [data-pack='cookie'][data-feature='sms'] { --glass-bg: #BFD0EE; --text: #2F3F86; }
   [data-pack='cookie'][data-feature='music'] { --glass-bg: #D8E3C5; --text: #37502F; }

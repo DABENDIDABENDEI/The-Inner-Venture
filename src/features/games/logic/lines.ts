@@ -10,6 +10,11 @@ const TRUTHS = 8
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`games.${key}`, args)
 export const nameOf = (game: GameId): string => t(`list.${game}.name`)
 export const isMatch = (x: Match | Round): x is Match => isBoard(x.game)
+/** 你贏了沒有。平手和真心話沒有輸贏，是 undefined。 */
+export function wonBy(x: Match | Round): boolean | undefined {
+  if (isMatch(x)) return x.end?.winner ? x.end.winner === x.mine : undefined
+  return x.end === 'win' ? true : x.end === 'lose' ? false : undefined
+}
 
 export function lineOf(x: Match | Round, user: string): string {
   const args = { game: nameOf(x.game), time: formatDateTime(new Date(x.at)), user }

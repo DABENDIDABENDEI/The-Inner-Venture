@@ -1,5 +1,7 @@
 /* 樓下小屋：每個 App 是街上的一間小店，窗裡亮著燈。 */
 @layer tokens {
+  /* 錢包上面那張卡。 */
+  [data-look='cottage'] { --purse-1: #3A5C45; --purse-2: #6A8C62; --purse-3: #D8BF80; }
   [data-look='cottage'],
   [data-look='cottage'] [data-screen][data-feature] {
     --pack-paper: #FBF3E3;
@@ -183,6 +185,7 @@
   [data-pack='cottage'][data-feature='calendar'] { --glass-bg: #FFFBF2; }
   [data-pack='cottage'][data-feature='diary'] { --glass-bg: #F8D8D0; }
   [data-pack='cottage'][data-feature='letters'] { --glass-bg: #F6E7CC; }
+  [data-pack='cottage'][data-feature='wallet'] { --glass-bg: #E3EAF2; }
   [data-pack='cottage'][data-feature='weather'] { --glass-bg: #D2E6E8; }
   [data-pack='cottage'][data-feature='sms'] { --glass-bg: #D5E5C6; }
   [data-pack='cottage'][data-feature='music'] { --glass-bg: #D2E6E8; }

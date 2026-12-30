@@ -20,7 +20,7 @@ export default defineFeature({
     { name: 'diary_pages', version: 1, backup: 'small', sync: true, count: 'diary.count.pages' },
   ],
   background: () => import('./logic/background'),
-  emits: ['diary:changed'],
+  emits: ['diary:changed', 'diary:written'],
   chat,
   tools,
   prompts,

@@ -6,7 +6,7 @@ const app = vi.hoisted(() => ({ features: [] as unknown[] }))
 vi.mock('@/core/feature', () => ({ installed: { get value() { return app.features } }, isUsable: () => true }))
 vi.mock('@/core/i18n', () => ({ i18n: { global: { t: (key: string) => key } } }))
 vi.mock('@/core/wording', () => ({ wording: (key: string) => key }))
-const { abilityText, runActions } = await import('../index')
+const { abilityText, cardOf, cardTag, plusSheets, runActions } = await import('../index')
 
 const ctx = { chatId: 'a', characterId: 'c', charName: '他', userName: '我' }
 const action = (tag: string, more: Partial<ChatAction>): ChatAction => ({ tag, label: tag.toUpperCase(), short: tag, icon: '', guide: `guide-${tag}`, defaultOn: true, run: async () => {}, ...more })
@@ -40,4 +40,18 @@ it('短信只能做 anywhere 的，其他地方只說話；關掉的不給', asy
   expect(await abilityText(ctx, { 'x/bad': false }, 'anywhere')).toBe('prompt.abilities\n<date>…</date> guide-date\nsaved: movie')
   expect(await runActions([{ tag: 'post', text: 'hi' }], ctx, {}, 'anywhere')).toEqual([])
   expect(await abilityText(ctx, {}, 'none')).toBe('')
+})
+it('現在沒有東西要做的（ready）整條不提；讀不到也當作沒有', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  install(action('take', { ready: async () => false }), action('post', { ready: async () => true }), action('bad', { ready: async () => { throw new Error('no') } }))
+  expect(await abilityText(ctx)).toBe('prompt.abilities\n<post>…</post> guide-post')
+})
+it('功能自己的卡片和抽屜：照編號找得到，寫成一行時前面有種類', () => {
+  const component = async () => ({})
+  app.features = [{ id: 'purse', name: 'x', icon: '', chat: { sheets: [{ id: 'send', label: 'l', icon: 'packet', component }], cards: [{ id: 'deal', component }] } }]
+  expect(plusSheets().map((x) => x.key)).toEqual(['purse/send'])
+  expect(cardOf('purse/deal')?.component).toBe(component)
+  expect(cardOf('purse/none')).toBeUndefined()
+  expect(cardTag({ title: '紅包', note: '早安\n第二行', text: '', view: { key: 'purse/deal', ref: '1' } })).toBe('[紅包] 早安')
+  expect(cardTag({ title: '歌', text: '' })).toBe('')
 })

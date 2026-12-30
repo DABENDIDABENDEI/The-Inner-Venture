@@ -1,5 +1,7 @@
 /* 夢核：泳池、天空和走廊。底是黃昏的天空，卡片像一塊半透明的亮面塑膠。 */
 @layer tokens {
+  /* 錢包上面那張卡。 */
+  [data-look='dream'] { --purse-1: #5650AC; --purse-2: #9976CB; --purse-3: #F0A9CF; }
   [data-look='dream'],
   [data-look='dream'] [data-screen][data-feature] {
     --pack-paper: linear-gradient(180deg, #CDE2FF 0%, #E6DAF8 52%, #FFE0E8 100%);
@@ -183,6 +185,7 @@
   [data-pack='dream'][data-feature='calendar'] { --glass-bg: #FFFFFF; }
   [data-pack='dream'][data-feature='diary'] { --glass-bg: #FBE0EF; }
   [data-pack='dream'][data-feature='letters'] { --glass-bg: #FFEBDD; }
+  [data-pack='dream'][data-feature='wallet'] { --glass-bg: #FFF1D2; }
   [data-pack='dream'][data-feature='weather'] { --glass-bg: #D3E8FF; }
   [data-pack='dream'][data-feature='sms'] { --glass-bg: #DDD8FB; }
   [data-pack='dream'][data-feature='music'] { --glass-bg: #D2F1F2; }

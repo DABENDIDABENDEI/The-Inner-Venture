@@ -17,7 +17,7 @@ export interface PromptThread {
   /** 有 members 就是群聊，left 是離開的人（以前說過話）。recall：成員記得自己和你的私聊，沒設過就是記得。 */
   contact: ChatSummary & { presetId?: string; memory?: string; memoryItems?: MemoryItem[]; links?: LinkChoices; members?: GroupMember[]; left?: GroupMember[]; recall?: boolean }
   /** who：群聊裡是哪一位說的。 */
-  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; who?: string; event?: TalkEvent; voice?: TalkVoice; call?: TalkCall; quote?: TalkQuote; sticker?: TalkSticker; imageId?: string; share?: Pick<ShareCard, 'text' | 'invite'>; did?: string[]; steps?: AgentStep[] }[]
+  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; who?: string; event?: TalkEvent; voice?: TalkVoice; call?: TalkCall; quote?: TalkQuote; sticker?: TalkSticker; imageId?: string; share?: Pick<ShareCard, 'text' | 'invite' | 'mark'>; did?: string[]; steps?: AgentStep[] }[]
 }
 export interface PromptCard {
   id: string; name: string; tagline: string; personality: string; scenario: string
@@ -93,7 +93,7 @@ function callText({ from, who, call }: PromptThread['messages'][number], nameOf:
 const wordsOf = ({ from, voice, text }: PromptThread['messages'][number]): string => (!voice ? text : from === 'me' ? t('voice', { text }) : `<voice>${text}</voice>`)
 /** 他的邀請也寫成標記；你接受了沒是下一行的事件。你邀他的就寫成一句話。 */
 function shareText({ from, share }: PromptThread['messages'][number], nameOf: (id?: string) => string): string {
-  if (!share?.invite) return share?.text ?? ''
+  if (!share?.invite) return (from === 'them' && share?.mark) || share?.text || ''
   const { key, detail } = share.invite
   return from === 'me' ? t('invited', { user: nameOf('me'), text: share.text }) : `<invite>${[inviteName(key) || share.text, detail].filter(Boolean).join('｜')}</invite>`
 }

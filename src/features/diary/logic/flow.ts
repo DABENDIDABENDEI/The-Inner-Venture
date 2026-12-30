@@ -66,6 +66,8 @@ export async function handOver(id: string): Promise<void> {
   const book = await repo.book(id)
   if (!book) return
   await repo.hand(id, dueFor(book.pace))
+  const page = (await repo.pages(id)).filter((p) => p.by === 'me').at(-1)
+  if (page) emit('diary:written', { id: page.id })
   failed[id] = false
   if (book.pace === 'now') void write(id)
 }

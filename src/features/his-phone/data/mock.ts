@@ -1,7 +1,7 @@
 import { collection } from '@/core/storage'
 import { markFresh, putBill, putCall, putChat, putDraft, putLock, putLook, putMemo, putShot, putSong, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
 import type { HisAppData, HisAppId, Notice, PhoneNews, PhoneRow } from '../types'
-import { noticesFrom, ourCalls, ourChat, ourGroups, ourKept, ourNotes, sinceDay, yourPhotos } from './ours'
+import { noticesFrom, ourCalls, ourChat, ourGroups, ourKept, ourMoney, ourNotes, settle, sinceDay, yourPhotos } from './ours'
 import type { HisPhoneRepo } from './repo'
 import { sampleMemos, samplePhones } from './samples'
 
@@ -35,7 +35,10 @@ const LOADERS: { [K in HisAppId]: (id: string) => Promise<HisAppData[K]> } = {
   },
   browser: async (id) => newest((await phone(id)).visits),
   music: async (id) => newest((await phone(id)).songs),
-  wallet: async (id) => newest((await phone(id)).bills),
+  wallet: async (id) => {
+    const ours = await ourMoney(id)
+    return { ...ours, bills: newest([...ours.bills, ...(await phone(id)).bills]) }
+  },
   calls: async (id) => newest([...await ourCalls(id), ...(await phone(id)).calls]),
   usage: async (id) => { const { usage } = await phone(id); return usage ? [usage] : [] },
 }
@@ -49,19 +52,21 @@ async function noticesOf(id: string): Promise<Notice[]> {
   return newest([...ours, ...others]).slice(0, NOTICES)
 }
 
-/** 把一批新內容放進去，有新東西的 App 亮起來。 */
-function pour(row: PhoneRow, news: PhoneNews): void {
+/** 把一批新內容放進去，有新東西的 App 亮起來。回傳這次多出來的開銷和收入。 */
+function pour(row: PhoneRow, news: PhoneNews): number {
   const lit = (app: HisAppId, added: unknown[]): void => { if (added.length) markFresh(row, app) }
   lit('album', news.shots.filter((s) => putShot(row, s)))
   lit('browser', news.visits.filter((v) => putVisit(row, v)))
   lit('chats', news.chats.filter((c) => putChat(row, c)))
   lit('music', news.songs.filter((s) => putSong(row, s)))
-  lit('wallet', news.bills.filter((b) => putBill(row, b)))
+  const bills = news.bills.filter((b) => putBill(row, b))
+  lit('wallet', bills)
   lit('calls', news.calls.filter((c) => putCall(row, c)))
   if (news.draft && putDraft(row, news.draft)) markFresh(row, 'chats')
   if (news.usage) row.usage = news.usage
   if (news.lock) putLock(row, news.lock)
   if (news.look) putLook(row, news.look)
+  return bills.reduce((n, b) => n + b.amount, 0)
 }
 
 const repo: HisPhoneRepo = {
@@ -90,11 +95,12 @@ const repo: HisPhoneRepo = {
   }),
   async fill(id, news, now = Date.now()) {
     const wrote = await memos.update((rows) => news.memos.filter((m) => putMemo(rows, id, m)).length)
-    await edit(id, (row) => {
+    const spent = await edit(id, (row) => {
       if (wrote) markFresh(row, 'memo')
-      pour(row, news)
       row.madeAt = now
+      return pour(row, news)
     })
+    await settle(id, news.balance, spent)
   },
   addLine: (id, chatId, text, you) => edit(id, (row) => {
     const chat = row.chats.find((c) => c.id === chatId)

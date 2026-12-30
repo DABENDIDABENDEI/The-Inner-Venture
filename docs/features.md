@@ -124,6 +124,13 @@
   - 郵局（`logic/post.ts`）：時間到了才送達。給他的信送到後 4 到 30 分鐘他寫回信，回信幾小時後到由他決定；他的信送到時在聊天裡說一聲。關掉 App 期間到的，下次打開補送。
   - 還在路上的信只看得到信封和剩下多久。他在聊天裡也能自己寄（`<letter>`，第一行「送達時間｜標題」），知道哪些還在路上，一樣的不會再寄；信的內容不會出現在聊天裡。
   - 時間怎麼讀寫在 `logic/when.ts`（純函式）。用 `node scripts/letters-check.mjs http://localhost:5173/` 檢查。
+- **錢包**：餘額、帳單、紅包、轉帳、禮物都在這一個 App；在聊天裡只多一格「紅包禮物」（`sheets`），裡面切換紅包、轉帳、禮物。
+  - 一本帳：`wallet_deals` 是每一份紅包／轉帳／禮物（誰給誰、狀態、群裡誰領了多少），`wallet_bills` 是每個人的收支，`wallet_purses` 記角色在某個時間有多少錢（之後照帳單加減）。角色手機的錢包讀同一份，兩邊同時多一筆。金額一律存「分」。
+  - 規則（`logic/deals.ts`、`logic/flow.ts`）：他自己決定收下（`<take>`）、給什麼（`<pay>`、`<gift>`），回了三次還沒決定就自動收下；紅包和轉帳 24 小時沒收就退回，禮物不會過期。重新生成時，還沒收的那份一起換掉。禮物可以訂好晚一點送到，到了用 `companion:tell` 送來；送到以前不顯示，但他記得自己訂了什麼。
+  - 狀態存在錢包，不存在訊息裡：聊天的卡片只有編號，由 `DealCard.vue` 自己查現在怎麼樣。
+  - 零錢：聽 `pomodoro:finished`、`games:finished`、`calendar:task-done`、`diary:written`（`logic/earn.ts`，每天有上限，同一件事只算一次）。
+  - 樣子：紅包、轉帳單、禮物盒的顏色在 `core/theme/tokens-packet.css`；轉帳單的花紋是算出來的（`logic/slip.ts`）。禮物的圖由 `node scripts/art/gifts.mjs` 產生，名稱對不到圖時照關鍵字挑最像的（`core/gifts`）。
+  - 用 `node scripts/wallet-check.mjs http://localhost:5173/` 檢查（可以加 `--part=1`、`--part=2` 分兩半同時跑）。
 - **加到主畫面**（設置 → 系統功能）：`public/manifest.webmanifest` 和 `public/icons/`，圖示由 `node scripts/art/app-icon.mjs` 產生。Android 和電腦的瀏覽器準備好時可以直接安裝，iPhone 列出步驟（判斷在 `core/platform/webInstall.ts`）。iPhone 主畫面版本的資料和 Safari 分開，所以提醒先備份。用 `node scripts/install-check.mjs` 檢查。
 - **角色手機**：桌上放著每位角色的手機，螢幕亮著（時間、最近一則通知、隱藏內容找到幾個）。拿起一支就整個畫面都是他的手機：鎖屏 → 上滑 → 密碼 → 他的桌面 → App，每一層都有自己的返回，底部橫線一次回到他的桌面。電腦上手機放在中間，四周是同一張桌布的顏色。放回去就鎖上；點「問」帶去聊天時還是解鎖的。
   - 他的桌面：認識你幾天、最近的照片、置頂的備忘錄，下面是備忘錄、錢包、使用時間，Dock 是消息、瀏覽器、相簿、音樂。有新內容的圖示亮一個圓點，打開看過就消失。

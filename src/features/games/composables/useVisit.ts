@@ -5,7 +5,7 @@ import { emit } from '@/core/events'
 import { listCharacters, type CharacterSummary } from '@/core/identity'
 import { wording } from '@/core/wording'
 import { useKept } from '@/ui'
-import { lineOf } from '../logic/lines'
+import { lineOf, nameOf, wonBy } from '../logic/lines'
 import { userName } from '../logic/voice'
 import type { Match, Round } from '../types'
 
@@ -15,7 +15,12 @@ const begun = (x: Play): boolean => ('moves' in x ? x.moves.length > 0 : x.used 
 /** 這次來玩完了幾局。離開時一起說，不會每一局都來找你。 */
 function useAfter(now: () => Play | undefined): void {
   const done = new Map<string, Play>()
-  watch(now, (x, before) => { if (x?.end && before && before.id === x.id && !before.end) done.set(x.id, x) })
+  watch(now, (x, before) => {
+    if (!x?.end || before?.id !== x.id || before.end) return
+    done.set(x.id, x)
+    const won = wonBy(x)
+    emit('games:finished', { id: x.id, game: nameOf(x.game), ...(x.characterId ? { characterId: x.characterId } : {}), ...(won === undefined ? {} : { won }) })
+  })
   onUnmounted(async () => {
     const all = [...done.values()].filter((x) => x.characterId)
     const last = all.at(-1)

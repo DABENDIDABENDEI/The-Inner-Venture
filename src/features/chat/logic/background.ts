@@ -4,11 +4,12 @@ import { autoTidy } from './autoMemory'
 import { watchCalls } from './call/incoming'
 import { watchGreetings } from './greet'
 import { onCue } from './initiative'
-import { onTell } from './tell'
+import { onEvent, onTell } from './tell'
 
 export default function start(): void {
   on('companion:cue', (cue) => { void onCue(cue) })
   on('companion:tell', (it) => { onTell(it).catch((err) => { console.warn('[chat] tell failed', err) }) })
+  on('chat:event', (it) => { onEvent(it).catch((err) => { console.warn('[chat] event failed', err) }) })
   on('chat:reply-finished', ({ chatId, messageId }) => { autoTidy(chatId, messageId).catch((err) => { console.warn('[chat] tidy failed', err) }) })
   watchCalls()
   watchGreetings()

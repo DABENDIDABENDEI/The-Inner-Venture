@@ -24,5 +24,6 @@ export function useAppData(owner: string, app: HisAppId) {
   onMounted(() => { if (owner) void load() })
   // 看著的時候聊天有新訊息（例如群裡有人說話），這裡也跟著出現。
   onUnmounted(on('chat:changed', () => { if (owner && data.value) void load() }))
+  onUnmounted(on('wallet:changed', () => { if (owner && data.value && app === 'wallet') void load() }))
   return { data, loading, error, load }
 }

@@ -1,5 +1,7 @@
 /* 秀氣版：奶油色的紙、細細的線和蝴蝶結。 */
 @layer tokens {
+  /* 錢包上面那張卡。 */
+  [data-look='dainty'] { --purse-1: #8B4356; --purse-2: #BB7485; --purse-3: #EBC2BD; }
   [data-look='dainty'],
   [data-look='dainty'] [data-screen][data-feature] {
     --pack-paper: #FBF4ED;
@@ -180,6 +182,7 @@
   [data-pack='dainty'][data-feature='calendar'] { --glass-bg: #FFFCF8; }
   [data-pack='dainty'][data-feature='diary'] { --glass-bg: #FBE6E6; }
   [data-pack='dainty'][data-feature='letters'] { --glass-bg: #FAF0E0; }
+  [data-pack='dainty'][data-feature='wallet'] { --glass-bg: #FBEFDD; }
   [data-pack='dainty'][data-feature='weather'] { --glass-bg: #E6EDF1; }
   [data-pack='dainty'][data-feature='sms'] { --glass-bg: #F6E9E2; }
   [data-pack='dainty'][data-feature='music'] { --glass-bg: #EDF0E4; }
