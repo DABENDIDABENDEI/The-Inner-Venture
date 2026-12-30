@@ -47,6 +47,10 @@ describe('歌詞檔', () => {
     const lines = parseLrc('[00:00.00]作词 : 海月\n[00:01.00]作曲 : 海月\n[00:20.50][00:05.00]水面很亮\n[00:10.12]你说：别走\n[00:12.00]\n', '[00:05.00]The water is bright\n[00:10.12]你说：别走')
     expect(lines).toEqual([{ at: 5, text: '水面很亮', sub: 'The water is bright' }, { at: 10.12, text: '你说：别走' }, { at: 20.5, text: '水面很亮' }])
   })
+  it('歌尾和中間的製作名單也不算歌詞，對唱的名字和對白留著', () => {
+    const lines = ['小鱼：', '你说：别走', '吉他 : 阿树', '和音编写及演唱： 小手，小鱼', '人声&音频剪辑： 海月', '制作人 PRODUCER: 海月 MOON', '词 Lyrics : 海月', '未经著作权人许可，不得使用', '听见吉他的声音']
+    expect(parseLrc(['水面很亮', ...lines].map((x, i) => `[00:${10 + i}.00]${x}`).join('\n')).map((l) => l.text)).toEqual(['水面很亮', '小鱼：', '你说：别走', '听见吉他的声音'])
+  })
   it('沒有時間的當作沒有', () => expect(parseLrc('水面很亮\n你在下面听')).toEqual([]))
 })
 
