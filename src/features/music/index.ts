@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { tools } from './agent'
 import { chat } from './chat'
 
 export default defineFeature({
@@ -29,4 +30,5 @@ export default defineFeature({
   ],
   ai: { slots: ['music-together-chat'] },
   chat,
+  tools,
 })

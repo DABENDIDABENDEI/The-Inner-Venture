@@ -29,12 +29,31 @@ export interface TableDef {
   migrate?: Record<number, (row: unknown) => unknown>
 }
 
+/** 工具做完的結果：text 給 AI 看；brief 是給人看的一行。要放卡片進對話用 ctx.post。 */
+export interface ToolResult { text: string; brief?: string }
+export type ToolInput = Record<string, string>
+/** signal：使用者按了停止。progress：做到哪裡了，寫在那一步下面（例如「3 / 12」）。 */
+export interface ToolContext extends ChatLinkContext { signal: AbortSignal; progress: (text: string) => void }
+/**
+ * Agent 模式的工具：角色可以先用工具拿到結果，再決定下一步，一次交代的事能分好幾步做完。
+ * name 全部功能不能重複，寫成「功能_做什麼」。label、icon 給人看；guide 給 AI 看（語言檔 key，使用者可以改），參數怎麼寫也寫在裡面。
+ * kind：read 只看，write 會改東西。about：說的是自己 chat.knows 的哪一項；使用者不讓角色知道那一項時，這個工具也不給。
+ * instead：Agent 模式開著時，用這個工具代替哪個 chat.actions（寫標記），同一件事才不會做兩次；使用者關掉那個動作時，這個工具也不給。
+ * seconds：最多等幾秒，不寫就是 20。
+ * input：參數名稱，後面加 ? 的可以不寫。收到的值一律是文字，自己轉。
+ */
 export interface ToolDef {
   name: string
-  description: string
-  inputSchema: Record<string, unknown>
+  label: string
+  icon: string
+  guide: string
+  kind: 'read' | 'write'
+  input: string[]
+  about?: string
+  instead?: string
+  seconds?: number
   defaultPermission: Permission
-  run: (input: unknown, ctx: unknown) => Promise<unknown>
+  run: (input: ToolInput, ctx: ToolContext) => Promise<ToolResult | string>
 }
 
 export interface LinkDef {

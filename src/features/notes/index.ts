@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { tools } from './agent'
 import { chat } from './chat'
 
 export default defineFeature({
@@ -16,4 +17,5 @@ export default defineFeature({
   tables: [{ name: 'notes', version: 1, backup: 'small', sync: true }],
   ai: { slots: ['notes-diary'] },
   chat,
+  tools,
 })

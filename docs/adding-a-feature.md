@@ -61,6 +61,12 @@ export default defineFeature({
   - `actions`：他能做的事。`{ tag, label, short, icon, guide, defaultOn, anywhere?, group?, state?(ctx), run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。改使用者資料的（日曆、天氣城市）要做到「不重複改」：`state` 回傳現在記了什麼，寫在說明下面，他才知道要不要問、要不要改；`about` 寫是 `knows` 的哪一項，使用者關掉那一項時就不說；`run` 回傳改了什麼（一行字，會顯示在訊息下面，也會在下次告訴他最近做過），本來就那樣、沒有改到就回傳 `false`，不顯示也不算做過。`anywhere: true` 表示短信裡也能做；空間留言、小遊戲這些地方只說話，不給操作。`group`：`also` 群聊也能做、`only` 只有群聊、`never` 群聊不行；群聊裡 `ctx.characterId` 是說話的那位。`ctx.post?.({ share })` 可以在這次回覆裡多放一張卡片。例子：`features/calendar/chat.ts`、`logic/edits.ts`。
   - 要在你的畫面裡把東西拿去問某位角色：`loadRepo('chat')` 的 `shareTo(角色, card)` 會放進對話並回傳對話 id，再開 `featureRoute('chat', 'room', { id, ask: '1' })`，他就會接著說話。
   - 例子：`features/space/chat.ts`、`features/music/chat.ts`。
+- `tools`：Agent 模式的工具，寫在自己的 `agent.ts` 再放進 manifest，會自動出現在工具設定頁和提示詞 App。`{ name, label, icon, guide, kind, input, about?, instead?, seconds?, defaultPermission, run(input, ctx) }`：
+  - `name` 寫成 `功能_做什麼`；`input` 是參數名稱，加 `?` 的可以不寫，收到的一律是文字；`guide` 寫給 AI 看，說清楚參數格式。
+  - `run` 回傳 `{ text, brief }`：`text` 給 AI 看，`brief` 是步驟卡上的一行。找不到就回空字串，會自動說「沒有找到」；改東西的要自己做到「一樣的不重複改」。
+  - 要放卡片進對話用 `ctx.post?.({ share })`；要花時間的寫 `seconds`，用 `ctx.progress('3 / 12')` 顯示進度，並看 `ctx.signal`。
+  - 看私密內容的一定要寫 `about`；會替使用者寫東西、又不容易復原的，`defaultPermission` 寫 `ask`。
+  - 例子：`features/calendar/agent.ts`、`features/music/agent.ts`。
 - `prompts`：這個功能的提示詞接口，寫在自己的 `prompts.ts` 再放進 manifest。例子：`features/chat/prompts.ts`、`features/space/prompts.ts`。
   - `slots`：聊天提示詞裡的一段資料。`{ name, label, place, build(ctx) }`，使用者就能在提示詞組裡寫 `{{name}}`；沒寫時自動補在聊天記錄之前（`before`）或之後（`after`）。也要放進內建的兩組（`features/prompts/data/builtin.ts`）。可以和 `chat.actions` 配成一對：他用標記寫、下次從這裡讀回來（像 `bond`）。
   - `texts`：請 AI 做一件事用的提示詞。`{ key, label, vars }`，內文寫在語言檔，問 AI 時用 `wording(key, { 變數 })` 拿，不要用 `t()`。登記之後使用者就能在提示詞 App 改。`vars` 的每個名字在 `src/core/i18n/locales` 的 `prompt.args` 要有中文名稱。固定的輸出格式（JSON 之類）不要放進去，另外接在後面，才不會被改壞。

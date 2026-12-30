@@ -12,7 +12,7 @@ const draft = defineModel<string>({ required: true })
 /** 按鈕下面展開的是哪一個；空的就是收起來。 */
 const drawer = defineModel<Drawer>('drawer', { default: '' })
 /** hasIdeas：有想好的回覆，按鈕上放一個小點。 */
-defineProps<{ writing: boolean; hasIdeas: boolean }>()
+defineProps<{ writing: boolean; hasIdeas: boolean; hint: string }>()
 const emit = defineEmits<{ send: []; stop: []; image: [picked: { id: string; release: () => void }] }>()
 const { t } = useI18n()
 const onKey = useSendKey(() => emit('send'))
@@ -44,7 +44,7 @@ function insert(e: string): void {
 <template>
   <form data-part="input" class="composer" @submit.prevent="emit('send')" @keydown.esc="drawer = ''">
     <div class="line">
-      <textarea ref="field" v-model="draft" rows="1" :placeholder="t('chat.placeholder')" :aria-label="t('chat.placeholder')" @focus="drawer = ''" @keydown="onKey" />
+      <textarea ref="field" v-model="draft" rows="1" :placeholder="hint" :aria-label="t('chat.placeholder')" @focus="drawer = ''" @keydown="onKey" />
       <button v-if="writing" type="button" class="stop" data-role="stop" :aria-label="t('chat.stop')" @click="emit('stop')"><Icon name="close" :size="18" /></button>
       <button v-if="draft.trim()" type="submit" class="send">{{ t('chat.send') }}</button>
     </div>

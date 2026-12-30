@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { tools } from './agent'
 
 export default defineFeature({
   id: 'pomodoro',
@@ -23,4 +24,5 @@ export default defineFeature({
   prompts: { texts: [{ key: 'pomodoro.ask', label: 'pomodoro.askLabel', vars: ['user', 'task', 'minutes', 'text'] }] },
   emits: ['pomodoro:finished'],
   background: () => import('./logic/background'),
+  tools,
 })

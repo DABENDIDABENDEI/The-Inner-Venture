@@ -47,5 +47,13 @@
     "share": "隨筆",
     "shareText": "[分享了一篇隨筆「{title}」]\n{body}",
     "recentShort": "隨筆"
+  },
+  "agentTools": {
+    "find": "查看隨筆",
+    "findGuide": "看{user}寫的隨筆，新的在前。word 寫想找的幾個字，不寫就看最近幾篇",
+    "brief": "{n} 篇",
+    "write": "寫隨筆",
+    "writeGuide": "幫{user}寫一篇隨筆存起來，例如整理好的清單、計畫，或替{user}寫下今天的事。title 是標題，text 是內容，可以換行",
+    "done": "寫好了，存在隨筆「{title}」。"
   }
 }

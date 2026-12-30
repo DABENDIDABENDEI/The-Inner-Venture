@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { tools } from './agent'
 import { chat } from './chat'
 import { prompts } from './prompts'
 
@@ -20,5 +21,6 @@ export default defineFeature({
   ],
   ai: { slots: ['space-post', 'space-comment'] },
   chat,
+  tools,
   prompts,
 })

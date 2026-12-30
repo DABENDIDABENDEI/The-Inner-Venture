@@ -97,5 +97,11 @@
   "saved": "已记录 {n} 分钟",
   "tooShort": "不足 1 分钟，未记录",
   "saveFailed": "专注记录保存失败，请检查存储空间",
-  "start": "开始"
+  "start": "开始",
+  "agentTools": {
+    "look": "查看专注记录",
+    "lookGuide": "看{user}最近几天专注了多久、在做什么。days 是看几天，不写就是 7",
+    "minutes": "{n} 分钟",
+    "brief": "{days} 天，共 {n} 分钟"
+  }
 }

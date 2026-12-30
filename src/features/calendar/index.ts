@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { tools } from './agent'
 import { chat } from './chat'
 
 export default defineFeature({
@@ -23,4 +24,5 @@ export default defineFeature({
   emits: ['calendar:task-done'],
   background: () => import('./logic/background'),
   chat,
+  tools,
 })

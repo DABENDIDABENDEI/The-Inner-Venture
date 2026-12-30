@@ -97,5 +97,11 @@
   "saved": "已記錄 {n} 分鐘",
   "tooShort": "不足 1 分鐘，未記錄",
   "saveFailed": "專注記錄儲存失敗，請檢查儲存空間",
-  "start": "開始"
+  "start": "開始",
+  "agentTools": {
+    "look": "查看專注記錄",
+    "lookGuide": "看{user}最近幾天專注了多久、在做什麼。days 是看幾天，不寫就是 7",
+    "minutes": "{n} 分鐘",
+    "brief": "{days} 天，共 {n} 分鐘"
+  }
 }

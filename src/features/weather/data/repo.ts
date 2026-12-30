@@ -15,6 +15,8 @@ export interface WeatherRepo {
   saved(): Promise<Forecast | undefined>
   /** 目前城市的天氣。半小時內用存好的；fresh 一定重新取得。沒選城市時沒有。 */
   forecast(fresh?: boolean): Promise<Forecast | undefined>
+  /** 看別的城市，不換掉目前選的。 */
+  look(place: Place): Promise<Forecast>
   /** 給其他功能用：某一天（YYYY-MM-DD）的天氣寫成一行。沒選城市或沒有那天的資料時沒有。 */
   dayLine(date: string): Promise<{ icon: string; text: string } | undefined>
 }

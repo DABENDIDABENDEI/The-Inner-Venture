@@ -199,6 +199,10 @@
     "hash": "/app/chat/group?id=club"
   },
   {
+    "name": "chat-agent",
+    "hash": "/app/chat/agent?id=him"
+  },
+  {
     "name": "character",
     "hash": "/app/character/home"
   },

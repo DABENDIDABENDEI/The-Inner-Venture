@@ -21,6 +21,7 @@ import PlusPanel from '../components/PlusPanel.vue'
 import RoomComposer, { type Drawer } from '../components/RoomComposer.vue'
 import RoomNotice from '../components/RoomNotice.vue'
 import ShareSheet from '../components/ShareSheet.vue'
+import StepList from '../components/StepList.vue'
 import StatusLine from '../components/StatusLine.vue'
 import StatusSheet from '../components/StatusSheet.vue'
 import { useChatLook } from '../composables/useChatLook'
@@ -28,9 +29,11 @@ import { provideLookArt } from '../composables/useLookArt'
 import { useChatRoom } from '../composables/useChatRoom'
 import { useMyFace } from '../composables/useMyFace'
 import { usePeople } from '../composables/usePeople'
+import { useDraft } from '../composables/useDraft'
 import { useIdeas } from '../composables/useIdeas'
 import { useStatusLine } from '../composables/useStatusLine'
 import { useMessageMenu } from '../composables/useMessageMenu'
+import { decide } from '../logic/agent'
 import { isBlocked } from '../logic/block'
 import { greetingsOf } from '../logic/cards'
 import { lookVars } from '../looks'
@@ -47,7 +50,7 @@ const statusOpen = ref(false)
 provideLookArt(() => look.value)
 const menu = useMessageMenu(room)
 const { open: menuOpen, message: picked, isLast, isLastTurn } = menu
-const draft = ref('')
+const draft = useDraft(id)
 /** 輸入列下面展開的（回覆建議、表情或「＋」），和從「＋」選了要分享哪一種。 */
 const drawer = ref<Drawer>('')
 const source = ref('')
@@ -60,6 +63,8 @@ const rows = computed(() => dress(withStamps(messages.value, words.value, start.
 const title = computed(() => (group.value ? t('chat.group.titled', { name: contact.value!.name, n: contact.value!.members!.length }) : contact.value?.name ?? ''))
 /** 已讀只寫在你最後那句下面。 */
 const lastRead = computed(() => { const m = messages.value.filter((x) => x.from === 'me' && !x.event).at(-1); return m?.state === 'read' ? m.id : undefined })
+/** Agent 模式有一步在等你同意。 */
+const waiting = computed(() => writing.value?.bubbles.some((b) => b.steps?.some((s) => s.state === 'waiting')))
 const blocked = computed(() => isBlocked(contact.value))
 const infoRoute = computed(() => featureRoute('chat', group.value ? 'group' : 'settings', { id: id.value }))
 const context = computed(() => ({ chatId: id.value, characterId: contact.value?.characterId, personaId: me.value?.id, charName: contact.value?.name ?? '', userName: callMe(me.value) }))
@@ -116,18 +121,21 @@ function swap(): void {
             @open="menu.show(m)" @face="m.who ? who = m.who : router.push(infoRoute)" @poke="poke(m.who)"
           />
         </template>
-        <ChatRow v-for="(line, i) in writing?.bubbles" :key="i" side="him" :look="look" :face="speaker(line.who) ?? contact" :name="nameOver(line.who, writing!.bubbles[i - 1])"><ChatBubble role="char">{{ line.text }}</ChatBubble></ChatRow>
-        <ChatRow v-if="writing" side="him" :look="look" :face="contact"><ChatBubble role="char"><TypingDots :label="t('chat.typing', { name: contact.name })" /></ChatBubble></ChatRow>
-        <RoomNotice v-else-if="!blocked" class="chip" :failure="failure" :ready="aiReady" :waiting="messages.at(-1)?.from === 'me'" :swappable="swappable" @again="again()" @swap="swap" />
+        <template v-for="(line, i) in writing?.bubbles" :key="i">
+          <StepList v-if="line.steps" :steps="line.steps" @decide="decide" />
+          <ChatRow v-else side="him" :look="look" :face="speaker(line.who) ?? contact" :name="nameOver(line.who, writing!.bubbles[i - 1])"><ChatBubble role="char">{{ line.text }}</ChatBubble></ChatRow>
+        </template>
+        <ChatRow v-if="writing && !waiting" side="him" :look="look" :face="contact"><ChatBubble role="char"><TypingDots :label="t('chat.typing', { name: contact.name })" /></ChatBubble></ChatRow>
+        <RoomNotice v-else-if="!writing && !blocked" class="chip" :failure="failure" :ready="aiReady" :waiting="messages.at(-1)?.from === 'me'" :swappable="swappable" @again="again()" @swap="swap" />
       </div>
     </AsyncBlock>
     <template #bottom>
       <div v-if="contact" class="bottom">
         <BlockedBar v-if="blocked" :text="t('chat.block.shut')" :action="t('chat.block.free')" @free="act((r) => r.setBlocked(contact!.characterId!, false))" />
         <MentionBar v-if="hits.length || everyone" :members="hits" :everyone="everyone" @pick="mention" />
-        <RoomComposer v-if="!blocked" v-model="draft" v-model:drawer="drawer" :writing="!!writing" :has-ideas="ideas.length > 0" @send="submit" @stop="stop" @image="image">
+        <RoomComposer v-if="!blocked" v-model="draft" v-model:drawer="drawer" :writing="!!writing" :has-ideas="ideas.length > 0" :hint="t(contact.agent ? 'chat.agent.placeholder' : 'chat.placeholder')" @send="submit" @stop="stop" @image="image">
           <template #ideas><IdeaPanel :list="ideas" :state="ideaState" @pick="fill" @send="send({ text: $event })" @refresh="newIdeas" @settings="ideaOpen = true" /></template>
-          <template #plus><PlusPanel :chat-id="id" @pick="source = $event" @speak="speak" /></template>
+          <template #plus><PlusPanel :chat-id="id" :agent="!!contact.agent" @pick="source = $event" @speak="speak" /></template>
         </RoomComposer>
       </div>
     </template>

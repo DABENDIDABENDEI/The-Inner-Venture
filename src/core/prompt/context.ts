@@ -2,6 +2,7 @@
 // 聊天、組裝預覽、空間留言都走這裡，所以看到的和送出的是同一份。
 import { isUsable, loadRepo, type TalkEvent } from '@/core/feature'
 import { callMe, listCharacters, matchesBinding, meFor, type Binding, type ChatSummary } from '@/core/identity'
+import type { AgentStep } from '@/core/agent'
 import { currentLocale, formatDateTime, i18n } from '@/core/i18n'
 import { abilityText, lifeText, type Deed, type LinkChoices, type Reach } from '@/core/links'
 import { wording } from '@/core/wording'
@@ -16,7 +17,7 @@ export interface PromptThread {
   /** 有 members 就是群聊，left 是離開的人（以前說過話）。recall：成員記得自己和你的私聊，沒設過就是記得。 */
   contact: ChatSummary & { presetId?: string; memory?: string; memoryItems?: MemoryItem[]; links?: LinkChoices; members?: GroupMember[]; left?: GroupMember[]; recall?: boolean }
   /** who：群聊裡是哪一位說的。 */
-  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; who?: string; event?: TalkEvent; imageId?: string; share?: { text: string }; did?: string[] }[]
+  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; who?: string; event?: TalkEvent; imageId?: string; share?: { text: string }; did?: string[]; steps?: AgentStep[] }[]
 }
 export interface PromptCard {
   id: string; name: string; tagline: string; personality: string; scenario: string
@@ -86,8 +87,10 @@ export function historyLine(m: PromptThread['messages'][number], nameOf: (id?: s
 
 /** 他最近幾次順手做的事，讓他記得做過。 */
 const RECENT_DEEDS = 6
-export const deeds = (messages: PromptThread['messages']): Deed[] => messages.filter((m) => m.did?.length).slice(-RECENT_DEEDS)
-  .map((m) => ({ time: m.at ? formatDateTime(new Date(m.at)) : '', did: m.did! }))
+/** Agent 模式改過的東西，寫法和 did 一樣。只是查看的不算。 */
+const madeBy = (steps: AgentStep[] = []): string[] => steps.filter((s) => s.write && s.state === 'done' && s.brief).map((s) => `${s.label}：${s.brief}`)
+export const deeds = (messages: PromptThread['messages']): Deed[] => messages.map((m) => ({ at: m.at, did: [...m.did ?? [], ...madeBy(m.steps)] }))
+  .filter((m) => m.did.length).slice(-RECENT_DEEDS).map(({ at, did }) => ({ time: at ? formatDateTime(new Date(at)) : '', did }))
 
 export async function contextFor(thread: PromptThread, online = false, reach: Reach = 'all'): Promise<PromptContext> {
   if (thread.contact.members) return groupContext(thread, reach)

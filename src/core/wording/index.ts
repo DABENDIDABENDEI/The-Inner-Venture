@@ -24,6 +24,10 @@ export const CORE_TEXTS: PromptText[] = [
   { key: 'prompt.did', label: 'prompt.texts.did' },
   { key: 'prompt.goOn', label: 'prompt.texts.goOn', vars: ['char', 'user'] },
   { key: 'prompt.cue', label: 'prompt.texts.cue', vars: ['char', 'user', 'moment'] },
+  { key: 'prompt.agent.guide', label: 'prompt.texts.agentGuide', vars: ['user'] },
+  { key: 'prompt.agent.did', label: 'prompt.texts.agentDid' },
+  { key: 'prompt.agent.result', label: 'prompt.texts.agentResult', vars: ['user', 'results'] },
+  { key: 'prompt.agent.last', label: 'prompt.texts.agentLast', vars: ['user'] },
   { key: 'prompt.group.scene', label: 'prompt.texts.groupScene', vars: ['group', 'names', 'user'] },
   { key: 'prompt.group.cards', label: 'prompt.texts.groupCards' },
   { key: 'prompt.group.muted', label: 'prompt.texts.groupMuted', vars: ['char'] },
@@ -63,7 +67,7 @@ export function saveText(text: PromptText, value: string): void {
 export function textGroups(): TextGroup[] {
   const own = installed.value.filter((f) => isUsable(f.id)).map((f) => ({
     id: f.id, name: label(f.name), icon: f.icon,
-    items: [...(f.prompts?.texts ?? []), ...(f.chat?.actions ?? []).map((a) => ({ key: a.guide, label: a.short, vars: ['user'] }))],
+    items: [...(f.prompts?.texts ?? []), ...(f.chat?.actions ?? []).map((a) => ({ key: a.guide, label: a.short, vars: ['user'] })), ...(f.tools ?? []).map((x) => ({ key: x.guide, label: x.label, vars: ['user'] }))],
   }))
   own.sort((a, b) => Number(b.id === 'chat') - Number(a.id === 'chat'))
   return [...own, { id: 'core', name: label('prompt.texts.title'), icon: 'link', items: CORE_TEXTS }].filter((g) => g.items.length)

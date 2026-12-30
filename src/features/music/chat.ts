@@ -4,12 +4,9 @@ import { i18n } from '@/core/i18n'
 import type { MusicRepo } from './data/repo'
 import { nowListening } from './composables/usePlayback'
 import { session } from './player/together'
-import type { Track } from './types'
+import { songCard } from './logic/songCard'
 
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`music.links.${key}`, args)
-const card = (x: Track) => ({
-  title: x.title, note: x.artist, seed: x.cover, src: x.pic, text: t('shareText', { title: x.title, artist: x.artist }), link: { feature: 'music', screen: 'player' },
-})
 
 export const chat: ChatExtension = {
   knows: [{
@@ -26,7 +23,7 @@ export const chat: ChatExtension = {
     list: async () => {
       const now = nowListening()
       const recent = await (await loadRepo<MusicRepo>('music')).heard()
-      return [...(now ? [now] : []), ...recent.filter((x) => x.id !== now?.id)].map(card)
+      return [...(now ? [now] : []), ...recent.filter((x) => x.id !== now?.id)].map(songCard)
     },
   }],
 }

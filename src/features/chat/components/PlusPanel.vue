@@ -6,16 +6,17 @@ import { useI18n } from '@/core/i18n'
 import { shareSources } from '@/core/links'
 import { Icon, type IconName } from '@/ui'
 
-const props = defineProps<{ chatId: string }>()
+const props = defineProps<{ chatId: string; agent: boolean }>()
 const emit = defineEmits<{ pick: [source: string]; speak: [] }>()
 const { t } = useI18n()
 const PAGE = 8
 const SPEAK = 'speak'
 const pages = computed(() => {
   const all = [
-    { key: SPEAK, label: t('chat.letHim'), icon: 'chat' as IconName, to: undefined },
-    ...shareSources().map((s) => ({ key: s.key, label: s.label, icon: s.icon as IconName, to: undefined })),
-    { key: 'look', label: t('chat.look.title'), icon: 'palette' as const, to: featureRoute('chat', 'look', { id: props.chatId }) },
+    { key: SPEAK, label: t('chat.letHim'), icon: 'chat' as IconName, to: undefined, on: false },
+    ...shareSources().map((s) => ({ key: s.key, label: s.label, icon: s.icon as IconName, to: undefined, on: false })),
+    { key: 'agent', label: t('chat.agent.title'), icon: 'bolt' as const, to: featureRoute('chat', 'agent', { id: props.chatId }), on: props.agent },
+    { key: 'look', label: t('chat.look.title'), icon: 'palette' as const, to: featureRoute('chat', 'look', { id: props.chatId }), on: false },
   ]
   return Array.from({ length: Math.ceil(all.length / PAGE) }, (_, i) => all.slice(i * PAGE, (i + 1) * PAGE))
 })
@@ -31,7 +32,7 @@ function onScroll(e: Event): void {
     <div class="pages" @scroll.passive="onScroll">
       <div v-for="(page, i) in pages" :key="i" class="page">
         <template v-for="item in page" :key="item.key">
-          <RouterLink v-if="item.to" class="tile" :data-go="item.key" :to="item.to"><span class="ic"><Icon :name="item.icon" :size="26" /></span>{{ item.label }}</RouterLink>
+          <RouterLink v-if="item.to" class="tile" :data-go="item.key" :data-on="item.on || undefined" :to="item.to"><span class="ic"><Icon :name="item.icon" :size="26" /></span>{{ item.label }}</RouterLink>
           <button v-else type="button" class="tile" :data-source="item.key" @click="item.key === SPEAK ? emit('speak') : emit('pick', item.key)"><span class="ic"><Icon :name="item.icon" :size="26" /></span>{{ item.label }}</button>
         </template>
       </div>
@@ -49,6 +50,7 @@ function onScroll(e: Event): void {
   .tile { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; line-height: 17px; color: var(--text); text-decoration: none; }
   .ic { width: 54px; height: 54px; border-radius: 15px; display: grid; place-items: center; background: var(--room-field, var(--ghost-bg)); color: var(--text-soft); }
   .tile:hover .ic { color: var(--text); }
+  .tile[data-on] .ic { background: var(--accent-soft); color: var(--accent); }
   .dots { flex: none; display: flex; justify-content: center; gap: 8px; padding: 4px 0 6px; }
   .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-soft); opacity: 0.3; }
   .dots i[data-on] { opacity: 0.9; }

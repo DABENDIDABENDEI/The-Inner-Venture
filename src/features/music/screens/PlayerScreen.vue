@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 正在播放：唱片、歌名、歌詞、進度、控制。按「一起聽」浮出兩人卡。
 import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
 import { AppScreen, CompanionSheet, EmptyState, GlassButton, Icon } from '@/ui'
@@ -16,6 +17,7 @@ import { useFaves } from '../composables/useFaves'
 import { usePlayback } from '../composables/usePlayback'
 import { usePlayerScreen } from '../composables/usePlayerScreen'
 import { useTrackMenu } from '../composables/useTrackMenu'
+import { readSong } from '../logic/songCard'
 import { mmss } from '../logic/text'
 
 const { t } = useI18n()
@@ -26,6 +28,13 @@ const choosing = ref(false)
 const queueOpen = ref(false)
 const { together, info, seconds, active, meet, end } = usePlayerScreen()
 const tr = pb.track
+// 從聊天裡的歌曲卡片點進來：馬上播這一首。網址換掉，返回再進來才不會又從頭播。
+const { query, path } = useRoute()
+const song = readSong(query)
+if (song) {
+  if (pb.track.value?.id !== song.id || !pb.active.value) pb.playFrom([song], song.id)
+  void useRouter().replace({ path, query: query.together ? { together: query.together } : {} })
+}
 </script>
 
 <template>

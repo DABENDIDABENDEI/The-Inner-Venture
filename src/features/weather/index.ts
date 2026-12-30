@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { tools } from './agent'
 import { chat } from './chat'
 
 export default defineFeature({
@@ -16,4 +17,5 @@ export default defineFeature({
   data: { mock: () => import('./data/live') },
   tables: [{ name: 'weather_cache', version: 1, backup: false, sync: false }],
   chat,
+  tools,
 })

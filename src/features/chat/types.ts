@@ -1,6 +1,7 @@
 import type { GroupMember, MemoryItem } from '@/core/prompt'
 import type { ShareCard, TalkEvent } from '@/core/feature'
 import type { LinkChoices } from '@/core/links'
+import type { AgentStep } from '@/core/agent'
 
 /** 他怎麼看你們現在的關係。由他自己寫；past 是以前寫過的，舊的在前。 */
 export interface Bond { name: string; feeling: string; at: number; past?: { name: string; at: number }[] }
@@ -55,10 +56,12 @@ export interface ChatContact {
   talk?: Talk
   /** 成員記不記得自己和你的私聊。沒設過是記得。 */
   recall?: boolean
+  /** Agent 模式：可以先用工具查清楚、分好幾步做完一件事。 */
+  agent?: boolean
   /** 陪伴從哪天算起。第一次說話時記下來，清空記錄也留著；你可以自己改。 */
   since?: number
 }
-export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since' | 'cues' | 'talk' | 'recall'>>
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since' | 'cues' | 'talk' | 'recall' | 'agent'>>
 /** who、event：群聊的最後一則是誰說的、發生了什麼。 */
 export interface ChatLast { text: string; at: number; image?: boolean; who?: string; event?: TalkEvent }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
@@ -75,6 +78,8 @@ export interface ChatMessage {
   share?: ShareCard
   /** 他在這次回覆順手做的事（發了動態、寫了備忘錄……）。 */
   did?: string[]
+  /** Agent 模式：說完這句之後用了哪些工具。 */
+  steps?: AgentStep[]
   /** 他主動來找你說的。 */
   cue?: boolean
 }

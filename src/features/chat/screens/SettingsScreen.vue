@@ -61,7 +61,7 @@ const notebook = ref(false)
         <InfoRow icon="archive" data-set="memory" :label="t('chat.memory.title')" :value="t('chat.settings.count', { n: form.memoryItems.length })" :preview="form.memoryItems[0]?.text" @click="memoryOpen = true" />
         <InfoRow v-if="contact.characterId" icon="book" data-open="notes" :label="t('chat.notes.title')" :value="t('chat.settings.pending', { n: notes.filter(n => !n.done).length })" @click="notebook = true" />
       </InfoSection>
-      <InfoPreferences :id="id" :options="options" :preset-id="form.presetId" :links="links" :choices="form.links" @save="save">
+      <InfoPreferences :id="id" :options="options" :preset-id="form.presetId" :agent="!!contact.agent" :links="links" :choices="form.links" @save="save">
         <InfoRow v-if="contact.characterId" icon="bell" data-set="cues" :label="t('chat.cues.title')" :value="t(`chat.cues.${form.cues}`)" @click="cuesOpen = true" />
       </InfoPreferences>
     </template>

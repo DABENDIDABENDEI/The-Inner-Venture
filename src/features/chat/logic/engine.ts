@@ -1,8 +1,10 @@
 // 他的回覆。放在畫面外面，所以離開聊天室也會繼續寫完；沒在看時加未讀並提醒。
 import { reactive, ref } from 'vue'
-import { AiError, aiReady } from '@/core/ai'
+import { toolLabel, type AgentTool } from '@/core/agent'
+import { AiError, aiReady, type AiMessage } from '@/core/ai'
 import { emit } from '@/core/events'
 import { featureRoute, loadRepo } from '@/core/feature'
+import { i18n } from '@/core/i18n'
 import { askReply, callMember, contextFor, type PromptContext } from '@/core/prompt'
 import { newId } from '@/core/storage'
 import { lastTurn } from '@/core/talk'
@@ -11,6 +13,7 @@ import { showMessage } from '@/ui'
 import type { ChatRepo, ThreadDetail } from '../data/repo'
 import { sampleReply } from '../data/samples'
 import type { ChatContact, ChatMessage, NewMessage } from '../types'
+import { beside, plain, settle, toolsOf, work, worked, type Said } from './agent'
 import { isBlocked } from './block'
 import { calledBy, lastSaid, shouldReply, whoIs } from './group'
 import { dropIdeas, IDEA_TAG, ideaApi, ideaMode, ideaNote, makeIdeas, readIdeas, saveIdeas } from './ideas'
@@ -18,10 +21,10 @@ import { readReply, toMessages } from './speak'
 import type { Turn } from './turns'
 
 export type Failure = AiError['kind']
-/** roll：每次回覆抽一次，決定「正在輸入」顯示哪一句。 */
-export interface Live { bubbles: Turn[]; replacing: string[]; roll: number }
+/** roll：每次回覆抽一次，決定「正在輸入」顯示哪一句。turn：這次回覆的編號，存進去的訊息也是這個，畫面才不會同時出現兩份。 */
+export interface Live { turn: string; bubbles: Turn[]; replacing: string[]; roll: number }
 /** cue：剛發生的事，他是為了這件事主動來說的。 */
-interface Job { abort: AbortController; raw: string; keep: boolean; cue?: string }
+interface Job { abort: AbortController; rounds: Said[]; keep: boolean; cue?: string; tools: AgentTool[] }
 
 /** 正在回覆的對話，和目前寫到哪裡。 */
 export const live = reactive<Record<string, Live>>({})
@@ -54,12 +57,23 @@ function sample({ contact, messages }: ThreadDetail): string {
   return open.map((_, i) => open[(n + i) % open.length]).slice(0, 2).map((m, i) => `${callMember(m)}：${sampleReply(n + i)}`).join('\n')
 }
 
-async function ask(thread: ThreadDetail, ctx: PromptContext, job: Job, onText: (raw: string) => void): Promise<string> {
+/** 正在寫的內容要顯示的樣子。 */
+const linesOf = (rounds: Said[], contact: ChatContact, ctx: PromptContext): Turn[] => rounds.flatMap(({ raw, steps }) => [
+  ...readReply(raw, contact, ctx, true).lines,
+  ...(steps.length ? [{ text: '', who: steps[0].who, steps: steps.map((x) => ({ ...x })) }] : []),
+])
+
+async function ask(thread: ThreadDetail, before: ChatMessage[], ctx: PromptContext, job: Job, onRounds: (rounds: Said[]) => void): Promise<Said[]> {
   const { signal } = job.abort
-  const also = [rollCall(thread.contact, thread.messages), ideaNote(ctx.variables.user)].filter(Boolean).join('\n')
-  if (aiReady.value) return askReply(ctx, { signal, onText, cue: job.cue, also })
-  await wait(1200, signal)
-  return sample(thread)
+  if (!aiReady.value) { await wait(1200, signal); return [plain(sample(thread))] }
+  const call = rollCall(thread.contact, thread.messages)
+  const once = (more: AiMessage[], note: string, onText: (raw: string) => void): Promise<string> =>
+    askReply(ctx, { signal, onText, cue: job.cue, more, also: [call, note, ideaNote(ctx.variables.user)].filter(Boolean).join('\n') })
+  const { tools } = job
+  if (!tools.length) return [plain(await once([], '', (raw) => onRounds([plain(raw)])))]
+  return work({ thread, before, ctx, tools, signal, ask: once, onRounds, onWait: (step) => {
+    if (viewing.value !== thread.contact.id) banner(thread.contact, [{ from: 'them', text: i18n.global.t('chat.agent.wants', { what: toolLabel(tools.find((x) => x.name === step.tool)!) }), who: step.who }])
+  } })
 }
 
 /** 回覆建議：他順便寫了就存起來；用備用 API 的這時才去問，不等它。 */
@@ -68,14 +82,27 @@ async function suggest(chatId: string, messageId: string, list: string[]): Promi
   else if (aiReady.value && ideaMode.when === 'auto' && ideaApi() === 'backup') void makeIdeas(chatId)
 }
 
+/** 一輪一輪排好：說的話、用了哪些工具、工具放進來的東西。 */
+async function collect(rounds: Said[], contact: ChatContact, ctx: PromptContext, turn: string): Promise<{ bubbles: NewMessage[]; ideas: string }> {
+  const bubbles: NewMessage[] = []
+  let ideas = ''
+  for (const { raw, steps, extras } of rounds) {
+    const said = readReply(raw, contact, ctx)
+    ideas = said.found.filter((f) => f.tag === IDEA_TAG).map((f) => f.text).join('\n')
+    bubbles.push(...await toMessages(said, contact, ctx, turn))
+    if (steps.length) bubbles.push({ from: 'them', text: '', turn, steps: settle(steps), ...(steps[0].who ? { who: steps[0].who } : {}) })
+    bubbles.push(...extras.map(({ who, extra: { text = '', ...x } }) => ({ from: 'them' as const, text, turn, ...(who ? { who } : {}), ...x })))
+  }
+  return { bubbles, ideas }
+}
 /** 存成氣泡，執行他順手做的事。 */
-async function finish({ contact }: ThreadDetail, ctx: PromptContext, { raw, replacing, cue }: { raw: string; replacing: string[]; cue?: string }): Promise<void> {
-  const said = readReply(raw, contact, ctx)
-  const bubbles = (await toMessages(said, contact, ctx, newId())).map((m) => (cue ? { ...m, cue: true } : m))
+async function finish({ contact }: ThreadDetail, ctx: PromptContext, { rounds, replacing, cue, turn }: { rounds: Said[]; replacing: string[]; cue?: string; turn: string }): Promise<void> {
+  const { bubbles: all, ideas } = await collect(rounds, contact, ctx, turn)
+  const bubbles = all.map((m) => (cue ? { ...m, cue: true } : m))
   if (!bubbles.length) throw new AiError('empty')
   const away = viewing.value !== contact.id
-  const saved = await (await repo()).add(contact.id, bubbles, { replace: replacing, unread: away ? bubbles.length : 0 })
-  await suggest(contact.id, saved.at(-1)!.id, readIdeas(said.found.filter((f) => f.tag === IDEA_TAG).map((f) => f.text).join('\n'), ctx.variables.user))
+  const saved = await (await repo()).add(contact.id, bubbles, { replace: replacing, unread: away ? bubbles.filter((b) => !b.steps).length : 0 })
+  await suggest(contact.id, saved.at(-1)!.id, readIdeas(ideas, ctx.variables.user))
   emit('chat:reply-finished', { chatId: contact.id, messageId: saved.at(-1)!.id })
   if (away) banner(contact, bubbles)
 }
@@ -88,31 +115,43 @@ function banner(contact: ChatContact, bubbles: NewMessage[]): void {
   if (text) showMessage({ name: contact.name, seed: (who ?? contact).seed, avatarId: (who ?? contact).avatarId, to }, text)
 }
 
+/** 問他並存起來。中途停下或出錯時，寫好的和做好的都留著；真的什麼都沒有才算失敗。 */
+async function answerOnce(chatId: string, job: Job, again: boolean, current: () => boolean): Promise<void> {
+  const thread = await (await repo()).getThread(chatId)
+  if (!thread || !current() || isBlocked(thread.contact)) return
+  const before = thread.messages
+  const replacing = again ? lastTurn(before).map((m) => m.id) : []
+  live[chatId].replacing = replacing
+  thread.messages = before.filter((m) => !replacing.includes(m.id))
+  // 他自己主動來說話時不用工具，免得你沒在看時一直用 API。
+  job.tools = job.cue ? [] : toolsOf(thread.contact)
+  thread.contact = beside(thread.contact, job.tools)
+  const ctx = await contextFor(thread)
+  let failed: unknown
+  const rounds = await ask(thread, before, ctx, job, (now) => {
+    job.rounds = now
+    if (current()) live[chatId].bubbles = linesOf(now, thread.contact, ctx)
+  }).catch((err) => {
+    const kept = job.keep && live[chatId]?.bubbles.length
+    if (!current() || (!kept && !worked(job.rounds))) throw err
+    if (!kept) failed = err
+    return job.rounds
+  })
+  if (current()) await finish(thread, ctx, { rounds, replacing, cue: job.cue, turn: live[chatId].turn })
+  if (failed) throw failed
+}
+
 /** 讓他回覆。again：重新生成上一次的回覆，成功後才換掉舊的。cue：他為了這件事主動來說，沒成功就算了，不顯示錯誤。 */
 export async function reply(chatId: string, again = false, cue?: string): Promise<void> {
   cancel(chatId)
   dropIdeas(chatId)
-  const job: Job = { abort: new AbortController(), raw: '', keep: false, cue }
+  const job: Job = { abort: new AbortController(), rounds: [], keep: false, cue, tools: [] }
   jobs.set(chatId, job)
   delete failures[chatId]
-  live[chatId] = { bubbles: [], replacing: [], roll: Math.random() }
+  live[chatId] = { turn: newId(), bubbles: [], replacing: [], roll: Math.random() }
   const current = (): boolean => jobs.get(chatId) === job
   try {
-    const thread = await (await repo()).getThread(chatId)
-    if (!thread || !current() || isBlocked(thread.contact)) return
-    const replacing = again ? lastTurn(thread.messages).map((m) => m.id) : []
-    live[chatId].replacing = replacing
-    thread.messages = thread.messages.filter((m) => !replacing.includes(m.id))
-    const ctx = await contextFor(thread)
-    const raw = await ask(thread, ctx, job, (full) => {
-      job.raw = full
-      if (current()) live[chatId].bubbles = readReply(full, thread.contact, ctx, true).lines
-    }).catch((err) => {
-      // 按了停止：已經寫出來的留著。
-      if (job.keep && current() && live[chatId].bubbles.length) return job.raw
-      throw err
-    })
-    if (current()) await finish(thread, ctx, { raw, replacing, cue })
+    await answerOnce(chatId, job, again, current)
   } catch (err) {
     if (!current() || job.abort.signal.aborted) return
     console.warn('[chat] reply failed', err)

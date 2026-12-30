@@ -2,11 +2,11 @@
 import { loadRepo, type ChatExtension } from '@/core/feature'
 import { i18n } from '@/core/i18n'
 import type { NotesRepo } from './data/repo'
+import { clip, toCard } from './logic/card'
 import type { Note } from './types'
 
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`notes.links.${key}`, args)
 const list = async (): Promise<Note[]> => (await loadRepo<NotesRepo>('notes')).list()
-const clip = (s: string, max: number): string => (s.length > max ? `${s.slice(0, max)}…` : s)
 
 export const chat: ChatExtension = {
   knows: [{
@@ -18,8 +18,6 @@ export const chat: ChatExtension = {
   }],
   shares: [{
     id: 'note', label: 'notes.links.share', icon: 'edit',
-    list: async () => (await list()).slice(0, 20).map((n) => ({
-      title: n.title, note: clip(n.body, 60), text: t('shareText', { title: n.title, body: n.body }), link: { feature: 'notes', screen: 'edit', query: { id: n.id } },
-    })),
+    list: async () => (await list()).slice(0, 20).map(toCard),
   }],
 }

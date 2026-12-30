@@ -233,5 +233,10 @@
     "passerTask": "与路人对话：生成回复",
     "square": "广场设定",
     "squareTask": "生成广场动态"
+  },
+  "agentTools": {
+    "look": "查看空间",
+    "lookGuide": "看{user}和你自己在空间发的动态，连同底下的留言。word 写想找的几个字，不写就看最近的",
+    "brief": "{n} 条动态"
   }
 }

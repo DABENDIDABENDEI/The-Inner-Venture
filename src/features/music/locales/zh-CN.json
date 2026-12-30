@@ -308,5 +308,21 @@
     "song": "歌曲",
     "shareText": "[分享了一首歌：《{title}》— {artist}]",
     "listeningShort": "正在听"
+  },
+  "agentTools": {
+    "find": "搜索歌曲",
+    "findGuide": "找歌。word 写歌名、歌手，或「歌名 歌手」",
+    "findBrief": "「{word}」，{n} 首",
+    "heard": "查看最近播放",
+    "heardGuide": "看{user}最近听了哪些歌",
+    "heardBrief": "{n} 首",
+    "send": "分享歌曲",
+    "sendGuide": "传一首歌给{user}，{user}点开就能听。song 写「歌名 - 歌手」",
+    "sent": "已经传给对方：{song}",
+    "list": "新建收藏夹",
+    "listGuide": "帮{user}建一个歌单，存在音乐的「收藏」里。name 是歌单名，songs 一行一首，写「歌名 - 歌手」，最多 12 首，写真的有的歌",
+    "listBrief": "「{name}」，{n} 首",
+    "made": "歌单「{name}」建好了，里面有：{list}",
+    "lost": "没有找到：{list}"
   }
 }

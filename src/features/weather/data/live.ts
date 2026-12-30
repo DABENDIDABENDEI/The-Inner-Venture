@@ -63,6 +63,7 @@ const repo: WeatherRepo = {
       throw err
     }
   },
+  look: fetchOnce,
   async dayLine(date) {
     const day = (await repo.forecast())?.days.find((d) => d.date === date)
     if (!day) return undefined

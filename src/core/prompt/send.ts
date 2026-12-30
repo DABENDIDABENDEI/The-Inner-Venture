@@ -6,7 +6,7 @@ import { wording } from '@/core/wording'
 import { readImage } from '@/core/storage'
 import { assemblePrompt } from './assemble'
 import { contextFor, getCard, type PromptThread } from './context'
-import { fitLines } from './tokens'
+import { estimateTokens, fitLines } from './tokens'
 import type { PromptContext, PromptLine } from './types'
 
 async function imageUrl(id: string): Promise<string | undefined> {
@@ -36,17 +36,20 @@ async function toMessages(ctx: PromptContext, lines: PromptLine[]): Promise<AiMe
   }))
 }
 
-export function budgetedLines(ctx: PromptContext): PromptLine[] {
+/** spare：另外還要放的內容有多長，先從長度裡扣掉。 */
+export function budgetedLines(ctx: PromptContext, spare = 0): PromptLine[] {
   const { contextLength, maxTokens } = activeProfile.value!.params
-  return fitLines(assemblePrompt(ctx).lines, Math.max(1000, contextLength - maxTokens)).lines
+  return fitLines(assemblePrompt(ctx).lines, Math.max(1000, contextLength - maxTokens - spare)).lines
 }
 
-/** 讓他接著說。上一句是他自己說的（或還沒人說話）時，補一句請他主動開口。cue：剛發生的事，請他主動提起。also：最後再交代一件事（例如順便寫回覆建議）。 */
-export async function askReply(ctx: PromptContext, { also, cue, ...options }: ChatOptions & { also?: string; cue?: string } = {}): Promise<string> {
-  const messages = await toMessages(ctx, budgetedLines(ctx))
+/** 讓他接著說。上一句是他自己說的（或還沒人說話）時，補一句請他主動開口。cue：剛發生的事，請他主動提起。also：最後再交代一件事（例如順便寫回覆建議）。more：這一輪已經來回過的（Agent 用工具的過程）。 */
+export async function askReply(ctx: PromptContext, { also, cue, more = [], ...options }: ChatOptions & { also?: string; cue?: string; more?: AiMessage[] } = {}): Promise<string> {
+  const spare = [also ?? '', ...more.map((m) => m.content)].reduce((n, x) => n + estimateTokens(x), 0)
+  const messages = await toMessages(ctx, budgetedLines(ctx, spare))
   const { char, user } = ctx.variables
   if (cue) messages.push({ role: 'user', content: ctx.group ? wording('prompt.group.cue', { names: char, user, moment: cue }) : wording('prompt.cue', { char, user, moment: cue }) })
   else if (ctx.history.at(-1)?.role !== 'user') messages.push({ role: 'user', content: ctx.group ? wording('prompt.group.goOn', { names: char, user }) : wording('prompt.goOn', { char, user }) })
+  messages.push(...more)
   if (also) messages.push({ role: 'system', content: also })
   return chat(activeProfile.value!, messages, options)
 }

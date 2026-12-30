@@ -1,9 +1,11 @@
 // 群聊的回覆：「名字：內容」一行一句，拆成誰說了什麼、誰做了什麼。純函式。
 import { parseReply } from '@/core/links'
+import type { AgentStep } from '@/core/agent'
 import type { Member } from '../types'
 import { findMember } from './group'
 
-export interface Turn { who?: string; text: string }
+/** steps：說完這裡用了哪些工具（Agent 模式），這時沒有 text。 */
+export interface Turn { who?: string; text: string; steps?: AgentStep[] }
 /** at：說完第幾句之後做的。 */
 export interface Deed { tag: string; text: string; who?: string; at?: number }
 const MAX = 20

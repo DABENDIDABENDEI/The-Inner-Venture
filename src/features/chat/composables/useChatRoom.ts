@@ -44,7 +44,7 @@ function useAct() {
 /** 正在寫的回覆，複製一份，才能比對變化。 */
 function liveCopy(id: string): Live | undefined {
   const now = live[id]
-  return now && { bubbles: now.bubbles.map((b) => ({ ...b })), replacing: [...now.replacing], roll: now.roll }
+  return now && { turn: now.turn, bubbles: now.bubbles.map((b) => ({ ...b })), replacing: [...now.replacing], roll: now.roll }
 }
 
 export function useChatRoom(scroller: Ref<HTMLElement | null>) {
@@ -57,8 +57,8 @@ export function useChatRoom(scroller: Ref<HTMLElement | null>) {
   const error = ref<unknown>(null)
   /** 他正在寫的；undefined＝沒有在回覆。存好重讀完才收掉，畫面不會閃。 */
   const writing = shallowRef<Live>()
-  // 重新生成時先藏起舊的那幾句。
-  const shown = computed(() => messages.value.filter((m) => !writing.value?.replacing.includes(m.id)))
+  // 重新生成時先藏起舊的那幾句；剛存好、還在畫面上寫著的那一輪也先不重複放。
+  const shown = computed(() => messages.value.filter((m) => !writing.value || (m.turn !== writing.value.turn && !writing.value.replacing.includes(m.id))))
   const { start, toBottom, settle, keep } = useStick(scroller, () => shown.value.length)
 
   async function refresh(): Promise<void> {

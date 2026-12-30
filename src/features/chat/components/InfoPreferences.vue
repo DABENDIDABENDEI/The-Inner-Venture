@@ -13,7 +13,7 @@ import InfoRow from './InfoRow.vue'
 import InfoSection from './InfoSection.vue'
 import LampGrid from './LampGrid.vue'
 
-const props = defineProps<{ id: string; options: Options; presetId: string; links: ChatLink[]; choices: LinkChoices }>()
+const props = defineProps<{ id: string; options: Options; presetId: string; agent: boolean; links: ChatLink[]; choices: LinkChoices }>()
 const emit = defineEmits<{ save: [patch: ContactPatch] }>()
 const { t } = useI18n()
 const router = useRouter()
@@ -38,6 +38,7 @@ const toggle = (key: string, on: boolean): void => emit('save', { links: { ...pr
     <InfoRow v-if="isUsable('worldbook')" icon="list" data-open="books" :label="t('chat.settings.bookLabel')" :value="t('chat.settings.bookCount', { n: options.books.filter((b) => b.on).length })" @click="shelf = true" />
     <InfoRow v-if="presetName" icon="bulb" data-set="preset" :label="t('chat.settings.presetShort')" :value="presetName" @click="presetOpen = true" />
     <InfoRow v-for="g in groups" :key="g.kind" :icon="g.kind === 'knows' ? 'eye' : 'sparkle'" :data-open="g.kind" :label="t(`chat.settings.${g.kind}`)" :value="`${g.on} / ${g.items.length}`" @click="picked = g.kind" />
+    <InfoRow icon="bolt" data-open="agent" :label="t('chat.agent.title')" :value="t(`chat.agent.${agent ? 'on' : 'off'}`)" @click="router.push(featureRoute('chat', 'agent', { id }))" />
     <slot />
     <InfoRow v-if="isUsable('prompts')" icon="search" data-quick="prompts" :label="t('chat.settings.quick.prompts')" @click="router.push(featureRoute('prompts', 'preview', { chat: id }))" />
   </InfoSection>

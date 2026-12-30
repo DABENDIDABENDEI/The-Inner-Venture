@@ -1,4 +1,5 @@
 import { defineFeature } from '@/core/feature'
+import { tools } from './agentTools'
 import { chat } from './chat'
 import { prompts } from './prompts'
 
@@ -10,7 +11,7 @@ export default defineFeature({
     'zh-CN': () => import('./locales/zh-CN.json'),
     'zh-TW': () => import('./locales/zh-TW.json'),
   },
-  screens: { home: () => import('./screens/ListScreen.vue'), room: () => import('./screens/RoomScreen.vue'), settings: () => import('./screens/SettingsScreen.vue'), group: () => import('./screens/GroupScreen.vue'), look: () => import('./screens/LookScreen.vue') },
+  screens: { home: () => import('./screens/ListScreen.vue'), room: () => import('./screens/RoomScreen.vue'), settings: () => import('./screens/SettingsScreen.vue'), group: () => import('./screens/GroupScreen.vue'), look: () => import('./screens/LookScreen.vue'), agent: () => import('./screens/AgentScreen.vue') },
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
   tables: [
@@ -19,6 +20,7 @@ export default defineFeature({
     { name: 'chat_looks', version: 1, backup: 'small', sync: true, count: 'chat.count.looks' },
   ],
   chat,
+  tools,
   prompts,
   background: () => import('./logic/background'),
   emits: ['chat:changed', 'chat:blocked', 'chat:reply-finished'],

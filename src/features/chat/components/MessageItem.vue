@@ -9,6 +9,7 @@ import type { ChatMessage } from '../types'
 import type { Face } from './ChatFace.vue'
 import ChatRow from './ChatRow.vue'
 import ShareCardView from './ShareCardView.vue'
+import StepList from './StepList.vue'
 
 /** name：群聊時寫在氣泡上面。speaker：做了事的是誰（群聊）。event：發生了什麼，寫成一行小字。 */
 const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean; name?: string; speaker?: string; shake?: boolean; event?: string }>()
@@ -26,6 +27,7 @@ function open(): void {
 
 <template>
   <ChatBubble v-if="event" role="system" :data-event="message.event?.kind">{{ event }}</ChatBubble>
+  <StepList v-else-if="message.steps" :steps="message.steps" />
   <ChatRow v-else-if="message.text || message.imageId || message.share" :side="side" :look="look" :face="face" :label="faceLabel" :name="name" :shake="shake" @face="emit('face')" @poke="emit('poke')">
     <ChatBubble
       :role="side === 'me' ? 'user' : 'char'" :meta="read ? t('chat.read', { time: formatTime(new Date(message.at)) }) : undefined" class="msg" :class="{ bare }"
