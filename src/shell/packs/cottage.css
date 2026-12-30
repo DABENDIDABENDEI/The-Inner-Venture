@@ -1,0 +1,195 @@
+/* 樓下小屋：每個 App 是街上的一間小店，窗裡亮著燈。 */
+@layer tokens {
+  [data-look='cottage'],
+  [data-look='cottage'] [data-screen][data-feature] {
+    --pack-paper: #FBF3E3;
+    --text: #4C382F;
+    --text-soft: #5F483D;
+    --text-faint: #70574B;
+    --text-shadow: none;
+    --text-glow: none;
+    --text-glow-soft: none;
+    --label-shadow: none;
+    --accent-glow: none;
+    --glass-bg: #FFFBF2;
+    --glass-border: #5A4238;
+    --glass-shadow: none;
+    --glass-blur: none;
+    --icon-bg: #F5E4C6;
+    --icon-shadow: none;
+    --pill-bg: #466F50;
+    --pill-text: #FFFFFF;
+    --pill-glow: none;
+    --track: rgb(76 56 47 / 24%);
+    --bubble-border: #5A4238;
+    --bubble-glow: none;
+    --play-glow: none;
+    --dot-glow: none;
+    --radius-card: 18px;
+    --radius-panel: 18px;
+    --radius-icon: 18px;
+    --radius-dock: 22px;
+    --glass-bw: 1.6px;
+    --font-latin: 'Mali';
+    --font-serif: 'Mali', var(--font-cjk);
+    --font-ui: 'Mali', var(--font-cjk);
+    --weight-thin: 500;
+    --weight-light: 500;
+    --weight-regular: 500;
+    /* 內頁用的顏色。 */
+    --glass-solid: #FFFBF2;
+    --panel-bg: #FFFBF2;
+    --row-bg: #FFFBF2;
+    --row-border: rgb(76 56 47 / 22%);
+    --stick-bg: #F5E4C6;
+    --round-btn-bg: #FFFBF2;
+    --scrim: rgb(58 42 34 / 40%);
+    --hairline: rgb(76 56 47 / 15%);
+    --ghost-border: rgb(76 56 47 / 34%);
+    --accent: #AB4128;
+    --accent-soft: #F9DACB;
+    --danger: #A8321F;
+    --ok: #3A6B47;
+    --badge-bg: #B84C35;
+    --badge-text: #FFFFFF;
+    --badge-glow: none;
+    --bubble-bg: #FFFBF2;
+    --bubble-user-bg: #CFE3C6;
+    --bubble-user-text: #2A4030;
+    --switch-on: #6C9A74;
+    --switch-dot: #FFFFFF;
+    --ink-rgb: 76 56 47;
+    --line-rgb: 76 56 47;
+    --halo-rgb: 251 243 227;
+    --well-rgb: 251 243 227;
+    --rose-rgb: 185 88 63;
+    --rose-soft-rgb: 212 134 111;
+    --lemon-rgb: 142 101 20;
+    --mint-rgb: 61 126 121;
+    --lilac-rgb: 124 95 142;
+    --pack-ink: #3E6A4A;
+    --pack-pill: #466F50;
+    --pack-pill-text: #FFFFFF;
+    --ghost-bg: #FFFBF2;
+    --field-border: rgb(var(--ink-rgb) / 20%);
+    --unread-bg: #FFEDC0;
+    --ring-glow: rgb(var(--halo-rgb) / 35%);
+    --arc-from: #EDBE66;
+    --arc-to: #CB5F47;
+    --control: #6C9A74;
+    --shadow-rgb: 58 42 34;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --space-cover: url('./art/cottage-decor/lights.svg') 50% 6px / 200px no-repeat, url('./art/cottage/tree.svg') 86% 100% / 78px no-repeat, linear-gradient(#CFE3DC, #CFE3DC);
+    --settings-knob: #FFFBF2;
+    --pack-soft: #70574B;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-weight: 500;
+  }
+  /* 夜間：天黑了，窗裡的燈還亮著。 */
+  [data-theme='dark'] [data-look='cottage'],
+  [data-theme='dark'] [data-look='cottage'] [data-screen][data-feature] {
+    --pack-paper: #252A3A;
+    --text: #FFF3DC;
+    --text-soft: #EADCC4;
+    --text-faint: #CBBCA6;
+    --track: rgb(255 243 220 / 30%);
+    --glass-bg: #323850;
+    --glass-border: rgb(255 243 220 / 44%);
+    --bubble-border: rgb(255 243 220 / 34%);
+    --art-plate: #FBF3E3;
+    /* 內頁用的顏色。 */
+    --glass-solid: #2F3449;
+    --panel-bg: #353B52;
+    --row-bg: #353B52;
+    --row-border: rgb(255 243 220 / 22%);
+    --stick-bg: #454C68;
+    --round-btn-bg: #454C68;
+    --scrim: rgb(14 17 27 / 62%);
+    --hairline: rgb(255 243 220 / 17%);
+    --ghost-border: rgb(255 243 220 / 38%);
+    --accent: #FFB492;
+    --accent-soft: rgb(255 180 146 / 24%);
+    --danger: #FFA997;
+    --ok: #B2D8AE;
+    --badge-bg: #E88468;
+    --badge-text: #2E120A;
+    --badge-glow: none;
+    --bubble-bg: #3B415B;
+    --bubble-user-bg: #FFD98C;
+    --bubble-user-text: #3F2A10;
+    --switch-on: #FFD36E;
+    --switch-dot: #3A2E16;
+    --ink-rgb: 255 243 220;
+    --line-rgb: 255 243 220;
+    --halo-rgb: 37 42 58;
+    --well-rgb: 37 42 58;
+    --rose-rgb: 245 164 140;
+    --rose-soft-rgb: 247 187 168;
+    --lemon-rgb: 255 223 148;
+    --mint-rgb: 165 211 206;
+    --lilac-rgb: 207 186 226;
+    --pack-ink: #FFDC94;
+    --pack-pill: #FFE1A0;
+    --pack-pill-text: #3F2F12;
+    --pill-bg: #FFE1A0;
+    --pill-text: #3F2F12;
+    --ghost-bg: rgb(255 243 220 / 8%);
+    --unread-bg: #4B4741;
+    --arc-from: #FFD36E;
+    --arc-to: #E88468;
+    --control: #FFD36E;
+    --shadow-rgb: 14 17 27;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --icon-bg: #454C68;
+    --pack-soft: #CBBCA6;
+  }
+
+  /* 還沒放照片、頭像和封面時的圖。變數裡的圖要小於 4 KB（見 docs/theming.md）。 */
+  [data-look='cottage'],
+  [data-pack='cottage'] {
+    --photo-border: 2px solid #5A4238;
+    --avatar-1: url('./art/cottage-faces/avatar-1.svg') center / cover;
+    --avatar-2: url('./art/cottage-faces/avatar-2.svg') center / cover;
+    --avatar-3: url('./art/cottage-faces/avatar-3.svg') center / cover;
+    --avatar-4: url('./art/cottage-faces/avatar-4.svg') center / cover;
+    --avatar-5: url('./art/cottage-faces/avatar-5.svg') center / cover;
+    --avatar-6: url('./art/cottage-faces/avatar-6.svg') center / cover;
+    --cover-1: url('./art/cottage/mushroom.svg') 50% 78% / 82% no-repeat, #CFE3DC;
+    --cover-2: url('./art/cottage/cafe.svg') 50% 78% / 82% no-repeat, #F9DFB2;
+    --cover-3: url('./art/cottage/lamp.svg') 50% 78% / 82% no-repeat, #8F9CC4;
+    --cover-4: url('./art/cottage/tree.svg') 50% 78% / 82% no-repeat, #F5D2C6;
+    --cover-5: url('./art/cottage/games.svg') 50% 78% / 82% no-repeat, #D8E6C8;
+    --cover-6: url('./art/cottage/prompts.svg') 50% 78% / 82% no-repeat, #A9CBE0;
+    --cover-7: url('./art/cottage/cat.svg') 50% 78% / 82% no-repeat, #F6E3BC;
+    --cover-8: url('./art/cottage/weather.svg') 50% 78% / 82% no-repeat, #CFE0EE;
+    --photo-1: url('./art/cottage/tree.svg') 50% 96% / 74% no-repeat, linear-gradient(transparent 82%, #8DB67C 82%), #CFE6EC;
+    --photo-2: url('./art/cottage/cat.svg') 50% 100% / 78% no-repeat, #F7DDB0;
+    --photo-3: radial-gradient(circle at 74% 24%, #FFE394 9%, transparent 10%), url('./art/cottage/lamp.svg') 32% 100% / 66% no-repeat, #6F7DAA;
+    --photo-4: url('./art/cottage/cafe.svg') 50% 100% / 80% no-repeat, #F6D3C8;
+    --photo-5: url('./art/cottage/mushroom.svg') 50% 100% / 78% no-repeat, #DCE9CC;
+    --photo-6: url('./art/cottage-decor/pots.svg') 50% 88% / 78% no-repeat, linear-gradient(transparent 86%, #B07B55 86%), #FBE7C0;
+  }
+
+  /* 每種組件自己的顏色；白天夜間一樣。 */
+  [data-pack='cottage'][data-feature] { --ghost-bg: transparent; --hairline: rgb(76 56 47 / 20%); --accent: #A03A22; --accent-soft: #F9DACB; --bubble-bg: #FFFBF2; --glass-bg: #FFFBF2; --glass-border: #5A4238; --text: #4C382F; --track: rgb(76 56 47 / 24%); --ghost-border: currentColor; --pill-bg: #466F50; --pill-text: #FFFFFF; color: var(--text); }
+  [data-pack='cottage'][data-feature='photo-wall'] { --glass-bg: #F3DDBE; }
+  [data-pack='cottage'][data-feature='notes'] { --glass-bg: #FFE9AE; --hairline: transparent; }
+  [data-surface='home'] [data-pack='cottage'][data-feature='notes'][data-size='2x2'] { --quote-size: 18px; }
+  [data-pack='cottage'][data-feature='calendar'] { --glass-bg: #FFFBF2; }
+  [data-pack='cottage'][data-feature='diary'] { --glass-bg: #F8D8D0; }
+  [data-pack='cottage'][data-feature='letters'] { --glass-bg: #F6E7CC; }
+  [data-pack='cottage'][data-feature='weather'] { --glass-bg: #D2E6E8; }
+  [data-pack='cottage'][data-feature='sms'] { --glass-bg: #D5E5C6; }
+  [data-pack='cottage'][data-feature='music'] { --glass-bg: #D2E6E8; }
+  [data-pack='cottage'][data-feature='games'] { --glass-bg: #F8D8D0; }
+  [data-pack='cottage'][data-feature='pomodoro'] { --glass-bg: #F6E2C4; --ring-fill: #FFFBF2; --ring-line: #CB5F47; }
+}
+@layer components {
+  [data-look='cottage'] .serif { font-style: normal; }
+  [data-look='cottage'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
+}

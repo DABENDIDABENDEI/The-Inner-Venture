@@ -1,0 +1,194 @@
+/* 墨與色塊：米色的紙上，毛筆畫的線壓在一塊平塗的顏色上。 */
+@layer tokens {
+  [data-look='wash'],
+  [data-look='wash'] [data-screen][data-feature] {
+    --pack-paper: #F7F1E4;
+    --text: #23201F;
+    --text-soft: #433D3A;
+    --text-faint: #5F5751;
+    --text-shadow: none;
+    --text-glow: none;
+    --text-glow-soft: none;
+    --label-shadow: none;
+    --accent-glow: none;
+    --glass-bg: #FFFBF2;
+    --glass-border: rgb(35 32 31 / 15%);
+    --glass-shadow: none;
+    --glass-blur: none;
+    --icon-bg: #EDE2CC;
+    --icon-shadow: none;
+    --pill-bg: #23201F;
+    --pill-text: #FFFBF2;
+    --pill-glow: none;
+    --track: rgb(35 32 31 / 24%);
+    --bubble-border: transparent;
+    --bubble-glow: none;
+    --play-glow: none;
+    --dot-glow: none;
+    --radius-card: 10px 14px 12px 16px;
+    --radius-panel: 14px 10px 16px 12px;
+    --radius-icon: 14px;
+    --radius-dock: 14px 18px 12px 16px;
+    --font-latin: 'Jost';
+    --font-serif: 'Sacramento Ink', 'Kaiti TC', 'Kaiti SC', STKaiti, KaiTi, 'Songti SC', serif;
+    --font-ui: var(--font-latin), var(--font-cjk);
+    --weight-thin: 300;
+    --weight-light: 300;
+    /* 內頁用的顏色。 */
+    --glass-solid: #FFFBF2;
+    --panel-bg: #FFFBF2;
+    --row-bg: #FFFBF2;
+    --row-border: rgb(35 32 31 / 18%);
+    --stick-bg: #EDE2CC;
+    --round-btn-bg: #FFFBF2;
+    --scrim: rgb(35 32 31 / 40%);
+    --hairline: rgb(35 32 31 / 15%);
+    --ghost-border: rgb(35 32 31 / 34%);
+    --accent: #B33421;
+    --accent-soft: #F8D5CC;
+    --danger: #9C261B;
+    --ok: #2F6A4F;
+    --badge-bg: #CF402B;
+    --badge-text: #FFFFFF;
+    --badge-glow: none;
+    --bubble-bg: #FFFBF2;
+    --bubble-user-bg: #F1C67A;
+    --bubble-user-text: #2E1F08;
+    --switch-on: #CF402B;
+    --switch-dot: #FFFBF2;
+    --ink-rgb: 35 32 31;
+    --line-rgb: 35 32 31;
+    --halo-rgb: 247 241 228;
+    --well-rgb: 247 241 228;
+    --rose-rgb: 194 84 63;
+    --rose-soft-rgb: 217 133 116;
+    --lemon-rgb: 142 100 20;
+    --mint-rgb: 60 122 104;
+    --lilac-rgb: 127 93 140;
+    --pack-ink: #B33421;
+    --pack-pill: #23201F;
+    --pack-pill-text: #FFFBF2;
+    --ghost-bg: #FFFBF2;
+    --field-border: rgb(var(--ink-rgb) / 20%);
+    --unread-bg: #F8E6BE;
+    --ring-glow: rgb(var(--halo-rgb) / 35%);
+    --arc-from: #E9B04A;
+    --arc-to: #CF402B;
+    --control: #CF402B;
+    --shadow-rgb: 35 32 31;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --space-cover: radial-gradient(circle at 80% 40%, #E0553F 24px, transparent 25px), url('./art/wash-decor/bamboo.svg') 12% 40% / 84px no-repeat, linear-gradient(#EADFC8, #EADFC8);
+    --settings-knob: #FFFBF2;
+    --pack-soft: #5F5751;
+    color: var(--text);
+    font-family: var(--font-ui);
+  }
+  /* 夜間：墨色的紙，圖墊一張小紙片。 */
+  [data-theme='dark'] [data-look='wash'],
+  [data-theme='dark'] [data-look='wash'] [data-screen][data-feature] {
+    --pack-paper: #211F1E;
+    --text: #F6EFE2;
+    --text-soft: #DDD5C6;
+    --text-faint: #B9B0A1;
+    --track: rgb(246 239 226 / 30%);
+    --glass-bg: #2C2928;
+    --glass-border: rgb(246 239 226 / 20%);
+    --bubble-border: transparent;
+    --art-plate: #F7F1E4;
+    /* 內頁用的顏色。 */
+    --glass-solid: #2B2827;
+    --panel-bg: #2F2C2A;
+    --row-bg: #2F2C2A;
+    --row-border: rgb(246 239 226 / 22%);
+    --stick-bg: #403B38;
+    --round-btn-bg: #403B38;
+    --scrim: rgb(12 11 10 / 62%);
+    --hairline: rgb(246 239 226 / 17%);
+    --ghost-border: rgb(246 239 226 / 38%);
+    --accent: #FF9C86;
+    --accent-soft: rgb(255 156 134 / 24%);
+    --danger: #FFA595;
+    --ok: #A9D2BB;
+    --badge-bg: #E0553F;
+    --badge-text: #1E0B06;
+    --badge-glow: none;
+    --bubble-bg: #383432;
+    --bubble-user-bg: #E3AE52;
+    --bubble-user-text: #2A1B05;
+    --switch-on: #E0553F;
+    --switch-dot: #FFFBF2;
+    --ink-rgb: 246 239 226;
+    --line-rgb: 246 239 226;
+    --halo-rgb: 33 31 30;
+    --well-rgb: 33 31 30;
+    --rose-rgb: 240 154 136;
+    --rose-soft-rgb: 242 179 165;
+    --lemon-rgb: 240 200 120;
+    --mint-rgb: 163 207 191;
+    --lilac-rgb: 203 178 214;
+    --pack-ink: #FFB09E;
+    --pack-pill: #F6EFE2;
+    --pack-pill-text: #23201F;
+    --pill-bg: #F6EFE2;
+    --pill-text: #23201F;
+    --ghost-bg: rgb(246 239 226 / 8%);
+    --unread-bg: #453C29;
+    --arc-from: #E9B04A;
+    --arc-to: #E0553F;
+    --control: #E0553F;
+    --shadow-rgb: 12 11 10;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --icon-bg: #403B38;
+    --pack-soft: #B9B0A1;
+  }
+
+  /* 還沒放照片、頭像和封面時的圖。變數裡的圖要小於 4 KB（見 docs/theming.md）。 */
+  [data-look='wash'],
+  [data-pack='wash'] {
+    --photo-border: 5px solid #FFFBF2;
+    --avatar-1: url('./art/wash-faces/avatar-1.svg') center / cover;
+    --avatar-2: url('./art/wash-faces/avatar-2.svg') center / cover;
+    --avatar-3: url('./art/wash-faces/avatar-3.svg') center / cover;
+    --avatar-4: url('./art/wash-faces/avatar-4.svg') center / cover;
+    --avatar-5: url('./art/wash-faces/avatar-5.svg') center / cover;
+    --avatar-6: url('./art/wash-faces/avatar-6.svg') center / cover;
+    --cover-1: url('./art/wash-faces/cover-1.svg') center / cover;
+    --cover-2: url('./art/wash-faces/cover-2.svg') center / cover;
+    --cover-3: url('./art/wash-faces/cover-3.svg') center / cover;
+    --cover-4: url('./art/wash-faces/cover-4.svg') center / cover;
+    --cover-5: url('./art/wash-faces/cover-5.svg') center / cover;
+    --cover-6: url('./art/wash-faces/cover-6.svg') center / cover;
+    --cover-7: url('./art/wash-faces/cover-7.svg') center / cover;
+    --cover-8: url('./art/wash-faces/cover-8.svg') center / cover;
+    --photo-1: radial-gradient(circle at 68% 30%, #E0553F 17%, transparent 18%), radial-gradient(ellipse 70% 34% at 26% 102%, #23201F 99%, transparent), radial-gradient(ellipse 70% 26% at 92% 104%, #5F5751 99%, transparent), #EFE4CD;
+    --photo-2: linear-gradient(90deg, transparent 58%, #8DB9A4 58% 82%, transparent 82%), radial-gradient(circle at 34% 56%, #E9B04A 22%, transparent 23%), #F7F1E4;
+    --photo-3: radial-gradient(circle at 44% 46%, transparent 25%, #23201F 26% 31%, transparent 32%), radial-gradient(circle at 60% 56%, #F0B3AC 24%, transparent 25%), #FFFBF2;
+    --photo-4: radial-gradient(ellipse 60% 24% at 40% 78%, #23201F 99%, transparent), radial-gradient(circle at 46% 44%, #FFFBF2 20%, transparent 21%), #8AA9D6;
+    --photo-5: linear-gradient(8deg, #23201F 20%, transparent 20.5%), linear-gradient(-10deg, #E0553F 42%, transparent 42.5%), #E8D9BE;
+    --photo-6: radial-gradient(circle at 30% 34%, #F0B3AC 13%, transparent 14%), radial-gradient(circle at 64% 26%, #E0553F 10%, transparent 11%), radial-gradient(circle at 70% 62%, #F0B3AC 11%, transparent 12%), linear-gradient(126deg, transparent 49%, #23201F 49.5% 51.5%, transparent 52%), #F7F1E4;
+  }
+
+  /* 每種組件自己的顏色；白天夜間一樣。 */
+  [data-pack='wash'][data-feature] { --ghost-bg: transparent; --hairline: rgb(35 32 31 / 22%); --accent: #9C261B; --accent-soft: #F8D5CC; --bubble-bg: #FFFBF2; --glass-bg: #FFFBF2; --glass-border: transparent; --text: #23201F; --track: rgb(35 32 31 / 24%); --ghost-border: currentColor; --pill-bg: #23201F; --pill-text: #FFFBF2; color: var(--text); }
+  [data-pack='wash'][data-feature='photo-wall'] { --glass-bg: #E8D9BE; }
+  [data-pack='wash'][data-feature='notes'] { --glass-bg: #F2C56F; --hairline: transparent; --quote-line: 1.4; --quote-tail: 0.3em; }
+  [data-surface='home'] [data-pack='wash'][data-feature='notes'][data-size='2x2'] { --quote-size: 18px; }
+  [data-pack='wash'][data-feature='calendar'] { --glass-bg: #FFFBF2; }
+  [data-pack='wash'][data-feature='diary'] { --glass-bg: #C9D8EE; }
+  [data-pack='wash'][data-feature='letters'] { --glass-bg: #E8D9BE; }
+  [data-pack='wash'][data-feature='weather'] { --glass-bg: #F6D0CA; }
+  [data-pack='wash'][data-feature='sms'] { --glass-bg: #BFD8CC; }
+  [data-pack='wash'][data-feature='music'] { --glass-bg: #BFD8CC; }
+  [data-pack='wash'][data-feature='games'] { --glass-bg: #F2C56F; }
+  [data-pack='wash'][data-feature='pomodoro'] { --glass-bg: #F6D0CA; --ring-fill: #FFFBF2; --ring-line: #CF402B; }
+}
+@layer components {
+  [data-look='wash'] .serif { font-style: normal; }
+  [data-look='wash'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
+  /* 夜間：線條是黑的，時鐘旁邊的圖墊一張紙。 */
+  [data-theme='dark'] [data-look='wash'] header > img[data-art-set='wash'] { padding: 6px; border-radius: 16px; background: var(--art-plate); }
+}

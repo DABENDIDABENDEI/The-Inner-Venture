@@ -4,6 +4,11 @@ import './packs/cookie.css'
 import './packs/blob.css'
 import './packs/ink.css'
 import './packs/plush.css'
+import './packs/dream.css'
+import './packs/dainty.css'
+import './packs/crayon.css'
+import './packs/wash.css'
+import './packs/cottage.css'
 import './packs/tile.css'
 import './packs/app.css'
 import { registerMessages, restoreLocale } from '@/core/i18n'
@@ -19,6 +24,7 @@ import { upgradeWide } from './layout/layoutStore'
 import { mountUserCss } from './customize/userCss'
 import { picks } from './customize/store'
 import { loadMyPacks, mountMyPacks } from './packs/mine'
+import { openShelf } from './packs/shelf'
 import zhCN from './locales/zh-CN.json'
 import zhTW from './locales/zh-TW.json'
 
@@ -28,6 +34,7 @@ export async function setupShell(): Promise<void> {
   restoreLocale()
   restoreTheme()
   mountMyPacks()
+  openShelf()
   mountUserCss()
   const { home, chat, apps } = picks
   await Promise.all([installFeatures(FEATURES), loadMyPacks([home, chat, apps]).catch((err) => console.warn('[packs] load failed', err))])

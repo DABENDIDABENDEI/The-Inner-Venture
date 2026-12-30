@@ -1,9 +1,3 @@
-export interface ThemePack {
-  id: string
-  swatches: string[]
-  state: 'using' | 'free' | 'soon'
-}
-
 export interface SoonItem {
   id: string
   icon: string

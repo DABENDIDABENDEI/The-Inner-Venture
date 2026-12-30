@@ -30,6 +30,41 @@ const DECOR: Partial<Record<PackId, Record<string, { art: string; at: string }[]
     music: [{ art: 'ears-blue', at: 'ears' }],
     pomodoro: [{ art: 'ears-pink', at: 'ears' }],
   },
+  dream: {
+    'photo-wall': [{ art: 'cloud', at: 'float' }],
+    calendar: [{ art: 'moon', at: 'hang' }],
+    notes: [{ art: 'duck', at: 'corner' }],
+    music: [{ art: 'bubbles', at: 'float' }],
+    weather: [{ art: 'cloud', at: 'float' }],
+  },
+  dainty: {
+    'photo-wall': [{ art: 'bow', at: 'knot' }],
+    calendar: [{ art: 'bow', at: 'knot' }],
+    notes: [{ art: 'sprig', at: 'corner' }],
+    diary: [{ art: 'bow', at: 'knot' }],
+    letters: [{ art: 'sprig', at: 'corner' }],
+  },
+  crayon: {
+    'photo-wall': [{ art: 'sun', at: 'float' }],
+    calendar: [{ art: 'peek', at: 'peek' }],
+    notes: [{ art: 'flowers', at: 'corner' }],
+    music: [{ art: 'hearts', at: 'float' }],
+    diary: [{ art: 'hearts', at: 'float' }],
+  },
+  wash: {
+    'photo-wall': [{ art: 'seal', at: 'stamp' }],
+    calendar: [{ art: 'bird', at: 'sit' }],
+    notes: [{ art: 'bamboo', at: 'corner' }],
+    music: [{ art: 'seal', at: 'stamp' }],
+    letters: [{ art: 'seal', at: 'stamp' }],
+  },
+  cottage: {
+    'photo-wall': [{ art: 'lights', at: 'string' }],
+    calendar: [{ art: 'cat', at: 'sit' }],
+    notes: [{ art: 'pots', at: 'corner' }],
+    music: [{ art: 'chimney', at: 'roof' }],
+    diary: [{ art: 'chimney', at: 'roof' }],
+  },
 }
 const list = computed(() => DECOR[props.pack]?.[props.feature] ?? [])
 </script>
@@ -58,6 +93,16 @@ const list = computed(() => DECOR[props.pack]?.[props.feature] ?? [])
   .ring { z-index: 1; top: -8px; width: 12px; }
   .ring.left { left: 26%; }
   .ring.right { right: 26%; }
+  /* 新的幾套共用的位置：右上角飄著、上緣掛著、坐在上緣、上緣正中間打結、右下角、蓋章、屋頂、橫著一串。 */
+  .float { z-index: 2; right: -8px; top: -20px; width: 52px; }
+  .hang { z-index: 2; right: 26px; top: -24px; width: 40px; }
+  .sit { z-index: 1; right: 26px; bottom: calc(100% - 3px); width: 42px; }
+  .knot { z-index: 2; left: 50%; top: -17px; width: 48px; translate: -50% 0; }
+  .corner { z-index: 1; right: 12px; bottom: 8px; width: min(62px, 30%); }
+  .stamp { z-index: 2; right: -5px; top: -9px; width: 26px; rotate: 8deg; }
+  .roof { z-index: -1; right: 30px; top: -36px; width: 28px; }
+  .string { z-index: 2; left: 50%; top: -6px; width: calc(100% - 8px); translate: -50% 0; }
+  @container side-column (min-width: 0) { .float, .hang, .sit, .knot, .roof { display: none; } }
   .tail { z-index: -1; left: 30px; bottom: -13px; width: 34px; }
 }
 </style>

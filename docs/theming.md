@@ -72,9 +72,22 @@ App 自己的樣式全部放在 CSS layer 裡：
 「美化 → 主題」替三個地方各挑一套：`home` 桌面（含鎖屏）、`chat` 聊天、`apps` 其他 App（含設定）。存在 `home.packs`，程式裡是 `picks`；桌面另外有 `icons`（僅更換圖示，底色和組件用純色）。預設都是 `BASE_PACK`（純色，`plain.css`）。
 
 - 現在在哪裡由 `usePlace()` 判斷，`ShellRoot` 把那一套放在最外層的 `data-look`（玻璃不放），桌布和手機瀏覽器上下兩條的顏色跟著換。要知道某個地方用哪一套就用 `packAt(place)`，桌面用 `usePack()` 的 `deskPack`。
-- 背景不放圖案，只有底色（`--pack-paper`）或使用者的照片。
+- 背景不放圖案，只有底色（`--pack-paper`）或使用者的照片。底色是漸層時（夢核），另外給 `--page-color` 一個單色，手機瀏覽器上下兩條才有顏色。
 - `packs/MiniPhone.vue` 是美化頁那些小手機示意圖，顏色直接用套組的變數，加新的一套不用另外畫。
 - 舊版只有一套加範圍（`home.pack`、`home.packScope`），由 `readPicks()` 換成現在的樣子；舊主題碼沒有分開記聊天，套用時聊天不動。
+
+- 內建的有純色、發光玻璃、果醬餅乾、細線色塊、手寫線稿、毛絨夾、夢核、秀氣版、蠟筆小人、墨與色塊、樓下小屋。
+- 外殼把清單、現在用在哪裡、換一套的方法登記在 `lookShelf`（`src/core/theme/shelf.ts`，外殼那邊是 `packs/shelf.ts`）。應用商城的展示和聊天裡角色替使用者換（`features/store/chat.ts`、`agent.ts`）都從這裡拿，功能不用依賴外殼。加新的一套不用改這幾個地方，只要在語言檔 `store.looks.lines` 補一句介紹。
+
+### 用程式畫的圖
+
+夢核、秀氣版、蠟筆小人、墨與色塊、樓下小屋的圖是 `scripts/art/<套組>.mjs` 畫的，不要直接改 SVG：改腳本再跑 `node scripts/art/<套組>.mjs`，會重寫 `src/shell/packs/art/` 裡同名的資料夾。共用的筆觸、亂數和存檔在 `scripts/art/lib.mjs`。每張圖的亂數由檔名決定，只改一張不會動到別張。
+
+- `art/<套組>/`：App 圖示和可以自由換上去的小圖，100×100，在 48px 大小也要看得出是什麼。
+- `art/<套組>-decor/`：組件外的裝飾，`mascot` 是時鐘旁邊的圖。
+- `art/<套組>-faces/`：還沒放圖時的頭像和音樂封面，會嵌進樣式檔，每張小於 4 KB。
+
+這幾套畫得比較細，圖示不嵌進主程式，用到才下載（`packs.ts` 的 `rich`）。
 
 ### 自製的美化包
 
@@ -91,7 +104,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 1. `art/<套組>/` 放 SVG，檔名是功能 id（外殼的 App 是 `settings`、`beautify`）；沒畫到的 App 會用線條圖示。其他檔名就是可以自由換上去的小圖。
 2. 複製 `cookie.css` 改成 `<套組>.css`，並在 `setup.ts` 引入。最上面兩段是白天和夜間的整套變數，同時管桌面（`[data-look='<套組>']`）和 App 裡面（`[data-look='<套組>'] [data-screen][data-feature]`），把每個值換掉就好。下面的 `[data-pack='<套組>'][data-feature='…']` 是每種組件自己的顏色。
 3. 設定頁會自動跟著變（`app.css` 把這些變數對應過去），不用另外寫。
-4. `packs.ts` 的 `PACKS`、`ART_SETS` 加上名字，`PAPERS` 填白天和夜間的底色（給預覽用，要和 css 一樣），語言檔 `shell.packs` 補名稱；組件外的小裝飾寫在 `PackDecor.vue`。
+4. `packs.ts` 的 `PACKS`、`ART_SETS` 加上名字，`PAPERS` 填白天和夜間的底色（給預覽用，要和 css 一樣），語言檔 `shell.packs` 補名稱、`store.looks.lines` 補一句介紹；組件外的小裝飾寫在 `PackDecor.vue`。
 5. 圖是透明底、想要彩色底板時，在 `packs.ts` 的 `TONES` 填每張圖的顏色，色號在 `tile.css`。還沒放圖時的預設圖可以用變數換掉：頭像 `--avatar-1`～`--avatar-6`、音樂封面 `--cover-1`～`--cover-8`、照片牆和空間封面 `--photo-1`～`--photo-6`（邊框 `--photo-border`）。變數裡用到的圖要小於 4 KB，打包時才會直接嵌進樣式檔；太大的圖會用相對路徑，從變數裡讀不到。
 
 ### 圖示的質感和透明度

@@ -15,4 +15,6 @@ import './base.css'
 
 export { themeMode, glassLevel, resolvedTheme, uiSize, setThemeMode, setGlassLevel, setUiSize, restoreTheme } from './mode'
 export type { ThemeMode, GlassLevel, UiSize } from './mode'
+export { LOOK_PLACES, lookShelf } from './shelf'
+export type { Look, LookPlace, LookShelf } from './shelf'
 export { PUBLIC_PARTS, PUBLIC_ATTRS } from './hooks'

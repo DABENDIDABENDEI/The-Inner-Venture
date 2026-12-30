@@ -22,7 +22,18 @@ describe('首頁套組', () => {
   it('每一套都畫了所有 App 的圖示', () => {
     const keys = allApps([]).map(itemKey)
     expect(keys.length).toBeGreaterThan(10)
-    for (const pack of ['cookie', 'blob', 'ink', 'plush'] as const) expect(keys.filter((k) => !artOf(pack, k))).toEqual([])
+    for (const pack of PACKS.filter((p) => p !== 'plain' && p !== 'glass')) expect(keys.filter((k) => !artOf(pack, k))).toEqual([])
+  })
+  it('每一套在應用商城都有一句介紹', () => {
+    const text = JSON.parse(fs.readFileSync('src/features/store/locales/zh-CN.json', 'utf8')) as { looks: { lines: object } }
+    expect(Object.keys(text.looks.lines).sort()).toEqual([...PACKS].sort())
+  })
+  it('變數裡用到的圖都小於 4 KB，打包時才會嵌進樣式檔', () => {
+    for (const pack of PACKS) {
+      const css = fs.readFileSync(`src/shell/packs/${pack}.css`.replace('glass.css', 'app.css'), 'utf8')
+      const used = [...css.matchAll(/url\('(\.\/art\/[^']+)'\)/g)].map((m) => m[1])
+      expect(used.filter((f) => fs.statSync(`src/shell/packs/${f}`).size >= 4096)).toEqual([])
+    }
   })
   it('桌布預覽的底色和套組的 css 一樣', () => {
     for (const pack of PACKS.filter((p) => p !== 'glass')) {

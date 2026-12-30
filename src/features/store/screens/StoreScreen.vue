@@ -6,7 +6,7 @@ import { featureRoute, loadRepo, useRepoQuery } from '@/core/feature'
 import { AppScreen, AsyncBlock, GlassCard, SegmentTabs, useKept } from '@/ui'
 import AppTile from '../components/AppTile.vue'
 import StoreAppRow from '../components/StoreAppRow.vue'
-import PackCard from '../components/PackCard.vue'
+import PackShelf from '../components/PackShelf.vue'
 import SoonRow from '../components/SoonRow.vue'
 import { useCatalog } from '../composables/useCatalog'
 import type { StoreRepo } from '../data/repo'
@@ -15,7 +15,7 @@ import type { StoreTab } from '../types'
 const { t } = useI18n()
 const { apps, toApp, setOn } = useCatalog()
 const tab = useKept<StoreTab>('tab', 'apps')
-const { data, loading, error, reload } = useRepoQuery('store', async (r: StoreRepo) => ({ featured: await r.featured(), packs: await r.packs(), soon: await r.soon() }))
+const { data, loading, error, reload } = useRepoQuery('store', async (r: StoreRepo) => ({ featured: await r.featured(), soon: await r.soon() }))
 /** 沒有即將推出的功能時不放那一頁。 */
 const tabs = computed(() => (['apps', 'packs', ...(data.value?.soon.length ? ['soon' as const] : [])] as const).map((id) => ({ id, label: t(`store.tabs.${id}`) })))
 const hero = computed(() => (data.value ? toApp(data.value.featured.featureId) : undefined))
@@ -46,9 +46,7 @@ async function wish(id: string): Promise<void> {
           </GlassCard>
           <p class="note">{{ t('store.offNote') }}</p>
         </template>
-        <div v-else-if="tab === 'packs'" class="packs">
-          <PackCard v-for="p in data.packs" :key="p.id" :pack="p" />
-        </div>
+        <PackShelf v-else-if="tab === 'packs'" />
         <GlassCard v-else-if="data.soon.length" radius="card" pad="6px var(--card-inset)">
           <SoonRow v-for="s in data.soon" :key="s.id" :item="s" @wish="wish" />
         </GlassCard>
@@ -67,7 +65,6 @@ async function wish(id: string): Promise<void> {
   .hero-name { font-size: 15px; letter-spacing: 1px; }
   .hero-line { font-size: 12px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tabs { margin-bottom: var(--space-3); }
-  .packs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   /* 電腦：應用排兩欄。 */
   @container phone (min-width: 1000px) {
     .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }

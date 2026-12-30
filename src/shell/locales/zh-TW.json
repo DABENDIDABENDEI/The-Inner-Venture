@@ -801,6 +801,11 @@
         "blob": "細線色塊",
         "ink": "手寫線稿",
         "plush": "毛絨夾",
+        "dream": "夢核",
+        "dainty": "秀氣版",
+        "crayon": "蠟筆小人",
+        "wash": "墨與色塊",
+        "cottage": "樓下小屋",
         "animals": "小動物"
       },
       "short": {
@@ -809,7 +814,12 @@
         "cookie": "餅乾",
         "blob": "色塊",
         "ink": "線稿",
-        "plush": "毛絨"
+        "plush": "毛絨",
+        "dream": "夢核",
+        "dainty": "秀氣",
+        "crayon": "蠟筆",
+        "wash": "水墨",
+        "cottage": "小屋"
       },
       "auto": "跟隨桌面",
       "widget": "組件風格",

@@ -1,10 +1,11 @@
-// 套組：在「美化」替桌面、聊天、其他 App 各挑一套、只換圖示、放桌布照片、單獨換圖示和名字、自己製作一套（套用、編輯、刪除）、重新整理後還在、版面不溢出。用法同 mobile-check.mjs。
+// 套組：在「美化」替桌面、聊天、其他 App 各挑一套、只換圖示、放桌布照片、單獨換圖示和名字、自己製作一套（套用、編輯、刪除）、在應用商城套用、角色在聊天裡替你換、重新整理後還在、版面不溢出。用法同 mobile-check.mjs。
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { openWithFakeApi } from './fake-api.mjs'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const base = process.argv[2] ?? 'http://127.0.0.1:3000/'
-const shots = process.argv[3]
+const shots = process.argv.slice(3).find((a) => !a.startsWith('--'))
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 
 async function open(width, height, pack) {
@@ -234,16 +235,78 @@ async function solid(pack, dark) {
   await page.context().close()
   return bad
 }
-const PACKS = ['plain', 'glass', 'cookie', 'blob', 'ink', 'plush']
-try {
-  await Promise.all([flow(390, 844, false), flow(1220, 700, true), maker(390, 844), maker(1220, 700)])
+/** 應用商城：點開一套，選地方再使用；夢核的底是漸層，手機瀏覽器上下兩條要是單色。 */
+async function shop(width, height) {
+  const page = await open(width, height)
+  await visit(page, '/app/store/home', 'store')
+  await page.locator('[role=tab]').nth(1).click()
+  assert.equal(await page.locator('.look').count(), PACKS.length)
+  await page.locator('.look[data-pack=dream]').click()
+  await page.locator('.place[data-place=home]').click()
+  await page.locator('.place[data-place=apps]').click()
+  if (shots) await page.screenshot({ path: `${shots}/p-shop${width}.png` })
+  await page.locator('[data-part=sheet] .go').click()
+  await page.locator('.look[data-pack=dream][data-state=using]').waitFor()
+  assert.equal(await look(page), 'plain', '其他 App 沒選，不變')
+  await visit(page, '/app/chat/home', 'chat-list')
+  assert.equal(await look(page), 'dream')
+  assert.match(await page.locator('meta[name=theme-color]').getAttribute('content'), /^#[0-9A-F]{6}$/i)
+  await page.reload()
+  await page.waitForSelector('[data-screen=chat-list]')
+  assert.equal(await look(page), 'dream', '重新整理後還在')
+  await page.context().close()
+}
+/** 在聊天裡說一聲，角色就換；下次他知道現在是哪一套，同一套不再換一次。 */
+async function asked() {
+  const { page, sent, answer, go, say, systemOf, until, setApi, runSteps } = await openWithFakeApi(base)
+  await runSteps([
+    async function setup() { await go('chat/room?id=him'); await setApi() },
+    async function change() {
+      await go('chat/room?id=him')
+      answer.text = '换好了，像住在街上。<look>楼下小屋</look>'
+      await say('帮我换一个可爱的主题')
+      await until('换好了，像住在街上。')
+      await page.waitForFunction(() => document.querySelector('[data-part=phone]').parentElement.dataset.look === 'cottage')
+      await page.getByText('更换了美化包：楼下小屋').first().waitFor()
+      assert.match(systemOf(sent.at(-1)), /现在：纯色。可以换：.*楼下小屋/)
+    },
+    async function again() {
+      answer.text = '已经是这一套了。<look>楼下小屋</look>'
+      await say('再换一次楼下小屋')
+      await until('已经是这一套了。')
+      assert.match(systemOf(sent.at(-1)), /现在：楼下小屋/)
+      assert.equal(await page.getByText('更换了美化包：楼下小屋').count(), 1, '本來就是，不算又換了一次')
+    },
+  ], 'Asked in chat passed')
+}
+const PACKS = ['plain', 'glass', 'cookie', 'blob', 'ink', 'plush', 'dream', 'dainty', 'crayon', 'wash', 'cottage']
+/** 一次開太多頁會慢到逾時，分批。 */
+async function each(run) {
+  const out = []
+  for (let i = 0; i < PACKS.length; i += 4) out.push(...(await Promise.all(PACKS.slice(i, i + 4).map(run))).flat())
+  return out
+}
+/** 哪幾套壞了。發光玻璃的卡片比較容易超出，另外寫清楚。 */
+const none = (bad) => assert.deepEqual(bad.filter((b) => !b.startsWith('glass')), [], `玻璃：${bad.filter((b) => b.startsWith('glass'))}`)
+async function sizes(list) {
   const bad = []
-  for (const size of [[320, 568], [375, 667], [390, 844], [430, 932], [1220, 523], [1920, 1080]]) {
-    bad.push(...(await Promise.all(PACKS.map((p) => fits(p, ...size)))).flat())
-  }
-  for (const dark of [false, true]) bad.push(...(await Promise.all(PACKS.map((p) => solid(p, dark)))).flat())
-  assert.deepEqual(bad.filter((b) => !b.startsWith('glass')), [], `玻璃：${bad.filter((b) => b.startsWith('glass'))}`)
-  console.log('Pack switching, icon, name, widget style, custom packs, reload and layout passed')
+  for (const size of list) bad.push(...await each((p) => fits(p, ...size)))
+  none(bad)
+}
+const PARTS = [
+  async () => {
+    await Promise.all([flow(390, 844, false), flow(1220, 700, true), maker(390, 844), maker(1220, 700)])
+    await Promise.all([shop(390, 844), shop(1220, 700), asked()])
+  },
+  () => sizes([[320, 568], [375, 667], [390, 844]]),
+  () => sizes([[430, 932], [1220, 523], [1920, 1080]]),
+  async () => none([...await each((p) => solid(p, false)), ...await each((p) => solid(p, true))]),
+]
+/** --part=1/4 只跑其中一段：換造型的操作、小尺寸的版面、大尺寸的版面、面板。 */
+const only = Number(/^--part=(\d)/.exec(process.argv.find((a) => a.startsWith('--part=')) ?? '')?.[1])
+try {
+  for (const [i, run] of PARTS.entries()) if (!only || only === i + 1) await run()
+  console.log('Pack switching, icon, name, widget style, custom packs, store, chat, reload and layout passed')
 } finally {
   await browser.close()
 }

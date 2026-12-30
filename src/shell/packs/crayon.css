@@ -1,0 +1,197 @@
+/* 蠟筆小人：白紙上的蠟筆畫。每張圖都有一個小人，卡片的邊是手畫的。 */
+@layer tokens {
+  [data-look='crayon'],
+  [data-look='crayon'] [data-screen][data-feature] {
+    --pack-paper: #FFFDF6;
+    --text: #3E3A40;
+    --text-soft: #524D55;
+    --text-faint: #67616A;
+    --text-shadow: none;
+    --text-glow: none;
+    --text-glow-soft: none;
+    --label-shadow: none;
+    --accent-glow: none;
+    --glass-bg: #FFFFFF;
+    --glass-border: rgb(62 58 64 / 80%);
+    --glass-shadow: none;
+    --glass-blur: none;
+    --icon-bg: #FFF1C4;
+    --icon-shadow: none;
+    --pill-bg: #3E3A40;
+    --pill-text: #FFFFFF;
+    --pill-glow: none;
+    --track: rgb(62 58 64 / 24%);
+    --bubble-border: rgb(62 58 64 / 60%);
+    --bubble-glow: none;
+    --play-glow: none;
+    --dot-glow: none;
+    --radius-card: 30px 24px 32px 22px / 24px 32px 22px 30px;
+    --radius-panel: 28px 32px 24px 30px / 32px 24px 30px 26px;
+    --radius-icon: 20px;
+    --radius-dock: 30px 36px 28px 38px / 36px 28px 38px 30px;
+    --glass-bw: 1.8px;
+    --font-latin: 'Mali';
+    --font-serif: 'Mali', var(--font-cjk);
+    --font-ui: 'Mali', var(--font-cjk);
+    --weight-thin: 500;
+    --weight-light: 500;
+    --weight-regular: 500;
+    /* 內頁用的顏色。 */
+    --glass-solid: #FFFFFF;
+    --panel-bg: #FFFFFF;
+    --row-bg: #FFFFFF;
+    --row-border: rgb(62 58 64 / 26%);
+    --stick-bg: #FFF1C4;
+    --round-btn-bg: #FFFFFF;
+    --scrim: rgb(62 58 64 / 40%);
+    --hairline: rgb(62 58 64 / 15%);
+    --ghost-border: rgb(62 58 64 / 34%);
+    --accent: #C2402A;
+    --accent-soft: #FCD9CF;
+    --danger: #B4312A;
+    --ok: #2F7A38;
+    --badge-bg: #F8CB3F;
+    --badge-text: #3E2F05;
+    --badge-glow: none;
+    --bubble-bg: #FFFFFF;
+    --bubble-user-bg: #BFE0F7;
+    --bubble-user-text: #1F3A5C;
+    --switch-on: #5FB05A;
+    --switch-dot: #FFFFFF;
+    --ink-rgb: 62 58 64;
+    --line-rgb: 62 58 64;
+    --halo-rgb: 255 253 246;
+    --well-rgb: 255 253 246;
+    --rose-rgb: 220 85 112;
+    --rose-soft-rgb: 236 132 153;
+    --lemon-rgb: 148 105 10;
+    --mint-rgb: 37 128 180;
+    --lilac-rgb: 132 86 184;
+    --pack-ink: #2F55B4;
+    --pack-pill: #3E3A40;
+    --pack-pill-text: #FFFFFF;
+    --ghost-bg: #FFFFFF;
+    --field-border: rgb(var(--ink-rgb) / 20%);
+    --unread-bg: #FFF4CF;
+    --ring-glow: rgb(var(--halo-rgb) / 35%);
+    --arc-from: #F8CB3F;
+    --arc-to: #E8573F;
+    --control: #5FB05A;
+    --shadow-rgb: 62 58 64;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --space-cover: url('./art/crayon-decor/hearts.svg') 86% 22% / 52px no-repeat, linear-gradient(#BFE0F7, #BFE0F7);
+    --settings-knob: #FFFFFF;
+    --pack-soft: #67616A;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-weight: 500;
+  }
+  /* 夜間：黑色圖畫紙。 */
+  [data-theme='dark'] [data-look='crayon'],
+  [data-theme='dark'] [data-look='crayon'] [data-screen][data-feature] {
+    --pack-paper: #26242A;
+    --text: #FBF6EA;
+    --text-soft: #E3DDD2;
+    --text-faint: #C0B9B0;
+    --track: rgb(251 246 234 / 30%);
+    --glass-bg: #312F36;
+    --glass-border: rgb(251 246 234 / 62%);
+    --bubble-border: rgb(251 246 234 / 45%);
+    --art-plate: #FFFDF6;
+    /* 內頁用的顏色。 */
+    --glass-solid: #302E35;
+    --panel-bg: #33313A;
+    --row-bg: #33313A;
+    --row-border: rgb(251 246 234 / 30%);
+    --stick-bg: #45424C;
+    --round-btn-bg: #45424C;
+    --scrim: rgb(14 13 16 / 62%);
+    --hairline: rgb(251 246 234 / 17%);
+    --ghost-border: rgb(251 246 234 / 38%);
+    --accent: #FFA58E;
+    --accent-soft: rgb(255 165 142 / 24%);
+    --danger: #FFA79B;
+    --ok: #A5DB9F;
+    --badge-bg: #F8CB3F;
+    --badge-text: #3E2F05;
+    --badge-glow: none;
+    --bubble-bg: #3A3841;
+    --bubble-user-bg: #9CCDF0;
+    --bubble-user-text: #17304E;
+    --switch-on: #7CC877;
+    --switch-dot: #26242A;
+    --ink-rgb: 251 246 234;
+    --line-rgb: 251 246 234;
+    --halo-rgb: 38 36 42;
+    --well-rgb: 38 36 42;
+    --rose-rgb: 255 159 179;
+    --rose-soft-rgb: 255 185 199;
+    --lemon-rgb: 250 216 120;
+    --mint-rgb: 155 208 240;
+    --lilac-rgb: 203 175 235;
+    --pack-ink: #A9C4FF;
+    --pack-pill: #FBF6EA;
+    --pack-pill-text: #2A272E;
+    --pill-bg: #FBF6EA;
+    --pill-text: #2A272E;
+    --ghost-bg: rgb(251 246 234 / 8%);
+    --unread-bg: #4A4433;
+    --arc-from: #F8CB3F;
+    --arc-to: #F28A74;
+    --control: #7CC877;
+    --shadow-rgb: 14 13 16;
+    --digits: rgb(var(--ink-rgb) / 9%);
+    --code-bg: rgb(var(--ink-rgb) / 7%);
+    --code-text: var(--text);
+    --icon-bg: #45424C;
+    --pack-soft: #C0B9B0;
+  }
+
+  /* 還沒放照片、頭像和封面時的圖。變數裡的圖要小於 4 KB（見 docs/theming.md）。 */
+  [data-look='crayon'],
+  [data-pack='crayon'] {
+    --photo-border: 3px solid #FFFFFF;
+    --avatar-1: url('./art/crayon-faces/avatar-1.svg') center / cover;
+    --avatar-2: url('./art/crayon-faces/avatar-2.svg') center / cover;
+    --avatar-3: url('./art/crayon-faces/avatar-3.svg') center / cover;
+    --avatar-4: url('./art/crayon-faces/avatar-4.svg') center / cover;
+    --avatar-5: url('./art/crayon-faces/avatar-5.svg') center / cover;
+    --avatar-6: url('./art/crayon-faces/avatar-6.svg') center / cover;
+    --cover-1: url('./art/crayon-faces/cover-1.svg') center / cover;
+    --cover-2: url('./art/crayon-faces/cover-2.svg') center / cover;
+    --cover-3: url('./art/crayon-faces/cover-3.svg') center / cover;
+    --cover-4: url('./art/crayon-faces/cover-4.svg') center / cover;
+    --cover-5: url('./art/crayon-faces/cover-5.svg') center / cover;
+    --cover-6: url('./art/crayon-faces/cover-6.svg') center / cover;
+    --cover-7: url('./art/crayon-faces/cover-7.svg') center / cover;
+    --cover-8: url('./art/crayon-faces/cover-8.svg') center / cover;
+    --photo-1: radial-gradient(circle at 76% 22%, #F8CB3F 13%, transparent 14%), radial-gradient(ellipse 90% 44% at 24% 106%, #5FB05A 99%, transparent), radial-gradient(ellipse 90% 40% at 90% 110%, #8CCB7C 99%, transparent), repeating-linear-gradient(-38deg, #9BD0F0 0 5px, #C9E6F8 5px 7px);
+    --photo-2: radial-gradient(circle at 50% 100%, transparent 26%, #9B6CCB 27% 33%, #58ABE0 34% 40%, #5FB05A 41% 47%, #F8CB3F 48% 54%, #F49B3C 55% 61%, #E8573F 62% 68%, transparent 69%), #FFFDF6;
+    --photo-3: radial-gradient(circle at 26% 26%, #FFFFFF 3%, transparent 4%), radial-gradient(circle at 78% 34%, #FFFFFF 3%, transparent 4%), radial-gradient(circle at 58% 24%, #F8CB3F 12%, transparent 13%), repeating-linear-gradient(-38deg, #3D67C6 0 5px, #5A7FD2 5px 7px);
+    --photo-4: linear-gradient(transparent 58%, #FCE3A4 58%), linear-gradient(transparent 40%, #58ABE0 40%), radial-gradient(circle at 30% 24%, #F49B3C 12%, transparent 13%), repeating-linear-gradient(-38deg, #FFE3D0 0 5px, #FFF1E6 5px 7px);
+    --photo-5: radial-gradient(circle at 24% 62%, #F48BAA 9%, transparent 10%), radial-gradient(circle at 52% 54%, #E8573F 9%, transparent 10%), radial-gradient(circle at 78% 64%, #F8CB3F 9%, transparent 10%), linear-gradient(transparent 70%, #5FB05A 70%), repeating-linear-gradient(-38deg, #FBD0DC 0 5px, #FDE6EC 5px 7px);
+    --photo-6: radial-gradient(circle at 34% 56%, #FFFFFF 17%, transparent 18%), radial-gradient(circle at 56% 46%, #FFFFFF 21%, transparent 22%), radial-gradient(circle at 76% 58%, #FFFFFF 14%, transparent 15%), repeating-linear-gradient(-38deg, #58ABE0 0 5px, #7FC0E8 5px 7px);
+  }
+
+  /* 每種組件自己的顏色；白天夜間一樣。 */
+  [data-pack='crayon'][data-feature] { --ghost-bg: transparent; --hairline: rgb(62 58 64 / 20%); --accent: #AB3018; --accent-soft: #FCD9CF; --bubble-bg: #FFFFFF; --glass-bg: #FFFFFF; --glass-border: #3E3A40; --text: #3E3A40; --track: rgb(62 58 64 / 22%); --ghost-border: currentColor; --pill-bg: #3E3A40; --pill-text: #FFFFFF; color: var(--text); }
+  [data-pack='crayon'][data-feature='photo-wall'] { --glass-bg: #CDE8F8; }
+  [data-pack='crayon'][data-feature='notes'] { --glass-bg: #FFE896; --hairline: transparent; }
+  [data-surface='home'] [data-pack='crayon'][data-feature='notes'][data-size='2x2'] { --quote-size: 18px; }
+  [data-pack='crayon'][data-feature='calendar'] { --glass-bg: #FFFFFF; }
+  [data-pack='crayon'][data-feature='diary'] { --glass-bg: #FBD6E0; }
+  [data-pack='crayon'][data-feature='letters'] { --glass-bg: #FFE4C9; }
+  [data-pack='crayon'][data-feature='weather'] { --glass-bg: #CDE8F8; }
+  [data-pack='crayon'][data-feature='sms'] { --glass-bg: #D3EDCB; }
+  [data-pack='crayon'][data-feature='music'] { --glass-bg: #E5D8F5; }
+  [data-pack='crayon'][data-feature='games'] { --glass-bg: #FFE896; }
+  [data-pack='crayon'][data-feature='pomodoro'] { --glass-bg: #FDDDD3; --ring-fill: #FFFFFF; --ring-line: #E8573F; }
+}
+@layer components {
+  [data-look='crayon'] .serif { font-style: normal; }
+  [data-look='crayon'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
+  /* 夜間：線條是黑的，時鐘旁邊的圖墊一張紙。 */
+  [data-theme='dark'] [data-look='crayon'] header > img[data-art-set='crayon'] { padding: 6px; border-radius: 16px; background: var(--art-plate); }
+}

@@ -2,12 +2,12 @@
 // 圖檔名稱：App 用功能 id（外殼的 App 用 settings、beautify、help），其他名字是可以自由換上去的小圖。
 import { ICON_NAMES, type IconName } from '@/ui'
 
-export type BuiltinPack = 'plain' | 'glass' | 'cookie' | 'blob' | 'ink' | 'plush'
+export type BuiltinPack = 'plain' | 'glass' | 'cookie' | 'blob' | 'ink' | 'plush' | 'dream' | 'dainty' | 'crayon' | 'wash' | 'cottage'
 /** 使用者自己做的（見 mine.ts）。 */
 export type MyPackId = `my-${string}`
 export type PackId = BuiltinPack | MyPackId
-export const PACKS: BuiltinPack[] = ['plain', 'glass', 'cookie', 'blob', 'ink', 'plush']
-/** 每一套的底色，白天和夜間；和各套 css 裡的 --pack-paper 一樣，給要同時畫兩種的預覽用。玻璃是漸層。 */
+export const PACKS: BuiltinPack[] = ['plain', 'glass', 'cookie', 'blob', 'ink', 'plush', 'dream', 'dainty', 'crayon', 'wash', 'cottage']
+/** 每一套的底色，白天和夜間；和各套 css 裡的 --pack-paper 一樣，給要同時畫兩種的預覽用。玻璃和夢核是漸層。 */
 export const PAPERS: Record<BuiltinPack, { day: string; night: string }> = {
   plain: { day: '#FFFFFF', night: '#000000' },
   glass: { day: 'linear-gradient(180deg, #4C7DB2 0%, #8790B8 70%, #B48BA8 100%)', night: 'linear-gradient(180deg, #0E1433 0%, #2B3A78 80%, #3A4B8E 100%)' },
@@ -15,6 +15,11 @@ export const PAPERS: Record<BuiltinPack, { day: string; night: string }> = {
   blob: { day: '#FAF6F1', night: '#2D302D' },
   ink: { day: '#FDFCF9', night: '#1E1D20' },
   plush: { day: '#F3F6EA', night: '#222A25' },
+  dream: { day: 'linear-gradient(180deg, #CDE2FF 0%, #E6DAF8 52%, #FFE0E8 100%)', night: 'linear-gradient(180deg, #12183C 0%, #29255A 56%, #46336A 100%)' },
+  dainty: { day: '#FBF4ED', night: '#2E2426' },
+  crayon: { day: '#FFFDF6', night: '#26242A' },
+  wash: { day: '#F7F1E4', night: '#211F1E' },
+  cottage: { day: '#FBF3E3', night: '#252A3A' },
 }
 /** 沒選套組，或桌面只換圖示時的樣子。 */
 export const BASE_PACK: BuiltinPack = 'plain'
@@ -41,15 +46,18 @@ export function readPicks(saved: unknown, old: { pack?: unknown; scope?: unknown
   return { home, chat: BASE_PACK, apps: part ? BASE_PACK : home, icons: old.scope === 'icons' }
 }
 
-const files = import.meta.glob<string>('./art/*/*.svg', { eager: true, query: '?url', import: 'default' })
-const urls = new Map(Object.entries(files).map(([path, url]) => [path.slice('./art/'.length, -'.svg'.length), url]))
+const files = import.meta.glob<string>(['./art/*/*.svg', '!./art/{dream,dainty,crayon,wash,cottage}*/*.svg'], { eager: true, query: '?url', import: 'default' })
+/** 畫得比較細的幾套：不嵌進主程式，用到才下載。 */
+const rich = import.meta.glob<string>('./art/{dream,dainty,crayon,wash,cottage}*/*.svg', { eager: true, query: '?url&no-inline', import: 'default' })
+const urls = new Map(Object.entries({ ...files, ...rich }).map(([path, url]) => [path.slice('./art/'.length, -'.svg'.length), url]))
 
 /** 圖示選擇：'cookie/cat' 是套組的圖，'line/heart' 是線條圖示。 */
 export type ArtId = string
 
 /** 只有圖示、不是一整套的圖庫。 */
-export const ART_SETS = ['cookie', 'blob', 'ink', 'plush', 'animals'] as const
-const MASCOTS: Partial<Record<PackId, ArtId>> = { cookie: 'cookie/biscuit', blob: 'blob-decor/mascot', ink: 'ink-decor/mascot', plush: 'plush-decor/mascot' }
+export const ART_SETS = ['cookie', 'blob', 'ink', 'plush', 'dream', 'dainty', 'crayon', 'wash', 'cottage', 'animals'] as const
+/** 餅乾用自己的圖，其他的在 <套組>-decor/mascot；沒有畫的就沒有。 */
+const MASCOTS: Partial<Record<PackId, ArtId>> = { cookie: 'cookie/biscuit' }
 
 export const artUrl = (id: ArtId): string => urls.get(id) ?? ''
 /** 這張圖是哪一組的（'ink/cat'、'ink-decor/peek' 都是 ink）；給套組的樣式認圖用，例如夜間反白。 */
@@ -68,7 +76,7 @@ const tones = new Map(Object.entries(TONES).flatMap(([tone, names]) => names.map
 export const artTone = (url: string): Tone | undefined => tones.get(url)
 export const packArts = (pack: string): ArtId[] => [...urls.keys()].filter((k) => k.startsWith(`${pack}/`)).sort()
 /** 時鐘旁邊的小插圖。 */
-export const mascotOf = (pack: PackId): string => artUrl(MASCOTS[pack] ?? '')
+export const mascotOf = (pack: PackId): string => artUrl(MASCOTS[pack] ?? `${pack}-decor/mascot`)
 export function lineIcon(id: ArtId): IconName | '' {
   const name = id.startsWith('line/') ? id.slice(5) : ''
   return ICON_NAMES.includes(name as IconName) ? (name as IconName) : ''

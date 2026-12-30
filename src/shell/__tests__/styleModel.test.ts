@@ -45,9 +45,9 @@ describe('styleModel', () => {
   })
 })
 
+const { dropLegacySize } = await import('../customize/store')
 describe('舊版的組件縮放', () => {
-  it('讀進來時丟掉 size，只剩它的項目當成沒改過', async () => {
-    const { dropLegacySize } = await import('../customize/store')
+  it('讀進來時丟掉 size，只剩它的項目當成沒改過', () => {
     const saved = { 'widget:a/b': { size: 's' }, 'app:c': { size: 'm', bw: 2 } } as Parameters<typeof dropLegacySize>[0]
     expect(dropLegacySize(saved)).toEqual({ 'app:c': { bw: 2 } })
   })

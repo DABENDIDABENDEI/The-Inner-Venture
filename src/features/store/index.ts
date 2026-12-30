@@ -1,4 +1,6 @@
 import { defineFeature } from '@/core/feature'
+import { tools } from './agent'
+import { chat } from './chat'
 
 export default defineFeature({
   id: 'store',
@@ -13,4 +15,6 @@ export default defineFeature({
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
   tables: [{ name: 'store_wishes', version: 1, backup: 'small', sync: false }],
+  chat,
+  tools,
 })

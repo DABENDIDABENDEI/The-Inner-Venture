@@ -1,12 +1,6 @@
 import { collection } from '@/core/storage'
 import type { StoreRepo } from './repo'
-import type { SoonItem, ThemePack } from '../types'
-
-const packs: ThemePack[] = [
-  { id: 'mist', swatches: ['#FFC6DD', '#C9D8FF', '#1B2340'], state: 'using' },
-  { id: 'dreamcore', swatches: ['#BFE8FF', '#FFF3B8', '#F7B8E6'], state: 'soon' },
-  { id: 'dainty', swatches: ['#FFF7EF', '#F2D4C9', '#B98C7E'], state: 'soon' },
-]
+import type { SoonItem } from '../types'
 
 const wishes = collection<{ id: string }>('store_wishes', [], () => undefined)
 /** 即將推出的功能：在這裡補一列，名稱和一句話寫在語言檔 store.soon。空的就不顯示這一頁。 */
@@ -14,7 +8,6 @@ const soon: Omit<SoonItem, 'wished'>[] = []
 
 const repo: StoreRepo = {
   async featured() { return { featureId: 'music' } },
-  async packs() { return packs.map((p) => ({ ...p, swatches: [...p.swatches] })) },
   async soon() {
     const wanted = new Set((await wishes.list()).map((w) => w.id))
     return soon.map((s) => ({ ...s, wished: wanted.has(s.id) }))
