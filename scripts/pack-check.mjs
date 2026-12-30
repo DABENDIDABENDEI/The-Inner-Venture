@@ -267,7 +267,7 @@ async function asked() {
       await say('帮我换一个可爱的主题')
       await until('换好了，像住在街上。')
       await page.waitForFunction(() => document.querySelector('[data-part=phone]').parentElement.dataset.look === 'cottage')
-      await page.getByText('更换了美化包：楼下小屋').first().waitFor()
+      await page.locator('.log').getByText('更换了美化包：楼下小屋', { exact: true }).waitFor()
       assert.match(systemOf(sent.at(-1)), /现在：纯色。可以换：.*楼下小屋/)
     },
     async function again() {
@@ -275,7 +275,8 @@ async function asked() {
       await say('再换一次楼下小屋')
       await until('已经是这一套了。')
       assert.match(systemOf(sent.at(-1)), /现在：楼下小屋/)
-      assert.equal(await page.getByText('更换了美化包：楼下小屋').count(), 1, '本來就是，不算又換了一次')
+      assert.equal(await page.locator('.log').getByText('更换了美化包：楼下小屋').count(), 1, '本來就是，不算又換了一次')
+      assert.match(systemOf(sent.at(-1)), /更换了美化包：楼下小屋/, '他記得自己換過')
     },
   ], 'Asked in chat passed')
 }

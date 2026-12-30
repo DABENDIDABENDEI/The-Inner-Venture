@@ -1,4 +1,4 @@
-// 檢查「一起做事」：角色邀請、接受和拒絕、約定記進日曆、從「⊕」邀角色、聊天上方的小條、玩完後和早安的主動消息。
+// 檢查「一起做事」：角色邀請、接受和拒絕、約定記進日曆、從「⊕」邀角色、聊天上方的小條、玩完後和早安的主動消息、群成員自己聊起來。
 // node scripts/together-check.mjs http://localhost:5199/ （用假 API，不需要金鑰）
 import assert from 'node:assert/strict'
 import { openWithFakeApi } from './fake-api.mjs'
@@ -112,4 +112,32 @@ async function morning() {
   await page.clock.runFor(5 * 60_000)
   assert.equal(sent.filter((s, i) => i >= n && JSON.stringify(s.messages).includes('新的一天开始了')).length, 0)
 }
-await runSteps([invited, accept, after, decline, dated, mine, morning], 'Invites, accepting, declining, dates, my invites, now bar and greetings passed')
+/** 群裡的成員自己聊起來，一天一次。設成被提及才說的群不會。 */
+async function lively() {
+  await page.evaluate(async () => {
+    const { default: repo } = await import('/src/features/chat/data/mock.ts')
+    for (const { contact: c } of await repo.listThreads()) if (c.characterId) await repo.update(c.id, { cues: 'off' })
+    await repo.update('club', { cues: 'often' })
+    await repo.add('club', [{ from: 'me', text: '我先睡了', state: 'read' }])
+  })
+  answer.text = '他：刚看到一只猫在路口等红灯\n小林：骗人，拍照'
+  await page.clock.setSystemTime(new Date('2027-01-07T19:30:00'))
+  await go('chat/room?id=club'); await page.reload()
+  await find('.log').waitFor()
+  await page.clock.runFor(30_000)
+  await until('骗人，拍照')
+  await asked('里有人想起一件事')
+  const n = sent.length
+  await page.clock.runFor(5 * 60_000)
+  assert.equal(sent.length, n, '同一天不再聊一次')
+  await find('.info').click()
+  await find('[data-screen=chat-group]').waitFor()
+  await find('[data-set=cues]').click()
+  await find('[data-part=sheet]').getByText('一天最多一次').waitFor()
+  await find('[data-part=sheet] [role=radio]').getByText('关闭').click()
+  await find('[data-set=cues]').getByText('关闭').waitFor()
+  await find('[data-set=talk]').click()
+  await find('[data-part=sheet] [role=radio]').getByText('仅在被提及时发言').click()
+  await find('[data-set=cues]').waitFor({ state: 'detached' })
+}
+await runSteps([invited, accept, after, decline, dated, mine, morning, lively], 'Invites, accepting, declining, dates, my invites, now bar, greetings and group chatter passed')

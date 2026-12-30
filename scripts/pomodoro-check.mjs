@@ -64,7 +64,7 @@ async function reopened() {
   await page.clock.runFor(60_000)
   await page.reload()
   await status('专注中')
-  assert.match(await time(), /^4[34]:/)
+  assert.match(await time(), /^4[0-4]:/, "接著走，不是從 45 分重來")
   await page.clock.setSystemTime(Date.now() + 40 * 86_400_000)
   await page.reload()
   await status('准备休息')

@@ -53,7 +53,9 @@ function openActions(ctx: ChatLinkContext, choices: LinkChoices, reach: Reach) {
   if (!ctx.characterId || reach === 'none') return []
   return usable().flatMap(({ feature: f, chat }) => (chat.actions ?? []).filter((a) => within(a, reach) && isOn(choices, `${f.id}/${a.tag}`, a.defaultOn)).map((a) => {
     const about = chat.knows?.find((k) => k.id === a.about)
-    return { ...a, told: !about || isOn(choices, `${f.id}/${about.id}`, about.defaultOn) }
+    // 做過的事開頭會是這幾個名稱：標籤做的，和 Agent 模式用同一件事的工具做的。
+    const names = [a.label, ...(f.tools ?? []).filter((x) => x.instead === a.tag).map((x) => x.label)].map(t)
+    return { ...a, names, told: !about || isOn(choices, `${f.id}/${about.id}`, about.defaultOn) }
   }))
 }
 
@@ -72,7 +74,7 @@ export async function abilityText(ctx: ChatLinkContext, choices: LinkChoices = {
     const state = a.told && await a.state?.(ctx).catch((err) => { console.warn('[links] state failed', a.tag, err); return '' })
     return `<${a.tag}>…</${a.tag}> ${wording((reach === 'group' && a.groupGuide) || a.guide, { user: ctx.userName })}${state ? `\n${state}` : ''}`
   }))
-  const done = deedLines(recent, list.filter((a) => a.told).map((a) => t(a.label)))
+  const done = deedLines(recent, list.filter((a) => a.told).flatMap((a) => a.names))
   return [wording('prompt.abilities', { user: ctx.userName }), ...lines, ...(done.length ? ['', wording('prompt.did'), ...done] : [])].join('\n')
 }
 

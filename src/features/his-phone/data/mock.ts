@@ -1,7 +1,7 @@
 import { collection } from '@/core/storage'
 import { markFresh, putBill, putCall, putChat, putDraft, putLock, putLook, putMemo, putShot, putSong, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
 import type { HisAppData, HisAppId, Notice, PhoneNews, PhoneRow } from '../types'
-import { lastFromYou, ourCalls, ourChat, ourNotes, sinceDay, yourPhotos } from './ours'
+import { noticesFrom, ourCalls, ourChat, ourGroups, ourNotes, sinceDay, yourPhotos } from './ours'
 import type { HisPhoneRepo } from './repo'
 import { sampleMemos, samplePhones } from './samples'
 
@@ -27,11 +27,11 @@ const newest = <T extends { at: number }>(list: T[]): T[] => list.sort((a, b) =>
 const LOADERS: { [K in HisAppId]: (id: string) => Promise<HisAppData[K]> } = {
   memo: async (id) => ({ memos: await memosOf(id), ours: await ourNotes(id) }),
   album: async (id) => newest([...await yourPhotos(id), ...(await phone(id)).shots]),
-  // 和你的那段放最前面，像置頂。
+  // 和你的那段放最前面，像置頂；你們的群聊和別人的照時間排。
   chats: async (id) => {
     const { chats, draft } = await phone(id)
-    const ours = await ourChat(id, !!draft)
-    return { logs: [...(ours ? [ours] : []), ...chats], ...(draft ? { draft } : {}) }
+    const [ours, groups] = await Promise.all([ourChat(id, !!draft), ourGroups(id)])
+    return { logs: [...(ours ? [ours] : []), ...newest([...groups, ...chats])], ...(draft ? { draft } : {}) }
   },
   browser: async (id) => newest((await phone(id)).visits),
   music: async (id) => newest((await phone(id)).songs),
@@ -41,12 +41,12 @@ const LOADERS: { [K in HisAppId]: (id: string) => Promise<HisAppData[K]> } = {
 }
 
 const NOTICES = 3
-/** 鎖屏上：你最近傳的那句，和別人最後一句、他還沒回的。 */
+/** 鎖屏上：你最近傳的那句、群裡的最後一句，和別人最後一句、他還沒回的。 */
 async function noticesOf(id: string): Promise<Notice[]> {
-  const [mine, { chats }] = await Promise.all([lastFromYou(id), phone(id)])
+  const [ours, { chats }] = await Promise.all([noticesFrom(id), phone(id)])
   const others = chats.filter((c) => c.lines.at(-1)?.from === 'them')
     .map((c): Notice => ({ id: c.id, app: 'chats', item: c.id, from: c.name, seed: c.seed, avatarId: c.avatarId, text: c.lines.at(-1)!.text, at: c.at }))
-  return newest([...(mine ? [mine] : []), ...others]).slice(0, NOTICES)
+  return newest([...ours, ...others]).slice(0, NOTICES)
 }
 
 /** 把一批新內容放進去，有新東西的 App 亮起來。 */

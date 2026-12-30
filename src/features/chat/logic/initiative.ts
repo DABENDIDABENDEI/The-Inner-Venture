@@ -44,6 +44,18 @@ export async function settled(chatId: string): Promise<boolean> {
   return true
 }
 
+/** 照這段對話的設定開口。正在講電話，就不用再傳訊息。 */
+async function start(chatId: string, about: string, sure?: boolean): Promise<void> {
+  if (talkingWith(chatId)) return
+  const thread = await (await loadRepo<ChatRepo>('chat')).getThread(chatId)
+  if (thread && mayStart(cuesOf(thread.contact), thread.messages, sure)) await reply(chatId, false, about)
+}
+
+/** 群裡的成員聊起來。 */
+async function onGroupCue(chatId: string, about: string, sure?: boolean): Promise<void> {
+  if (aiReady.value && isUsable('chat') && await settled(chatId)) await start(chatId, about, sure)
+}
+
 /** 同時發生好幾件事時，一件一件說。 */
 let queue: Promise<void> = Promise.resolve()
 async function take({ characterId, about, sure, topic }: Cue): Promise<void> {
@@ -54,12 +66,7 @@ async function take({ characterId, about, sure, topic }: Cue): Promise<void> {
   if (!found || isBlocked(found.contact) || !await settled(found.contact.id)) return
   // 你不讓他知道的事，他不會提。
   if (topic && !mayKnow(topic, found.contact.links)) return
-  // 正在和他講電話，就不用再傳訊息。
-  if (talkingWith(found.contact.id)) return
-  const thread = await repo.getThread(found.contact.id)
-  if (thread && mayStart(cuesOf(thread.contact), thread.messages, sure)) await reply(thread.contact.id, false, about)
+  await start(found.contact.id, about, sure)
 }
-export function onCue(cue: Cue): Promise<void> {
-  queue = queue.then(() => take(cue)).catch((err) => { console.warn('[chat] cue failed', err) })
-  return queue
-}
+const line = (run: () => Promise<void>): Promise<void> => queue = queue.then(run).catch((err) => { console.warn('[chat] cue failed', err) })
+export const onCue = (cue: Cue): Promise<void> => line(() => (cue.chatId ? onGroupCue(cue.chatId, cue.about, cue.sure) : take(cue)))

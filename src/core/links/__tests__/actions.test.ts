@@ -21,6 +21,12 @@ it('說明下面寫現在的狀態，最後寫最近做過的（關掉的不提�
   const text = await abilityText(ctx, {}, 'all', [{ time: '12/30', did: ['DATE：dinner', 'OFF：secret'] }, { time: '12/31', did: ['OFF：secret'] }])
   expect(text).toBe('prompt.abilities\n<date>…</date> guide-date\nsaved: movie\n<post>…</post> guide-post\n<bad>…</bad> guide-bad\n\nprompt.did\n- 12/30 DATE：dinner')
 })
+it('Agent 模式用工具做過的同一件事，平常也記得', async () => {
+  const [feature] = app.features as FeatureManifest[]
+  feature.tools = [{ name: 'x_date', label: 'EDIT', icon: '', guide: '', kind: 'write', input: [], instead: 'date', defaultPermission: 'allow', run: async () => '' }]
+  expect(await abilityText(ctx, {}, 'all', [{ time: '1/1', did: ['EDIT：party', 'LOOK：3'] }])).toContain('- 1/1 EDIT：party')
+  expect(await abilityText(ctx, {}, 'all', [{ time: '1/1', did: ['LOOK：3'] }])).not.toContain('prompt.did')
+})
 it('已經是那樣的不算做了；有說改了什麼就寫出來', async () => {
   const found = [{ tag: 'date', text: 'movie' }, { tag: 'date', text: 'dinner' }, { tag: 'post', text: 'hi' }]
   expect(await runActions(found, ctx)).toEqual(['DATE：dinner', 'POST'])

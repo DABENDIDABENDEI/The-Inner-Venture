@@ -1,4 +1,4 @@
-// 角色手機的整條路：拿起時自己產生內容、沒看過的有圓點、角色設的密碼、隔一陣子接著更新而且不重複、藏起來的東西、用他的手機發訊息、被發現後他來聊天找你、聊天時角色自己寫、清空、失敗和沒設定 API。時間用假的。要跑在 dev 伺服器上。
+// 角色手機的整條路：拿起時自己產生內容、沒看過的有圓點、角色設的密碼、隔一陣子接著更新而且不重複、藏起來的東西、用他的手機發訊息、你們的群聊也在他手機裡、被發現後他來聊天找你、聊天時角色自己寫、清空、失敗和沒設定 API。時間用假的。要跑在 dev 伺服器上。
 import assert from 'node:assert/strict'
 import { openWithFakeApi } from './fake-api.mjs'
 
@@ -153,6 +153,37 @@ async function pretend() {
   await visit('c2')
   await unlock('0412')
 }
+/** 你們都在的群聊：他手機裡看得到真的內容；用他的手機說一句，會真的出現在群裡，其他成員馬上接話。 */
+async function group() {
+  await go('chat/room?id=club')
+  answer.text = '他：我还停在第三章。'
+  await say('你们看到哪了')
+  await until('我还停在第三章。')
+  await visit('c2')
+  await find('.notices, [data-part=his-screen]').first().getByText('他：我还停在第三章。').waitFor()
+  await unlock('0412')
+  await enter('chats')
+  assert.match(await find('[data-chat=club]').innerText(), /读书会\s*他：我还停在第三章。/)
+  await find('[data-chat=club]').click()
+  await find('.line[data-from=them] .by').getByText('他', { exact: true }).first().waitFor()
+  assert.equal(await find('.line[data-from=him]').first().innerText(), '这周那本我一个晚上就看完了')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/his-group.png` })
+  answer.text = (asked) => (JSON.stringify(asked).includes('可能不是') ? '他：说好不剧透的人是你吧' : '你又拿我手机了？')
+  await page.getByRole('textbox', { name: '以小林的身份发送' }).fill('最后他们在一起了')
+  await button('发送').click()
+  await find('.line[data-from=him]').getByText('最后他们在一起了').waitFor()
+  await find('.line[data-from=them]').getByText('说好不剧透的人是你吧').waitFor()
+  await leave()
+  await go('chat/room?id=club')
+  await until('最后他们在一起了')
+  await until('说好不剧透的人是你吧')
+  // 等他發現完，下一步才不會被打斷。
+  await page.clock.runFor(9000)
+  await go('chat/room?with=c2')
+  await until('你又拿我手机了？')
+  await visit('c2')
+  await unlock('0412')
+}
 async function passcode() {
   await lock()
   await find('.unlock').click()
@@ -261,11 +292,11 @@ async function settings() {
   await page.getByText('暂无内容').waitFor()
   await leave()
   await enter('chats')
-  assert.equal(await find('.chat').count(), 1)
+  assert.deepEqual(await find('.chat').evaluateAll((all) => all.map((x) => x.dataset.chat)), ['us', 'club'], '真的聊天還在')
   await leave()
   await lock()
   await unlock()
   await find('[data-app=memo]').waitFor()
 }
 
-await runSteps([withoutApi, madeOnOpen, contents, secrets, passcode, pretend, nextDay, inChat, settings], '角色手機：全部通過')
+await runSteps([withoutApi, madeOnOpen, contents, secrets, passcode, pretend, group, nextDay, inChat, settings], '角色手機：全部通過')

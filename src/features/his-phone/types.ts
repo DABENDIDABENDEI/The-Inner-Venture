@@ -12,8 +12,17 @@ export interface Memo { id: string; title: string; body: string; at?: number; da
 /** what：畫面裡有什麼。assetId：你在聊天裡傳給他的真的照片。gone：在「最近刪除」裡，還剩幾天。secret：刪掉的原因。 */
 export interface AlbumShot { id: string; what: string; note?: string; at: number; assetId?: string; gone?: number; secret?: string }
 /** gone：他送出後又收回的。you：你用他的手機代他發的。 */
-export interface ChatLine { from: 'him' | 'them'; text: string; gone?: boolean; you?: boolean }
-export interface ChatLog { id: string; name: string; seed: number; avatarId?: string; at: number; lines: ChatLine[] }
+export interface ChatLine {
+  from: 'him' | 'them'; text: string; gone?: boolean; you?: boolean
+  /** 來自聊天的真的訊息：語音、照片（assetId）、通話、分享。 */
+  kind?: 'voice' | 'photo' | 'call' | 'card'
+  assetId?: string
+  /** 群聊裡是誰說的。 */
+  by?: Face
+}
+export interface Face { name: string; seed: number; avatarId?: string }
+/** group：他和你都在的群聊，內容來自聊天。muted：他在群裡被禁言。 */
+export interface ChatLog { id: string; name: string; seed: number; avatarId?: string; at: number; lines: ChatLine[]; group?: boolean; muted?: boolean }
 export interface Visit { id: string; kind: 'search' | 'page'; text: string; at: number }
 export interface Song { id: string; name: string; artist: string; at: number }
 /** amount：花掉的寫負數。 */

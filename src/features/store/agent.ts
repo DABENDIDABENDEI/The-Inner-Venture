@@ -11,6 +11,6 @@ export const tools: ToolDef[] = [{
     const look = findLook(name)
     if (!look) return { text: t('none', { name, names: looks().map((l) => l.name).join('、') }), brief: t('none', { name, names: '…' }) }
     const changed = wear(look, findPlaces(where))
-    return changed.length ? { text: report(look, changed), brief: report(look, changed) } : t('same', { name: look.name })
+    return changed.length ? { text: `${i18n.global.t('store.links.look')}：${report(look, changed)}`, brief: report(look, changed) } : t('same', { name: look.name })
   },
 }]

@@ -98,12 +98,11 @@
     }
   },
   "links": {
-    "look": "更换美化包",
+    "look": "更换了美化包",
     "lookShort": "美化包",
     "lookGuide": "替{user}更换手机的美化包（整套图标、配色和小装饰）。只在{user}说想换、或是你提议后{user}答应了才写。写法是「名称」或「名称｜位置」，位置是 桌面、聊天、其他 App，不写就是全部。名称要从下面的清单里挑，照抄",
     "now": "现在：{now}。可以换：{names}",
-    "changed": "更换了美化包：{name}",
-    "changedAt": "更换了{places}的美化包：{name}"
+    "changedAt": "{name}（{places}）"
   },
   "agentTools": {
     "look": "更换美化包",

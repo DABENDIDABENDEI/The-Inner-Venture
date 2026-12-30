@@ -28,8 +28,9 @@ export function wear(look: Look, places: LookPlace[]): LookPlace[] {
   if (changed.length) shelf?.use(look.id, changed)
   return changed
 }
+/** 換成哪一套；只換了一部分時寫上是哪裡。 */
 export const report = (look: Look, changed: LookPlace[]): string => (changed.length === LOOK_PLACES.length
-  ? t('links.changed', { name: look.name })
+  ? look.name
   : t('links.changedAt', { places: changed.map(placeName).join('、'), name: look.name }))
 
 /** 現在各個地方用哪一套；全部一樣就只寫一次。 */

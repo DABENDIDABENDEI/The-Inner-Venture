@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// 他的訊息：和你的那段放最前面（有沒送出的草稿會寫著），下面是別人；點一段進去看。
+// 他的訊息：和你的那段放最前面（有沒送出的草稿會寫著），下面是你們的群聊和別人；點一段進去看。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { AvatarBlob, Icon } from '@/ui'
 import { usePeek } from '../composables/usePeek'
 import { useWhen } from '../composables/useWhen'
+import { lineText } from '../logic/lines'
 import type { ChatLog, HisAppData } from '../types'
 import AppPage from './AppPage.vue'
 import ThreadView from './ThreadView.vue'
@@ -17,9 +18,10 @@ const { item, open, saw } = usePeek()
 /** 還沒聊過、但他已經打了草稿時，也要有這一段。 */
 const logs = computed<ChatLog[]>(() => props.data.logs)
 const log = computed(() => logs.value.find((c) => c.id === item.value))
-const last = (c: ChatLog): string => { const l = c.lines.at(-1); return l?.gone ? t('his-phone.chats.recalled') : l?.text ?? '' }
+const last = (c: ChatLog): string => { const l = c.lines.at(-1); return l ? lineText(l) : '' }
 function read(c: ChatLog): void {
-  if (c.id !== OURS) saw(t('his-phone.seen.chat', { name: c.name }))
+  // 群聊你本來就看得到，不算偷看。
+  if (c.id !== OURS && !c.group) saw(t('his-phone.seen.chat', { name: c.name }))
   open(c.id)
 }
 </script>

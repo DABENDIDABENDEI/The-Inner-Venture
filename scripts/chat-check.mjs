@@ -540,8 +540,8 @@ async function links() {
   await find('[data-back]').click()
   await find('[data-app=chats]').click()
   await find('.chat').first().waitFor()
-  assert.equal(await find('.chat').count(), 1)
-  assert.match(await find('.chat').innerText(), /小猫/)
+  assert.deepEqual(await find('.chat').evaluateAll((all) => all.map((x) => x.dataset.chat)), ['us', 'club'], '和你的對話、你們都在的群聊')
+  assert.match(await find('[data-chat=us]').innerText(), /小猫/)
 }
 /** 換身分、換角色都在當下的畫面，而且只影響該影響的地方。 */
 async function switching() {

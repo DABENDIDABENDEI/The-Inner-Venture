@@ -66,7 +66,8 @@ const linesOf = (rounds: Said[], contact: ChatContact, ctx: PromptContext): Turn
 async function ask(thread: ThreadDetail, before: ChatMessage[], ctx: PromptContext, job: Job, onRounds: (rounds: Said[]) => void): Promise<Said[]> {
   const { signal } = job.abort
   if (!aiReady.value) { await wait(1200, signal); return [plain(sample(thread))] }
-  const call = rollCall(thread.contact, thread.messages)
+  // 他們自己聊起來的時候，誰想說誰說。
+  const call = job.cue ? undefined : rollCall(thread.contact, thread.messages)
   const once = (more: AiMessage[], note: string, onText: (raw: string) => void): Promise<string> =>
     askReply(ctx, { signal, onText, cue: job.cue, more, also: [call, note, ideaNote(ctx.variables.user)].filter(Boolean).join('\n') })
   const { tools } = job

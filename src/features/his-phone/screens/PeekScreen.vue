@@ -19,9 +19,8 @@ import { useFind } from '../composables/useFind'
 import { origin, pushIn, takeEntrance } from '../composables/useOrigin'
 import { providePeek } from '../composables/usePeek'
 import { lookOf, usePhone } from '../composables/usePhone'
-import { answerAs } from '../logic/reply'
-import { phoneRepo } from '../logic/refresh'
-import { begin, confess, hold, letGo, openApp, openedPhone, saw, sentAs } from '../logic/session'
+import { useSendAs } from '../composables/useSendAs'
+import { begin, confess, hold, letGo, openApp, openedPhone, saw } from '../logic/session'
 import type { HisAppData, HisAppId } from '../types'
 
 const VIEWS: Record<HisAppId, Component> = { memo: MemoView, wallet: WalletView, usage: UsageView, calls: CallsView, chats: ChatsView, browser: BrowserView, album: AlbumView, music: MusicView }
@@ -61,20 +60,7 @@ async function ask(title: string, note: string | undefined, text: string): Promi
     await router.push(featureRoute('chat', 'room', { id, ask: '1' }))
   } catch { showToast(t('common.error'), 'error') }
 }
-async function send(chatId: string, text: string): Promise<boolean> {
-  try {
-    const repo = await phoneRepo()
-    await repo.addLine(owner, chatId, text, true)
-    await load()
-    const chat = (data.value as HisAppData['chats']).logs.find((c) => c.id === chatId)
-    if (!chat) return false
-    sentAs(owner, t('his-phone.seen.sent', { name: chat.name, text }))
-    const reply = await answerAs(owner, chat)
-    if (reply) await repo.addLine(owner, chatId, reply, false)
-    await load()
-  } catch { showToast(t('his-phone.chats.failed'), 'error') }
-  return true
-}
+const send = useSendAs(owner, () => held.value?.owner, () => (app === 'chats' ? (data.value as HisAppData['chats'] | undefined)?.logs ?? [] : []), load)
 providePeek({
   owner: computed(() => held.value?.owner), item: computed(() => item), secrets: computed(() => held.value?.phone.secrets ?? []),
   open, saw: (what) => saw(owner, what), find: (secret, what) => { void find(secret, what) }, ask: (...args) => { void ask(...args) }, send,

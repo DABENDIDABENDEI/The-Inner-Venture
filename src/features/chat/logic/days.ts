@@ -6,6 +6,17 @@ const SPECIAL = [52, 520, 1314]
 const YEAR = 365
 const midnight = (at: number): number => new Date(at).setHours(0, 0, 0, 0)
 
+/** 一天一個名字，照手機的時區。 */
+export const dayOf = (at: number): string => { const d = new Date(at); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` }
+
+/** 同一個字串每次都一樣、差一個字就差很多的亂數，0 到 1。用「誰＋哪一天」當字串，每天的時間才會真的不同。 */
+export function luckOf(text: string): number {
+  let n = 2166136261
+  for (const ch of text) n = Math.imul(n ^ ch.codePointAt(0)!, 16777619)
+  n = Math.imul(n ^ (n >>> 15), 2246822507)
+  n = Math.imul(n ^ (n >>> 13), 3266489909)
+  return ((n ^ (n >>> 16)) >>> 0) / 2 ** 32
+}
 /** 記過的日子優先，沒記過就用現存的第一句話。 */
 export const sinceOf = (contact: ChatContact, messages: ChatMessage[]): number | undefined => contact.since ?? messages[0]?.at
 

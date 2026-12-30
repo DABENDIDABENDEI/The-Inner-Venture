@@ -33,10 +33,10 @@ describe('角色替使用者換美化包', () => {
     expect(findPlaces()).toEqual(['home', 'chat', 'apps'])
   })
   it('換了什麼就說什麼；本來就是那一套不再換', async () => {
-    expect(await say('梦核')).toBe('更换了美化包：梦核')
+    expect(await say('梦核')).toBe('梦核')
     expect(now).toEqual({ home: 'dream', chat: 'dream', apps: 'dream' })
     expect(await say('梦核')).toBe(false)
-    expect(await say('楼下小屋｜聊天')).toBe('更换了聊天的美化包：楼下小屋')
+    expect(await say('楼下小屋｜聊天')).toBe('楼下小屋（聊天）')
     expect(wearing()).toBe('桌面「梦核」，聊天「楼下小屋」，其他 App「梦核」')
     expect(await say('没有这一套')).toBe(false)
   })

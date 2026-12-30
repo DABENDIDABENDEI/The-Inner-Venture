@@ -42,7 +42,7 @@ shell     ─┼─>  ui  ─>  core
 - `ui` 不能 import `shell`、`features`。
 - `shell` 只能透過 `src/features/registry.ts` 認識功能。
 - **功能之間不能互相 import**。要合作的話用：
-  - 事件（`@/core/events` 的 `on`／`emit`）。他做好了一樣東西要拿給你（寫好的日記、一封信），發 `companion:tell`：話已經寫好，直接存進聊天，不再用 API；想讓角色主動提起剛發生的事，發 `companion:cue`（`characterId`、`about` 寫給他看的一段話、`sure` 你正等著他反應、`topic` 是哪一項 `knows`，使用者關掉那一項就不說），要不要說、多久說一次由「對話」決定；和某位角色的紀念日當天會發一次 `companion:day`（`characterId`、`n` 第幾天），想在那天做點什麼的功能自己聽；
+  - 事件（`@/core/events` 的 `on`／`emit`）。他做好了一樣東西要拿給你（寫好的日記、一封信），發 `companion:tell`：話已經寫好，直接存進聊天，不再用 API；想讓角色主動提起剛發生的事，發 `companion:cue`（`characterId`、`about` 寫給他看的一段話、`sure` 你正等著他反應、`topic` 是哪一項 `knows`，使用者關掉那一項就不說、`chatId` 有寫就是在那個群裡由成員接話），要不要說、多久說一次由「對話」決定；和某位角色的紀念日當天會發一次 `companion:day`（`characterId`、`n` 第幾天），想在那天做點什麼的功能自己聽；
   - 共用角色摘要和使用範圍（`@/core/identity`）；
   - 路由跳轉（`featureRoute('music', 'player')`）；
   - manifest 裡的 `chat`（和聊天的關聯，見下面）、`links`、`tools`。

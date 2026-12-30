@@ -1,5 +1,6 @@
 // 一個 App 裡的內容。清單和點進去的那一頁是兩個畫面，記著上次讀到的，來回時不會閃。
-import { onMounted, ref, shallowRef, watch } from 'vue'
+import { onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { on } from '@/core/events'
 import { busy, phoneRepo } from '../logic/refresh'
 import type { HisAppData, HisAppId } from '../types'
 
@@ -20,5 +21,7 @@ export function useAppData(owner: string, app: HisAppId) {
   }
   watch(() => busy[owner], (now, before) => { if (before && !now) void load() })
   onMounted(() => { if (owner) void load() })
+  // 看著的時候聊天有新訊息（例如群裡有人說話），這裡也跟著出現。
+  onUnmounted(on('chat:changed', () => { if (owner && data.value) void load() }))
   return { data, loading, error, load }
 }

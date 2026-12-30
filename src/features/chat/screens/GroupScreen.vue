@@ -20,7 +20,7 @@ import { useBond } from '../composables/useBond'
 import { useChatSettings } from '../composables/useChatSettings'
 import { useMyFace } from '../composables/useMyFace'
 import { MOST } from '../logic/group'
-import { TALKS, type Talk } from '../types'
+import { CUE_LEVELS, TALKS, type CueLevel, type Talk } from '../types'
 
 const { t } = useI18n()
 const { id, contact, options, form, links, loading, error, thinking, load, save, remember, wipe, seat, setMember, rename } = useChatSettings()
@@ -37,6 +37,7 @@ const adding = ref(false)
 const profile = ref(false)
 const name = ref('')
 const talkOpen = ref(false)
+const cuesOpen = ref(false)
 const recallOpen = ref(false)
 const memoryOpen = ref(false)
 const notebook = ref(false)
@@ -71,7 +72,9 @@ function saveName(): void {
         <InfoRow icon="archive" data-set="memory" :label="t('chat.memory.title')" :value="t('chat.settings.count', { n: form.memoryItems.length })" :preview="form.memoryItems[0]?.text" @click="memoryOpen = true" />
         <InfoRow icon="book" data-open="notes" :label="t('chat.notes.title')" :value="t('chat.settings.pending', { n: notes.filter((n) => !n.done).length })" @click="notebook = true" />
       </InfoSection>
-      <InfoPreferences :id="id" :options="options" :preset-id="form.presetId" :agent="!!contact.agent" :links="links" :choices="form.links" @save="save" />
+      <InfoPreferences :id="id" :options="options" :preset-id="form.presetId" :agent="!!contact.agent" :links="links" :choices="form.links" @save="save">
+        <InfoRow v-if="form.talk !== 'called'" icon="bell" data-set="cues" :label="t('chat.cues.title')" :value="t(`chat.cues.${form.cues}`)" @click="cuesOpen = true" />
+      </InfoPreferences>
     </template>
     <template #end>
       <button type="button" @click="asking = 'clear'">{{ t('chat.settings.clear') }}</button>
@@ -89,6 +92,7 @@ function saveName(): void {
       <MemberSheet v-model:open="memberOpen" :member="member" @change="setMember" @remove="seat(ids.filter((x) => x !== $event))" />
       <PickMembers v-model:open="adding" :inside="ids" @done="add" />
       <ChoiceSheet v-model:open="talkOpen" :model-value="form.talk" :title="t('chat.group.talk.title')" :hint="t('chat.group.talk.hint')" :options="TALKS.map((x) => ({ id: x, label: t(`chat.group.talk.${x}`) }))" @update:model-value="save({ talk: $event as Talk })" />
+      <ChoiceSheet v-model:open="cuesOpen" :model-value="form.cues" :title="t('chat.cues.title')" :hint="t('chat.cues.groupHint')" :options="CUE_LEVELS.map((x) => ({ id: x, label: t(`chat.cues.${x}`) }))" @update:model-value="save({ cues: $event as CueLevel })" />
       <ChoiceSheet v-model:open="recallOpen" :model-value="form.recall ? 'on' : 'off'" :title="t('chat.group.recall.title')" :hint="t('chat.group.recall.hint')" :options="['on', 'off'].map((x) => ({ id: x, label: t(`chat.group.recall.${x}`) }))" @update:model-value="save({ recall: $event === YES })" />
       <BottomSheet v-model:open="notebook" :title="t('chat.notes.title')">
         <NoteBook :chat-id="id" :notes="notes" :busy="busy === 'notes'" @add="addNote" @toggle="toggleNote" @remove="removeNote" @ask="ask('notes')" />
