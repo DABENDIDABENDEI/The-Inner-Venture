@@ -6,16 +6,19 @@ import { featureRoute, useRepoQuery, type WidgetSize } from '@/core/feature'
 import { GlassCard } from '@/ui'
 import type { GamesRepo } from '../data/repo'
 import { isMyTurn } from '../logic/match'
+import type { GameId } from '../types'
 
 defineProps<{ size?: WidgetSize }>()
 const { t } = useI18n()
-const { data } = useRepoQuery('games', async (r: GamesRepo) => ({ word: await r.progress(), open: (await r.matches()).find((m) => !m.end) }))
-/** 有一局棋還沒下完就先顯示那局。 */
+const { data } = useRepoQuery('games', async (r: GamesRepo) => ({ round: (await r.rounds()).find((x) => !x.end), match: (await r.matches()).find((m) => !m.end), last: [...await r.rounds(), ...await r.matches()].sort((a, b) => b.at - a.at)[0] }))
+const gameName = (id: GameId): string => t(`games.list.${id}.name`)
+/** 先顯示還沒結束的那一局（最近玩的那個），都沒有就顯示上次玩的。 */
 const now = computed(() => {
   if (!data.value) return
-  const { open, word } = data.value
-  if (open) return { text: t('games.widget.match', { game: t(`games.list.${open.game}.name`), state: t(isMyTurn(open) ? 'games.yourTurn' : 'games.theirTurn') }), to: featureRoute('games', 'board', { game: open.game }) }
-  return { text: t('games.widget.last', { game: t(`games.list.${word.last}.name`), level: word.level }), to: featureRoute('games', word.last) }
+  const { round, match, last } = data.value
+  if (match && (!round || match.at >= round.at)) return { text: t('games.widget.match', { game: gameName(match.game), state: t(isMyTurn(match) ? 'games.yourTurn' : 'games.theirTurn') }), to: featureRoute('games', 'board', { game: match.game }), live: true }
+  if (round) return { text: t('games.widget.match', { game: gameName(round.game), state: t('games.round.live') }), to: featureRoute('games', round.game), live: true }
+  return { text: last ? t('games.widget.last', { game: gameName(last.game), name: last.name }) : t('games.widget.none'), to: featureRoute('games'), live: false }
 })
 </script>
 
@@ -25,7 +28,7 @@ const now = computed(() => {
       <div class="title" data-part="widget-label">{{ t('games.name') }}</div>
       <div v-if="now" class="sub">{{ now.text }}</div>
     </RouterLink>
-    <RouterLink :to="now?.to ?? featureRoute('games')" class="go">{{ t('games.widget.continue') }}</RouterLink>
+    <RouterLink :to="now?.to ?? featureRoute('games')" class="go">{{ t(now?.live ? 'games.widget.continue' : 'games.widget.open') }}</RouterLink>
   </GlassCard>
 </template>
 

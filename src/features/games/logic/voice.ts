@@ -20,8 +20,8 @@ export const userName = async (characterId: string): Promise<string> => callMe(a
 export const worthIt = (m: Match, user: string): boolean => m.brain === 'local' && m.spoke < MID_LINES + 1 && m.moves.length - m.spokeAt >= REST && !!momentOf(m, user)
 
 /** 這局說過的話，放在提示詞最前面。 */
-export function recentTalk(match: Match, user: string): string {
-  const before = match.talk.slice(-RECENT).map((l) => `${l.from === 'me' ? user : match.name}：${l.text}`)
+export function recentTalk({ talk, name }: Pick<Match, 'talk' | 'name'>, user: string): string {
+  const before = talk.slice(-RECENT).map((l) => `${l.from === 'me' ? user : name}：${l.text}`)
   return before.length ? `${wording('games.ai.recent')}\n${before.join('\n')}\n\n` : ''
 }
 export async function lines(match: Match, cue: Cue): Promise<string[]> {

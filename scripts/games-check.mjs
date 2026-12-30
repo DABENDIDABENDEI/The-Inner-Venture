@@ -47,7 +47,7 @@ async function ready() {
   await go('games/home')
   await setApi()
   await find('[data-game]').first().waitFor()
-  assert.equal(await find('[data-game]').count(), 4)
+  assert.equal(await find('[data-game]').count(), 8)
 }
 async function opening() {
   answer.text = async () => { await new Promise((done) => { setTimeout(done, 900) }); return '你先下吧' }
@@ -144,11 +144,11 @@ async function invited() {
   await go('chat/room?id=him')
   answer.text = '来一局？\n<play>象棋</play>'
   await say('在干嘛')
-  await toast('邀请你下象棋')
+  await toast('邀请你玩象棋')
   const body = sent.at(-1)
-  assert.match(systemOf(body), /最近下的棋/)
+  assert.match(systemOf(body), /最近一起玩的小游戏/)
   assert.match(systemOf(body), /五子棋：认输/)
-  assert.match(systemOf(body), /象棋：还没下完/)
+  assert.match(systemOf(body), /象棋：还没结束/)
   assert.match(systemOf(body), /<play>/)
   await go('sms/thread?id=notice-games')
   await find('[data-act=open-app]').click()

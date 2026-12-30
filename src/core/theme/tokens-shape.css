@@ -41,6 +41,13 @@
     --piece-dark-rgb: 40 39 50;
     --piece-light-rgb: 250 248 242;
     --piece-face: rgb(var(--piece-light-rgb));
+    /* 你畫我猜的紙和五支筆。紙不分深淺色，送給 AI 看的圖才會和畫面一樣。 */
+    --pen-paper: #FFFFFF;
+    --pen-ink: #26283A;
+    --pen-red: #D9435F;
+    --pen-orange: #F0A02E;
+    --pen-green: #3E9E6B;
+    --pen-blue: #3A62BA;
     --ok: #9EE2C0;
     --control: #C8D7FF;
     --label-shadow: 0 1px 4px #274869;
