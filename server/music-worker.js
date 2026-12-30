@@ -182,14 +182,17 @@ async function send({ url, agent, cookies, referer, form }, ip) {
     },
     body: new URLSearchParams(form),
   })
-  return { body: await res.json(), cookies: res.headers.getSetCookie?.() ?? [] }
+  // 偶爾會回加密過或不是 JSON 的內容，當作沒有答案。
+  const body = await res.json().catch(() => undefined)
+  const readable = typeof body?.code === 'number'
+  return { readable, body: readable ? body : { code: 502, message: 'unreadable' }, cookies: res.headers.getSetCookie?.() ?? [] }
 }
-/** 網址帶 crypto=weapi 就先走網頁版。被擋下來時換另一種管道再試一次。 */
+/** 網址帶 crypto=weapi 就先走網頁版。被擋下來或看不懂時換另一種管道再試一次。 */
 async function ask(path, data, { query, ip }) {
   const ways = query.crypto === 'weapi' ? [byWeb, byDesktop] : [byDesktop, byWeb]
   const cookies = cookiesOf(query)
   const first = await send(await ways[0](path, data, cookies), ip)
-  if (!BLOCKED.includes(first.body?.code)) return first
+  if (first.readable && !BLOCKED.includes(first.body.code)) return first
   return send(await ways[1](path, data, cookies), ip)
 }
 const pass = (path, data) => async (ctx) => (await ask(typeof path === 'function' ? path(ctx.query) : path, data(ctx.query), ctx)).body

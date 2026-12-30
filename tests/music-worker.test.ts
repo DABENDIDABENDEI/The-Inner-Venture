@@ -46,6 +46,13 @@ describe('轉達', () => {
     expect(sent.map((x) => new URL(x.url).pathname)).toEqual(['/eapi/song/enhance/player/url/v1', '/weapi/song/enhance/player/url/v1'])
     expect(sent.every((x) => x.cookie.includes('MUSIC_U=secret') && x.cookie.includes('NMTID=00Oz'))).toBe(true)
   })
+  it('網頁版回了加密過的內容，改問桌面版', async () => {
+    const sent = netease((url) => (url.includes('/weapi/') ? { result: 'A1B2C3' } : { code: 200, data: [] }))
+    expect(await (await ask('/song/url/v1', { id: '5', crypto: 'weapi' })).json()).toEqual({ code: 200, data: [] })
+    expect(sent).toHaveLength(2)
+    netease(() => ({ result: 'A1B2C3' }))
+    expect(await (await ask('/lyric', { id: '5' })).json()).toMatchObject({ code: 502 })
+  })
   it('兩邊都被擋時照實回報', async () => {
     netease(() => ({ code: -460 }))
     expect(await (await ask('/lyric', { id: '5' })).json()).toEqual({ code: -460 })

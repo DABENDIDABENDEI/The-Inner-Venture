@@ -22,7 +22,7 @@ export async function askServer<T>(path: string, query: Record<string, string> =
   if (!base) throw new MusicError('setup')
   const cookie = [`deviceId=${deviceId()}`, 'os=pc', `NMTID=${deviceMark()}`, login.value?.cookie].filter(Boolean).join('; ')
   // 帶時間是因為 NeteaseCloudMusicApi 會把同一個網址的結果留兩分鐘。
-  const body = await askJson<T & Answer>(`${base}${path}?timestamp=${Date.now()}`, { ...query, cookie })
+  const body = await askJson<T & Answer>(`${base}${path}?timestamp=${Date.now()}`, { form: { ...query, cookie } })
   const code = body?.code ?? 200
   if (code === 301 || code === 302) throw new MusicError('login')
   if (RISK.includes(code)) throw new MusicError('risk')

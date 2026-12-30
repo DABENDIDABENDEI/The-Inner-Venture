@@ -8,7 +8,8 @@ export interface Playable { url: string; trial?: boolean }
 /** 一個能搜尋和播放的地方。做不到的分類（例如公開音源搜不到專輯）不放進 cats。 */
 export interface MusicSource {
   cats: OnlineCat[]
-  search(query: string, cat: OnlineCat): Promise<OnlineFound>
+  /** aside：找歌詞時順便查的，不是使用者在搜尋。 */
+  search(query: string, cat: OnlineCat, aside?: boolean): Promise<OnlineFound>
   play(track: Track): Promise<Playable>
   lyric(track: Track): Promise<LyricLine[]>
   /** ref 見 logic/links.ts。 */

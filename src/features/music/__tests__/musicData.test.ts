@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { keepLogin } from '../data/account'
 import { cleanServer } from '../data/settings'
+import { askJson } from '../data/sources/http'
+import { makeLine } from '../data/sources/line'
 import { relatedArtists } from '../logic/charts'
 import { coverOf, picUrl, sized } from '../logic/covers'
 import { listLink, parseLink, readRef, shortLink, songLink } from '../logic/links'
@@ -124,5 +126,76 @@ describe('登入和伺服器', () => {
     expect(cleanServer(' my-music.name.workers.dev/ ')).toBe('https://my-music.name.workers.dev')
     expect(cleanServer('192.168.1.5:3000')).toBe('http://192.168.1.5:3000')
     expect([cleanServer('abc'), cleanServer('')]).toEqual(['', ''])
+  })
+})
+
+describe('向音源要資料', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
+  const answers = (...list: number[]) => {
+    const fetched = vi.fn(async () => new Response('{"ok":true}', { status: list.shift() ?? 200 }))
+    vi.stubGlobal('fetch', fetched)
+    vi.useFakeTimers()
+    return fetched
+  }
+  const run = async (tries?: number): Promise<unknown> => {
+    const out = askJson('https://x.test', { tries }).catch((err: { code: string }) => err.code)
+    await vi.runAllTimersAsync()
+    return out
+  }
+  it('忙不過來時隔一下再試，試夠了才說不行', async () => {
+    const twice = answers(503, 503, 200)
+    expect(await run(4)).toEqual({ ok: true })
+    expect(twice).toHaveBeenCalledTimes(3)
+    const never = answers(503, 503, 503)
+    expect(await run(3)).toBe('server')
+    expect(never).toHaveBeenCalledTimes(3)
+  })
+  it('次數用完了不再試；沒說要重試的只問一次', async () => {
+    const limit = answers(429)
+    expect(await run(4)).toBe('limit')
+    expect(limit).toHaveBeenCalledTimes(1)
+    const once = answers(503)
+    expect(await run()).toBe('server')
+    expect(once).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('排隊問公開音源', () => {
+  const later = () => { let done!: (v: string) => void; const run = vi.fn(() => new Promise<string>((ok) => { done = ok })); return { run, done: (v: string) => done(v) } }
+  const settle = () => new Promise((ok) => setTimeout(ok))
+  it('一次只問一個，要播的先問', async () => {
+    const inLine = makeLine()
+    const [list, lyric, url] = [later(), later(), later()]
+    const first = inLine('list', list.run)
+    await settle()
+    const all = [first, inLine('lyric', lyric.run), inLine('url', url.run)]
+    expect([list, lyric, url].map((x) => x.run.mock.calls.length)).toEqual([1, 0, 0])
+    list.done('list')
+    await settle()
+    expect([lyric, url].map((x) => x.run.mock.calls.length)).toEqual([0, 1])
+    url.done('url')
+    await settle()
+    lyric.done('lyric')
+    expect(await Promise.all(all)).toEqual(['list', 'lyric', 'url'])
+  })
+  it('同時來的也讓要播的先', async () => {
+    const inLine = makeLine()
+    const order: string[] = []
+    await Promise.all((['lyric', 'url'] as const).map((slot) => inLine(slot, async () => { order.push(slot) })))
+    expect(order).toEqual(['url', 'lyric'])
+  })
+  it('換了搜尋的字，之前的就不等了', async () => {
+    const inLine = makeLine()
+    const signals: AbortSignal[] = []
+    const search = (word: string) => inLine('search', (signal) => { signals.push(signal); return new Promise<string>((ok, no) => { signal.addEventListener('abort', () => no(new Error('stopped'))); if (word === 'c') ok(word) }) }).catch((err: Error) => err.message)
+    const first = search('a')
+    await settle()
+    expect(await Promise.all([first, search('b'), search('c')])).toEqual(['stopped', 'replaced', 'c'])
+    expect(signals).toHaveLength(2)
+  })
+  it('失敗了後面的照樣問', async () => {
+    const inLine = makeLine()
+    const bad = inLine('list', () => Promise.reject(new Error('no'))).catch(() => 'no')
+    expect([await bad, await inLine('lyric', async () => 'ok')]).toEqual(['no', 'ok'])
   })
 })

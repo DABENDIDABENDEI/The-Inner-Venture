@@ -5,6 +5,7 @@ import { i18n } from '@/core/i18n'
 import { showToast } from '@/ui'
 import type { MusicRepo } from '../data/repo'
 import { login, settings } from '../data/settings'
+import { fileOf } from '../data/tables'
 import { dropFrom, EMPTY, insertNext, MODES, startQueue, step } from '../logic/queue'
 import { MusicError, type Queue, type Track } from '../types'
 import { addressOf, audio, forgetAddresses, start, unlock } from './engine'
@@ -23,6 +24,16 @@ let failures = 0
 const ENOUGH = 3
 /** 換下一首也沒用的錯誤。 */
 const STOPPERS = ['offline', 'server', 'limit', 'login', 'setup', 'risk']
+
+/** 快播完時先決定好下一首，把網址拿好：慢的來源要等十幾秒，手機在背景時也比較不會斷掉。 */
+let coming: { queue: Queue; index: number } | undefined
+const EARLY = 45
+function prepare(left: number): void {
+  if (!Number.isFinite(left) || left > EARLY || coming?.queue === queue.value) return
+  coming = { queue: queue.value, index: step(queue.value, 1, false) }
+  const next = queue.value.tracks[coming.index]
+  if (next && next.id !== track.value?.id && !fileOf(next)) void addressOf(next).catch(() => undefined)
+}
 
 const keep = (next: Queue): void => {
   queue.value = next
@@ -74,7 +85,7 @@ async function failed(x: Track, err: unknown, at: number, again: boolean): Promi
 }
 
 async function move(by: 1 | -1, byHand: boolean): Promise<void> {
-  const index = step(queue.value, by, byHand)
+  const index = !byHand && coming?.queue === queue.value ? coming.index : step(queue.value, by, byHand)
   keep({ ...queue.value, index })
   await play()
 }
@@ -97,6 +108,7 @@ function listen(): void {
   a.addEventListener('timeupdate', mine(() => {
     if (loading.value) return
     position.value = a.currentTime
+    prepare(length.value - a.currentTime)
     if (Math.abs(a.currentTime - savedAt) < 5) return
     savedAt = a.currentTime
     savePlace()

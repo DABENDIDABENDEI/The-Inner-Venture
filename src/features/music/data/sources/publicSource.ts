@@ -7,6 +7,7 @@ import { parseLrc } from '../../logic/lrc'
 import { secure, toPlaylist, toTracks, type RawPlaylist } from '../../logic/raw'
 import { settings } from '../settings'
 import { askJson } from './http'
+import { makeLine, type Slot } from './line'
 import type { MusicSource } from './types'
 
 const API = 'https://music-api.gdstudio.xyz/api.php'
@@ -15,7 +16,25 @@ const COUNT = 30
 const LONGEST = 1000
 
 export interface FoundSong { id: number | string; name?: string; artist?: string[] | string; album?: string; pic_id?: string | number }
-const ask = <T>(types: string, query: Record<string, string>): Promise<T> => askJson<T>(`${API}?${new URLSearchParams({ types, source: 'netease', ...query })}`)
+/** 免費的服務常常忙不過來：會回 503，或要等十幾秒。所以排隊、多試幾次，問過的十分鐘內不再問。 */
+const PATIENT = { tries: 4, timeout: 30_000 }
+const KEEP = 10 * 60_000
+const MANY = 40
+const inLine = makeLine()
+const known = new Map<string, { at: number; answer: Promise<unknown> }>()
+function ask<T>(slot: Slot, types: string, query: Record<string, string>): Promise<T> {
+  const url = `${API}?${new URLSearchParams({ types, source: 'netease', ...query })}`
+  const old = known.get(url)
+  if (old && Date.now() - old.at < KEEP) return old.answer as Promise<T>
+  const answer = inLine(slot, (signal) => askJson<T>(url, { ...PATIENT, signal }))
+  // 播放的網址會過期，由播放器自己記。
+  if (types !== 'url') {
+    known.set(url, { at: Date.now(), answer })
+    answer.catch(() => known.delete(url))
+    if (known.size > MANY) known.delete(known.keys().next().value!)
+  }
+  return answer
+}
 
 export const fromFound = (x: FoundSong): Track => ({
   id: `n:${x.id}`, title: x.name ?? '', artist: [x.artist ?? []].flat().join(' / '), album: x.album || undefined,
@@ -23,7 +42,7 @@ export const fromFound = (x: FoundSong): Track => ({
 })
 
 async function playlist(id: string): Promise<{ list: TrackList; tracks: Track[] }> {
-  const { playlist: raw } = await ask<{ playlist?: RawPlaylist }>('playlist', { id, limit: String(LONGEST), offset: '0' })
+  const { playlist: raw } = await ask<{ playlist?: RawPlaylist }>('list', 'playlist', { id, limit: String(LONGEST), offset: '0' })
   if (!raw) throw new MusicError('gone')
   const tracks = toTracks(raw.tracks)
   // 有的歌單只回歌曲，沒有名字。
@@ -32,18 +51,18 @@ async function playlist(id: string): Promise<{ list: TrackList; tracks: Track[] 
 
 export const publicSource: MusicSource = {
   cats: ['songs'],
-  async search(query) {
-    const found = await ask<FoundSong[]>('search', { name: query, count: String(COUNT), pages: '1' })
+  async search(query, _, aside = false) {
+    const found = await ask<FoundSong[]>(aside ? 'lyric' : 'search', 'search', { name: query, count: String(COUNT), pages: '1' })
     if (!Array.isArray(found)) throw new MusicError('data')
     return { tracks: found.filter((x) => x.id && x.name).map(fromFound), lists: [] }
   },
   async play(track) {
-    const { url } = await ask<{ url?: string }>('url', { id: track.id.slice(2), br: BITRATE[settings.value.quality] })
+    const { url } = await ask<{ url?: string }>('url', 'url', { id: track.id.slice(2), br: BITRATE[settings.value.quality] })
     if (!url) throw new MusicError('paid')
     return { url: secure(url)! }
   },
   async lyric(track) {
-    const { lyric, tlyric } = await ask<{ lyric?: string; tlyric?: string }>('lyric', { id: track.id.slice(2) })
+    const { lyric, tlyric } = await ask<{ lyric?: string; tlyric?: string }>('lyric', 'lyric', { id: track.id.slice(2) })
     return parseLrc(lyric ?? '', tlyric ?? '')
   },
   async open(ref) {

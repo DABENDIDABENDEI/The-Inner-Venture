@@ -11,7 +11,7 @@ async function find(x: Track): Promise<LyricLine[]> {
   if (!fileOf(x)) return source().lyric(x)
   const own = parseLrc(x.lyric ?? '')
   if (own.length || !x.artist) return own
-  const { tracks } = await source().search(`${x.title} ${x.artist}`, 'songs')
+  const { tracks } = await source().search(`${x.title} ${x.artist}`, 'songs', true)
   const same = tracks.find((r) => r.title.toLowerCase() === x.title.toLowerCase())
   return same ? source().lyric(same) : []
 }

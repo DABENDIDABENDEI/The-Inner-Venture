@@ -2,12 +2,31 @@
 import { MusicError } from '../../types'
 
 const TIMEOUT = 15_000
+const PAUSE = 800
 
-export async function askJson<T>(url: string, form?: Record<string, string>): Promise<T> {
-  let res: Response
-  try {
-    res = await fetch(url, { ...(form ? { method: 'POST', body: new URLSearchParams(form) } : {}), signal: AbortSignal.timeout(TIMEOUT) })
-  } catch { throw new MusicError(navigator.onLine === false ? 'offline' : 'server') }
+export interface AskOptions {
+  form?: Record<string, string>
+  timeout?: number
+  /** 伺服器忙不過來（5xx）時總共試幾次。 */
+  tries?: number
+  /** 不用等了。 */
+  signal?: AbortSignal
+}
+async function reach(url: string, { form, timeout = TIMEOUT, tries = 1, signal }: AskOptions): Promise<Response> {
+  const until = (): AbortSignal => (signal && AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout))
+  for (let left = tries - 1; ; left--) {
+    let res: Response
+    try {
+      res = await fetch(url, { ...(form ? { method: 'POST', body: new URLSearchParams(form) } : {}), signal: until() })
+    } catch { throw new MusicError(navigator.onLine === false ? 'offline' : 'server') }
+    if (res.status < 500 || left <= 0) return res
+    await new Promise((done) => setTimeout(done, PAUSE * (tries - left)))
+    if (signal?.aborted) return res
+  }
+}
+
+export async function askJson<T>(url: string, options: AskOptions = {}): Promise<T> {
+  const res = await reach(url, options)
   if (res.status === 429) throw new MusicError('limit')
   let body: T
   try { body = await res.json() as T } catch { throw new MusicError(res.ok ? 'data' : 'server') }

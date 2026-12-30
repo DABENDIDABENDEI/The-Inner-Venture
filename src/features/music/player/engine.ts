@@ -1,6 +1,6 @@
 // 真正發出聲音的地方：整個功能共用一個 <audio>。
 import { readImage } from '@/core/storage'
-import { source } from '../data/sources'
+import { source, type Playable } from '../data/sources'
 import { fileOf } from '../data/tables'
 import { MusicError, type Track } from '../types'
 
@@ -28,6 +28,8 @@ export interface Address { url: string; trial: boolean }
 /** 網址過一陣子就失效，只留十分鐘。 */
 const KEEP = 10 * 60_000
 const known = new Map<string, Address & { at: number }>()
+/** 正在拿的，同一首不要問兩次。 */
+const asking = new Map<string, Promise<Playable>>()
 let fileUrl = ''
 
 async function openFile(id: string): Promise<Address> {
@@ -43,13 +45,18 @@ export async function addressOf(track: Track, again = false): Promise<Address> {
   if (file) return openFile(file)
   const old = known.get(track.id)
   if (old && !again && Date.now() - old.at < KEEP) return old
-  const { url, trial = false } = await source().play(track)
+  const asked = asking.get(track.id) ?? source().play(track).finally(() => asking.delete(track.id))
+  asking.set(track.id, asked)
+  const { url, trial = false } = await asked
   const got = { url, trial, at: Date.now() }
   known.set(track.id, got)
   return got
 }
 /** 換了音源或音質，之前的網址都不算。 */
-export const forgetAddresses = (): void => known.clear()
+export const forgetAddresses = (): void => {
+  known.clear()
+  asking.clear()
+}
 
 /** 載入並播放。at 要等讀到長度才跳得過去。 */
 export async function start({ url }: Address, at: number): Promise<void> {
