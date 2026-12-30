@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// 底部控制列：白噪音／重來／暫停（大顆）／結束（記到今日計畫）／聊天＋未讀數。
+// 底部控制列：白噪音／重來／暫停（大顆）／結束並記錄／聊天＋未讀數。
 import { useI18n } from '@/core/i18n'
-import { featureRoute } from '@/core/feature'
 import { Icon } from '@/ui'
 
-defineProps<{ running: boolean; noiseOn: boolean; unread: number }>()
-const emit = defineEmits<{ noise: []; reset: []; toggle: []; chat: [] }>()
+defineProps<{ running: boolean; begun: boolean; noiseOn: boolean; unread: number }>()
+const emit = defineEmits<{ noise: []; reset: []; toggle: []; finish: []; chat: [] }>()
 const { t } = useI18n()
 </script>
 
@@ -13,10 +12,10 @@ const { t } = useI18n()
   <nav class="dock" :aria-label="t('pomodoro.controls')">
     <button type="button" class="btn" :aria-label="t('pomodoro.whiteNoise')" :aria-pressed="noiseOn" :data-state="noiseOn ? 'on' : 'off'" @click="emit('noise')"><Icon name="headphones" /></button>
     <button type="button" class="btn" :aria-label="t('pomodoro.reset')" @click="emit('reset')"><Icon name="reset" /></button>
-    <button type="button" class="main" :aria-label="t(running ? 'pomodoro.pause' : 'pomodoro.resume')" @click="emit('toggle')">
+    <button type="button" class="main" :aria-label="t(running ? 'pomodoro.pause' : begun ? 'pomodoro.resume' : 'pomodoro.start')" @click="emit('toggle')">
       <Icon :name="running ? 'pause' : 'play'" :size="26" :stroke-width="2.2" />
     </button>
-    <RouterLink class="btn" :to="featureRoute('calendar', 'day')" :aria-label="t('pomodoro.finish')"><Icon name="timer" /></RouterLink>
+    <button type="button" class="btn" :aria-label="t('pomodoro.finish')" @click="emit('finish')"><Icon name="check" /></button>
     <button type="button" class="btn" :aria-label="t('pomodoro.chatOpen', { n: unread })" @click="emit('chat')">
       <Icon name="chat" /><span v-if="unread" class="badge" data-part="badge">{{ unread }}</span>
     </button>

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // 一件計劃：左邊打勾，點文字編輯。
+import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { Icon } from '@/ui'
 import type { Task } from '../types'
 
-defineProps<{ task: Task }>()
+const props = defineProps<{ task: Task }>()
 const emit = defineEmits<{ toggle: []; edit: [] }>()
 const { t } = useI18n()
+const more = computed(() => [props.task.focus && t('calendar.focus.note', { n: props.task.focus }), props.task.note].filter(Boolean).join(' · '))
 </script>
 
 <template>
@@ -18,7 +20,7 @@ const { t } = useI18n()
       <Icon v-if="task.done" name="check" :size="14" :stroke-width="2.4" />
     </button>
     <button type="button" class="main" :aria-label="t('calendar.task.editNamed', { name: task.name })" @click="emit('edit')">
-      <span class="text"><span class="name">{{ task.name }}</span><span v-if="task.note" class="more">{{ task.note }}</span></span>
+      <span class="text"><span class="name">{{ task.name }}</span><span v-if="more" class="more">{{ more }}</span></span>
       <span v-if="task.time" class="time">{{ task.time }}</span>
     </button>
   </div>

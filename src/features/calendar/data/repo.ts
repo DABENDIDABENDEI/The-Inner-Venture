@@ -10,6 +10,8 @@ export interface CalendarRepo {
   setMood(ownerId: string, date: string, mood?: Mood): Promise<void>
   setNote(ownerId: string, date: string, note: string): Promise<void>
   saveTask(ownerId: string, task: TaskDraft): Promise<void>
+  /** 記下專注的時間：當天有同名的計劃就加在那一件，沒有就新增一件完成的。 */
+  addFocus(date: string, name: string, minutes: number): Promise<void>
   removeTask(id: string): Promise<void>
   toggleTask(id: string): Promise<void>
   /** 改自己的經期標記，回傳影響到的那一段。 */

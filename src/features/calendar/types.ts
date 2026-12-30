@@ -23,6 +23,8 @@ export interface Task {
   note?: string
   done: boolean
   createdAt: number
+  /** 番茄鐘專注了幾分鐘 */
+  focus?: number
 }
 /** 沒有 id 就是新增。 */
 export type TaskDraft = Pick<Task, 'date' | 'name' | 'time' | 'note'> & { id?: string }

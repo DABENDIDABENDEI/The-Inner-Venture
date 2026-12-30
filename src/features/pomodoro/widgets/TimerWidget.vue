@@ -1,15 +1,28 @@
 <script setup lang="ts">
 // 主畫面的番茄鐘。預設 4x2：圓環＋今天完成多少＋開始／休息；2x2 只留圓環和開始；4x1 是一長條：時間、標題、開始。
+import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { on } from '@/core/events'
 import { useI18n } from '@/core/i18n'
 import { useRepoQuery, featureRoute, type WidgetSize } from '@/core/feature'
 import { GlassCard } from '@/ui'
 import type { PomodoroRepo } from '../data/repo'
 import type { PomoToday } from '../types'
+import { mmss } from '../logic/clock'
+import { options } from '../logic/options'
+import { timer } from '../logic/timer'
 
 defineProps<{ size?: WidgetSize }>()
 const { t } = useI18n()
-const { data } = useRepoQuery<PomodoroRepo, PomoToday>('pomodoro', (r) => r.getToday())
+const { data, refresh } = useRepoQuery<PomodoroRepo, PomoToday>('pomodoro', (r) => r.getToday())
 const C = 2 * Math.PI * 45
+/** 沒有在倒數時顯示一輪多久，圓環是固定的樣子。 */
+const live = computed(() => timer.begun.value && timer.left.value > 0)
+const time = computed(() => mmss(live.value ? timer.left.value : options.value.focus * 60))
+const arc = computed(() => `${C * (live.value ? timer.left.value / timer.total.value : 0.75)} ${C}`)
+let tick: ReturnType<typeof setInterval> | undefined
+onMounted(() => { tick = setInterval(timer.sync, 1000) })
+const off = on('pomodoro:finished', () => { void refresh() })
+onBeforeUnmount(() => { clearInterval(tick); off() })
 </script>
 
 <template>
@@ -17,21 +30,21 @@ const C = 2 * Math.PI * 45
     <div class="ring">
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="45" class="track" />
-        <circle cx="50" cy="50" r="45" class="glow" transform="rotate(-90 50 50)" :stroke-dasharray="`${C * 0.75} ${C}`" />
-        <circle cx="50" cy="50" r="45" class="arc" transform="rotate(-90 50 50)" :stroke-dasharray="`${C * 0.75} ${C}`" />
+        <circle cx="50" cy="50" r="45" class="glow" transform="rotate(-90 50 50)" :stroke-dasharray="arc" />
+        <circle cx="50" cy="50" r="45" class="arc" transform="rotate(-90 50 50)" :stroke-dasharray="arc" />
       </svg>
-      <span class="time">25:00</span>
+      <span class="time">{{ time }}</span>
       <span class="serif unit">{{ t('pomodoro.widget.minutes') }}</span>
     </div>
-    <span class="mini" aria-hidden="true">25:00</span>
+    <span class="mini" aria-hidden="true">{{ time }}</span>
     <div class="side">
       <div class="txt">
         <div class="title">{{ t('pomodoro.widget.label') }}</div>
         <div v-if="data" class="sub">{{ t('pomodoro.widget.today', { done: data.done, minutes: data.minutes }) }}</div>
       </div>
       <div class="btns">
-        <RouterLink class="pill" :to="featureRoute('pomodoro', 'home', { mode: 'focus' })">{{ t('pomodoro.widget.start') }}</RouterLink>
-        <RouterLink class="ghost" :to="featureRoute('pomodoro', 'home', { mode: 'rest' })">{{ t('pomodoro.widget.rest', { n: 5 }) }}</RouterLink>
+        <RouterLink class="pill" :to="featureRoute('pomodoro', 'home', { mode: 'focus' })">{{ t(live && timer.mode.value === 'focus' ? 'pomodoro.resume' : 'pomodoro.widget.start') }}</RouterLink>
+        <RouterLink class="ghost" :to="featureRoute('pomodoro', 'home', { mode: 'rest' })">{{ t('pomodoro.widget.rest', { n: options.rest }) }}</RouterLink>
       </div>
     </div>
   </GlassCard>

@@ -5,14 +5,15 @@ import { useI18n } from '@/core/i18n'
 import { Icon } from '@/ui'
 import { buildTicks, mmss, ringOffset } from '../logic/clock'
 
-const props = defineProps<{ left: number; total: number; running: boolean; rest: boolean; round: number; task: string; noise?: string }>()
+const props = defineProps<{ left: number; total: number; running: boolean; rest: boolean; round: number; task: string; begun: boolean; noise?: string }>()
+const emit = defineEmits<{ edit: [] }>()
 const { t } = useI18n()
 const C = 2 * Math.PI * 118
 const ticks = buildTicks()
 const time = computed(() => mmss(props.left))
 const status = computed(() => {
-  if (props.rest) return t(props.running ? 'pomodoro.restRunning' : 'pomodoro.restPaused')
-  return t(props.running ? 'pomodoro.modeRunning' : 'pomodoro.modePaused', { n: props.round })
+  const now = props.running ? 'Running' : props.begun ? 'Paused' : 'Ready'
+  return t(`pomodoro.${props.rest ? 'rest' : 'mode'}${now}`, { n: props.round })
 })
 const offset = computed(() => ringOffset(props.left, props.total, C))
 </script>
@@ -30,7 +31,7 @@ const offset = computed(() => ringOffset(props.left, props.total, C))
     <div class="disc">
       <span class="time">{{ time }}</span>
       <span class="mode"><Icon :name="running ? 'timer' : 'pause'" :size="13" />{{ status }}</span>
-      <span v-if="!rest" class="task">{{ task }}</span>
+      <button type="button" class="task" :aria-label="t('pomodoro.options.title')" @click="emit('edit')"><span class="name">{{ rest ? t('pomodoro.options.title') : task }}</span><Icon name="edit" :size="12" /></button>
       <span v-if="noise" class="noise"><Icon name="music" :size="11" />{{ noise }}</span>
     </div>
   </div>
@@ -62,7 +63,9 @@ const offset = computed(() => ringOffset(props.left, props.total, C))
   }
   .time { font-size: calc(var(--d) * 0.193); font-weight: var(--weight-thin); line-height: 1.05; letter-spacing: 1px; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgb(var(--ink-rgb) / 0.6); }
   .mode { display: flex; align-items: center; gap: 5px; font-size: 11.5px; opacity: 0.85; }
-  .task { margin-top: 2px; font-size: 15px; font-weight: var(--weight-regular); letter-spacing: 2px; }
+  .task { position: relative; max-width: 88%; margin-top: 2px; display: flex; align-items: center; gap: 5px; color: inherit; font-size: 15px; font-weight: var(--weight-regular); letter-spacing: 2px; }
+  .task::after { content: ''; position: absolute; inset: -9px -14px; }
+  .task .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .noise { display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: var(--accent); }
 }
 </style>

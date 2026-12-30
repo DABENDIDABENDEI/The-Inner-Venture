@@ -21,5 +21,6 @@ export default defineFeature({
     { name: 'calendar_tasks', version: 1, backup: 'small', sync: true },
   ],
   emits: ['calendar:task-done'],
+  background: () => import('./logic/background'),
   chat,
 })

@@ -11,6 +11,8 @@ export interface AppEvents {
   'sms:changed': { id?: string }
   /** 空間有新的動態、留言或喜歡。 */
   'space:changed': void
+  /** 專注了一段時間。task 沒寫就是空的；at 是結束的時間。 */
+  'pomodoro:finished': { task: string; minutes: number; at: number }
   'chat:reply-finished': { chatId: string; messageId: string }
 }
 

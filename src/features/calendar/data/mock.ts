@@ -78,6 +78,11 @@ const repo: CalendarRepo = {
     if (row) Object.assign(row, draft)
     else rows.push({ id: newId(), ownerId, ...draft, done: false, createdAt: Date.now() })
   }),
+  addFocus: (date, name, minutes) => tasks.update((rows) => {
+    const row = rows.find((k) => k.ownerId === ME && k.date === date && k.name === name)
+    if (row) row.focus = (row.focus ?? 0) + minutes
+    else rows.push({ id: newId(), ownerId: ME, date, name, done: true, focus: minutes, createdAt: Date.now() })
+  }),
   removeTask: (id) => tasks.update((rows) => { rows.splice(0, rows.length, ...rows.filter((k) => k.id !== id)) }),
   toggleTask: (id) => tasks.update((rows) => {
     const row = rows.find((k) => k.id === id)
