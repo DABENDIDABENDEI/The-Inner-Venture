@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { aiReady } from '@/core/ai'
 import HelpButton from '@/ui/components/HelpButton.vue'
 import ImagePicker from '@/ui/components/ImagePicker.vue'
@@ -32,7 +33,7 @@ const { bond, notes, busy, ask, writeBond, addNote, toggleNote, removeNote } = u
 const back = `/app/chat/room?id=${encodeURIComponent(id)}`
 
 const cuesOpen = ref(false)
-const memoryOpen = ref(false)
+const memoryOpen = ref(useRoute().query.open === 'memory')
 const bondOpen = ref(false)
 const daysOpen = ref(false)
 const statusOpen = ref(false)
@@ -92,7 +93,7 @@ const notebook = ref(false)
       <StatusSheet v-model:open="statusOpen" :contact="contact" @save="save" />
       <VoiceSheet v-if="contact?.characterId" v-model:open="voiceOpen" :chat-id="id" :character-id="contact.characterId" />
       <DaysSheet v-model:open="daysOpen" :since="form.since" @save="save({ since: $event })" />
-      <MemorySheet v-model:open="memoryOpen" :chat-id="id" :items="form.memoryItems" :thinking="thinking" :organize="remember" @change="save({ memoryItems: $event, memory: $event.map(item => item.text).join('\n') })" />
+      <MemorySheet v-model:open="memoryOpen" :chat-id="id" :items="form.memoryItems" :every="form.memoryEvery" :thinking="thinking" :organize="remember" @every="save({ memoryEvery: $event })" @change="save({ memoryItems: $event, memory: $event.map(item => item.text).join('\n') })" />
       <ModalDialog
         v-model:open="confirming"
         :title="asking === 'block' ? t('chat.block.confirm', { name: contact?.name ?? '' }) : t(`chat.settings.${asking ?? 'clear'}Confirm`)"

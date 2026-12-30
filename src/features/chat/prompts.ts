@@ -29,6 +29,8 @@ export const prompts: PromptExtension = {
   texts: [
     { key: 'chat.memory.system', label: 'chat.memory.promptLabel', vars: ['char', 'user'] },
     { key: 'chat.memory.groupSystem', label: 'chat.memory.groupLabel', vars: ['group', 'names', 'user'] },
+    { key: 'chat.memory.auto', label: 'chat.memory.autoLabel', vars: ['char', 'user'] },
+    { key: 'chat.memory.groupAuto', label: 'chat.memory.groupAutoLabel', vars: ['group', 'names', 'user'] },
     { key: 'chat.group.know', label: 'chat.group.knowLabel', vars: ['group'] },
     { key: 'chat.group.everyone', label: 'chat.group.everyoneLabel', vars: ['names'] },
     { key: 'chat.group.only', label: 'chat.group.onlyLabel', vars: ['names'] },

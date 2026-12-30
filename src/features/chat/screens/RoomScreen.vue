@@ -133,7 +133,7 @@ function swap(): void {
           <MessageItem v-if="m.from === 'me'" :message="m" :look="look" :face="me" :face-label="t('chat.me.open', { name: me?.name ?? '' })" :read="m.id === lastRead" :event="event" :shake="shaking === 'me'" :quote="quoted(m.quote)" :mark="marked === m.id" @jump="jump(m.quote!)" @answer="respond(m, $event)" @open="menu.show(m)" @play="voice.play(m)" @face="choosing = true" />
           <MessageItem
             v-else :message="m" :look="look" :face="face" :face-label="label" :name="name" :who="by ?? contact.name" :speaker="by" :event="event" :shake="shaking === (m.who ?? contact.characterId)" :quote="quoted(m.quote)" :mark="marked === m.id"
-            @jump="jump(m.quote!)" @answer="respond(m, $event)" @open="menu.show(m)" @play="voice.play(m)" @face="m.who ? who = m.who : router.push(infoRoute)" @poke="poke(m.who)"
+            @jump="jump(m.quote!)" @answer="respond(m, $event)" @open="menu.show(m)" @play="voice.play(m)" @face="m.who ? who = m.who : router.push(infoRoute)" @poke="poke(m.who)" @memory="router.push({ ...infoRoute, query: { ...infoRoute.query, open: 'memory' } })"
           />
         </template>
         <template v-for="(line, i) in writing?.bubbles" :key="i">

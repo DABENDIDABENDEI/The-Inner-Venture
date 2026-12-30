@@ -35,6 +35,10 @@ export interface ChatContact {
   /** 他記得的事。 */
   memory?: string
   memoryItems?: MemoryItem[]
+  /** 每幾則自動整理一次記憶，0 是關閉。沒設過是 50。 */
+  memoryEvery?: number
+  /** 自動整理到哪一則的時間。 */
+  tidied?: number
   mood?: Mood
   /** 沒設過就用所有對話共用的那份。 */
   statusBar?: StatusBar
@@ -61,7 +65,7 @@ export interface ChatContact {
   /** 陪伴從哪天算起。第一次說話時記下來，清空記錄也留著；你可以自己改。 */
   since?: number
 }
-export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since' | 'cues' | 'talk' | 'recall' | 'agent'>>
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'memoryEvery' | 'tidied' | 'bond' | 'notes' | 'links' | 'pinned' | 'since' | 'cues' | 'talk' | 'recall' | 'agent'>>
 /** who、event：群聊的最後一則是誰說的、發生了什麼。 */
 export interface ChatLast { text: string; at: number; image?: boolean; sticker?: string; voice?: boolean; call?: boolean; who?: string; event?: TalkEvent }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
@@ -86,6 +90,8 @@ export interface ChatMessage {
   share?: ShareCard
   /** 他在這次回覆順手做的事（發了動態、寫了備忘錄……）。 */
   did?: string[]
+  /** 聊到這裡時自動記下的事，只給你看。 */
+  kept?: string[]
   /** Agent 模式：說完這句之後用了哪些工具。 */
   steps?: AgentStep[]
   /** 他主動來找你說的。 */

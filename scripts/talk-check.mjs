@@ -65,6 +65,44 @@ async function far() {
   await until('还记得这句吗')
   await find('[data-role=latest]').waitFor({ state: 'detached' })
 }
+/** 聊滿五十則就整理一次：記下新的、改掉變了的，寫在那句下面；再聊幾句不會重複整理。 */
+async function autoMemory() {
+  const tidy = (b) => /挑出值得一直记住/.test(systemOf(b))
+  await go('chat/settings?id=him&open=memory')
+  await find('.library .add').or(find('.tools .add')).first().click()
+  await find('[data-part=sheet] textarea').last().fill('我亲手写的一条')
+  await find('[data-memory-save]').click()
+  await find('.entry').getByText('我亲手写的一条').waitFor()
+  await find('[data-part=sheet] .close').click()
+  await go('chat/room?id=him')
+  let asked
+  answer.text = (body) => {
+    if (!tidy(body)) return '周六见。'
+    asked = body.messages.at(-1).content
+    return '约好周六一起看展\n阿渡怕打雷｜打雷、下雨\n- 我亲手写的一条'
+  }
+  await say('周六看展别忘了')
+  await until('周六见。')
+  await find('[data-role=kept]').getByText('已记住 2 件事').waitFor()
+  assert.match(asked, /已经记得的：\n- 我亲手写的一条/)
+  assert.match(asked, /刚聊过的：[^]*周六看展别忘了\n[^]*周六见。/)
+  await shot('memory-kept')
+  const before = sent.length
+  await say('好')
+  await page.waitForFunction(() => [...document.querySelectorAll('.log [data-side=him]')].filter((x) => x.textContent.includes('周六见。')).length === 2)
+  await page.waitForTimeout(300)
+  assert.equal(sent.length, before + 1)
+  await find('[data-role=kept]').click()
+  await find('.entry').getByText('约好周六一起看展').waitFor()
+  assert.equal(await find('.entry').count(), 3)
+  await page.waitForTimeout(300)
+  await shot('memory-sheet')
+  await find('[data-set=auto-memory]').click()
+  await shot('memory-every')
+  await find('[role=radio]').getByText('关闭').click()
+  await find('[data-set=auto-memory]').getByText('关闭').waitFor()
+  await find('[data-part=sheet] .close').click()
+}
 /** 群聊裡引用另一位成員。 */
 async function groupQuote() {
   await go('chat/room?id=club')
@@ -162,4 +200,4 @@ async function manage() {
 }
 
 await go('chat/home')
-await runSteps([setApi, quote, far, groupQuote, stickers, manage], 'talk ok')
+await runSteps([setApi, quote, far, autoMemory, groupQuote, stickers, manage], 'talk ok')

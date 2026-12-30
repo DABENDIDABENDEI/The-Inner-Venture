@@ -1,6 +1,7 @@
 // 聊天設定：改了就存（文字停下來半秒後存）。世界書只列出來看，範圍在世界書或角色卡那邊改。
 import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, type ShallowRef } from 'vue'
 import { useRoute } from 'vue-router'
+import { on } from '@/core/events'
 import { isUsable, loadRepo } from '@/core/feature'
 import { listCharacters, matchesBinding, type Binding } from '@/core/identity'
 import { useI18n } from '@/core/i18n'
@@ -10,6 +11,7 @@ import type { ChatRepo } from '../data/repo'
 import { sinceOf } from '../logic/days'
 import { cancel } from '../logic/engine'
 import { cuesOf } from '../logic/initiative'
+import { everyOf } from '../logic/autoMemory'
 import { fromText } from '../logic/memoryItems'
 import { tidy } from '../logic/memory'
 import type { ChatContact, ContactPatch, Member, Talk } from '../types'
@@ -53,9 +55,9 @@ function useTyping(save: (patch: ContactPatch) => Promise<void>) {
 }
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
-const emptyForm = () => ({ nickname: '', memory: '', memoryItems: fromText('', []), presetId: '', pinned: false, cues: cuesOf(), links: {} as Record<string, boolean>, since: undefined as number | undefined, talk: 'free' as Talk, recall: true })
-function formOf({ nickname = '', memory = '', memoryItems, presetId = '', pinned = false, cues, links, since, talk = 'free', recall = true }: ChatContact): ReturnType<typeof emptyForm> {
-  return { nickname, memory, memoryItems: memoryItems ?? fromText(memory, []), presetId, pinned, cues: cuesOf({ cues }), links: { ...links }, since, talk, recall }
+const emptyForm = () => ({ nickname: '', memory: '', memoryItems: fromText('', []), presetId: '', pinned: false, cues: cuesOf(), memoryEvery: everyOf(), links: {} as Record<string, boolean>, since: undefined as number | undefined, talk: 'free' as Talk, recall: true })
+function formOf({ nickname = '', memory = '', memoryItems, memoryEvery, presetId = '', pinned = false, cues, links, since, talk = 'free', recall = true }: ChatContact): ReturnType<typeof emptyForm> {
+  return { nickname, memory, memoryItems: memoryItems ?? fromText(memory, []), presetId, pinned, cues: cuesOf({ cues }), memoryEvery: everyOf({ memoryEvery }), links: { ...links }, since, talk, recall }
 }
 async function optionsFor(contact: ChatContact): Promise<Options> {
   const [list, books] = await Promise.all([presets(), booksFor(contact)])
@@ -120,6 +122,14 @@ function useGroup(id: string, contact: ShallowRef<ChatContact | undefined>, form
   }
 }
 
+/** 開著這一頁時，背後剛好整理好記憶就換成新的，不然一存就把它蓋掉。 */
+function useFreshMemory(id: string, form: ReturnType<typeof emptyForm>): void {
+  onUnmounted(on('chat:changed', async ({ chatId }) => {
+    const now = chatId === id ? await (await repo()).getContact(id) : undefined
+    if (now?.memoryItems) form.memoryItems = now.memoryItems
+  }))
+}
+
 export function useChatSettings() {
   const { t } = useI18n()
   const id = String(useRoute().query.id ?? '')
@@ -168,6 +178,7 @@ export function useChatSettings() {
       showToast(t('chat.memory.failed'), 'error')
     } finally { thinking.value = false }
   }
+  useFreshMemory(id, form)
   onMounted(load)
   return { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, ...useGroup(id, contact, form), wipe: useWipe(id, typing.drop), block: useBlock(id, contact) }
 }

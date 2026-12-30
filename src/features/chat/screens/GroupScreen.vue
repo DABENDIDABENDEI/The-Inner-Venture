@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 群聊信息：成員、群名、誰說話、和私聊互通、記憶和共同待辦，下面是和一對一共用的對話設置。
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import HelpButton from '@/ui/components/HelpButton.vue'
 import ImagePicker from '@/ui/components/ImagePicker.vue'
@@ -39,7 +40,7 @@ const name = ref('')
 const talkOpen = ref(false)
 const cuesOpen = ref(false)
 const recallOpen = ref(false)
-const memoryOpen = ref(false)
+const memoryOpen = ref(useRoute().query.open === 'memory')
 const notebook = ref(false)
 const asking = ref<'clear' | 'remove'>()
 const confirming = computed({ get: () => !!asking.value, set: (v) => { if (!v) asking.value = undefined } })
@@ -98,7 +99,7 @@ function saveName(): void {
         <NoteBook :chat-id="id" :notes="notes" :busy="busy === 'notes'" @add="addNote" @toggle="toggleNote" @remove="removeNote" @ask="ask('notes')" />
       </BottomSheet>
       <IdentitySheet v-model:open="choosing" :current="me?.id" :hint="t('chat.me.groupHint')" @pick="become" />
-      <MemorySheet v-model:open="memoryOpen" :chat-id="id" :items="form.memoryItems" :thinking="thinking" :organize="remember" @change="save({ memoryItems: $event, memory: $event.map((x) => x.text).join('\n') })" />
+      <MemorySheet v-model:open="memoryOpen" :chat-id="id" :items="form.memoryItems" :every="form.memoryEvery" :thinking="thinking" :organize="remember" @every="save({ memoryEvery: $event })" @change="save({ memoryItems: $event, memory: $event.map((x) => x.text).join('\n') })" />
       <ModalDialog
         v-model:open="confirming" danger :title="asking === 'remove' ? t('chat.group.removeConfirm', { name: contact?.name ?? '' }) : t('chat.settings.clearConfirm')"
         :message="t(asking === 'remove' ? 'chat.group.removeHint' : 'chat.settings.wipeHint')" @confirm="wipe(asking === 'remove')"

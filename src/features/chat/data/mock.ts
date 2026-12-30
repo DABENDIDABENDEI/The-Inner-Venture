@@ -193,6 +193,10 @@ const repo: ChatRepo = {
     if (m.from === 'me') return
     rows.push({ id: newId(), at: Date.now(), from: 'me', state: 'sent', text: '', event: { kind: state === 'yes' ? 'accept' : 'decline', by: 'me', ...event } })
   }),
+  markKept: (id, messageId, kept) => editLog(id, (rows) => {
+    const m = rows.find((x) => x.id === messageId)
+    if (m) m.kept = kept
+  }),
   heard: (id, messageId) => editLog(id, (rows) => {
     const m = rows.find((x) => x.id === messageId)
     if (m?.voice) m.voice.heard = true

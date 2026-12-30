@@ -3,14 +3,15 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { aiReady } from '@/core/ai'
 import { formatDateTime, useI18n } from '@/core/i18n'
 import type { MemoryItem } from '@/core/prompt'
-import { BottomSheet, Icon, ModalDialog, showToast } from '@/ui'
+import { BottomSheet, ChoiceSheet, Icon, ModalDialog, showToast } from '@/ui'
+import { MEMORY_EVERY } from '../logic/autoMemory'
 import { duplicates, suggested } from '../logic/memoryItems'
 import MemoryEditor, { type EditMode } from './MemoryEditor.vue'
 import PromptLink from './PromptLink.vue'
 
 const open = defineModel<boolean>('open', { required: true })
-const props = defineProps<{ chatId: string; items: MemoryItem[]; thinking: boolean; organize: () => Promise<string | undefined> }>()
-const emit = defineEmits<{ change: [items: MemoryItem[]] }>()
+const props = defineProps<{ chatId: string; items: MemoryItem[]; every: number; thinking: boolean; organize: () => Promise<string | undefined> }>()
+const emit = defineEmits<{ change: [items: MemoryItem[]]; every: [n: number] }>()
 const { t } = useI18n()
 const query = ref('')
 const category = ref('')
@@ -23,6 +24,8 @@ const mode = ref<EditMode>('add')
 const editing = ref(false)
 const confirming = ref(false)
 const targets = shallowRef<MemoryItem[]>([])
+const timing = ref(false)
+const everyText = (n: number): string => (n ? t('chat.memory.everyN', { n }) : t('chat.memory.never'))
 const undo = shallowRef<MemoryItem[]>()
 const candidates = shallowRef<MemoryItem[]>([])
 const chosen = computed(() => props.items.filter(i => selected.value.has(i.id)))
@@ -94,6 +97,7 @@ async function review(): Promise<void> {
 <template>
   <BottomSheet v-model:open="open" :title="t('chat.memory.title')">
     <div class="library">
+      <button type="button" class="tools auto" data-set="auto-memory" @click="timing = true"><span>{{ t('chat.memory.autoTitle') }}</span><span class="value">{{ everyText(every) }}<Icon name="forward" :size="16" /></span></button>
       <div class="filters">
         <div v-if="items.length" class="tools">
           <input v-model="query" type="search" :placeholder="t('chat.memory.search')" :aria-label="t('chat.memory.search')" />
@@ -147,6 +151,7 @@ async function review(): Promise<void> {
       </template>
     </template>
   </BottomSheet>
+  <ChoiceSheet v-model:open="timing" :model-value="String(every)" :title="t('chat.memory.autoTitle')" :hint="t('chat.memory.autoHint')" :options="MEMORY_EVERY.map((n) => ({ id: String(n), label: everyText(n) }))" @update:model-value="$emit('every', Number($event))" />
   <MemoryEditor v-model:open="editing" :mode="mode" :targets="targets" :items="items" @save="save" @remove="confirming = true" />
   <ModalDialog v-model:open="confirming" :title="t('chat.memory.confirm', { n: targets.length })" danger @confirm="remove" />
 </template>
@@ -159,6 +164,8 @@ async function review(): Promise<void> {
   input, select { flex: 1; width: 0; background: transparent; color: inherit; font: inherit; border: none; }
   option { color: var(--text); background: var(--glass-solid); }
   input { border-radius: 12px; padding: 0 10px; background: var(--hairline); font-size: 16px; }
+  .auto { width: 100%; min-height: 48px; font-size: 15px; border-bottom: 1px solid var(--hairline); }
+  .value { display: flex; align-items: center; gap: 4px; color: var(--text-soft); }
   .tabs { border-bottom: 1px solid var(--hairline); }
   .tabs button { color: var(--text-soft); border-bottom: 2px solid transparent; }
   .tabs button[aria-pressed=true] { color: var(--text); border-color: var(--accent); }

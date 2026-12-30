@@ -46,6 +46,8 @@ export interface ChatRepo extends GroupRepo {
   editMessage(id: string, messageId: string, text: string): Promise<void>
   /** 回應他的邀請：記在卡片上；第一次回應時多一行「你接受了邀請」，他才知道。你發出的邀請只記狀態。 */
   respond(id: string, messageId: string, state: 'yes' | 'no', event: { to?: string; text: string }): Promise<void>
+  /** 在這則下面寫上自動記下了什麼。那則已經不在就算了。 */
+  markKept(id: string, messageId: string, kept: string[]): Promise<void>
   /** 語音聽過了。 */
   heard(id: string, messageId: string): Promise<void>
   removeMessages(id: string, messageIds: string[]): Promise<void>
