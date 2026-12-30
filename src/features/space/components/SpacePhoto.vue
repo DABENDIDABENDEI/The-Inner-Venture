@@ -2,8 +2,8 @@
 // 一張圖：你自己的照片，或用文字寫的照片（小插圖，下面寫著畫面裡有什麼）。bare：格子牆裡不寫字。
 import { computed } from 'vue'
 import { useAssetUrl } from '@/core/assets'
-import { plainScene, sceneOf } from '../logic/scenes'
-import SceneArt from './SceneArt.vue'
+import { plainScene, sceneOf } from '@/core/scenes'
+import { SceneArt } from '@/ui'
 
 const props = defineProps<{ tone?: number; assetId?: string; caption?: string; bare?: boolean }>()
 const url = useAssetUrl(() => props.assetId)

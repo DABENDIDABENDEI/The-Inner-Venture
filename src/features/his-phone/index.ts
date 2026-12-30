@@ -1,5 +1,6 @@
 import { defineFeature } from '@/core/feature'
 import { chat } from './chat'
+import { prompts } from './prompts'
 
 export default defineFeature({
   id: 'his-phone',
@@ -12,7 +13,11 @@ export default defineFeature({
   screens: { home: () => import('./screens/PhoneScreen.vue'), app: () => import('./screens/PeekScreen.vue') },
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
-  tables: [{ name: 'his_phone_memos', version: 1, backup: 'small', sync: true }],
+  tables: [
+    { name: 'his_phone_memos', version: 1, backup: 'small', sync: true },
+    { name: 'his_phone_phones', version: 1, backup: 'small', sync: true },
+  ],
   ai: { slots: ['his-phone-refresh'] },
   chat,
+  prompts,
 })

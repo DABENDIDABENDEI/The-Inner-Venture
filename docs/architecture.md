@@ -11,7 +11,7 @@ baby機 是一支「手機裡的手機」：一個桌面（主畫面）加上很
 | 路由 | Vue Router（hash 模式） | 已使用 |
 | 語言 | vue-i18n；簡體是主要語言，繁體用 OpenCC 產生 | 已使用 |
 | AI | `src/core/ai`：API 配置（`profiles`、`activeProfile`、`aiReady`）、拉模型清單、測試連線、`chat()` 送出對話（串流、停止、錯誤分類）；Claude 走 `/messages`，其他走 OpenAI 相容格式 | 已使用 |
-| 本機資料庫 | IndexedDB | 對話、短信、角色卡、世界書、提示詞、使用者身分、隨筆、照片、空間、日曆標記和計劃、天氣快取（不備份）、他的備忘錄，和相關圖片。設定存在 localStorage |
+| 本機資料庫 | IndexedDB | 對話、短信、角色卡、世界書、提示詞、使用者身分、隨筆、照片、空間、日曆標記和計劃、天氣快取（不備份）、角色手機，和相關圖片。設定存在 localStorage |
 | 原生 App | Capacitor | **還沒接** |
 | 測試 | Vitest + jsdom；截圖用 Playwright | 已使用 |
 

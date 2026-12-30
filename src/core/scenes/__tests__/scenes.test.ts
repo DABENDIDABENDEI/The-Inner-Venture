@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SCENES, plainScene, sceneOf } from '../logic/scenes'
+import { SCENES, plainScene, sceneOf } from '..'
 
 describe('用文字寫的照片配哪張小圖', () => {
   it('照畫面裡有什麼挑，簡體繁體都認得', () => {

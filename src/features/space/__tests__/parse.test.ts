@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { looseJson, parseCrowd, parseSquare, splitScenes } from '../logic/parse'
+import { looseJson } from '@/core/ai'
+import { parseCrowd, parseSquare, splitScenes } from '../logic/parse'
 
 describe('整理 AI 寫的路人', () => {
   it('前後有別的字、包在程式碼框裡也讀得到', () => {

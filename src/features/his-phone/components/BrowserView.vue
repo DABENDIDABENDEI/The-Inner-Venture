@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // 他的瀏覽紀錄：搜尋和看過的網頁。
 import { GlassCard, Icon } from '@/ui'
+import { useWhen } from '../composables/useWhen'
 import type { Visit } from '../types'
 
 defineProps<{ items: Visit[] }>()
+const when = useWhen()
 </script>
 
 <template>
@@ -11,7 +13,7 @@ defineProps<{ items: Visit[] }>()
     <div v-for="v in items" :key="v.id" class="row" data-part="list-row" :data-kind="v.kind">
       <Icon :name="v.kind === 'search' ? 'search' : 'globe'" :size="17" class="ic" />
       <span class="text">{{ v.text }}</span>
-      <span class="time">{{ v.time }}</span>
+      <span class="time">{{ when(v.at) }}</span>
     </div>
   </GlassCard>
 </template>

@@ -2,10 +2,12 @@
 // 他和別人的聊天：列表點開看對話內容。
 import { ref } from 'vue'
 import { AvatarBlob, ChatBubble, GlassCard } from '@/ui'
+import { useWhen } from '../composables/useWhen'
 import type { ChatLog } from '../types'
 
 defineProps<{ items: ChatLog[] }>()
 const openId = ref<string>()
+const when = useWhen()
 </script>
 
 <template>
@@ -14,7 +16,7 @@ const openId = ref<string>()
       <button type="button" class="head" :aria-expanded="openId === c.id" @click="openId = openId === c.id ? undefined : c.id">
         <AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="42" />
         <span class="who"><span class="name">{{ c.name }}</span><span class="last">{{ c.lines[c.lines.length - 1].text }}</span></span>
-        <span class="time">{{ c.time }}</span>
+        <span class="time">{{ when(c.at) }}</span>
       </button>
       <div v-if="openId === c.id" class="log">
         <ChatBubble v-for="(l, i) in c.lines" :key="i" :role="l.from === 'him' ? 'user' : 'char'">{{ l.text }}</ChatBubble>

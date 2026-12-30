@@ -508,7 +508,7 @@ async function links() {
   answer.text = '喵，好听。\n<post>今天听了一首歌\n水面很亮</post><memo>他喜欢的歌\n深海</memo>'
   await find('.pick').first().click()
   await until('喵，好听。')
-  await find('.log').getByText('发布了动态；新增了备忘录').waitFor()
+  await find('.log').getByText('发布了动态；更新了备忘录').waitFor()
   assert.match(sent.at(-1).messages.map((m) => m.content).join('\n'), /分享了一首歌/)
   assert.match(systemOf(sent.at(-1)), /正在听：《/)
   await go('chat/settings?id=cat')

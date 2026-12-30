@@ -1,18 +1,20 @@
 <script setup lang="ts">
-// 他的鎖屏：大時鐘、一則你傳來的通知；點「解鎖」才出現密碼鍵盤；沒設密碼的直接打開。
+// 他的鎖屏：大時鐘、一則你傳來的通知；點「解鎖」才出現密碼鍵盤；沒設密碼的直接打開。連錯幾次就可以看密碼。
 import { ref } from 'vue'
 import { formatMonthDayWeekday, formatTime, useI18n } from '@/core/i18n'
 import { AvatarBlob } from '@/ui'
+import { TRIES } from '../composables/useUnlock'
 import PassPad from './PassPad.vue'
 import type { LockInfo } from '../types'
 
-const props = defineProps<{ info: LockInfo; code: string; wrong: boolean }>()
+const props = defineProps<{ info: LockInfo; code: string; wrong: boolean; misses: number }>()
 const emit = defineEmits<{ press: [key: string]; open: [] }>()
 const { t } = useI18n()
 const now = new Date()
 const asking = ref(false)
+const shown = ref(false)
 function unlock(): void {
-  if (props.info.locked) asking.value = true
+  if (props.info.lock) asking.value = true
   else emit('open')
 }
 </script>
@@ -35,7 +37,10 @@ function unlock(): void {
     </template>
     <template v-else>
       <PassPad :code="code" :wrong="wrong" @press="emit('press', $event)" />
-      <p class="hint">{{ info.hint }}</p>
+      <p v-if="info.lock" class="hint">
+        <span>{{ shown ? t('his-phone.codeIs', { code: info.lock.code }) : info.lock.hint }}</span>
+        <button v-if="!shown && misses >= TRIES" type="button" data-act="show-code" @click="shown = true">{{ t('his-phone.showCode') }}</button>
+      </p>
     </template>
   </div>
 </template>
@@ -59,6 +64,7 @@ function unlock(): void {
     margin-top: auto; height: 40px; padding: 0 28px; border-radius: 20px; font-size: 13px; letter-spacing: 3px; color: inherit;
     background: rgb(var(--his-ink-rgb) / 0.18); border: 1px solid rgb(var(--his-ink-rgb) / 0.4);
   }
-  .hint { font-size: 11px; opacity: 0.75; margin-top: auto; }
+  .hint { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 12px; font-size: 12px; line-height: 1.6; text-align: center; opacity: 0.85; }
+  .hint button { min-height: 32px; font-size: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 }
 </style>

@@ -1,5 +1,6 @@
 // 外觀的小規則：封面、路人的顏色和每個人的主頁連結。套組可以用 --photo-1～6 換掉封面。
 import { featureRoute } from '@/core/feature'
+import { hashOf } from '@/core/scenes'
 import { PAPERS, type Paper, type Someone, type SpacePost } from '../types'
 
 /** 四個粉彩色，兩兩搭配。 */
@@ -27,7 +28,7 @@ export function toneOf(n: number): string {
 }
 /** 第 0 款是主題自己的封面。 */
 export const coverOf = (n: number): string => (n % COVERS === 0 ? 'var(--space-cover), var(--glass-bg)' : toneOf(n - 1))
-export const hashOf = (s: string): number => [...s].reduce((n, ch) => (n * 31 + ch.codePointAt(0)!) % 9973, 7)
+export { hashOf }
 
 export function personRoute({ author, characterId, passerId }: Someone) {
   if (author === 'him' && characterId) return featureRoute('space', 'person', { c: characterId })

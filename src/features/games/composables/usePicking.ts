@@ -6,7 +6,8 @@ export function usePicking(game: BoardId, now: ComputedRef<Played>, myTurn: Comp
   const picked = ref<number>()
   const legal = computed(() => (myTurn.value ? RULES[game].moves(now.value.cells, now.value.turn) : []))
   const targets = computed(() => (picked.value === undefined ? [] : legal.value.filter((m) => m.from === picked.value).map((m) => m.to)))
-  watch(now, () => { picked.value = undefined })
+  // 對方說話也會讓整局重算，棋盤沒變就不放下手上的棋。
+  watch(now, (next, before) => { if (next.turn !== before.turn || next.cells.join() !== before.cells.join()) picked.value = undefined })
   function tap(cell: number): void {
     const move = legal.value.find((m) => m.to === cell && m.from === picked.value)
     if (move) { picked.value = undefined; void play(move) } else {

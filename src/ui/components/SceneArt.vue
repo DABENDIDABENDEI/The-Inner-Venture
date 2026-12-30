@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 平塗的小插圖：一個底色、一個主角，不用漸層。主角放中間，裁成正方形的格子也看得到。
-import type { Scene } from '../logic/scenes'
+import type { Scene } from '@/core/scenes'
 
 defineProps<{ scene: Scene }>()
 </script>
@@ -24,7 +24,7 @@ defineProps<{ scene: Scene }>()
 </template>
 
 <style scoped>
-@layer features {
+@layer components {
   .art { --a: var(--paper-lilac-rgb); --b: var(--paper-lemon-rgb); display: block; width: 100%; height: 100%; background: linear-gradient(rgb(var(--a) / var(--tint-fill)) 0 100%), var(--under, transparent); }
   [data-scene='animal'], [data-scene='food'] { --a: var(--paper-rose-rgb); }
   [data-scene='sea'], [data-scene='plant'], [data-scene='hill'], [data-scene='drink'] { --a: var(--paper-mint-rgb); }

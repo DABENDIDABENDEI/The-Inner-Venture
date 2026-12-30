@@ -3,10 +3,12 @@
 import { ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { GlassCard, Icon } from '@/ui'
+import { useWhen } from '../composables/useWhen'
 import type { Memo } from '../types'
 
 defineProps<{ items: Memo[] }>()
 const { t } = useI18n()
+const when = useWhen()
 const openId = ref<string>()
 </script>
 
@@ -16,9 +18,9 @@ const openId = ref<string>()
       <span class="head">
         <Icon v-if="m.pinned" name="star" :size="13" class="pin" :aria-label="t('his-phone.pinned')" />
         <span class="title">{{ m.title }}</span>
-        <span class="date">{{ m.date }}</span>
+        <span class="date">{{ m.at ? when(m.at) : m.date }}</span>
       </span>
-      <span class="body" :data-open="openId === m.id || undefined">{{ m.body }}</span>
+      <span v-if="m.body" class="body" :data-open="openId === m.id || undefined">{{ m.body }}</span>
     </GlassCard>
   </div>
 </template>

@@ -1,3 +1,3 @@
 // 更新通知：由「baby机」這個號碼發到短信。要發新的：在語言檔 sms.news 寫內容，再把它的名稱加到最後面。
 // 每個人只會收到上次之後新增的；第一次打開只收最後一則。發過的不要改名稱。
-export const NEWS = ['v1', 'v2', 'v3', 'v4', 'v5'] as const
+export const NEWS = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6'] as const

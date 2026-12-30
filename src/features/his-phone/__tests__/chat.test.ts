@@ -1,0 +1,71 @@
+// 角色在聊天裡更新自己的手機：真的寫進去、一樣的不會寫第二次，而且知道已經有什麼。
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ChatLinkContext } from '@/core/feature'
+
+const db = vi.hoisted(() => ({ tables: new Map<string, unknown[]>() }))
+vi.mock('@/core/storage', () => ({
+  newId: () => `t${Math.random()}`,
+  readSetting: (_: string, fallback: unknown) => fallback,
+  writeSetting: () => undefined,
+  collection: (key: string, seed: unknown[]) => ({
+    list: async () => structuredClone(db.tables.get(key) ?? seed),
+    update: async (run: (rows: unknown[]) => unknown) => {
+      const rows = structuredClone(db.tables.get(key) ?? seed)
+      const out = run(rows)
+      db.tables.set(key, rows)
+      return out
+    },
+  }),
+}))
+vi.mock('@/core/feature', () => ({ loadRepo: async () => repo, isUsable: () => false }))
+vi.mock('@/core/identity', () => ({ SAMPLE_CHARACTER: 'c1', callMe: () => '小雨', meFor: async () => undefined }))
+vi.mock('@/core/wording', () => ({ wording: (key: string, args: object) => `${key} ${JSON.stringify(args)}` }))
+const { default: repo } = await import('../data/mock')
+const { chat } = await import('../chat')
+const ctx = (characterId = 'c9') => ({ chatId: 'x', characterId, charName: '他', userName: '小雨' }) as ChatLinkContext
+const act = (tag: string, text: string) => chat.actions!.find((a) => a.tag === tag)!.run(text, ctx())
+const knows = (id: string) => chat.knows!.find((k) => k.id === id)!.build(ctx())
+beforeEach(() => repo.clear('c9'))
+
+describe('他自己更新手機', () => {
+  it('備忘錄、照片和密碼寫進去，再做一次一樣的不算', async () => {
+    for (const [tag, text] of [['memo', '下班买\n牛奶'], ['photo', '窗边的猫\n又来了'], ['passcode', '0412\n第一次去海边']]) {
+      expect(await act(tag, text), tag).toBeUndefined()
+      expect(await act(tag, text), tag).toBe(false)
+    }
+    expect(await repo.contents('c9')).toMatchObject({ lock: { code: '0412' }, memos: [{ title: '下班买', body: '牛奶' }], shots: [{ what: '窗边的猫', note: '又来了' }], fresh: ['memo', 'album'] })
+    expect(await act('memo', '下班买\n牛奶、伞')).toBeUndefined()
+    expect((await repo.app('c9', 'memo')).map((m) => m.body)).toEqual(['牛奶、伞'])
+  })
+  it('密碼格式不對不動，說不設才取消', async () => {
+    await act('passcode', '0412\n提示')
+    expect(await act('passcode', '改成生日')).toBe(false)
+    expect(await repo.unlock('c9', '0000')).toBe(false)
+    expect(await repo.unlock('c9', '0412')).toBe(true)
+    expect(await act('passcode', '不设')).toBeUndefined()
+    expect(await act('passcode', '不设')).toBe(false)
+    expect(await repo.unlock('c9', '')).toBe(true)
+  })
+  it('知道自己手機裡有什麼；空的就不說', async () => {
+    expect(await knows('phone')).toBe('')
+    await act('memo', '下班买\n牛奶')
+    await act('passcode', '0412\n第一次去海边')
+    const text = await knows('phone')
+    for (const part of ['下班买：牛奶', 'ai.lock']) expect(text).toContain(part)
+  })
+  it('你看過之後，記得看的時間和打開了什麼', async () => {
+    expect(await knows('seen')).toBe('')
+    await act('memo', '一\n二')
+    await repo.opened('c9')
+    await repo.looked('c9', 'memo')
+    expect(await knows('seen')).toContain('小雨')
+    expect(await repo.contents('c9')).toMatchObject({ fresh: [], peek: { apps: ['memo'] } })
+  })
+  it('範例內容只屬於範例裡的他；清空後也不會回來', async () => {
+    expect((await repo.contents('c8')).memos).toEqual([])
+    expect((await repo.contents('c1')).lock?.code).toBe('0520')
+    await repo.setEvery('c1', 8)
+    await repo.clear('c1')
+    expect(await repo.contents('c1')).toEqual({ id: 'c1', shots: [], visits: [], chats: [], memos: [], every: 8 })
+  })
+})

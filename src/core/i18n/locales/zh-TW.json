@@ -109,7 +109,8 @@
       "side": "執棋方",
       "result": "對局結果",
       "word": "答案",
-      "question": "題目"
+      "question": "題目",
+      "since": "上次更新時間"
     }
   }
 }

@@ -1,5 +1,6 @@
 // 用文字寫的照片：看文字裡有什麼，挑一張簡單的小圖。排在前面的先比對（「水獭」是動物，不是水）。
-import { hashOf } from './look'
+/** 照文字算一個固定的數字：同樣的字每次都一樣。 */
+export const hashOf = (s: string): number => [...s].reduce((n, ch) => (n * 31 + ch.codePointAt(0)!) % 9973, 7)
 
 export const SCENES = ['animal', 'drink', 'food', 'music', 'rain', 'night', 'sea', 'sky', 'plant', 'window', 'town', 'note', 'hill'] as const
 export type Scene = (typeof SCENES)[number]

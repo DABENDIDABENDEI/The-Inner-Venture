@@ -33,8 +33,9 @@ export interface AiMessage {
   images?: string[]
 }
 
+export type AiErrorKind = 'network' | 'auth' | 'rate' | 'http' | 'refusal' | 'length' | 'empty'
 export class AiError extends Error {
-  constructor(public kind: 'network' | 'auth' | 'rate' | 'http' | 'refusal' | 'length' | 'empty', public detail = '', public status?: number) {
+  constructor(public kind: AiErrorKind, public detail = '', public status?: number) {
     super(`${kind}${status ? ` ${status}` : ''}${detail ? `: ${detail}` : ''}`)
     this.name = 'AiError'
   }

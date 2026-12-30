@@ -1,30 +1,7 @@
 // AI 寫的東西整理成資料。格式不對的那幾則丟掉，被截斷時前面完整的照樣留著。
+import { cleanText as str, looseJson, looseRows as list, type LooseRow as Row } from '@/core/ai'
 
-type Row = Record<string, unknown>
-const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
-const list = (v: unknown): Row[] => (Array.isArray(v) ? v.filter((x): x is Row => !!x && typeof x === 'object') : [])
 const count = (v: unknown, max: number): number => Math.min(max, Math.max(0, Math.round(Number(v)) || 0))
-
-function attempt(text: string): Row | undefined {
-  try {
-    const data: unknown = JSON.parse(text)
-    return data && typeof data === 'object' && !Array.isArray(data) ? data as Row : undefined
-  } catch { return undefined }
-}
-
-/** 找出回覆裡的 JSON。寫到一半斷掉時，退回最後一個完整的物件再把括號補上。 */
-export function looseJson(raw: string): Row {
-  const text = raw.slice(Math.max(0, raw.indexOf('{')))
-  const whole = attempt(text.slice(0, text.lastIndexOf('}') + 1))
-  if (whole) return whole
-  for (let end = text.lastIndexOf('}'); end > 0; end = text.lastIndexOf('}', end - 1)) {
-    for (const tail of [']}', ']}]}']) {
-      const data = attempt(text.slice(0, end + 1) + tail)
-      if (data) return data
-    }
-  }
-  return {}
-}
 
 export interface CrowdLine { name: string; bio: string; text: string; to: string }
 export interface CrowdReply { lines: CrowdLine[]; likes: number; lookers: string[] }
