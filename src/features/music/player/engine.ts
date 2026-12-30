@@ -45,7 +45,7 @@ export async function addressOf(track: Track, again = false): Promise<Address> {
   if (file) return openFile(file)
   const old = known.get(track.id)
   if (old && !again && Date.now() - old.at < KEEP) return old
-  const asked = asking.get(track.id) ?? source().play(track).finally(() => asking.delete(track.id))
+  const asked = (again ? undefined : asking.get(track.id)) ?? source().play(track, again).finally(() => asking.delete(track.id))
   asking.set(track.id, asked)
   const { url, trial = false } = await asked
   const got = { url, trial, at: Date.now() }

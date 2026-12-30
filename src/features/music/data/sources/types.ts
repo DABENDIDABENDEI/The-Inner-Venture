@@ -10,7 +10,8 @@ export interface MusicSource {
   cats: OnlineCat[]
   /** aside：找歌詞時順便查的，不是使用者在搜尋。 */
   search(query: string, cat: OnlineCat, aside?: boolean): Promise<OnlineFound>
-  play(track: Track): Promise<Playable>
+  /** again：上次給的網址放不出來。 */
+  play(track: Track, again?: boolean): Promise<Playable>
   lyric(track: Track): Promise<LyricLine[]>
   /** ref 見 logic/links.ts。 */
   open(ref: string): Promise<{ list: TrackList; tracks: Track[] }>

@@ -159,7 +159,7 @@
     "logoutHint": "账号的歌单会从此设备移除，导入的歌单和收藏的歌曲会保留。",
     "from": "音乐来源",
     "public": "公开音源",
-    "publicHint": "无需设置。可搜索歌曲、导入歌单，不支持登录。由 GD 音乐台（music.gdstudio.xyz）提供，非官方服务，响应较慢，每 5 分钟限 50 次请求。",
+    "publicHint": "无需设置。可搜索歌曲、导入歌单，音质为标准，不支持登录。由 GD 音乐台（music.gdstudio.xyz）提供，非官方服务，响应较慢，每 5 分钟限 50 次请求。",
     "server": "自己的服务器",
     "serverHint": "支持登录、搜索歌单与专辑。支持 NeteaseCloudMusicApi，也可按下方步骤免费搭建。",
     "address": "服务器地址",

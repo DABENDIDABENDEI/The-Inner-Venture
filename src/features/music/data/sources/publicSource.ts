@@ -1,17 +1,17 @@
 // 公開音源：GD 音乐台（music.gdstudio.xyz）的免費 API，不用登入也不用設定。
 // 條件是標示出處、不做商業使用；五分鐘最多 50 次，所以能少問就少問（封面網址自己算，不另外問）。
-import { MusicError, type Quality, type Track, type TrackList } from '../../types'
+import { MusicError, type Track, type TrackList } from '../../types'
 import { picUrl, seedOf } from '../../logic/covers'
 import { readRef, refOf } from '../../logic/links'
 import { parseLrc } from '../../logic/lrc'
 import { secure, toPlaylist, toTracks, type RawPlaylist } from '../../logic/raw'
-import { settings } from '../settings'
 import { askJson } from './http'
 import { makeLine, type Slot } from './line'
 import type { MusicSource } from './types'
 
 const API = 'https://music-api.gdstudio.xyz/api.php'
-const BITRATE: Record<Quality, string> = { standard: '128', high: '320', lossless: '999' }
+/** 網易雲官方給別的網站用的播放網址（標準音質），馬上就有，不用問公開音源。要付費的歌會放不出來。 */
+const OUTER = 'https://music.163.com/song/media/outer/url'
 const COUNT = 30
 const LONGEST = 1000
 
@@ -56,8 +56,13 @@ export const publicSource: MusicSource = {
     if (!Array.isArray(found)) throw new MusicError('data')
     return { tracks: found.filter((x) => x.id && x.name).map(fromFound), lists: [] }
   },
-  async play(track) {
-    const { url } = await ask<{ url?: string }>('url', 'url', { id: track.id.slice(2), br: BITRATE[settings.value.quality] })
+  async play(track, again = false) {
+    const id = track.id.slice(2)
+    if (!again) return { url: `${OUTER}?id=${id}.mp3` }
+    // 兩邊都拿不到，多半是這首歌的問題：說這首放不出來並換下一首，不要整個停下來。
+    const { url } = await ask<{ url?: string }>('url', 'url', { id, br: '320' }).catch((err: unknown) => {
+      throw err instanceof MusicError && err.code === 'server' ? new MusicError('gone', err) : err
+    })
     if (!url) throw new MusicError('paid')
     return { url: secure(url)! }
   },

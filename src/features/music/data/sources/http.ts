@@ -7,7 +7,7 @@ const PAUSE = 800
 export interface AskOptions {
   form?: Record<string, string>
   timeout?: number
-  /** 伺服器忙不過來（5xx）時總共試幾次。 */
+  /** 伺服器忙不過來時總共試幾次。它的 503 可能沒帶 CORS 標頭，瀏覽器只會說連不上，所以兩種都算。 */
   tries?: number
   /** 不用等了。 */
   signal?: AbortSignal
@@ -15,13 +15,16 @@ export interface AskOptions {
 async function reach(url: string, { form, timeout = TIMEOUT, tries = 1, signal }: AskOptions): Promise<Response> {
   const until = (): AbortSignal => (signal && AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout))
   for (let left = tries - 1; ; left--) {
-    let res: Response
+    let res: Response | undefined
     try {
       res = await fetch(url, { ...(form ? { method: 'POST', body: new URLSearchParams(form) } : {}), signal: until() })
-    } catch { throw new MusicError(navigator.onLine === false ? 'offline' : 'server') }
-    if (res.status < 500 || left <= 0) return res
+    } catch (err) {
+      // 逾時和不用等了的不再試。
+      if (navigator.onLine === false || left <= 0 || !(err instanceof TypeError)) throw new MusicError(navigator.onLine === false ? 'offline' : 'server')
+    }
+    if (res && (res.status < 500 || left <= 0)) return res
     await new Promise((done) => setTimeout(done, PAUSE * (tries - left)))
-    if (signal?.aborted) return res
+    if (signal?.aborted) throw new MusicError('server')
   }
 }
 

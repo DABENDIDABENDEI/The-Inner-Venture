@@ -83,7 +83,7 @@ async function quit(): Promise<void> {
           </div>
         </form>
       </section>
-      <section>
+      <section v-if="settings.source === 'server'">
         <h2>{{ t('music.source.quality') }}</h2>
         <div class="card server">
           <SegPick v-model="quality" block :options="qualities" :label="t('music.source.quality')" />

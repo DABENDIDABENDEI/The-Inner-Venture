@@ -72,11 +72,12 @@ function openSealed(body) {
 
 /** 裝到頁面上。state：改了就換一種回應；asked：公開音源和自己的伺服器各被問了什麼。 */
 export async function fakeMusic(page) {
-  const state = { qr: 801, logged: 'f'.repeat(60), risk: false, status: 200, asked: [] }
+  const state = { qr: 801, logged: 'f'.repeat(60), risk: false, status: 200, busy: 0, asked: [] }
   await page.route('https://music-api.gdstudio.xyz/**', (route) => {
     const q = new URL(route.request().url()).searchParams
     state.asked.push(Object.fromEntries(q))
-    if (state.status !== 200) return route.fulfill({ status: state.status, headers: CORS, body: 'no' })
+    // 真的那個忙不過來時回 503，而且沒有 CORS 標頭。busy 是接下來幾次都這樣。
+    if (state.status !== 200 || state.busy-- > 0) return route.fulfill({ status: state.status === 200 ? 503 : state.status, body: 'no' })
     const id = Number(q.get('id'))
     const json = {
       search: () => songs.slice(0, 12).map((x) => ({ id: x.id, name: x.name, artist: x.ar.map((a) => a.name), album: x.al.name, pic_id: `10995116284${x.id % 3}`, url_id: x.id, lyric_id: x.id, source: 'netease' })),
@@ -85,10 +86,14 @@ export async function fakeMusic(page) {
     }[q.get('types')]()
     return route.fulfill({ json, headers: CORS })
   })
-  await page.route(/music\.126\.net/, (route) => {
+  // 網易雲官方的外部播放網址：真的會轉到放檔案的地方，這裡直接給檔案。要付費的歌會轉到 404 網頁。
+  await page.route(/music\.126\.net|music\.163\.com\/song\/media\/outer/, (route) => {
     const url = new URL(route.request().url())
-    const n = Number(/(\d+)\.(wav|jpg)/.exec(url.pathname)?.[1] ?? 0)
-    if (!url.pathname.endsWith('.wav')) return route.fulfill({ contentType: 'image/svg+xml', headers: CORS, body: PIC(n) })
+    const outer = Number(url.searchParams.get('id')?.replace('.mp3', '') ?? 0)
+    if (outer) state.asked.push({ types: 'outer', id: String(outer) })
+    if (outer === 3) return route.fulfill({ status: 404, contentType: 'text/html', body: '404' })
+    const n = outer || Number(/(\d+)\.(wav|jpg)/.exec(url.pathname)?.[1] ?? 0)
+    if (!outer && !url.pathname.endsWith('.wav')) return route.fulfill({ contentType: 'image/svg+xml', headers: CORS, body: PIC(n) })
     if (n === 5) return route.fulfill({ status: 403, body: '' })
     const [, from, to] = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? '') ?? []
     if (from === undefined) return route.fulfill({ contentType: 'audio/wav', headers: { 'accept-ranges': 'bytes' }, body: WAV })

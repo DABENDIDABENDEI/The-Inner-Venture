@@ -4,6 +4,7 @@ import { keepLogin } from '../data/account'
 import { cleanServer } from '../data/settings'
 import { askJson } from '../data/sources/http'
 import { makeLine } from '../data/sources/line'
+import { publicSource } from '../data/sources/publicSource'
 import { relatedArtists } from '../logic/charts'
 import { coverOf, picUrl, sized } from '../logic/covers'
 import { listLink, parseLink, readRef, shortLink, songLink } from '../logic/links'
@@ -150,6 +151,16 @@ describe('向音源要資料', () => {
     expect(await run(3)).toBe('server')
     expect(never).toHaveBeenCalledTimes(3)
   })
+  it('503 沒帶 CORS 標頭時瀏覽器只說連不上，一樣再試；逾時就不試了', async () => {
+    const blocked = vi.fn(async () => { if (blocked.mock.calls.length < 3) throw new TypeError('Failed to fetch'); return new Response('{"ok":true}') })
+    vi.stubGlobal('fetch', blocked)
+    vi.useFakeTimers()
+    expect(await run(4)).toEqual({ ok: true })
+    const slow = vi.fn(async () => { throw new DOMException('slow', 'TimeoutError') })
+    vi.stubGlobal('fetch', slow)
+    expect(await run(4)).toBe('server')
+    expect(slow).toHaveBeenCalledTimes(1)
+  })
   it('次數用完了不再試；沒說要重試的只問一次', async () => {
     const limit = answers(429)
     expect(await run(4)).toBe('limit')
@@ -197,5 +208,23 @@ describe('排隊問公開音源', () => {
     const inLine = makeLine()
     const bad = inLine('list', () => Promise.reject(new Error('no'))).catch(() => 'no')
     expect([await bad, await inLine('lyric', async () => 'ok')]).toEqual(['no', 'ok'])
+  })
+})
+
+describe('不登入時播歌', () => {
+  const song = track('n:5')
+  const asked = (reply: () => Response) => { const got = vi.fn(async () => reply()); vi.stubGlobal('fetch', got); return got }
+  it('先走官方的播放網址，不問公開音源', async () => {
+    const got = asked(() => Response.json({}))
+    expect(await publicSource.play(song)).toEqual({ url: 'https://music.163.com/song/media/outer/url?id=5.mp3' })
+    expect(got).not.toHaveBeenCalled()
+  })
+  it('放不出來才問公開音源；沒有就說原因', async () => {
+    asked(() => Response.json({ url: 'http://m1.music.126.net/5.mp3' }))
+    expect(await publicSource.play(song, true)).toEqual({ url: 'https://m1.music.126.net/5.mp3' })
+    asked(() => Response.json({ url: '' }))
+    await expect(publicSource.play(song, true)).rejects.toMatchObject({ code: 'paid' })
+    asked(() => new Response('{"error":1}', { status: 404 }))
+    await expect(publicSource.play(song, true)).rejects.toMatchObject({ code: expect.stringMatching(/gone|paid/) })
   })
 })

@@ -59,22 +59,23 @@ async function controls() {
   await button('单曲循环').click()
   await button('随机播放').click()
 }
-/** 要付費的說明原因並換下一首；網址壞掉的會再拿一次。 */
+/** 平常走官方的播放網址，放不出來才問公開音源；要付費的說明原因並換下一首。 */
 async function cannotPlay() {
   await go('music/home?q=水底')
   await button('播放 小猫歌').click()
   await toast('无法播放《小猫歌》：需要会员，或暂无版权')
   await until2('skipped', async () => await title() === '夜里的灯')
-  const before = asked('url')
+  assert.equal(asked('url'), 1)
   await button('下一首').click()
   await toast('无法播放《晚一点再睡》')
-  assert.equal(asked('url') - before >= 2, true)
+  assert.equal(asked('url'), 2)
   await until2('skipped again', async () => await title() === '第三次日落')
   await button('暂停').click()
   music.status = 500
   await go('music/home?q=海月')
   await find('[role=alert]').getByText('无法连接音乐服务').waitFor()
-  music.status = 200
+  // 忙不過來時會自己再試，不用使用者按。
+  Object.assign(music, { status: 200, busy: 2 })
   await button('重试').click()
   await row('月亮掉进水底').waitFor()
 }

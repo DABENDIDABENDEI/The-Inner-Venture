@@ -73,7 +73,7 @@ async function failed(x: Track, err: unknown, at: number, again: boolean): Promi
   // 手機不准自動出聲：等使用者自己按播放。
   if (err instanceof DOMException) return
   const code = err instanceof MusicError ? err.code : 'data'
-  // 網址可能過期了，重新拿一次；自己的檔案再拿也一樣。
+  // 網址可能過期了，或這個來源沒有這首，重新拿一次；自己的檔案再拿也一樣。
   if (code === 'gone' && !again && x.id.startsWith('n:')) return play(at, true)
   showToast(i18n.global.t('music.cantPlay', { title: x.title, reason: i18n.global.t(`music.error.${code}`) }), 'error')
   failures += 1
