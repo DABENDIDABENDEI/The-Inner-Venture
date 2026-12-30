@@ -14,9 +14,10 @@ export function useAppData(owner: string, app: HisAppId) {
     error.value = null
     try {
       const repo = await phoneRepo()
-      data.value = await repo.app(owner, app)
-      kept.set(key, data.value)
-      await repo.looked(owner, app)
+      // 看過了要和內容一起記好，馬上退回桌面時圓點才不會還在。
+      const [found] = await Promise.all([repo.app(owner, app), repo.looked(owner, app)])
+      data.value = found
+      kept.set(key, found)
     } catch (err) { error.value = err } finally { loading.value = false }
   }
   watch(() => busy[owner], (now, before) => { if (before && !now) void load() })

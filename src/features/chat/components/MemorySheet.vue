@@ -158,7 +158,7 @@ async function review(): Promise<void> {
 
 <style scoped>
 @layer features {
-  .filters { position: sticky; top: 0; background: var(--glass-solid); z-index: 1; }
+  .filters { position: sticky; top: 0; padding-top: 10px; background: var(--glass-solid); z-index: 1; }
   .tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; }
   .tools button, input, select, a { min-height: 44px; min-width: 44px; }
   input, select { flex: 1; width: 0; background: transparent; color: inherit; font: inherit; border: none; }

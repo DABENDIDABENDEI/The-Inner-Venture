@@ -9,6 +9,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 async function open(options = {}, init = () => {}) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, ...options })).newPage()
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(30_000)
   await page.addInitScript(() => { localStorage.setItem('baby:lock.enabled', 'false'); localStorage.setItem('baby:locale', '"zh-CN"') })
   await page.addInitScript(init)
   await page.goto(`${base}#/settings`)
@@ -17,13 +18,15 @@ async function open(options = {}, init = () => {}) {
 }
 const shot = async (page, name) => { if (process.env.SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }) } }
 
-async function manifest() {
+async function readable() {
   const page = await open()
   const cdp = await page.context().newCDPSession(page)
-  const { errors, data } = await cdp.send('Page.getAppManifest')
+  const { errors, data, manifest } = await cdp.send('Page.getAppManifest')
   assert.deepEqual(errors, [])
   const { icons, start_url: start } = JSON.parse(data)
   assert.equal(start, './')
+  // id 寫 ./ 會變成網域的根目錄，和同一個網域的其他網站撞在一起；不寫就是用 start_url。
+  assert.equal(manifest.id, new URL(base).href)
   for (const { src, sizes } of icons) {
     const size = await page.evaluate(async (url) => { const bmp = await createImageBitmap(await (await fetch(url)).blob()); return `${bmp.width}x${bmp.height}` }, new URL(src, base).href)
     assert.equal(size, sizes)
@@ -60,6 +63,6 @@ async function installed() {
 }
 
 try {
-  await Promise.all([manifest, iphone, ask, installed].map((step) => step().catch((err) => { console.error(`failed at ${step.name}`); throw err })))
+  await Promise.all([readable, iphone, ask, installed].map((step) => step().catch((err) => { console.error(`failed at ${step.name}`); throw err })))
   console.log('install ok')
 } finally { await browser.close() }

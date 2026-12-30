@@ -80,7 +80,7 @@ function onForm(kind: StickerFormKind, text: string): void {
 <style scoped>
 @layer features {
   .page { max-width: 620px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-bottom: 24px; }
-  .packs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; }
+  .packs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
   .packs::-webkit-scrollbar { display: none; }
   .pack { flex: none; width: 76px; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; }
   .cover { width: 60px; height: 60px; display: grid; place-items: center; border: 1px solid var(--row-border); border-radius: 20px; background: var(--row-bg); }

@@ -203,6 +203,14 @@
     "hash": "/app/chat/agent?id=him"
   },
   {
+    "name": "chat-history",
+    "hash": "/app/chat/history?id=him"
+  },
+  {
+    "name": "chat-stickers",
+    "hash": "/app/chat/stickers"
+  },
+  {
     "name": "character",
     "hash": "/app/character/home"
   },
