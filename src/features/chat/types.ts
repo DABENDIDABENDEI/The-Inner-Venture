@@ -1,5 +1,5 @@
 import type { GroupMember, MemoryItem } from '@/core/prompt'
-import type { ShareCard, TalkCall, TalkEvent, TalkVoice } from '@/core/feature'
+import type { ShareCard, TalkCall, TalkEvent, TalkQuote, TalkVoice } from '@/core/feature'
 import type { LinkChoices } from '@/core/links'
 import type { AgentStep } from '@/core/agent'
 
@@ -74,6 +74,8 @@ export interface ChatMessage {
   who?: string
   /** 不是說話，是發生了一件事（拍一拍、改群名、進群、離開）。 */
   event?: TalkEvent
+  /** 這句是在回哪一句。 */
+  quote?: TalkQuote
   /** 語音訊息，text 是說的內容。 */
   voice?: TalkVoice
   /** 通話記錄，沒有 text。 */

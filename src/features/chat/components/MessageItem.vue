@@ -5,18 +5,20 @@ import { useAssetUrl } from '@/core/assets'
 import { formatTime, useI18n } from '@/core/i18n'
 import { ChatBubble } from '@/ui'
 import type { ChatLook } from '../looks'
+import type { ShownQuote } from '../composables/useQuote'
 import type { ChatMessage } from '../types'
 import type { Face } from './ChatFace.vue'
 import CallNote from './CallNote.vue'
 import ChatRow from './ChatRow.vue'
 import InviteCard from './InviteCard.vue'
+import QuoteBlock from './QuoteBlock.vue'
 import ShareCardView from './ShareCardView.vue'
 import StepList from './StepList.vue'
 import VoiceBubble from './VoiceBubble.vue'
 
-/** name：群聊時寫在氣泡上面。speaker：做了事的是誰（群聊）。who：邀請卡上寫誰邀你。event：發生了什麼，寫成一行小字。 */
-const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean; name?: string; speaker?: string; who?: string; shake?: boolean; event?: string }>()
-const emit = defineEmits<{ open: []; face: []; poke: []; play: []; answer: [yes: boolean] }>()
+/** name：群聊時寫在氣泡上面。speaker：做了事的是誰（群聊）。who：邀請卡上寫誰邀你。event：發生了什麼，寫成一行小字。quote：引用了哪一句。mark：剛跳到這一則，亮一下。 */
+const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean; name?: string; speaker?: string; who?: string; shake?: boolean; event?: string; quote?: ShownQuote; mark?: boolean }>()
+const emit = defineEmits<{ open: []; face: []; poke: []; play: []; answer: [yes: boolean]; jump: [] }>()
 const { t } = useI18n()
 const image = useAssetUrl(() => props.message.imageId)
 const side = computed(() => (props.message.from === 'me' ? 'me' : 'him'))
@@ -34,8 +36,9 @@ function open(): void {
   <ChatRow v-else-if="message.text || message.imageId || message.share || message.call" :side="side" :look="look" :face="face" :label="faceLabel" :name="name" :shake="shake" @face="emit('face')" @poke="emit('poke')">
     <ChatBubble
       :role="side === 'me' ? 'user' : 'char'" :meta="read ? t('chat.read', { time: formatTime(new Date(message.at)) }) : undefined" class="msg" :class="{ bare }"
-      tabindex="0" :data-message="message.id" @click="open" @keydown.enter.self="open"
+      tabindex="0" :data-message="message.id" :data-mark="mark || undefined" @click="open" @keydown.enter.self="open"
     >
+      <QuoteBlock v-if="quote" :quote="quote" @jump="emit('jump')" />
       <InviteCard v-if="message.share?.invite" :card="message.share" :mine="side === 'me'" :face="face" :name="who" @answer="emit('answer', $event)" />
       <ShareCardView v-else-if="message.share" :card="message.share" />
       <img v-if="message.imageId && image" :src="image" :alt="t('chat.image')" class="img">
@@ -53,6 +56,8 @@ function open(): void {
   .msg { cursor: pointer; }
   .msg :deep([data-part=bubble]) { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
   .img { display: block; max-width: 100%; max-height: 260px; border-radius: 12px; object-fit: contain; }
+  .msg[data-mark] :deep([data-part=bubble]) { animation: found 1.6s ease-out; }
+  @keyframes found { 0%, 45% { outline: 3px solid var(--accent); outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
   .bare.bare.bare :deep([data-part=bubble]) { padding: 0; border: 0; background: none; box-shadow: none; }
   .bare.bare.bare :deep([data-part=bubble])::before, .bare.bare.bare :deep([data-part=bubble])::after { display: none; }
 }

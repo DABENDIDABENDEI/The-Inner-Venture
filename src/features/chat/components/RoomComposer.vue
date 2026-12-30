@@ -47,6 +47,7 @@ function insert(e: string): void {
   draft.value = draft.value.slice(0, at) + e + draft.value.slice(end)
   void nextTick(() => field.value?.setSelectionRange(at + e.length, at + e.length))
 }
+defineExpose({ focus: () => field.value?.focus() })
 </script>
 
 <template>

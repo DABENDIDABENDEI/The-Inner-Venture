@@ -7,7 +7,7 @@ import { BottomSheet, GlassButton, TextField, useDraft } from '@/ui'
 import type { ChatMessage } from '../types'
 import CallLines from './CallLines.vue'
 
-export type MessageAction = 'copy' | 'again' | 'rewind' | 'note' | 'call' | 'remove' | 'removeAfter'
+export type MessageAction = 'quote' | 'copy' | 'again' | 'rewind' | 'note' | 'call' | 'remove' | 'removeAfter'
 const open = defineModel<boolean>('open', { required: true })
 /** mute：他現在不能回（拉黑中）。 */
 const props = defineProps<{ message?: ChatMessage; isLastTurn: boolean; isLast: boolean; mute?: boolean; nameOf: (who?: string) => string }>()
@@ -16,11 +16,12 @@ const { t } = useI18n()
 const editing = ref(false)
 const text = ref('')
 const { dirty, mark } = useDraft(() => (editing.value ? text.value : ''))
-const actions = computed<MessageAction[]>(() => {
+const actions = computed<(MessageAction | 'edit')[]>(() => {
   const m = props.message
   if (!m) return []
   return [
-    ...(m.text ? ['copy' as const] : []),
+    ...(props.mute ? [] : ['quote' as const]),
+    ...(m.text ? ['edit' as const, 'copy' as const] : []),
     ...(m.call && !props.mute ? ['call' as const] : []),
     ...(m.from === 'them' && props.isLastTurn && !props.mute && !m.call ? ['again' as const] : []),
     ...(m.from === 'me' && !props.mute ? ['rewind' as const] : []),
@@ -47,8 +48,7 @@ function save(): void {
     <TextField v-if="editing" v-model="text" multiline :rows="5" :label="t('chat.message.text')" />
     <div v-else class="list">
       <CallLines v-if="message?.call?.lines?.length" :lines="message.call.lines" :name-of="nameOf" :label="t('chat.call.lines')" />
-      <button v-if="message?.text" type="button" class="row" @click="startEdit">{{ t('chat.message.edit') }}</button>
-      <button v-for="a in actions" :key="a" type="button" class="row" :data-action="a" @click="emit('act', a)">{{ t(`chat.message.${a}`) }}</button>
+      <button v-for="a in actions" :key="a" type="button" class="row" :data-action="a" @click="a === 'edit' ? startEdit() : emit('act', a)">{{ t(`chat.message.${a}`) }}</button>
     </div>
     <template v-if="editing" #actions>
       <GlassButton block :disabled="!text.trim()" @click="save">{{ t('common.save') }}</GlassButton>

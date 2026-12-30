@@ -15,7 +15,7 @@ interface Room {
   act: (run: (r: ChatRepo) => Promise<unknown>) => Promise<boolean>; again: (redo?: boolean) => Promise<void>
 }
 
-export function useMessageMenu({ id, contact, messages, act, again }: Room, dial: () => void) {
+export function useMessageMenu({ id, contact, messages, act, again }: Room, { dial, quote }: { dial: () => void; quote: (m: ChatMessage) => void }) {
   const { t } = useI18n()
   const open = ref(false)
   const message = shallowRef<ChatMessage>()
@@ -36,6 +36,7 @@ export function useMessageMenu({ id, contact, messages, act, again }: Room, dial
     } catch { showToast(t('common.error'), 'error') }
   }
   const run: Record<MessageAction, (m: ChatMessage) => Promise<unknown>> = {
+    quote: async (m) => quote(m),
     copy: async (m) => {
       try { await navigator.clipboard.writeText(m.text); showToast(t('chat.message.copied')) } catch { showToast(t('common.error'), 'error') }
     },

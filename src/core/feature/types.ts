@@ -66,6 +66,8 @@ export interface LinkDef {
 
 /** 不是說話，是發生了一件事：拍一拍、改群名、改群暱稱、有人進群或離開、你接受或拒絕了邀請。by／to 是 me 或角色 id，to 可以用逗號連好幾位。 */
 export interface TalkEvent { kind: 'poke' | 'rename' | 'nick' | 'join' | 'leave' | 'accept' | 'decline'; by?: string; to?: string; text?: string }
+/** 引用了哪一句。who 是 me 或角色 id，沒寫就是這段對話的角色。text 是當時的內容，原本那句刪掉了也看得到。 */
+export interface TalkQuote { id: string; who?: string; text: string }
 /** 語音訊息。seconds：大約幾秒。clip：錄下來的聲音；他的語音點了才做，所以沒有。heard：你聽過了。 */
 export interface TalkVoice { seconds: number; clip?: string; heard?: boolean }
 /** 一通電話，誰打的看訊息的 from。lines：電話裡說的話，me 是你說的。at：約好的時間（baby机 沒開著，錯過了）。 */

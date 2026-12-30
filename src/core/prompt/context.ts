@@ -1,6 +1,6 @@
 // 把一段對話需要的資料找齊：角色卡 → 世界書 → 使用者 → 記憶 → 其他 App 的近況 → 聊天記錄。
 // 聊天、組裝預覽、空間留言都走這裡，所以看到的和送出的是同一份。
-import { isUsable, loadRepo, type ShareCard, type TalkCall, type TalkEvent, type TalkVoice } from '@/core/feature'
+import { isUsable, loadRepo, type ShareCard, type TalkCall, type TalkEvent, type TalkQuote, type TalkVoice } from '@/core/feature'
 import { callMe, listCharacters, matchesBinding, meFor, type Binding, type ChatSummary } from '@/core/identity'
 import type { AgentStep } from '@/core/agent'
 import { currentLocale, formatDateTime, i18n } from '@/core/i18n'
@@ -17,7 +17,7 @@ export interface PromptThread {
   /** 有 members 就是群聊，left 是離開的人（以前說過話）。recall：成員記得自己和你的私聊，沒設過就是記得。 */
   contact: ChatSummary & { presetId?: string; memory?: string; memoryItems?: MemoryItem[]; links?: LinkChoices; members?: GroupMember[]; left?: GroupMember[]; recall?: boolean }
   /** who：群聊裡是哪一位說的。 */
-  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; who?: string; event?: TalkEvent; voice?: TalkVoice; call?: TalkCall; imageId?: string; share?: Pick<ShareCard, 'text' | 'invite'>; did?: string[]; steps?: AgentStep[] }[]
+  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; who?: string; event?: TalkEvent; voice?: TalkVoice; call?: TalkCall; quote?: TalkQuote; imageId?: string; share?: Pick<ShareCard, 'text' | 'invite'>; did?: string[]; steps?: AgentStep[] }[]
 }
 export interface PromptCard {
   id: string; name: string; tagline: string; personality: string; scenario: string
@@ -97,11 +97,19 @@ function shareText({ from, share }: PromptThread['messages'][number], nameOf: (i
   const { key, detail } = share.invite
   return from === 'me' ? t('invited', { user: nameOf('me'), text: share.text }) : `<invite>${[inviteName(key) || share.text, detail].filter(Boolean).join('｜')}</invite>`
 }
+const QUOTE = 40
+/** 他引用的寫成標記，和他自己要寫的格式一樣；你引用的寫成一句話。 */
+function quoteText({ from, quote }: PromptThread['messages'][number], nameOf: (id?: string) => string): string {
+  if (!quote) return ''
+  const text = quote.text.replace(/\s+/g, ' ')
+  const short = text.length > QUOTE ? `${text.slice(0, QUOTE)}…` : text
+  return from === 'me' ? `${t('quoted', { name: nameOf(quote.who), text: short })}\n` : `<quote>${short}</quote>`
+}
 /** 分享卡、圖片、語音、通話和拍一拍也要讓他看得懂。nameOf：me 或角色 id 換成名字。 */
 export function historyLine(m: PromptThread['messages'][number], nameOf: (id?: string) => string = () => ''): HistoryLine {
   const event = m.event && t(`events.${m.event.kind}`, eventNames(m.event, nameOf))
   const parts = [event, shareText(m, nameOf), m.imageId ? t('image') : '', callText(m, nameOf), wordsOf(m)]
-  return { id: m.id, role: m.from === 'me' || m.call ? 'user' : 'assistant', content: parts.filter(Boolean).join('\n'), ...(m.imageId ? { imageId: m.imageId } : {}) }
+  return { id: m.id, role: m.from === 'me' || m.call ? 'user' : 'assistant', content: quoteText(m, nameOf) + parts.filter(Boolean).join('\n'), ...(m.imageId ? { imageId: m.imageId } : {}) }
 }
 
 /** 他最近幾次順手做的事，讓他記得做過。 */

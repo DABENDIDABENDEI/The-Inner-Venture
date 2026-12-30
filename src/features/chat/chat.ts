@@ -75,7 +75,8 @@ export const chat: ChatExtension = {
       tag: 'plan', label: 'chat.links.plan', short: 'chat.links.planShort', icon: 'checklist', guide: 'chat.links.planGuide', defaultOn: true, group: 'also',
       run: (text, { chatId }) => edit(chatId, ({ notes }) => ({ notes: nextNotes(notes, text, 'him', newId) })),
     },
-    // 語音在讀回覆時就換成氣泡了，這裡只登記開關和說明。
+    // 引用和語音在讀回覆時就換成氣泡了，這裡只登記開關和說明。
+    { tag: 'quote', label: 'chat.quote.link', short: 'chat.quote.title', icon: 'reply', guide: 'chat.quote.guide', groupGuide: 'chat.quote.guideGroup', defaultOn: true, group: 'also', run: async () => false },
     { tag: 'voice', label: 'chat.voice.link', short: 'chat.voice.title', icon: 'mic', guide: 'chat.voice.guide', defaultOn: true, group: 'also', run: async () => false },
     {
       tag: 'call', label: 'chat.call.link', short: 'chat.call.title', icon: 'call', guide: 'chat.call.guide', groupGuide: 'chat.call.guideGroup', defaultOn: true, group: 'also',

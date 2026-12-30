@@ -59,7 +59,7 @@ export function useChatRoom(scroller: Ref<HTMLElement | null>) {
   const writing = shallowRef<Live>()
   // 重新生成時先藏起舊的那幾句；剛存好、還在畫面上寫著的那一輪也先不重複放。
   const shown = computed(() => messages.value.filter((m) => !writing.value || (m.turn !== writing.value.turn && !writing.value.replacing.includes(m.id))))
-  const { start, toBottom, settle, keep } = useStick(scroller, () => shown.value.length)
+  const { start, end, away, toBottom, reveal, settle, keep } = useStick(scroller, () => shown.value.length)
 
   async function refresh(): Promise<void> {
     const data = await (await repo()).getThread(id.value)
@@ -98,5 +98,5 @@ export function useChatRoom(scroller: Ref<HTMLElement | null>) {
 
   const again = (redo = false): Promise<void> => reply(id.value, redo)
   const failure = computed(() => failures[id.value])
-  return { id, contact, messages: shown, start, loading, error, writing, failure, reload: load, act, send, again, stop: () => stop(id.value), settle }
+  return { id, contact, messages: shown, start, end, away, toBottom, reveal, loading, error, writing, failure, reload: load, act, send, again, stop: () => stop(id.value), settle }
 }

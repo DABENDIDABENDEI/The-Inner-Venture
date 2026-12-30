@@ -17,6 +17,7 @@ import { beside, plain, settle, toolsOf, work, worked, type Said } from './agent
 import { isBlocked } from './block'
 import { calledBy, lastSaid, shouldReply, whoIs } from './group'
 import { dropIdeas, IDEA_TAG, ideaApi, ideaMode, ideaNote, makeIdeas, readIdeas, saveIdeas } from './ideas'
+import { settleQuotes } from './quote'
 import { readReply, toMessages } from './speak'
 import type { Turn } from './turns'
 
@@ -58,8 +59,8 @@ function sample({ contact, messages }: ThreadDetail): string {
 }
 
 /** 正在寫的內容要顯示的樣子。 */
-const linesOf = (rounds: Said[], contact: ChatContact, ctx: PromptContext): Turn[] => rounds.flatMap(({ raw, steps }) => [
-  ...readReply(raw, contact, ctx, true).lines,
+const linesOf = (rounds: Said[], { contact, messages }: ThreadDetail, ctx: PromptContext): Turn[] => rounds.flatMap(({ raw, steps }) => [
+  ...settleQuotes(readReply(raw, contact, ctx, true).lines, messages),
   ...(steps.length ? [{ text: '', who: steps[0].who, steps: steps.map((x) => ({ ...x })) }] : []),
 ])
 
@@ -84,7 +85,7 @@ async function suggest(chatId: string, messageId: string, list: string[]): Promi
 }
 
 /** 一輪一輪排好：說的話、用了哪些工具、工具放進來的東西。 */
-async function collect(rounds: Said[], contact: ChatContact, ctx: PromptContext, turn: string): Promise<{ bubbles: NewMessage[]; ideas: string; acted: boolean }> {
+async function collect(rounds: Said[], { contact, messages }: ThreadDetail, ctx: PromptContext, turn: string): Promise<{ bubbles: NewMessage[]; ideas: string; acted: boolean }> {
   const bubbles: NewMessage[] = []
   let ideas = ''
   let acted = false
@@ -92,15 +93,16 @@ async function collect(rounds: Said[], contact: ChatContact, ctx: PromptContext,
     const said = readReply(raw, contact, ctx)
     ideas = said.found.filter((f) => f.tag === IDEA_TAG).map((f) => f.text).join('\n')
     acted ||= said.found.some((f) => f.tag !== IDEA_TAG)
-    bubbles.push(...await toMessages(said, contact, ctx, turn))
+    bubbles.push(...await toMessages({ ...said, lines: settleQuotes(said.lines, messages) }, contact, ctx, turn))
     if (steps.length) bubbles.push({ from: 'them', text: '', turn, steps: settle(steps), ...(steps[0].who ? { who: steps[0].who } : {}) })
     bubbles.push(...extras.map(({ who, extra: { text = '', ...x } }) => ({ from: 'them' as const, text, turn, ...(who ? { who } : {}), ...x })))
   }
   return { bubbles, ideas, acted }
 }
 /** 存成氣泡，執行他順手做的事。 */
-async function finish({ contact }: ThreadDetail, ctx: PromptContext, { rounds, replacing, cue, turn }: { rounds: Said[]; replacing: string[]; cue?: string; turn: string }): Promise<void> {
-  const { bubbles: all, ideas, acted } = await collect(rounds, contact, ctx, turn)
+async function finish(thread: ThreadDetail, ctx: PromptContext, { rounds, replacing, cue, turn }: { rounds: Said[]; replacing: string[]; cue?: string; turn: string }): Promise<void> {
+  const { contact } = thread
+  const { bubbles: all, ideas, acted } = await collect(rounds, thread, ctx, turn)
   const bubbles = all.map((m) => (cue ? { ...m, cue: true } : m))
   if (!bubbles.length && !acted) throw new AiError('empty')
   // 只做了事、沒說話，例如直接打電話過來。
@@ -135,7 +137,7 @@ async function answerOnce(chatId: string, job: Job, again: boolean, current: () 
   let failed: unknown
   const rounds = await ask(thread, before, ctx, job, (now) => {
     job.rounds = now
-    if (current()) live[chatId].bubbles = linesOf(now, thread.contact, ctx)
+    if (current()) live[chatId].bubbles = linesOf(now, thread, ctx)
   }).catch((err) => {
     const kept = job.keep && live[chatId]?.bubbles.length
     if (!current() || (!kept && !worked(job.rounds))) throw err

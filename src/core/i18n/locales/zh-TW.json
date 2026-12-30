@@ -263,6 +263,7 @@
         "cancelled": "（{by}在群裡打了語音電話，還沒接通就先結束通話了。）"
       }
     },
-    "invited": "（{user}邀請你：{text}）"
+    "invited": "（{user}邀請你：{text}）",
+    "quoted": "（回覆{name}說的「{text}」）"
   }
 }

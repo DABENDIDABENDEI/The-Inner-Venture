@@ -263,6 +263,7 @@
         "cancelled": "（{by}在群里打了语音电话，还没接通就先挂断了。）"
       }
     },
-    "invited": "（{user}邀请你：{text}）"
+    "invited": "（{user}邀请你：{text}）",
+    "quoted": "（回复{name}说的「{text}」）"
   }
 }
