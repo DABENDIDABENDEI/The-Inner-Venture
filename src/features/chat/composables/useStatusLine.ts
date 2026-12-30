@@ -11,7 +11,7 @@ export function useStatusLine(contact: Ref<ChatContact | undefined>, writing: Re
   const { t } = useI18n()
   const bar = computed(() => barOf(contact.value))
   const fill = (text: string): string => fillNames(text, { char: contact.value?.name ?? '', user: user() })
-  const idle = computed(() => (contact.value ? idleLines(contact.value, bar.value, { online: t('chat.status.online'), days: (n) => t('chat.status.dayText', { n }) }).map(fill) : []))
+  const idle = computed(() => (contact.value?.members ? [t('chat.group.count', { n: contact.value.members.length })] : contact.value ? idleLines(contact.value, bar.value, { online: t('chat.status.online'), days: (n) => t('chat.status.dayText', { n }) }).map(fill) : []))
   const at = ref(0)
   watch(idle, (now, old) => {
     const fresh = now.findIndex((l) => !old.includes(l))
@@ -23,6 +23,6 @@ export function useStatusLine(contact: Ref<ChatContact | undefined>, writing: Re
     cleanup(() => clearInterval(timer))
   }, { immediate: true })
   const typing = computed(() => !!writing.value)
-  const text = computed(() => (writing.value ? fill(typingLine(bar.value, writing.value.roll, t('chat.typingNow'))) : idle.value[at.value] ?? ''))
+  const text = computed(() => (writing.value ? contact.value?.members ? t('chat.typingNow') : fill(typingLine(bar.value, writing.value.roll, t('chat.typingNow'))) : idle.value[at.value] ?? ''))
   return { text, typing }
 }

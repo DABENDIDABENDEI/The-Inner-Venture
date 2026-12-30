@@ -10,7 +10,7 @@ export default defineFeature({
     'zh-CN': () => import('./locales/zh-CN.json'),
     'zh-TW': () => import('./locales/zh-TW.json'),
   },
-  screens: { home: () => import('./screens/ListScreen.vue'), room: () => import('./screens/RoomScreen.vue'), settings: () => import('./screens/SettingsScreen.vue'), look: () => import('./screens/LookScreen.vue') },
+  screens: { home: () => import('./screens/ListScreen.vue'), room: () => import('./screens/RoomScreen.vue'), settings: () => import('./screens/SettingsScreen.vue'), group: () => import('./screens/GroupScreen.vue'), look: () => import('./screens/LookScreen.vue') },
   homeIcon: { screen: 'home' },
   data: { mock: () => import('./data/mock') },
   tables: [

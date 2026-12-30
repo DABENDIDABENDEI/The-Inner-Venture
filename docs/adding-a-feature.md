@@ -56,9 +56,9 @@ export default defineFeature({
 - `links`：和其他功能的連動（使用者可以在應用商城的應用詳情裡開關）。
 - `tools`：給 AI 用的工具。
 - `chat`：和聊天的關聯，寫在功能自己的 `chat.ts` 再放進 manifest。三種都是選填，使用者可以按對話開關。`knows`、`actions` 在聊天設定裡是一格一盞燈，`short` 是燈上的名字（四個字內），`icon` 是圖示：
-  - `knows`：AI 可取得的資訊。`{ id, label, short, icon, defaultOn, build(ctx) }`，`build` 回傳一小段文字，空字串就不放。私密的內容 `defaultOn` 寫 `false`；日曆的待辦和經期例外，因為角色要能自己問、又不重複記，更新通知和說明裡都寫明了怎麼關。
+  - `knows`：AI 可取得的資訊。`{ id, label, short, icon, defaultOn, solo?, build(ctx) }`，`build` 回傳一小段文字，空字串就不放。只和一位角色有關的寫 `solo: true`，群聊裡就沒有這一項。私密的內容 `defaultOn` 寫 `false`；日曆的待辦和經期例外，因為角色要能自己問、又不重複記，更新通知和說明裡都寫明了怎麼關。
   - `shares`：「＋」裡可以分享的東西。`{ id, label, icon, list(ctx) }`，回傳 `ShareCard[]`（`title`／`note` 給人看，`text` 給 AI 看，`link` 點開回到你的畫面）。
-  - `actions`：他能做的事。`{ tag, label, short, icon, guide, defaultOn, anywhere?, state?(ctx), run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。改使用者資料的（日曆、天氣城市）要做到「不重複改」：`state` 回傳現在記了什麼，寫在說明下面，他才知道要不要問、要不要改；`about` 寫是 `knows` 的哪一項，使用者關掉那一項時就不說；`run` 回傳改了什麼（一行字，會顯示在訊息下面，也會在下次告訴他最近做過），本來就那樣、沒有改到就回傳 `false`，不顯示也不算做過。`anywhere: true` 表示短信裡也能做；空間留言、小遊戲這些地方只說話，不給操作。例子：`features/calendar/chat.ts`、`logic/edits.ts`。
+  - `actions`：他能做的事。`{ tag, label, short, icon, guide, defaultOn, anywhere?, group?, state?(ctx), run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。改使用者資料的（日曆、天氣城市）要做到「不重複改」：`state` 回傳現在記了什麼，寫在說明下面，他才知道要不要問、要不要改；`about` 寫是 `knows` 的哪一項，使用者關掉那一項時就不說；`run` 回傳改了什麼（一行字，會顯示在訊息下面，也會在下次告訴他最近做過），本來就那樣、沒有改到就回傳 `false`，不顯示也不算做過。`anywhere: true` 表示短信裡也能做；空間留言、小遊戲這些地方只說話，不給操作。`group`：`also` 群聊也能做、`only` 只有群聊、`never` 群聊不行；群聊裡 `ctx.characterId` 是說話的那位。`ctx.post?.({ share })` 可以在這次回覆裡多放一張卡片。例子：`features/calendar/chat.ts`、`logic/edits.ts`。
   - 要在你的畫面裡把東西拿去問某位角色：`loadRepo('chat')` 的 `shareTo(角色, card)` 會放進對話並回傳對話 id，再開 `featureRoute('chat', 'room', { id, ask: '1' })`，他就會接著說話。
   - 例子：`features/space/chat.ts`、`features/music/chat.ts`。
 - `prompts`：這個功能的提示詞接口，寫在自己的 `prompts.ts` 再放進 manifest。例子：`features/chat/prompts.ts`、`features/space/prompts.ts`。

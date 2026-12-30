@@ -191,6 +191,14 @@
     "hash": "/app/chat/settings?id=him"
   },
   {
+    "name": "chat-group-room",
+    "hash": "/app/chat/room?id=club"
+  },
+  {
+    "name": "chat-group",
+    "hash": "/app/chat/group?id=club"
+  },
+  {
     "name": "character",
     "hash": "/app/character/home"
   },

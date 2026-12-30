@@ -24,6 +24,16 @@ export const CORE_TEXTS: PromptText[] = [
   { key: 'prompt.did', label: 'prompt.texts.did' },
   { key: 'prompt.goOn', label: 'prompt.texts.goOn', vars: ['char', 'user'] },
   { key: 'prompt.cue', label: 'prompt.texts.cue', vars: ['char', 'user', 'moment'] },
+  { key: 'prompt.group.scene', label: 'prompt.texts.groupScene', vars: ['group', 'names', 'user'] },
+  { key: 'prompt.group.cards', label: 'prompt.texts.groupCards' },
+  { key: 'prompt.group.muted', label: 'prompt.texts.groupMuted', vars: ['char'] },
+  { key: 'prompt.group.recall', label: 'prompt.texts.groupRecall', vars: ['user'] },
+  { key: 'prompt.group.recent', label: 'prompt.texts.groupRecent' },
+  { key: 'prompt.group.style', label: 'prompt.texts.groupStyle', vars: ['names', 'user'] },
+  { key: 'prompt.group.tags', label: 'prompt.texts.groupTags' },
+  { key: 'prompt.group.final', label: 'prompt.texts.groupFinal', vars: ['names', 'user'] },
+  { key: 'prompt.group.goOn', label: 'prompt.texts.groupGoOn', vars: ['names', 'user'] },
+  { key: 'prompt.group.cue', label: 'prompt.texts.groupCue', vars: ['names', 'user', 'moment'] },
 ]
 
 /** 只換認得的 {變數}，其他大括號（例如 JSON 範例）原樣留著。 */

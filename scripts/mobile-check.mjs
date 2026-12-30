@@ -163,7 +163,7 @@ async function dialogs() {
     ['notes/edit?id=n1', '.end button'], ['character/edit?id=c1', '.end button'],
     ['prompts/home', 'button.main'], ['space/home', 'button.compose'],
     ['worldbook/book?id=b1', '.end button'], ['pomodoro/home', '.dock button:last-child'],
-    ['music/player?together=1', null],
+    ['music/player?together=1', null], ['chat/group?id=club', '[data-act=add]'], ['chat/group?id=club', '[data-member=c1]'],
   ]) {
     await go('/app/' + route)
     if (selector) await page.locator(selector).first().click()

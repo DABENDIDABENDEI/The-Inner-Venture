@@ -40,14 +40,14 @@ async function setPasscode(characterId: string, text: string): Promise<false | v
 export const chat: ChatExtension = {
   knows: [
     {
-      id: 'phone', label: 'his-phone.links.phone', short: 'his-phone.links.phoneShort', icon: 'phone', defaultOn: true,
+      id: 'phone', label: 'his-phone.links.phone', short: 'his-phone.links.phoneShort', icon: 'phone', defaultOn: true, solo: true,
       build: async ({ characterId }) => {
         const recent = characterId ? describePhone(await (await repo()).contents(characterId), BRIEF) : ''
         return recent && wording('his-phone.links.phoneText', { recent })
       },
     },
     {
-      id: 'seen', label: 'his-phone.links.seen', short: 'his-phone.links.seenShort', icon: 'eye', defaultOn: true,
+      id: 'seen', label: 'his-phone.links.seen', short: 'his-phone.links.seenShort', icon: 'eye', defaultOn: true, solo: true,
       build: async ({ characterId, userName }) => (characterId ? peekText(characterId, userName) : ''),
     },
   ],
@@ -71,7 +71,7 @@ export const chat: ChatExtension = {
       run: async (text, { characterId }) => (characterId ? setWall(characterId, text) : false),
     },
     {
-      tag: 'passcode', label: 'his-phone.links.code', short: 'his-phone.links.codeShort', icon: 'shield', guide: 'his-phone.links.codeGuide', defaultOn: true, anywhere: true, about: 'phone',
+      tag: 'passcode', label: 'his-phone.links.code', short: 'his-phone.links.codeShort', icon: 'shield', guide: 'his-phone.links.codeGuide', defaultOn: true, anywhere: true, group: 'never', about: 'phone',
       run: async (text, { characterId }) => (characterId ? setPasscode(characterId, text) : false),
     },
   ],

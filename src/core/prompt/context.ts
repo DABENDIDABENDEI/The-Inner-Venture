@@ -1,17 +1,22 @@
 // 把一段對話需要的資料找齊：角色卡 → 世界書 → 使用者 → 記憶 → 其他 App 的近況 → 聊天記錄。
 // 聊天、組裝預覽、空間留言都走這裡，所以看到的和送出的是同一份。
-import { isUsable, loadRepo } from '@/core/feature'
+import { isUsable, loadRepo, type TalkEvent } from '@/core/feature'
 import { callMe, listCharacters, matchesBinding, meFor, type Binding, type ChatSummary } from '@/core/identity'
 import { currentLocale, formatDateTime, i18n } from '@/core/i18n'
 import { abilityText, lifeText, type Deed, type LinkChoices, type Reach } from '@/core/links'
 import { wording } from '@/core/wording'
+import { groupContext } from './group'
 import { memoryText, type MemoryItem } from './memories'
 import { featureSlots, fillNames } from './slots'
 import type { EntryRule, HistoryLine, PromptContext, PromptMode, TemplateBlock } from './types'
 
+/** 群裡的一位。nick 是他在這個群的暱稱，muted 是被禁言。 */
+export interface GroupMember { id: string; name: string; nick?: string; muted?: boolean }
 export interface PromptThread {
-  contact: ChatSummary & { presetId?: string; memory?: string; memoryItems?: MemoryItem[]; links?: LinkChoices }
-  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; imageId?: string; share?: { text: string }; did?: string[] }[]
+  /** 有 members 就是群聊，left 是離開的人（以前說過話）。recall：成員記得自己和你的私聊，沒設過就是記得。 */
+  contact: ChatSummary & { presetId?: string; memory?: string; memoryItems?: MemoryItem[]; links?: LinkChoices; members?: GroupMember[]; left?: GroupMember[]; recall?: boolean }
+  /** who：群聊裡是哪一位說的。 */
+  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; who?: string; event?: TalkEvent; imageId?: string; share?: { text: string }; did?: string[] }[]
 }
 export interface PromptCard {
   id: string; name: string; tagline: string; personality: string; scenario: string
@@ -20,19 +25,22 @@ export interface PromptCard {
 
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`prompt.${key}`, args)
 
+/** 群聊裡看得出是誰的名字：群暱稱優先。 */
+export const callMember = (m?: Pick<GroupMember, 'name' | 'nick'>): string => m?.nick?.trim() || m?.name || ''
+
 export async function getCard(id?: string): Promise<PromptCard | undefined> {
   if (!id || !isUsable('character')) return
   return (await loadRepo<{ get(id: string): Promise<PromptCard | undefined> }>('character')).get(id)
 }
 
-async function getEntries(chat: ChatSummary): Promise<EntryRule[]> {
+export async function getEntries(chat: ChatSummary): Promise<EntryRule[]> {
   if (!isUsable('worldbook')) return []
   return (await loadRepo<{ entriesFor(chat: ChatSummary): Promise<EntryRule[]> }>('worldbook')).entriesFor(chat)
 }
 
-interface Preset { name: string; mode?: PromptMode; blocks: TemplateBlock[] }
+export interface Preset { name: string; mode?: PromptMode; blocks: TemplateBlock[] }
 /** 對話指定的預設組；沒指定就用目前使用中的。提示詞功能關掉時用內建的最小一組。online：只挑線上的，互動那種敘述不適合留言。 */
-async function getPreset(id?: string, online = false): Promise<Preset> {
+export async function getPreset(id?: string, online = false): Promise<Preset> {
   const fallback = { name: '', blocks: [{ title: '', role: 'system' as const, on: true, text: t('fallback') }] }
   if (!isUsable('prompts')) return fallback
   type List = { presets: (Preset & { id: string })[]; activeId: string }
@@ -42,7 +50,7 @@ async function getPreset(id?: string, online = false): Promise<Preset> {
 }
 
 /** 有標題的段落，空的不寫。 */
-function sections(rows: [string, string | undefined][]): string {
+export function sections(rows: [string, string | undefined][]): string {
   return rows.filter(([, text]) => text?.trim()).map(([label, text]) => `${t(`labels.${label}`)}${text!.trim()}`).join('\n')
 }
 
@@ -59,25 +67,31 @@ function cardVariables(card: PromptCard | undefined, names: { char: string; user
 
 const LONG = 3 * 3_600_000
 /** 現在幾點。隔了很久才又說話時，連上次是什麼時候一起說，他才不會當成剛剛還在聊。 */
-function nowText(messages: PromptThread['messages'], user: string): string {
+export function nowText(messages: PromptThread['messages'], user: string): string {
   const now = new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'full', timeStyle: 'short', hour12: false }).format(new Date())
   const last = messages.filter((m) => m.from === 'them').at(-1)?.at
   const gap = last && Date.now() - last > LONG ? wording('prompt.gap', { user, time: formatDateTime(new Date(last)) }) : ''
   return wording('prompt.now', { now }) + gap
 }
 
-/** 分享卡和圖片也要讓他看得懂。 */
-export function historyLine(m: PromptThread['messages'][number]): HistoryLine {
-  const parts = [m.share?.text, m.imageId ? t('image') : '', m.text]
+/** 事件裡的 me 和角色 id 換成名字。 */
+export const eventNames = ({ by, to, text = '' }: TalkEvent, nameOf: (id?: string) => string) =>
+  ({ by: nameOf(by), to: (to ?? '').split(',').map((id) => nameOf(id)).filter(Boolean).join('、'), text })
+/** 分享卡、圖片和拍一拍也要讓他看得懂。nameOf：me 或角色 id 換成名字。 */
+export function historyLine(m: PromptThread['messages'][number], nameOf: (id?: string) => string = () => ''): HistoryLine {
+  const event = m.event && t(`events.${m.event.kind}`, eventNames(m.event, nameOf))
+  const parts = [event, m.share?.text, m.imageId ? t('image') : '', m.text]
   return { id: m.id, role: m.from === 'me' ? 'user' : 'assistant', content: parts.filter(Boolean).join('\n'), ...(m.imageId ? { imageId: m.imageId } : {}) }
 }
 
 /** 他最近幾次順手做的事，讓他記得做過。 */
 const RECENT_DEEDS = 6
-const deeds = (messages: PromptThread['messages']): Deed[] => messages.filter((m) => m.did?.length).slice(-RECENT_DEEDS)
+export const deeds = (messages: PromptThread['messages']): Deed[] => messages.filter((m) => m.did?.length).slice(-RECENT_DEEDS)
   .map((m) => ({ time: m.at ? formatDateTime(new Date(m.at)) : '', did: m.did! }))
 
-export async function contextFor({ contact, messages }: PromptThread, online = false, reach: Reach = 'all'): Promise<PromptContext> {
+export async function contextFor(thread: PromptThread, online = false, reach: Reach = 'all'): Promise<PromptContext> {
+  if (thread.contact.members) return groupContext(thread, reach)
+  const { contact, messages } = thread
   const [card, me, entries, preset] = await Promise.all([getCard(contact.characterId), meFor(contact), getEntries(contact), getPreset(contact.presetId, online)])
   // 暱稱是你給他的備註，他的本名仍以角色卡為準。
   const names = { char: card?.name ?? contact.name, user: callMe(me) }
@@ -86,7 +100,7 @@ export async function contextFor({ contact, messages }: PromptThread, online = f
   const memory = memoryText(contact, messages)
   return {
     chatId: contact.id, blocks: preset.blocks, preset: preset.name, mode: preset.mode, entries,
-    history: messages.map(historyLine).filter((h) => h.content),
+    history: messages.map((m) => historyLine(m, (id) => (id === 'me' ? names.user : names.char))).filter((h) => h.content),
     variables: {
       ...own, ...names, ...cardVariables(card, names),
       persona: me ? `${wording('prompt.persona', { user: names.user })}\n` + sections([['name', me.name], ['bio', me.bio]]) : '',

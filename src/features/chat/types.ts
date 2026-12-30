@@ -1,11 +1,16 @@
-import type { MemoryItem } from '@/core/prompt'
-import type { ShareCard } from '@/core/feature'
+import type { GroupMember, MemoryItem } from '@/core/prompt'
+import type { ShareCard, TalkEvent } from '@/core/feature'
 import type { LinkChoices } from '@/core/links'
 
 /** 他怎麼看你們現在的關係。由他自己寫；past 是以前寫過的，舊的在前。 */
 export interface Bond { name: string; feeling: string; at: number; past?: { name: string; at: number }[] }
 /** 他現在的心情。name 是短短的心情（可以帶 emoji），line 是心情語。 */
 export interface Mood { name: string; line: string; at: number }
+/** 群裡的一位。名字、頭像在讀出時照角色卡換上；存著的那份留給角色卡被刪掉以後用。 */
+export interface Member extends GroupMember { seed: number; avatarId?: string }
+/** 群聊誰說話：free 想說才說，each 每人都說，called 被 @ 才說。 */
+export const TALKS = ['free', 'each', 'called'] as const
+export type Talk = (typeof TALKS)[number]
 export const CUE_LEVELS = ['off', 'some', 'often'] as const
 export type CueLevel = (typeof CUE_LEVELS)[number]
 export type StatusKind = 'status' | 'mood' | 'line' | 'days' | 'custom'
@@ -43,17 +48,29 @@ export interface ChatContact {
   block?: { at: number; until?: number }
   /** 角色多久會自己來找你一次（有事發生時）。沒設過是 some。 */
   cues?: CueLevel
+  /** 有就是群聊（這時沒有 characterId）。nickname 是群名。 */
+  members?: Member[]
+  /** 離開的成員，以前說過的話還要顯示是誰。 */
+  left?: Member[]
+  talk?: Talk
+  /** 成員記不記得自己和你的私聊。沒設過是記得。 */
+  recall?: boolean
   /** 陪伴從哪天算起。第一次說話時記下來，清空記錄也留著；你可以自己改。 */
   since?: number
 }
-export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since' | 'cues'>>
-export interface ChatLast { text: string; at: number; image?: boolean }
+export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas' | 'statusBar' | 'nickname' | 'portraitId' | 'presetId' | 'memory' | 'memoryItems' | 'bond' | 'notes' | 'links' | 'pinned' | 'since' | 'cues' | 'talk' | 'recall'>>
+/** who、event：群聊的最後一則是誰說的、發生了什麼。 */
+export interface ChatLast { text: string; at: number; image?: boolean; who?: string; event?: TalkEvent }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
 export interface ChatMessage {
   id: string; from: 'me' | 'them'; text: string; at: number
   state?: 'sent' | 'read'
   /** 同一次回覆拆成的幾個氣泡共用一個。重新生成時整批換掉。 */
   turn?: string
+  /** 群聊裡是哪一位說的。 */
+  who?: string
+  /** 不是說話，是發生了一件事（拍一拍、改群名、進群、離開）。 */
+  event?: TalkEvent
   imageId?: string
   share?: ShareCard
   /** 他在這次回覆順手做的事（發了動態、寫了備忘錄……）。 */

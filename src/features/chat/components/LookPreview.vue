@@ -4,7 +4,8 @@ import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { ChatBubble } from '@/ui'
 import type { ChatLook } from '../looks'
-import ChatRow, { type Face } from './ChatRow.vue'
+import type { Face } from './ChatFace.vue'
+import ChatRow from './ChatRow.vue'
 
 /** 調字體大小時說明滑桿，其他時候放一般的對話，長短都有。 */
 const props = defineProps<{ sizing: boolean; look: ChatLook; me?: Face; him?: Face }>()

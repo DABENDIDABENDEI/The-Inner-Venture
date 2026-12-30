@@ -7,7 +7,7 @@ import { useI18n } from '@/core/i18n'
 import { showToast, useStick } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { greetingsOf } from '../logic/cards'
-import { failures, live, type Live, reply, stop, viewing } from '../logic/engine'
+import { answer, failures, live, type Live, reply, stop, viewing } from '../logic/engine'
 import type { ChatContact, ChatMessage, NewMessage } from '../types'
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
@@ -44,7 +44,7 @@ function useAct() {
 /** 正在寫的回覆，複製一份，才能比對變化。 */
 function liveCopy(id: string): Live | undefined {
   const now = live[id]
-  return now && { bubbles: [...now.bubbles], replacing: [...now.replacing], roll: now.roll }
+  return now && { bubbles: now.bubbles.map((b) => ({ ...b })), replacing: [...now.replacing], roll: now.roll }
 }
 
 export function useChatRoom(scroller: Ref<HTMLElement | null>) {
@@ -84,7 +84,7 @@ export function useChatRoom(scroller: Ref<HTMLElement | null>) {
   async function send(msg: Omit<NewMessage, 'from'>): Promise<boolean> {
     if (!await act((r) => r.add(id.value, [{ from: 'me', state: 'sent', ...msg }]))) return false
     void toBottom()
-    void reply(id.value)
+    void answer(id.value)
     return true
   }
   const quiet = async (): Promise<void> => { if (id.value) await refresh().catch(() => {}) }

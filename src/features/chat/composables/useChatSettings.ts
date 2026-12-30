@@ -12,10 +12,10 @@ import { cancel } from '../logic/engine'
 import { cuesOf } from '../logic/initiative'
 import { fromText } from '../logic/memoryItems'
 import { tidy } from '../logic/memory'
-import type { ChatContact, ContactPatch } from '../types'
+import type { ChatContact, ContactPatch, Member, Talk } from '../types'
 
 export interface Option { id: string; label: string }
-interface Options { presets: Option[]; books: Book[] }
+export interface Options { presets: Option[]; books: Book[] }
 export interface Book { id: string; name: string; on: boolean; entries: { on: boolean }[]; binding: Binding }
 
 async function presets(): Promise<Option[]> {
@@ -53,9 +53,9 @@ function useTyping(save: (patch: ContactPatch) => Promise<void>) {
 }
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
-const emptyForm = () => ({ nickname: '', memory: '', memoryItems: fromText('', []), presetId: '', pinned: false, cues: cuesOf(), links: {} as Record<string, boolean>, since: undefined as number | undefined })
-function formOf({ nickname = '', memory = '', memoryItems, presetId = '', pinned = false, cues, links, since }: ChatContact): ReturnType<typeof emptyForm> {
-  return { nickname, memory, memoryItems: memoryItems ?? fromText(memory, []), presetId, pinned, cues: cuesOf({ cues }), links: { ...links }, since }
+const emptyForm = () => ({ nickname: '', memory: '', memoryItems: fromText('', []), presetId: '', pinned: false, cues: cuesOf(), links: {} as Record<string, boolean>, since: undefined as number | undefined, talk: 'free' as Talk, recall: true })
+function formOf({ nickname = '', memory = '', memoryItems, presetId = '', pinned = false, cues, links, since, talk = 'free', recall = true }: ChatContact): ReturnType<typeof emptyForm> {
+  return { nickname, memory, memoryItems: memoryItems ?? fromText(memory, []), presetId, pinned, cues: cuesOf({ cues }), links: { ...links }, since, talk, recall }
 }
 async function optionsFor(contact: ChatContact): Promise<Options> {
   const [list, books] = await Promise.all([presets(), booksFor(contact)])
@@ -98,6 +98,28 @@ function useBlock(id: string, contact: ShallowRef<ChatContact | undefined>) {
   }
 }
 
+/** 群聊：換成員、改暱稱和禁言、改群名。改完重讀一次，成員和群名才是新的。 */
+function useGroup(id: string, contact: ShallowRef<ChatContact | undefined>, form: ReturnType<typeof emptyForm>) {
+  const { t } = useI18n()
+  async function edit(run: (r: ChatRepo) => Promise<unknown>): Promise<void> {
+    try {
+      const r = await repo()
+      await run(r)
+      contact.value = (await r.getThread(id))?.contact
+    } catch { showToast(t('common.error'), 'error') }
+  }
+  return {
+    seat: (ids: string[]) => edit((r) => r.seat(id, ids)),
+    setMember: (who: string, patch: Pick<Member, 'nick' | 'muted'>) => edit((r) => r.setMember(id, who, patch)),
+    rename: (name: string) => edit(async (r) => {
+      if (name === form.nickname) return
+      form.nickname = name
+      await r.update(id, { nickname: name })
+      if (name) await r.add(id, [{ from: 'me', text: '', event: { kind: 'rename', by: 'me', text: name } }])
+    }),
+  }
+}
+
 export function useChatSettings() {
   const { t } = useI18n()
   const id = String(useRoute().query.id ?? '')
@@ -107,7 +129,7 @@ export function useChatSettings() {
   const loading = ref(true)
   const error = ref<unknown>(null)
   const thinking = ref(false)
-  const links = computed(() => chatLinks(form.links).filter((l) => l.kind === 'knows' || contact.value?.characterId))
+  const links = computed(() => chatLinks(form.links, contact.value?.members ? 'group' : 'all').filter((l) => l.kind === 'knows' || contact.value?.characterId || contact.value?.members))
 
   async function load(): Promise<void> {
     loading.value = true
@@ -147,5 +169,5 @@ export function useChatSettings() {
     } finally { thinking.value = false }
   }
   onMounted(load)
-  return { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe: useWipe(id, typing.drop), block: useBlock(id, contact) }
+  return { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, ...useGroup(id, contact, form), wipe: useWipe(id, typing.drop), block: useBlock(id, contact) }
 }

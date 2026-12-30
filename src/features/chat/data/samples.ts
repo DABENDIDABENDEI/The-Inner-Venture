@@ -1,5 +1,11 @@
-// 範例對話，讓第一次打開時有東西看。綁定角色卡用 characterId 明確指定，不靠名字猜；讀書會是群組，不綁。
-import type { ChatContact, ChatMessage } from '../types'
+// 範例對話，讓第一次打開時有東西看。綁定角色卡用 characterId 明確指定，不靠名字猜；讀書會是群聊，成員是三位範例角色。
+import type { ChatContact, ChatMessage, Member } from '../types'
+
+const CLUB: Member[] = [{ id: 'c1', name: '他', seed: 1 }, { id: 'c2', name: '小林', seed: 3 }, { id: 'c3', name: '暹罗', seed: 4 }]
+export function joinClub(contact: ChatContact): void {
+  if (contact.id !== 'club' || contact.members) return
+  Object.assign(contact, { members: CLUB.map((m) => ({ ...m })), nickname: contact.nickname || contact.name, status: '' })
+}
 
 export const CONTACTS: ChatContact[] = [
   {
@@ -12,7 +18,7 @@ export const CONTACTS: ChatContact[] = [
     ],
   },
   { id: 'lin', name: '小林', seed: 3, status: '2 小时前在线', characterId: 'c2' },
-  { id: 'club', name: '读书会', seed: 2, status: '5 位成员' },
+  { id: 'club', name: '读书会', nickname: '读书会', seed: 2, status: '', members: CLUB },
   { id: 'cat', name: '暹罗', seed: 4, status: '昨天在线', characterId: 'c3' },
 ]
 
@@ -37,7 +43,11 @@ export const LOGS: Record<string, ChatMessage[]> = {
     m('h5', 'them', '那就好。今晚要不要一起听歌？', 0, '21:43'),
   ],
   lin: [m('l1', 'them', '周末的剧本我写好了，传给你看', 0, '20:15')],
-  club: [m('c1', 'them', '明晚八点线上见', 0, '18:02')],
+  club: [
+    { ...m('c0', 'them', '这周那本我一个晚上就看完了', 0, '17:58'), who: 'c2' },
+    { ...m('c2', 'them', '我还停在第三章。', 0, '18:00'), who: 'c1' },
+    { ...m('c1', 'them', '明晚八点线上见，谁都不准剧透', 0, '18:02'), who: 'c2' },
+  ],
   cat: [m('k1', 'them', '喵。', 1, '23:10')],
 }
 export const UNREAD: Record<string, number> = { him: 1, lin: 1, club: 3, cat: 0 }

@@ -191,7 +191,11 @@ async function nextDay() {
   await page.getByText('你最近下班都很准时', { exact: true }).waitFor()
 }
 async function inChat() {
+  // 會不會被發現是抽的，這裡不要他剛好來找你；換成對話的網址後畫面會重新載入，等好了再打字。
+  await page.evaluate(() => { Math.random = () => 0.99 })
   await go('chat/room?with=c2')
+  await page.waitForURL(/chat\/room\?id=/)
+  await find('.log').waitFor()
   answer.text = '好，记下了\n<memo>答应的事\n周末去看海</memo>\n<passcode>0101\n新的一年</passcode>\n<wallpaper>雨夜的窗</wallpaper>'
   await say('周末去看海好不好')
   await until('好，记下了')

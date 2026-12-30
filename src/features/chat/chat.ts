@@ -7,6 +7,7 @@ import type { ChatRepo } from './data/repo'
 import { recentBlock } from './logic/block'
 import { nextBond, nextNotes } from './logic/bond'
 import { dayCount, nextMark, sinceOf } from './logic/days'
+import { groupActs, groupTalk } from './logic/groupActs'
 import { nextMood } from './logic/statusBar'
 import type { ChatContact, ContactPatch } from './types'
 
@@ -26,7 +27,7 @@ async function edit(chatId: string, next: (contact: ChatContact) => ContactPatch
 export const chat: ChatExtension = {
   knows: [
     {
-      id: 'days', label: 'chat.days.link', short: 'chat.days.linkShort', icon: 'calendar', defaultOn: true,
+      id: 'days', label: 'chat.days.link', short: 'chat.days.linkShort', icon: 'calendar', defaultOn: true, solo: true,
       build: async ({ chatId, userName: user }) => {
         const thread = await (await repo()).getThread(chatId)
         const since = thread && sinceOf(thread.contact, thread.messages)
@@ -36,7 +37,7 @@ export const chat: ChatExtension = {
       },
     },
     {
-      id: 'status', label: 'chat.status.title', short: 'chat.status.title', icon: 'bolt', defaultOn: true,
+      id: 'status', label: 'chat.status.title', short: 'chat.status.title', icon: 'bolt', defaultOn: true, solo: true,
       build: async ({ chatId }) => {
         const now = await (await repo()).getContact(chatId)
         const text = [now?.status, now?.mood?.name, now?.mood?.line].filter(Boolean).join(' / ')
@@ -44,7 +45,7 @@ export const chat: ChatExtension = {
       },
     },
     {
-      id: 'block', label: 'chat.block.link', short: 'chat.block.linkShort', icon: 'block', defaultOn: true,
+      id: 'block', label: 'chat.block.link', short: 'chat.block.linkShort', icon: 'block', defaultOn: true, solo: true,
       build: async ({ chatId, userName: user }) => {
         const contact = await (await repo()).getContact(chatId)
         const block = contact && recentBlock(contact)
@@ -53,6 +54,7 @@ export const chat: ChatExtension = {
         return block.until ? wording('chat.block.knowFreed', { user, time, when: formatDateTime(new Date(block.until)) }) : wording('chat.block.know', { user, time })
       },
     },
+    { id: 'groups', label: 'chat.links.groups', short: 'chat.links.groupsShort', icon: 'chat', defaultOn: true, solo: true, build: groupTalk },
   ],
   actions: [
     {
@@ -68,8 +70,9 @@ export const chat: ChatExtension = {
       run: (text, { chatId }) => edit(chatId, ({ bond }) => ({ bond: nextBond(bond, text) })),
     },
     {
-      tag: 'plan', label: 'chat.links.plan', short: 'chat.links.planShort', icon: 'checklist', guide: 'chat.links.planGuide', defaultOn: true,
+      tag: 'plan', label: 'chat.links.plan', short: 'chat.links.planShort', icon: 'checklist', guide: 'chat.links.planGuide', defaultOn: true, group: 'also',
       run: (text, { chatId }) => edit(chatId, ({ notes }) => ({ notes: nextNotes(notes, text, 'him', newId) })),
     },
+    ...groupActs,
   ],
 }

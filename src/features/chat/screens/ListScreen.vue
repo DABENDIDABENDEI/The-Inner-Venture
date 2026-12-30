@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
 import { AppScreen, AsyncBlock, AvatarBlob, CountBadge, EmptyState, Icon, IdentitySheet, ListRow } from '@/ui'
+import ChatFace from '../components/ChatFace.vue'
 import NewChatSheet from '../components/NewChatSheet.vue'
 import { useThreadList } from '../composables/useThreadList'
 
@@ -36,7 +37,7 @@ const choosing = ref(false)
           :title="th.contact.name" :subtitle="preview(th)" :state="th.unread ? 'highlight' : 'normal'" :data-pinned="th.contact.pinned || undefined"
         >
           <template #lead>
-            <AvatarBlob :seed="th.contact.seed" :asset-id="th.contact.avatarId" :size="54" shape="round" />
+            <ChatFace :face="th.contact" :size="54" />
             <CountBadge :count="th.unread" :label="t('chat.unread', { n: th.unread })" class="unread" />
             <span v-if="mask(th)" class="mask" role="img" :aria-label="t('chat.me.as', { name: mask(th)!.name })"><AvatarBlob :seed="mask(th)!.seed" :asset-id="mask(th)!.avatarId" :size="22" shape="round" /></span>
           </template>

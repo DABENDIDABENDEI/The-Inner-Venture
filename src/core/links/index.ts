@@ -1,5 +1,5 @@
 // 聊天和其他功能的關聯：從每個開著的功能的 manifest `chat` 收集「他知道的」「可以分享的」「他能做的」。
-import { installed, isUsable, type ChatExtension, type ChatLinkContext, type FeatureManifest } from '@/core/feature'
+import { installed, isUsable, type ChatAction, type ChatExtension, type ChatLinkContext, type FeatureManifest } from '@/core/feature'
 import { i18n } from '@/core/i18n'
 import { wording } from '@/core/wording'
 
@@ -8,27 +8,31 @@ const t = (key: string): string => i18n.global.t(key)
 /** 每段對話自己的開關；沒記的照功能預設。 */
 export type LinkChoices = Record<string, boolean>
 export interface ChatLink { key: string; kind: 'knows' | 'actions'; app: string; icon: string; label: string; short: string; on: boolean }
-/** 在哪裡說話：聊天什麼都能做，短信只能做 anywhere 的，其他地方只說話。 */
-export type Reach = 'all' | 'anywhere' | 'none'
+/** 在哪裡說話：聊天什麼都能做，短信只能做 anywhere 的，群聊再加上 group 的，其他地方只說話。 */
+export type Reach = 'all' | 'anywhere' | 'group' | 'none'
+const within = (a: Pick<ChatAction, 'anywhere' | 'group'>, reach: Reach): boolean => {
+  if (reach === 'group') return a.group !== 'never' && !!(a.anywhere || a.group)
+  return reach !== 'none' && a.group !== 'only' && (reach === 'all' || !!a.anywhere)
+}
 type Usable = { feature: FeatureManifest; chat: ChatExtension }
 
 const usable = (): Usable[] => installed.value.flatMap((feature) => (feature.chat && isUsable(feature.id) ? [{ feature, chat: feature.chat }] : []))
 const isOn = (choices: LinkChoices, key: string, fallback: boolean): boolean => choices[key] ?? fallback
 
 /** 聊天設定裡列出來的開關。 */
-export function chatLinks(choices: LinkChoices = {}): ChatLink[] {
+export function chatLinks(choices: LinkChoices = {}, reach: Reach = 'all'): ChatLink[] {
   return usable().flatMap(({ feature: f, chat }) => {
     const app = t(f.name)
     return [
-      ...(chat.knows ?? []).map((k) => ({ app, icon: k.icon, key: `${f.id}/${k.id}`, kind: 'knows' as const, label: t(k.label), short: t(k.short), on: isOn(choices, `${f.id}/${k.id}`, k.defaultOn) })),
-      ...(chat.actions ?? []).map((a) => ({ app, icon: a.icon, key: `${f.id}/${a.tag}`, kind: 'actions' as const, label: t(a.label), short: t(a.short), on: isOn(choices, `${f.id}/${a.tag}`, a.defaultOn) })),
+      ...(chat.knows ?? []).filter((k) => reach !== 'group' || !k.solo).map((k) => ({ app, icon: k.icon, key: `${f.id}/${k.id}`, kind: 'knows' as const, label: t(k.label), short: t(k.short), on: isOn(choices, `${f.id}/${k.id}`, k.defaultOn) })),
+      ...(chat.actions ?? []).filter((a) => within(a, reach)).map((a) => ({ app, icon: a.icon, key: `${f.id}/${a.tag}`, kind: 'actions' as const, label: t(a.label), short: t(a.short), on: isOn(choices, `${f.id}/${a.tag}`, a.defaultOn) })),
     ]
   })
 }
 
-/** 開著的「近況」。某個功能讀不到資料時跳過，不影響聊天。 */
-export async function lifeText(ctx: ChatLinkContext, choices: LinkChoices = {}): Promise<string> {
-  const on = usable().flatMap(({ feature: f, chat }) => (chat.knows ?? []).filter((k) => isOn(choices, `${f.id}/${k.id}`, k.defaultOn)))
+/** 開著的「近況」。某個功能讀不到資料時跳過，不影響聊天。群聊裡不說 solo 的。 */
+export async function lifeText(ctx: ChatLinkContext, choices: LinkChoices = {}, reach: Reach = 'all'): Promise<string> {
+  const on = usable().flatMap(({ feature: f, chat }) => (chat.knows ?? []).filter((k) => (reach !== 'group' || !k.solo) && isOn(choices, `${f.id}/${k.id}`, k.defaultOn)))
   const parts = await Promise.all(on.map((k) => k.build(ctx).catch((err) => { console.warn('[links] knows failed', k.id, err); return '' })))
   return parts.map((p) => p.trim()).filter(Boolean).join('\n')
 }
@@ -40,7 +44,7 @@ export function shareSources() {
 /** 要替角色做事，所以只有綁了角色卡的對話才有。 */
 function openActions(ctx: ChatLinkContext, choices: LinkChoices, reach: Reach) {
   if (!ctx.characterId || reach === 'none') return []
-  return usable().flatMap(({ feature: f, chat }) => (chat.actions ?? []).filter((a) => (reach === 'all' || a.anywhere) && isOn(choices, `${f.id}/${a.tag}`, a.defaultOn)).map((a) => {
+  return usable().flatMap(({ feature: f, chat }) => (chat.actions ?? []).filter((a) => within(a, reach) && isOn(choices, `${f.id}/${a.tag}`, a.defaultOn)).map((a) => {
     const about = chat.knows?.find((k) => k.id === a.about)
     return { ...a, told: !about || isOn(choices, `${f.id}/${about.id}`, about.defaultOn) }
   }))

@@ -1,13 +1,15 @@
 <script setup lang="ts">
-// 開新對話：選一張角色卡；有好幾句開場白時再選一句。
+// 開新對話：選一張角色卡；有好幾句開場白時再選一句。也可以選好幾位，發起群聊。
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { featureRoute, isUsable, loadRepo } from '@/core/feature'
 import { listCharacters, type CharacterSummary } from '@/core/identity'
 import { useI18n } from '@/core/i18n'
-import { AvatarBlob, BottomSheet, EmptyState, GlassButton, showToast } from '@/ui'
+import { AvatarBlob, BottomSheet, EmptyState, GlassButton, Icon, showToast } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { greetingsOf } from '../logic/cards'
+import { LEAST } from '../logic/group'
+import PickMembers from './PickMembers.vue'
 
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
@@ -16,6 +18,7 @@ const cards = shallowRef<CharacterSummary[]>([])
 const card = shallowRef<CharacterSummary>()
 const greetings = ref<string[]>([])
 const busy = ref(false)
+const grouping = ref(false)
 const title = computed(() => (card.value ? t('chat.pickGreeting') : t('chat.pickCard')))
 watch(open, async (on) => {
   if (!on) return
@@ -31,6 +34,20 @@ async function start(characterId: string, greeting = ''): Promise<void> {
     open.value = false
     await router.push(featureRoute('chat', 'room', { id }))
   } catch { showToast(t('common.error'), 'error') } finally { busy.value = false }
+}
+/** 群聊建好後，請成員先開口。 */
+async function gather(members: string[], name: string): Promise<void> {
+  if (busy.value) return
+  busy.value = true
+  try {
+    const id = await (await loadRepo<ChatRepo>('chat')).createGroup({ members, name })
+    grouping.value = false
+    await router.push(featureRoute('chat', 'room', { id, ask: '1' }))
+  } catch { showToast(t('common.error'), 'error') } finally { busy.value = false }
+}
+function toGroup(): void {
+  open.value = false
+  grouping.value = true
 }
 async function choose(c: CharacterSummary): Promise<void> {
   greetings.value = await greetingsOf(c.id).catch(() => [])
@@ -48,16 +65,24 @@ async function choose(c: CharacterSummary): Promise<void> {
     <EmptyState v-else-if="!cards.length" :text="t('chat.noCards')">
       <RouterLink v-if="isUsable('character')" :to="featureRoute('character', 'edit')">{{ t('chat.writeCard') }}</RouterLink>
     </EmptyState>
-    <div v-else class="grid">
-      <button v-for="c in cards" :key="c.id" type="button" class="who" :disabled="busy" :data-character="c.id" @click="choose(c)">
-        <AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="58" shape="round" /><span>{{ c.name }}</span>
-      </button>
-    </div>
+    <template v-else>
+      <button v-if="cards.length >= LEAST" type="button" class="together" data-act="group" @click="toGroup"><span class="ic"><Icon name="users" :size="22" /></span>{{ t('chat.group.start') }}<Icon name="forward" :size="17" class="go" /></button>
+      <div class="grid">
+        <button v-for="c in cards" :key="c.id" type="button" class="who" :disabled="busy" :data-character="c.id" @click="choose(c)">
+          <AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="58" shape="round" /><span>{{ c.name }}</span>
+        </button>
+      </div>
+    </template>
   </BottomSheet>
+  <PickMembers v-model:open="grouping" :least="LEAST" naming :busy="busy" @done="gather" />
 </template>
 
 <style scoped>
 @layer features {
+  .together { width: 100%; min-height: 60px; margin: 2px 0 18px; padding: 8px 14px 8px 10px; display: flex; align-items: center; gap: 12px; text-align: start; font-size: 15px; border: 1px solid var(--row-border); border-radius: 18px; background: var(--row-bg); }
+  .together:hover { border-color: currentColor; }
+  .ic { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); }
+  .go { margin-inline-start: auto; color: var(--text-soft); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 16px 8px; padding: 6px 0 14px; }
   .who { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13.5px; }
   .who span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

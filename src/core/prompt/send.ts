@@ -44,8 +44,9 @@ export function budgetedLines(ctx: PromptContext): PromptLine[] {
 /** 讓他接著說。上一句是他自己說的（或還沒人說話）時，補一句請他主動開口。cue：剛發生的事，請他主動提起。also：最後再交代一件事（例如順便寫回覆建議）。 */
 export async function askReply(ctx: PromptContext, { also, cue, ...options }: ChatOptions & { also?: string; cue?: string } = {}): Promise<string> {
   const messages = await toMessages(ctx, budgetedLines(ctx))
-  if (cue) messages.push({ role: 'user', content: wording('prompt.cue', { char: ctx.variables.char, user: ctx.variables.user, moment: cue }) })
-  else if (ctx.history.at(-1)?.role !== 'user') messages.push({ role: 'user', content: wording('prompt.goOn', { char: ctx.variables.char, user: ctx.variables.user }) })
+  const { char, user } = ctx.variables
+  if (cue) messages.push({ role: 'user', content: ctx.group ? wording('prompt.group.cue', { names: char, user, moment: cue }) : wording('prompt.cue', { char, user, moment: cue }) })
+  else if (ctx.history.at(-1)?.role !== 'user') messages.push({ role: 'user', content: ctx.group ? wording('prompt.group.goOn', { names: char, user }) : wording('prompt.goOn', { char, user }) })
   if (also) messages.push({ role: 'system', content: also })
   return chat(activeProfile.value!, messages, options)
 }

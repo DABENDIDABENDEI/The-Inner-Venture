@@ -29,7 +29,7 @@ export const chat: ChatExtension = {
       return mine.length ? `${t('recentText')}\n${mine.map(mineLine).join('\n')}` : ''
     },
   }, {
-    id: 'his', label: 'space.links.his', short: 'space.links.hisShort', icon: 'moon', defaultOn: true,
+    id: 'his', label: 'space.links.his', short: 'space.links.hisShort', icon: 'moon', defaultOn: true, solo: true,
     build: async ({ characterId, charName }) => {
       const his = characterId ? (await seen()).filter((p) => p.characterId === characterId && p.author === 'him' && recent(p)).slice(0, 2) : []
       return his.length ? `${t('hisText', { name: charName })}\n${his.map((p) => `「${clip(describe(p), 120)}」`).join('\n')}` : ''
@@ -37,7 +37,7 @@ export const chat: ChatExtension = {
   }],
   shares: [{ id: 'post', label: 'space.links.share', icon: 'star', list: async () => (await seen()).slice(0, 20).map(toCard) }],
   actions: [{
-    tag: 'post', label: 'space.links.post', short: 'space.links.postShort', icon: 'send', guide: 'space.links.postGuide', defaultOn: true,
+    tag: 'post', label: 'space.links.post', short: 'space.links.postShort', icon: 'send', guide: 'space.links.postGuide', defaultOn: true, group: 'also',
     run: async (text, { characterId }) => { if (characterId) await addHisPost(characterId, text) },
   }],
 }

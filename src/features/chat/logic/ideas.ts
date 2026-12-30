@@ -4,11 +4,12 @@ import { backupReady, profileFor } from '@/core/ai'
 import { loadRepo } from '@/core/feature'
 import { callMe, meFor } from '@/core/identity'
 import { i18n } from '@/core/i18n'
-import { askOnce, fillNames, getCard, historyLine } from '@/core/prompt'
+import { askOnce, callMember, fillNames, getCard } from '@/core/prompt'
 import { readSetting, writeSetting } from '@/core/storage'
 import { wording } from '@/core/wording'
 import type { ChatRepo, ThreadDetail } from '../data/repo'
 import type { ChatContact, ChatMessage } from '../types'
+import { scriptOf } from './script'
 
 /** when：auto＝他回完就有，manual＝打開時才想。api：用哪一組。 */
 export interface IdeaMode { when: 'auto' | 'manual'; api: 'main' | 'backup' }
@@ -54,16 +55,27 @@ export async function saveIdeas(chatId: string, messageId: string, list: string[
   await (await repo()).update(chatId, { ideas: { for: messageId, list } })
 }
 
+/** 對方是誰：一對一是他的角色卡，群聊是每位成員的，平分長度。 */
+async function others(contact: ChatContact, user: string): Promise<{ char: string; about: string }> {
+  const seats = contact.members?.map((m) => ({ id: m.id, name: callMember(m) })) ?? [{ id: contact.characterId, name: '' }]
+  const cards = await Promise.all(seats.map((s) => getCard(s.id)))
+  const names = seats.map((s, i) => s.name || cards[i]?.name || contact.name)
+  const about = cards.map((card, i) => {
+    const text = fillNames([card?.tagline, card?.description, card?.personality, card?.scenario].filter(Boolean).join('\n'), { user, char: names[i] }).slice(0, ABOUT / seats.length)
+    return text && contact.members ? `【${names[i]}】${text}` : text
+  }).filter(Boolean).join('\n')
+  return { char: names.join('、'), about }
+}
 async function question({ contact, messages }: ThreadDetail): Promise<{ system: string; content: string; user: string }> {
-  const [me, card] = await Promise.all([meFor(contact), getCard(contact.characterId)])
-  const [user, char] = [callMe(me), card?.name ?? contact.name]
+  const me = await meFor(contact)
+  const user = callMe(me)
+  const { char, about } = await others(contact, user)
   const t = (key: string): string => i18n.global.t(`chat.ideas.${key}`, { user, char })
-  const about = fillNames([card?.tagline, card?.description, card?.personality, card?.scenario].filter(Boolean).join('\n'), { user, char }).slice(0, ABOUT)
   const old = currentIdeas(contact, messages)
   const content = [
     me?.bio && `${t('aboutUser')}\n${me.bio.slice(0, ABOUT)}`,
     about && `${t('aboutChar')}\n${about}`,
-    `${t('recent')}\n${messages.slice(-RECENT).map((m) => `${m.from === 'me' ? user : char}：${historyLine(m).content}`).join('\n')}`,
+    `${t('recent')}\n${scriptOf(contact, messages.slice(-RECENT), { user, char }).join('\n')}`,
     old.length && `${t('old')}\n${old.join('\n')}`,
   ].filter(Boolean).join('\n\n')
   return { system: wording('chat.ideas.system', { user, char }), content, user }

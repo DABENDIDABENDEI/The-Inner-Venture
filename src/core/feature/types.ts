@@ -45,8 +45,16 @@ export interface LinkDef {
   defaultOn: boolean
 }
 
-/** 哪一段對話要資料。群聊或沒綁角色卡的對話沒有 characterId。personaId／userName：你在這段對話裡是誰、他怎麼叫你。 */
-export interface ChatLinkContext { chatId: string; characterId?: string; personaId?: string; charName: string; userName: string }
+/** 不是說話，是發生了一件事：拍一拍、改群名、改群暱稱、有人進群或離開。by／to 是 me 或角色 id，to 可以用逗號連好幾位。 */
+export interface TalkEvent { kind: 'poke' | 'rename' | 'nick' | 'join' | 'leave'; by?: string; to?: string; text?: string }
+/** 角色在這次回覆裡順手多傳的一則：分享卡，或發生了一件事。 */
+export interface TalkExtra { text?: string; share?: ShareCard; event?: TalkEvent }
+/**
+ * 哪一段對話要資料。群聊或沒綁角色卡的對話沒有 characterId；群聊執行動作時是說話的那位。
+ * personaId／userName：你在這段對話裡是誰、他怎麼叫你。
+ * post：在這次回覆裡多放一則（分享卡、拍一拍）。只有聊天裡有，沒有的地方就不放。
+ */
+export interface ChatLinkContext { chatId: string; characterId?: string; personaId?: string; charName: string; userName: string; post?: (extra: TalkExtra) => void }
 
 /** 分享到聊天的一張小卡。title／note 給人看，text 給 AI 看。 */
 export interface ShareCard {
@@ -62,11 +70,11 @@ export interface ShareCard {
 /**
  * 他能做的事：他在回覆裡寫 <tag>內容</tag>，就會執行並從氣泡裡拿掉。
  * state：現在記了什麼，寫在說明下面，他才知道要不要問、要不要改。about：說的是 knows 的哪一項；使用者不讓他知道那一項時，state 和做過的都不說。
- * run 回傳改了什麼（會顯示，也讓他記得做過）；false 是本來就這樣，什麼都沒改。
- * anywhere：不只聊天，短信裡也能做。
+ * run 回傳改了什麼（會顯示，也讓他記得做過）；false 是本來就這樣，什麼都沒改，或已經用 post 顯示出來。
+ * anywhere：不只聊天，短信和群聊裡也能做。group：also 是群聊裡也能做，only 是只有群聊裡能做，never 是連 anywhere 也不包括群聊。
  */
 export interface ChatAction {
-  tag: string; label: string; short: string; icon: string; guide: string; defaultOn: boolean; anywhere?: boolean
+  tag: string; label: string; short: string; icon: string; guide: string; defaultOn: boolean; anywhere?: boolean; group?: 'also' | 'only' | 'never'
   about?: string
   state?: (ctx: ChatLinkContext) => Promise<string>
   run: (text: string, ctx: ChatLinkContext) => Promise<string | false | void>
@@ -74,8 +82,8 @@ export interface ChatAction {
 
 /** 功能和聊天的關聯。每一項都可以在聊天設定裡，按對話各自開關。label／short／guide 是語言檔 key；short 是開關上的短名稱（四個字內），icon 是 src/ui 的圖示名稱。 */
 export interface ChatExtension {
-  /** 他會知道的事：組提示詞時放進「近況」。回傳空字串就不放。 */
-  knows?: { id: string; label: string; short: string; icon: string; defaultOn: boolean; build: (ctx: ChatLinkContext) => Promise<string> }[]
+  /** 他會知道的事：組提示詞時放進「近況」。回傳空字串就不放。solo：只和一位角色有關，群聊裡沒有這一項。 */
+  knows?: { id: string; label: string; short: string; icon: string; defaultOn: boolean; solo?: boolean; build: (ctx: ChatLinkContext) => Promise<string> }[]
   /** 「＋」裡可以挑來分享的東西。 */
   shares?: { id: string; label: string; icon: string; list: (ctx: ChatLinkContext) => Promise<ShareCard[]> }[]
   actions?: ChatAction[]

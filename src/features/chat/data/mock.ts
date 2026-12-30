@@ -1,25 +1,32 @@
 // 對話列一個集合，每段對話的訊息各自一個集合，聊很久也只讀寫自己那一段。
 import { emit } from '@/core/events'
-import { callMe, listCharacters, meFor, resolveIdentity } from '@/core/identity'
+import { callMe, listCharacters, meFor, resolveIdentity, type CharacterSummary } from '@/core/identity'
 import { fillNames } from '@/core/prompt'
 import { collection, newId } from '@/core/storage'
 import type { ChatRepo } from './repo'
 import type { ChatContact, ChatLast, ChatMessage } from '../types'
 import { isBlocked } from '../logic/block'
 import { greetingsOf } from '../logic/cards'
+import { resolveGroup } from '../logic/group'
+import { groupRepo } from './groups'
 import { dropLook } from './looks'
-import { CONTACTS, LOGS, UNREAD } from './samples'
+import { CONTACTS, joinClub, LOGS, UNREAD } from './samples'
 
 interface Row { contact: ChatContact; unread: number; last?: ChatLast }
 
 const lastOf = (rows: ChatMessage[]): ChatLast | undefined => {
   const m = rows.at(-1)
-  return m && { text: m.text || m.share?.title || m.did?.at(-1) || '', at: m.at, ...(m.imageId ? { image: true } : {}) }
+  return m && { text: m.text || m.share?.title || m.did?.at(-1) || '', at: m.at, ...(m.imageId ? { image: true } : {}), ...(m.who ? { who: m.who } : {}), ...(m.event ? { event: m.event } : {}) }
 }
 /** 畫面傳來的可能是 Vue 的響應物件，資料庫存不了，先變回普通資料。 */
 const plain = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
 
-const threads = collection<Row>('chat_threads', CONTACTS.map((contact) => ({ contact, unread: UNREAD[contact.id] ?? 0, last: lastOf(LOGS[contact.id]) })), (row) => row.contact.portraitId)
+const stored = collection<Row>('chat_threads', CONTACTS.map((contact) => ({ contact, unread: UNREAD[contact.id] ?? 0, last: lastOf(LOGS[contact.id]) })), (row) => row.contact.portraitId)
+/** 範例的讀書會以前只有名字，讀出來時補上成員。 */
+const withClub = (rows: Row[]): Row[] => { for (const { contact } of rows) joinClub(contact); return rows }
+const threads = { list: async () => withClub(await stored.list()), update: <R>(run: (rows: Row[]) => R): Promise<R> => stored.update((rows) => run(withClub(rows))) }
+/** 名字、顏色、頭像只在讀出時照角色卡換上，不寫回資料庫。 */
+const dressed = (contact: ChatContact, chars: CharacterSummary[]): ChatContact => (contact.members ? resolveGroup(contact, chars) : resolveIdentity(contact, chars))
 const log = (id: string) => collection<ChatMessage>(`chat_messages:${id}`, LOGS[id] ?? [], (m) => m.imageId)
 const changed = (chatId: string): void => emit('chat:changed', { chatId })
 
@@ -82,17 +89,25 @@ async function renamed(contact: Who, messages: ChatMessage[], personaId: string)
   }
 }
 
+const groups = groupRepo({
+  rows: () => threads.list(),
+  get: (id) => repo.getThread(id),
+  patch: (id, change) => patchRow(id, (row) => change(row.contact)),
+  insert: (contact) => threads.update((rows) => { rows.unshift({ contact, unread: 0 }) }),
+  post: (id, messages) => repo.add(id, messages),
+})
+
 const repo: ChatRepo = {
-  // 名字、顏色、頭像只在讀出時照角色卡換上，不寫回資料庫。
+  ...groups,
   async listThreads() {
     const [rows, chars] = await Promise.all([threads.list(), listCharacters()])
-    return rows.map((r) => ({ ...r, contact: resolveIdentity(r.contact, chars) }))
+    return rows.map((r) => ({ ...r, contact: dressed(r.contact, chars) }))
       .sort((a, b) => Number(!!b.contact.pinned) - Number(!!a.contact.pinned) || (b.last?.at ?? 0) - (a.last?.at ?? 0))
   },
   async getThread(id) {
     const [rows, chars, messages] = await Promise.all([threads.list(), listCharacters(), log(id).list()])
     const row = rows.find((r) => r.contact.id === id)
-    return row && { contact: resolveIdentity(row.contact, chars), messages }
+    return row && { contact: dressed(row.contact, chars), messages }
   },
   async latestWith(characterId) {
     const rows = (await threads.list()).filter((r) => r.contact.characterId === characterId)
@@ -140,7 +155,12 @@ const repo: ChatRepo = {
     if (ids.length) emit('chat:blocked', { characterId, on })
   },
   remove: (id) => removeRows((c) => c.id === id),
-  removeWith: (characterId) => removeRows((c) => c.characterId === characterId),
+  async removeWith(characterId) {
+    await removeRows((c) => c.characterId === characterId)
+    // 只剩他一個人的群也一起刪。
+    await removeRows((c) => c.members?.length === 1 && c.members[0].id === characterId)
+    for (const { contact: { id, members } } of await threads.list()) if (members?.some((m) => m.id === characterId)) await groups.seat(id, members.map((m) => m.id).filter((x) => x !== characterId))
+  },
   clear: (id) => editLog(id, (rows) => { rows.length = 0 }),
   async add(id, messages, { replace = [], unread = 0 } = {}) {
     const fresh: ChatMessage[] = plain(messages).map((m) => ({ ...m, id: newId(), at: Date.now() }))

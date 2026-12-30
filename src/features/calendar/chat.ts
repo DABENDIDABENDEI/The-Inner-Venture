@@ -33,14 +33,14 @@ async function cycleText(): Promise<string> {
   return status.left ? t('links.periodSoon', { n: status.left }) : t('links.periodToday')
 }
 
-/** 給角色看的計劃：前幾天沒做完的，到接下來一個月的。別的角色加的不說。 */
+/** 給角色看的計劃：前幾天沒做完的，到接下來一個月的。別的角色加的不說；群聊時 charName 是好幾位。 */
 const AGO = 3
 const AHEAD = 30
 const MOST = 12
 async function planState(charName: string): Promise<string> {
   const today = todayKey()
   const list = (await (await repo()).upcoming(toKey(toNum(today) - AGO), AGO + AHEAD))
-    .filter((k) => (!k.by || k.by === charName) && !k.focus && (k.date >= today || !k.done)).slice(0, MOST)
+    .filter((k) => (!k.by || charName.split('、').includes(k.by)) && !k.focus && (k.date >= today || !k.done)).slice(0, MOST)
   if (!list.length) return t('links.state.noPlans')
   return [t('links.state.plans'), ...list.map((k) => {
     const name = [k.date, k.time, k.name].filter(Boolean).join(' ') + (k.repeat ? `（${t(`repeat.${k.repeat}`)}）` : '')
@@ -82,7 +82,7 @@ export const chat: ChatExtension = {
       },
     },
     {
-      id: 'period', label: 'calendar.links.period', short: 'calendar.links.periodShort', icon: 'drop', defaultOn: true,
+      id: 'period', label: 'calendar.links.period', short: 'calendar.links.periodShort', icon: 'drop', defaultOn: true, solo: true,
       build: async () => (await Promise.all([cycleText(), bodyLine()])).filter(Boolean).join('；'),
     },
     { id: 'festival', label: 'calendar.links.festival', short: 'calendar.links.festivalShort', icon: 'star', defaultOn: true, build: async () => festivalText() },
@@ -94,7 +94,7 @@ export const chat: ChatExtension = {
       run: async (text, { charName }) => (await editPlans(await repo(), text, charName)).join('、') || false,
     },
     {
-      tag: 'cycle', label: 'calendar.links.cycle', short: 'calendar.links.cycleShort', icon: 'drop', guide: 'calendar.links.cycleGuide', defaultOn: true, anywhere: true, about: 'period',
+      tag: 'cycle', label: 'calendar.links.cycle', short: 'calendar.links.cycleShort', icon: 'drop', guide: 'calendar.links.cycleGuide', defaultOn: true, anywhere: true, group: 'never', about: 'period',
       state: cycleState,
       run: async (text) => (await editCycle(await repo(), text)).join('、') || false,
     },

@@ -6,15 +6,18 @@ import { formatTime, useI18n } from '@/core/i18n'
 import { ChatBubble } from '@/ui'
 import type { ChatLook } from '../looks'
 import type { ChatMessage } from '../types'
-import ChatRow, { type Face } from './ChatRow.vue'
+import type { Face } from './ChatFace.vue'
+import ChatRow from './ChatRow.vue'
 import ShareCardView from './ShareCardView.vue'
 
-const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean }>()
-const emit = defineEmits<{ open: []; face: [] }>()
+/** name：群聊時寫在氣泡上面。speaker：做了事的是誰（群聊）。event：發生了什麼，寫成一行小字。 */
+const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean; name?: string; speaker?: string; shake?: boolean; event?: string }>()
+const emit = defineEmits<{ open: []; face: []; poke: [] }>()
 const { t } = useI18n()
 const image = useAssetUrl(() => props.message.imageId)
 const side = computed(() => (props.message.from === 'me' ? 'me' : 'him'))
 const bare = computed(() => !!image.value && !props.message.text && !props.message.share)
+const did = computed(() => props.message.did?.join(t('chat.and')))
 /** 正在選取文字時不要跳出操作。 */
 function open(): void {
   if (!window.getSelection()?.toString()) emit('open')
@@ -22,7 +25,8 @@ function open(): void {
 </script>
 
 <template>
-  <ChatRow v-if="message.text || message.imageId || message.share" :side="side" :look="look" :face="face" :label="faceLabel" @face="emit('face')">
+  <ChatBubble v-if="event" role="system" :data-event="message.event?.kind">{{ event }}</ChatBubble>
+  <ChatRow v-else-if="message.text || message.imageId || message.share" :side="side" :look="look" :face="face" :label="faceLabel" :name="name" :shake="shake" @face="emit('face')" @poke="emit('poke')">
     <ChatBubble
       :role="side === 'me' ? 'user' : 'char'" :meta="read ? t('chat.read', { time: formatTime(new Date(message.at)) }) : undefined" class="msg" :class="{ bare }"
       tabindex="0" :data-message="message.id" @click="open" @keydown.enter.self="open"
@@ -33,7 +37,7 @@ function open(): void {
       <span v-if="message.text">{{ message.text }}</span>
     </ChatBubble>
   </ChatRow>
-  <ChatBubble v-if="message.did?.length" role="system">{{ t('chat.did', { what: message.did.join(t('chat.and')) }) }}</ChatBubble>
+  <ChatBubble v-if="did" role="system">{{ speaker ? t('chat.didBy', { name: speaker, what: did }) : t('chat.did', { what: did }) }}</ChatBubble>
 </template>
 
 <style scoped>

@@ -1,10 +1,22 @@
 import type { ShareCard } from '@/core/feature'
-import type { ChatContact, ChatMessage, ChatThread, ContactPatch, NewMessage } from '../types'
+import type { ChatContact, ChatMessage, ChatThread, ContactPatch, Member, NewMessage } from '../types'
 
 export interface ThreadDetail { contact: ChatContact; messages: ChatMessage[] }
 
+/** 群聊才有的。 */
+export interface GroupRepo {
+  /** 建一個群，成員是角色 id。沒取名就用成員的名字。 */
+  createGroup(input: { members: string[]; name?: string }): Promise<string>
+  /** 換成這幾位成員，誰進來、誰離開都會寫在對話裡。 */
+  seat(id: string, characterIds: string[]): Promise<void>
+  /** 改一位成員的群暱稱或禁言。 */
+  setMember(id: string, characterId: string, patch: Pick<Member, 'nick' | 'muted'>): Promise<void>
+  /** 這位角色在的所有群，最近說過話的在前。 */
+  groupsWith(characterId: string): Promise<ThreadDetail[]>
+}
+
 /** 每次寫入後都會發 chat:changed，開著的畫面自己重讀。 */
-export interface ChatRepo {
+export interface ChatRepo extends GroupRepo {
   /** 置頂在前，其他照最後一則的時間。 */
   listThreads(): Promise<ChatThread[]>
   getThread(id: string): Promise<ThreadDetail | undefined>
@@ -22,7 +34,7 @@ export interface ChatRepo {
   /** 拉黑或解除一位角色，和他的每段對話一起改。有變才發 chat:blocked。 */
   setBlocked(characterId: string, on: boolean): Promise<void>
   remove(id: string): Promise<void>
-  /** 刪掉和這位角色的所有對話。 */
+  /** 刪掉和這位角色的所有對話，並讓他離開所有群聊。 */
   removeWith(characterId: string): Promise<void>
   clear(id: string): Promise<void>
   /** replace：同時拿掉的舊訊息（重新生成用）；unread：不在畫面上時要加的未讀數。 */

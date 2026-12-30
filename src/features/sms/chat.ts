@@ -9,7 +9,7 @@ const RECENT = 6
 
 export const chat: ChatExtension = {
   knows: [{
-    id: 'recent', label: 'sms.links.recent', short: 'sms.links.recentShort', icon: 'sms', defaultOn: true,
+    id: 'recent', label: 'sms.links.recent', short: 'sms.links.recentShort', icon: 'sms', defaultOn: true, solo: true,
     build: async ({ characterId, charName, userName: user }) => {
       const found = characterId ? await (await smsRepo()).getThread(characterId) : undefined
       if (!found) return ''

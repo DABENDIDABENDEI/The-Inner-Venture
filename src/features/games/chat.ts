@@ -42,7 +42,7 @@ function card(x: Match | Round, user: string): ShareCard {
 
 export const chat: ChatExtension = {
   knows: [{
-    id: 'matches', label: 'games.links.matches', short: 'games.links.matchesShort', icon: 'gamepad', defaultOn: true,
+    id: 'matches', label: 'games.links.matches', short: 'games.links.matchesShort', icon: 'gamepad', defaultOn: true, solo: true,
     build: async ({ characterId, userName: user }) => {
       const mine = characterId ? (await played()).filter((x) => x.characterId === characterId && Date.now() - x.at < DAYS) : []
       return mine.length ? [wording('games.links.matchesText', { user }), ...mine.slice(0, RECENT).map((x) => line(x, user))].join('\n') : ''
@@ -53,7 +53,7 @@ export const chat: ChatExtension = {
     list: async ({ userName: user }) => (await played()).filter((x) => x.end).slice(0, 20).map((x) => card(x, user)),
   }],
   actions: [{
-    tag: 'play', label: 'games.links.invite', short: 'games.links.inviteShort', icon: 'gamepad', guide: 'games.links.inviteGuide', defaultOn: true,
+    tag: 'play', label: 'games.links.invite', short: 'games.links.inviteShort', icon: 'gamepad', guide: 'games.links.inviteGuide', defaultOn: true, group: 'also',
     // 只發通知，不會自己開局：可能正在和別人玩同一種遊戲。
     run: async (text, { characterId, charName }) => {
       const game = [...BOARD_IDS, ...WORD_IDS].find((id) => text.includes(nameOf(id)) || text.toLowerCase().includes(id))

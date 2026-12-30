@@ -34,6 +34,8 @@ export interface PromptContext {
   /** 用了哪一組提示詞（顯示用）。 */
   preset?: string
   mode?: PromptMode
+  /** 群聊：群名。char 是所有成員的名字。 */
+  group?: string
   history: HistoryLine[]
   blocks: TemplateBlock[]
   entries: EntryRule[]

@@ -1,12 +1,14 @@
 // 請 AI 整理他記得的事、重新想一想你們的關係、翻聊天補小本子。每一件都有自己的提示詞，在提示詞 App 可以改。
 import { callMe, listCharacters, meFor } from '@/core/identity'
 import { i18n } from '@/core/i18n'
-import { askAs, askOnce, historyLine } from '@/core/prompt'
+import { askAs, askOnce, callMember } from '@/core/prompt'
 import { newId } from '@/core/storage'
 import { wording } from '@/core/wording'
 import type { ThreadDetail } from '../data/repo'
 import type { ContactPatch } from '../types'
 import { nextBond, nextNotes } from './bond'
+import { scriptOf } from './script'
+import { readTurns } from './turns'
 
 const RECENT = 80
 const NEAR = 40
@@ -20,16 +22,18 @@ async function memory(thread: ThreadDetail): Promise<ContactPatch> {
   const [user, cards] = await Promise.all([userOf(thread), listCharacters()])
   // 備註名只有你看得到，整理時用他的本名。
   const char = cards.find((c) => c.id === contact.characterId)?.name ?? contact.name
-  const lines = messages.slice(-RECENT).map((m) => `${m.from === 'me' ? user : char}：${historyLine(m).content}`)
+  const lines = scriptOf(contact, messages.slice(-RECENT), { user, char })
+  const system = contact.members ? wording('chat.memory.groupSystem', { group: contact.name, names: contact.members.map(callMember).join('、'), user }) : wording('chat.memory.system', { char, user })
   const old = contact.memory?.trim()
   const content = [old && `${t('old')}\n${old}`, `${t('recent')}\n${lines.join('\n')}`].filter(Boolean).join('\n\n')
-  return { memory: (await askOnce(wording('chat.memory.system', { char, user }), content)).trim() }
+  return { memory: (await askOnce(system, content)).trim() }
 }
 
 /** 用他自己的身分想。他可能直接回答，也可能習慣性地寫成標記，兩種都收。 */
 async function think(thread: ThreadDetail, key: string, tag: string): Promise<string> {
+  const { members } = thread.contact
   const { text, found } = await askAs({ ...thread, messages: thread.messages.slice(-NEAR) }, wording(key, { user: await userOf(thread) }))
-  const out = found.filter((f) => f.tag === tag).map((f) => f.text).join('\n') || text
+  const out = found.filter((f) => f.tag === tag).map((f) => f.text).join('\n') || (members ? readTurns(text, members, []).lines.map((l) => l.text).join('\n') : text)
   if (!out.trim()) throw new Error('Empty reply')
   return out
 }
