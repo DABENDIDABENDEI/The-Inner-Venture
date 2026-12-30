@@ -28,6 +28,7 @@
   "reasons": {
     "always": "常駐",
     "keyword": "命中「{key}」",
+    "secondary": "命中「{key}」，但不符合次要關鍵字的條件",
     "recursive": "由「{source}」中的「{key}」觸發",
     "duration": "持續生效，含本回合還剩 {count} 回合",
     "cooldown": "冷卻中，含本回合還剩 {count} 回合",

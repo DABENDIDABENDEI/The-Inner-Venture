@@ -1,18 +1,20 @@
 // SillyTavern 角色卡內嵌的 character_book 和這裡的條目互轉。
-// 對方有、這裡沒有的（次要關鍵字、群組、正則）不帶入；數字格式不對時用預設值。
-import { entrySettings, type EntrySettings, type Position, type Role } from '@/core/prompt'
+// 對方有、這裡沒有的（群組、延遲）不帶入；數字格式不對時用預設值。
+import { entrySettings, type EntrySettings, type KeyLogic, type Position, type Role } from '@/core/prompt'
 import type { WorldBook, WorldEntry } from '../types'
 
 export interface StEntry {
-  keys?: string[]; content?: string; comment?: string; name?: string; enabled?: boolean; constant?: boolean
+  keys?: string[]; secondary_keys?: string[]; selective?: boolean; content?: string; comment?: string; name?: string; enabled?: boolean; constant?: boolean
   insertion_order?: number; position?: string | number
   extensions?: {
-    position?: number; depth?: number; role?: number | null; probability?: number; useProbability?: boolean
+    selectiveLogic?: number; position?: number; depth?: number; role?: number | null; probability?: number; useProbability?: boolean
     scan_depth?: number | null; exclude_recursion?: boolean; sticky?: number | null; cooldown?: number | null
   }
 }
 export interface StBook { name?: string; description?: string; scan_depth?: number; recursive_scanning?: boolean; entries?: StEntry[] | Record<string, StEntry> }
 
+/** 對方用 0–3 表示。 */
+const LOGICS: KeyLogic[] = ['any', 'notAll', 'none', 'all']
 const ROLES: Role[] = ['system', 'user', 'assistant']
 
 function positionOf(e: StEntry): Position {
@@ -24,6 +26,8 @@ function positionOf(e: StEntry): Position {
   return 'beforeCard'
 }
 
+const keysOf = (list: unknown): string[] => (Array.isArray(list) ? list : []).map((k) => String(k).trim()).filter(Boolean)
+
 /** 對方的順序數字越小越前面，這裡是照清單順序，所以先排好。 */
 export function fromCardBook(book: StBook): Omit<WorldEntry, 'id'>[] {
   const list = Array.isArray(book.entries) ? book.entries : Object.values(book.entries ?? {})
@@ -31,8 +35,9 @@ export function fromCardBook(book: StBook): Omit<WorldEntry, 'id'>[] {
     .sort((a, b) => (a.e.insertion_order ?? 100) - (b.e.insertion_order ?? 100) || a.i - b.i)
     .map(({ e }) => {
       const x = e.extensions ?? {}
-      const keys = (Array.isArray(e.keys) ? e.keys : []).map((k) => String(k).trim()).filter(Boolean)
+      const keys = keysOf(e.keys)
       const settings: EntrySettings = entrySettings({
+        secondary: e.selective ? keysOf(e.secondary_keys) : [], logic: LOGICS[x.selectiveLogic ?? 0],
         position: positionOf(e), role: ROLES[x.role ?? 0], depth: x.depth, scanDepth: x.scan_depth ?? book.scan_depth,
         probability: x.useProbability === false ? 100 : x.probability, recursive: !!book.recursive_scanning && !x.exclude_recursion,
         duration: x.sticky ?? 0, cooldown: x.cooldown ?? 0,
@@ -46,10 +51,10 @@ const POSITIONS: Record<Position, number> = { beforeCard: 0, afterCard: 1, promp
 function toEntry(entry: WorldEntry, i: number): StEntry & { id: number } {
   const s = entrySettings(entry)
   return {
-    id: i, keys: [...entry.keys], content: entry.content, comment: entry.title, name: entry.title, enabled: entry.on, constant: entry.always,
+    id: i, keys: [...entry.keys], secondary_keys: s.secondary, selective: !!s.secondary.length, content: entry.content, comment: entry.title, name: entry.title, enabled: entry.on, constant: entry.always,
     insertion_order: (i + 1) * 10, position: s.position === 'afterCard' ? 'after_char' : 'before_char',
     extensions: {
-      position: POSITIONS[s.position], depth: s.depth, role: ROLES.indexOf(s.role), probability: s.probability, useProbability: true,
+      selectiveLogic: LOGICS.indexOf(s.logic), position: POSITIONS[s.position], depth: s.depth, role: ROLES.indexOf(s.role), probability: s.probability, useProbability: true,
       scan_depth: s.scanDepth, exclude_recursion: !s.recursive, sticky: s.duration, cooldown: s.cooldown,
     },
   }

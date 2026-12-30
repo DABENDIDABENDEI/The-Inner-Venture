@@ -1,13 +1,15 @@
 <script setup lang="ts">
-// 進階設定（預設收合）：掃描深度、插入身分、優先級、觸發機率、遞迴掃描、冷卻與持續回合。
+// 進階設定（預設收合）：次要關鍵字、掃描深度、插入身分、優先級、觸發機率、遞迴掃描、冷卻與持續回合。
 import { computed } from 'vue'
-import type { EntrySettings } from '@/core/prompt'
+import { KEY_LOGICS, type EntrySettings, type KeyLogic } from '@/core/prompt'
 import { useI18n } from '@/core/i18n'
-import { Icon, ToggleSwitch } from '@/ui'
+import { Icon, TextField, ToggleSwitch } from '@/ui'
 import ChoicePills from './ChoicePills.vue'
 import NumberStepper from './NumberStepper.vue'
 
 type Role = EntrySettings['role']
+const secondary = defineModel<string>('secondary', { required: true })
+const logic = defineModel<KeyLogic>('logic', { required: true })
 const scanDepth = defineModel<number>('scanDepth', { required: true })
 const role = defineModel<Role>('role', { required: true })
 const priority = defineModel<number>('priority', { required: true })
@@ -17,6 +19,7 @@ const cooldown = defineModel<number>('cooldown', { required: true })
 const duration = defineModel<number>('duration', { required: true })
 const { t } = useI18n()
 const roles = computed(() => (['system', 'user', 'assistant'] as const).map((id) => ({ id, label: t('worldbook.roles.' + id) })))
+const logics = computed(() => KEY_LOGICS.map((id) => ({ id, label: t('worldbook.logics.' + id) })))
 </script>
 
 <template>
@@ -26,6 +29,11 @@ const roles = computed(() => (['system', 'user', 'assistant'] as const).map((id)
       <Icon name="down" :size="16" class="chev" />
     </summary>
     <div class="inner">
+      <div class="item wide">
+        <TextField v-model="secondary" class="full" :label="t('worldbook.fields.secondary')" :placeholder="t('worldbook.keysPh')" />
+        <ChoicePills v-if="secondary.trim()" v-model="logic" :options="logics" :label="t('worldbook.fields.secondary')" />
+        <small>{{ t('worldbook.advHints.secondary') }}</small>
+      </div>
       <div class="item wide">
         <span class="name">{{ t('worldbook.fields.role') }}</span>
         <ChoicePills v-model="role" :options="roles" :label="t('worldbook.fields.role')" />
@@ -80,6 +88,7 @@ const roles = computed(() => (['system', 'user', 'assistant'] as const).map((id)
   .inner { display: flex; flex-direction: column; gap: 22px; padding: 6px 0 12px; }
   .pairs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .item { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+  .full { align-self: stretch; }
   .name { font-size: 13px; }
   small { font-size: 11.5px; line-height: 1.6; opacity: 0.72; }
   .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

@@ -4,14 +4,13 @@ import { on } from '@/core/events'
 import { loadRepo, useRepoQuery } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { callMe, listMe, setMe, type Me } from '@/core/identity'
-import { callMember, fillNames } from '@/core/prompt'
+import { fillNames } from '@/core/prompt'
 import { listTime } from '@/core/talk'
 import { showToast } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { barOf } from '../data/statusBar'
-import { isBlocked } from '../logic/block'
-import { whoIs } from '../logic/group'
 import { live } from '../logic/engine'
+import { lastLine } from '../logic/lastLine'
 import { typingLine } from '../logic/statusBar'
 import type { ChatThread } from '../types'
 import { useEventText } from './useEventText'
@@ -58,10 +57,7 @@ export function useThreadList() {
     if (now && contact.members) return t('chat.typingNow')
     if (now) return fillNames(typingLine(barOf(contact), now.roll, t('chat.typingNow')), { char: contact.name, user: callMe(faceOf(thread) ?? me.value) })
     if (last?.event) return eventText(contact, last.event)
-    const who = contact.members && whoIs(contact, last?.who)
-    const kind = last?.call ? t('chat.call.tag') : last?.voice ? t('chat.voice.tag') : last?.image ? t('chat.image') : ''
-    if (who && last) return `${callMember(who)}：${kind}${last.text}`
-    return [isBlocked(contact) ? t('chat.block.tag') : '', kind, last?.text].filter(Boolean).join(' ') || t('chat.noMessages')
+    return lastLine(thread)
   }
   const when = ({ last }: ChatThread): string => (last ? listTime(last.at, words.value) : '')
   // 他在別的畫面回覆時，列表也跟著更新。

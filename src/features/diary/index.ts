@@ -1,6 +1,6 @@
 import { defineFeature } from '@/core/feature'
 import { tools } from './agent'
-import { chat } from './chat'
+import { chat, inbox } from './chat'
 import { prompts } from './prompts'
 
 export default defineFeature({
@@ -20,7 +20,9 @@ export default defineFeature({
     { name: 'diary_pages', version: 1, backup: 'small', sync: true, count: 'diary.count.pages' },
   ],
   background: () => import('./logic/background'),
+  emits: ['diary:changed'],
   chat,
   tools,
   prompts,
+  inbox,
 })

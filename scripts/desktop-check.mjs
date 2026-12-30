@@ -81,13 +81,19 @@ async function enterEdit() {
 async function checkWide() {
   await p.setViewportSize({ width: 1366, height: 768 })
   await find('[data-surface=wide]').waitFor()
-  assert.equal(await find('.flip, [data-part=dock], [data-part=page-dots]').count(), 0)
+  assert.equal(await find('[data-part=dock]').count(), 0)
+  assert.equal(await find('.pager .page').count(), 2)
   const phone = () => p.evaluate(() => localStorage.getItem('baby:home.layout'))
   const saved = await phone()
   const [cal, music, notes] = ['widget:calendar/month', 'widget:music/now-playing', 'widget:notes/latest']
   assert.deepEqual(await keys('side'), [cal, 'widget:weather/now', music])
   for (const key of ['app:chat', 'shell:beautify', 'shell:settings', notes]) assert.ok((await keys('wide')).includes(key), key)
 
+  // 第二頁清空後離開編輯就收起來，下面從只有一頁開始。
+  await enterEdit()
+  for (const key of await keys('p3')) await p.evaluate(k => document.querySelector(`[data-home-key="${k}"] .minus`).click(), key)
+  await click('[data-part=edit-bar] .done')
+  await p.waitForFunction(() => !document.querySelector('.flip, [data-part=page-dots]'))
   await enterEdit()
   // 先拿掉天氣，下面幾步只看日曆和音樂。
   await click('[data-home-key="widget:weather/now"] .minus')
@@ -220,20 +226,18 @@ async function checkPreferences() {
   await options.nth(4).click()
   await find('html[lang="zh-TW"]').waitFor()
   const switches = find('main [role=switch]')
-  for (const i of [0, 1]) {
-    const sw = switches.nth(i)
-    const previous = await sw.getAttribute('aria-checked')
-    await sw.click()
-    assert.notEqual(await sw.getAttribute('aria-checked'), previous)
-  }
+  const previous = await switches.first().getAttribute('aria-checked')
+  await switches.first().click()
+  assert.notEqual(await switches.first().getAttribute('aria-checked'), previous)
   await options.nth(2).click()
+  // 鎖屏有自己的檢查（lock-check.mjs），之後重新整理都不用再解鎖。
+  await p.addInitScript(() => localStorage.setItem('baby:lock.enabled', 'false'))
   await p.reload()
   await screen('settings')
   assert.equal(await find('html').getAttribute('data-size'), 'large')
   assert.equal(await find('html').getAttribute('data-glass'), 'lite')
   assert.equal(await find('html').getAttribute('lang'), 'zh-TW')
   assert.equal(await switches.first().getAttribute('aria-checked'), 'true')
-  assert.equal(await switches.nth(1).getAttribute('aria-checked'), 'false')
   await options.nth(1).click()
 }
 

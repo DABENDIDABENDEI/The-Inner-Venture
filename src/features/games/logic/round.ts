@@ -1,7 +1,8 @@
 // 猜詞、你畫我猜、二十問、真心話的一局：上限、開局、戰績、結果怎麼寫。
 import { i18n } from '@/core/i18n'
 import { readSetting, writeSetting } from '@/core/storage'
-import type { Host, Round, WordId } from '../types'
+import type { CharacterSummary } from '@/core/identity'
+import type { Host, Round, RoundSetup, WordId } from '../types'
 import { pickWord, wordAt } from './words'
 
 export const WORD_IDS = ['guess', 'draw', 'twenty', 'truth'] as const
@@ -14,6 +15,10 @@ const SETUP = 'games.rounds'
 /** 猜詞永遠是對方出題。 */
 export const lastChoice = (game: WordId): RoundChoice => ({ host: game === 'draw' ? 'me' : 'them', source: game === 'truth' ? 'api' : 'local', ...readSetting<Partial<Record<WordId, RoundChoice>>>(SETUP, {})[game] })
 export const keepChoice = (game: WordId, choice: RoundChoice): void => writeSetting(SETUP, { ...readSetting(SETUP, {}), [game]: choice })
+
+/** 照選好的（或上次的）設定開一局。角色不能出題時用內建題庫。 */
+export const roundFor = (game: WordId, him: CharacterSummary | undefined, form: RoundChoice, canAsk: boolean, computer: string): RoundSetup =>
+  ({ game, characterId: him?.id ?? '', name: him?.name ?? computer, host: game === 'guess' ? 'them' : form.host, source: canAsk ? form.source : 'local' })
 
 /** 需要先定好答案的：猜詞、你畫我猜，和對方出題的二十問。 */
 export const needsWord = ({ game, host }: Pick<Round, 'game' | 'host'>): boolean => game === 'guess' || game === 'draw' || (game === 'twenty' && host === 'them')

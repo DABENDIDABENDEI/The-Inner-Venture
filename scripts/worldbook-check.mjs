@@ -207,7 +207,39 @@ async function checkNewCard() {
   assert.equal(await target('club').isChecked(), true)
 }
 
+/** 次要關鍵字和正則：寫錯存不了；存好重新打開還在；預覽說得出是哪個條件沒過。 */
+async function checkKeys() {
+  await go('worldbook/home')
+  await screen('worldbook-shelf')
+  await find('.card .main').first().click()
+  await click('.end button')
+  const sheet = find('[aria-modal=true]')
+  await sheet.locator('.field input').first().fill('鋼琴比賽')
+  await sheet.getByLabel('關鍵字', { exact: true }).fill('/一起听(/i')
+  await sheet.locator('[role=alert]').getByText('/一起听(/i').waitFor()
+  assert.ok(await sheet.getByRole('button', { name: '儲存' }).isDisabled())
+  await sheet.getByLabel('關鍵字', { exact: true }).fill('/一起.{0,2}听/i、New York')
+  await sheet.locator('.field textarea').first().fill('下週比賽')
+  await sheet.locator('summary').click()
+  await sheet.getByLabel('次要關鍵字').first().fill('比赛')
+  await sheet.getByRole('radio', { name: '全部出現', exact: true }).click()
+  await sheet.getByRole('button', { name: '儲存' }).click()
+  await sheet.waitFor({ state: 'detached' })
+  await page.reload()
+  await page.getByText('鋼琴比賽', { exact: true }).click()
+  assert.equal(await sheet.getByLabel('關鍵字', { exact: true }).inputValue(), '/一起.{0,2}听/i、New York')
+  await sheet.locator('summary').click()
+  assert.equal(await sheet.getByLabel('次要關鍵字').first().inputValue(), '比赛')
+  assert.equal(await sheet.getByRole('radio', { name: '全部出現', exact: true }).getAttribute('aria-checked'), 'true')
+  await page.keyboard.press('Escape')
+  await sheet.waitFor({ state: 'detached' })
+  await click('.actions .preview')
+  // 沒插入的收在「未插入的條目」裡。
+  await page.getByText('但不符合次要關鍵字的條件').waitFor({ state: 'attached' })
+}
+
 try {
+  await checkKeys()
   await checkBindings()
   await checkOverrides()
   await checkNewCard()

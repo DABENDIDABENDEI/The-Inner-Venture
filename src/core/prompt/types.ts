@@ -1,6 +1,11 @@
+import type { KeyLogic } from './keys'
+
 export type Role = 'system' | 'user' | 'assistant'
 export type Position = 'prompt' | 'beforeCard' | 'afterCard' | 'beforeChat' | 'depth'
 export interface EntrySettings {
+  /** 次要關鍵字：關鍵字出現後，還要符合 logic 才觸發。空的就不看。 */
+  secondary: string[]
+  logic: KeyLogic
   position: Position
   depth: number
   scanDepth: number
@@ -42,7 +47,7 @@ export interface PromptContext {
   variables: Variables
 }
 
-export type Reason = 'always' | 'keyword' | 'recursive' | 'duration' | 'cooldown' | 'probability' | 'unmatched' | 'noSlot' | 'empty'
+export type Reason = 'always' | 'keyword' | 'secondary' | 'recursive' | 'duration' | 'cooldown' | 'probability' | 'unmatched' | 'noSlot' | 'empty'
 export interface Decision {
   entry: EntryRule & EntrySettings
   reason: Reason

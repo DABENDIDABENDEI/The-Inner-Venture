@@ -26,7 +26,7 @@ describe('找說明', () => {
     ['音樂沒聲音', 'music/play'], ['怎么导入角色卡', 'character/add'], ['401', 'api/auth'], ['出現429', 'api/rate'], ['CORS 連不上', 'api/network'],
     ['要付錢嗎', 'about/cost'], ['字好小', 'settings/size'], ['深色模式', 'settings/dark'], ['换壁纸', 'beautify/wall'], ['手機密碼', 'his-phone/code'],
     ['白噪音沒聲音', 'pomodoro/noise'], ['沒有人留言', 'space/noComment'], ['怎麼悔棋', 'games/undo'], ['群聊', 'chat/group'], ['定位失敗', 'weather/locate'],
-    ['會不會自動備份', 'backup/auto'], ['怎麼換氣泡', 'chat/look'], ['不想看到鎖屏', 'settings/lock'], ['圖示不見了', 'home/back'],
+    ['會不會自動備份', 'backup/auto'], ['怎麼換氣泡', 'chat/look'], ['不想看到鎖屏', 'lock/off'], ['忘記鎖屏密碼', 'lock/forgot'], ['圖示不見了', 'home/back'],
   ])('%s', (q, id) => { expect(found(q)).toContain(id) })
 
   it('同樣的問法，從哪一頁來就先列那一頁的', () => {

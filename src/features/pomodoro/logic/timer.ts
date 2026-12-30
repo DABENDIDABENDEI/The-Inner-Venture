@@ -4,6 +4,8 @@ import { readSetting, writeSetting } from '@/core/storage'
 
 export type Mode = 'focus' | 'rest'
 interface Saved { mode: Mode; total: number; left: number; endsAt?: number }
+/** 第幾段，換一段就不同；暫停再繼續還是同一段。 */
+let part = Date.now()
 const KEY = 'pomodoro.timer'
 const mode = ref<Mode>('focus')
 const total = ref(0)
@@ -53,6 +55,7 @@ function start(): void {
 /** 換成專注或休息，不開始。 */
 function ready(next: Mode, seconds: number): void {
   mode.value = next
+  part = Date.now()
   reset(seconds)
 }
 function begin(next: Mode, seconds: number): void {
@@ -73,4 +76,4 @@ function restore(done: NonNullable<typeof onEnd>): void {
   sync()
 }
 
-export const timer = { mode, total, left, running, begun, sync, start, pause, reset, ready, toggle, begin, restore }
+export const timer = { part: (): string => String(part), mode, total, left, running, begun, sync, start, pause, reset, ready, toggle, begin, restore }

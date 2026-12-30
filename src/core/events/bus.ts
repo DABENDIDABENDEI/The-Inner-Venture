@@ -22,8 +22,10 @@ export interface AppEvents {
   'diary:changed': void
   /** 信件有變動。 */
   'letters:changed': void
-  /** 發生了一件事，讓角色在聊天裡主動提起；要不要說由聊天照使用者的設定決定。about 是寫給角色看的一句話。sure：你正等著他反應，不受「多久說一次」限制。 */
-  'companion:cue': { characterId: string; about: string; sure?: boolean }
+  /** 發生了一件事，讓角色在聊天裡主動提起；要不要說由聊天照使用者的設定決定。about 是寫給角色看的一句話。sure：你正等著他反應，不受「多久說一次」限制。topic：屬於哪一項「AI 可取得的資訊」（功能/id），使用者關掉那一項時就不說。 */
+  'companion:cue': { characterId: string; about: string; sure?: boolean; topic?: string }
+  /** 今天是和這位角色認識的紀念日，n 是第幾天。一天只發一次。 */
+  'companion:day': { characterId: string; n: number }
 }
 
 type Handler<T> = (payload: T) => void

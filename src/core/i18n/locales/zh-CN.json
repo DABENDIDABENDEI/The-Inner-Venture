@@ -109,6 +109,10 @@
         "cat": "猫",
         "note": "音符"
       }
+    },
+    "pass": {
+      "typed": "已输入 {n} 位",
+      "del": "删除"
     }
   },
   "prompt": {
@@ -194,7 +198,7 @@
       "n": "数量",
       "recent": "近期内容",
       "task": "当前任务",
-      "minutes": "剩余分钟数",
+      "minutes": "分钟数",
       "game": "游戏名称",
       "moment": "刚刚发生的事",
       "lead": "当前局势",
@@ -205,14 +209,19 @@
       "since": "上次更新时间",
       "group": "群名",
       "results": "执行结果",
-      "pages": "日记内容"
+      "pages": "日记内容",
+      "list": "列表",
+      "mood": "心情",
+      "song": "歌曲"
     },
     "events": {
       "poke": "（{by}拍了拍{to}{text}）",
       "rename": "（{by}把群名改成了「{text}」）",
       "nick": "（{by}把{to}的群昵称改成了「{text}」）",
       "join": "（{by}邀请{to}进了群）",
-      "leave": "（{to}离开了群聊）"
+      "leave": "（{to}离开了群聊）",
+      "accept": "（{by}接受了{to}的邀请：{text}）",
+      "decline": "（{by}这次先不了，没有接受{to}的邀请：{text}）"
     },
     "group": {
       "scene": "这是一个叫「{group}」的群聊，群里有{names}，还有{user}。\n你同时扮演{names}，写出他们在群里发的消息。每个人都有自己的性格、立场和说话习惯，彼此之间也有关系，别让他们变得像同一个人。",
@@ -246,6 +255,7 @@
       "missed": "（{by}打语音电话给{to}，{to}没有接到。）",
       "declined": "（{by}打语音电话给{to}，{to}没有接，按掉了。）",
       "cancelled": "（{by}打语音电话给{to}，还没接通就先挂断了。）"
-    }
+    },
+    "invited": "（{user}邀请你：{text}）"
   }
 }

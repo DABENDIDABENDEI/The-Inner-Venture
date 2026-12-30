@@ -1,6 +1,6 @@
 import { defineFeature } from '@/core/feature'
 import { tools } from './agent'
-import { chat } from './chat'
+import { chat, inbox } from './chat'
 import { prompts } from './prompts'
 
 export default defineFeature({
@@ -17,7 +17,9 @@ export default defineFeature({
   data: { mock: () => import('./data/mock') },
   tables: [{ name: 'letters', version: 1, backup: 'small', sync: true, count: 'letters.count.letters' }],
   background: () => import('./logic/background'),
+  emits: ['letters:changed'],
   chat,
   tools,
   prompts,
+  inbox,
 })

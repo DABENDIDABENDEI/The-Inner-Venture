@@ -3,6 +3,7 @@
 import { aiReady } from '@/core/ai'
 import type { AppEvents } from '@/core/events'
 import { isUsable, loadRepo } from '@/core/feature'
+import { mayKnow } from '@/core/links'
 import type { ChatRepo } from '../data/repo'
 import type { ChatContact, ChatMessage, CueLevel } from '../types'
 import { isBlocked } from './block'
@@ -45,12 +46,14 @@ export async function settled(chatId: string): Promise<boolean> {
 
 /** 同時發生好幾件事時，一件一件說。 */
 let queue: Promise<void> = Promise.resolve()
-async function take({ characterId, about, sure }: Cue): Promise<void> {
+async function take({ characterId, about, sure, topic }: Cue): Promise<void> {
   if (!aiReady.value || !isUsable('chat')) return
   const repo = await loadRepo<ChatRepo>('chat')
   const found = await repo.latestWith(characterId)
   // 還沒聊過的角色不主動出現。
   if (!found || isBlocked(found.contact) || !await settled(found.contact.id)) return
+  // 你不讓他知道的事，他不會提。
+  if (topic && !mayKnow(topic, found.contact.links)) return
   // 正在和他講電話，就不用再傳訊息。
   if (talkingWith(found.contact.id)) return
   const thread = await repo.getThread(found.contact.id)

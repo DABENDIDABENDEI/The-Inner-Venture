@@ -19,6 +19,7 @@ export const prompts: PromptExtension = {
     { key: 'games.ai.hear', label: 'games.prompts.hear', vars: ['user', 'question', 'text'] },
     { key: 'games.ai.truthAsk', label: 'games.prompts.truthAsk', vars: ['user'] },
     { key: 'games.ai.over', label: 'games.prompts.over', vars: ['user', 'game', 'word', 'result'] },
+    { key: 'games.ai.after', label: 'games.prompts.after', vars: ['user', 'list'] },
     { key: 'games.links.matchesText', label: 'games.prompts.matches', vars: ['user'] },
   ],
 }

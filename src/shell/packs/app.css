@@ -20,7 +20,8 @@
 }
 @layer components {
   [data-look]:not([data-look='glass']) [data-part='phone'] :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) {
-    --settings-surface: var(--pack-card, var(--glass-solid));
+    /* 這裡不能用 --glass-solid：設定頁的彈窗把它設成 --settings-surface，會互相引用而變成透明。 */
+    --settings-surface: var(--pack-card, var(--panel-bg));
     --settings-border: var(--row-border);
     --settings-text: var(--text);
     --settings-muted: var(--pack-soft);

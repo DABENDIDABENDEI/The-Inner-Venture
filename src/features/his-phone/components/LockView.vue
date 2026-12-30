@@ -2,12 +2,12 @@
 // 他的鎖屏：大時鐘、通知；往上滑（或點底部）解鎖。有密碼的接著輸入密碼，連錯幾次就可以看密碼。點通知解鎖後直接打開那一則。
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { AvatarBlob, Icon, useSwipeUnlock } from '@/ui'
+import { AvatarBlob, Icon, PassPad, useSwipeUnlock } from '@/ui'
 import { useClock } from '../composables/useClock'
 import { TRIES } from '../composables/useUnlock'
+import { CODE_LENGTH } from '../logic/passcode'
 import { useWhen } from '../composables/useWhen'
 import type { LockInfo, Notice } from '../types'
-import PassPad from './PassPad.vue'
 
 const asking = defineModel<boolean>('asking', { required: true })
 const props = defineProps<{ info: LockInfo; code: string; wrong: boolean; misses: number }>()
@@ -49,7 +49,7 @@ function tap(notice: Notice): void {
     <button type="button" class="unlock" data-act="unlock" @click="swipe.leave"><Icon name="up" :size="18" class="up" />{{ t('his-phone.unlock') }}</button>
   </div>
   <div v-else class="code">
-    <PassPad :code="code" :wrong="wrong" @press="emit('press', $event)">
+    <PassPad class="pass" :code="code" :wrong="wrong" :length="CODE_LENGTH" :title="t(wrong ? 'his-phone.wrong' : 'his-phone.enterCode')" @press="emit('press', $event)">
       <p v-if="info.lock" class="hint">{{ shown ? t('his-phone.codeIs', { code: info.lock.code }) : info.lock.hint }}</p>
     </PassPad>
     <div class="help">
@@ -75,6 +75,7 @@ function tap(notice: Notice): void {
   .text { font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .unlock { flex: none; align-self: center; min-height: 52px; padding: 0 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 13px; letter-spacing: 2px; color: inherit; opacity: 0.92; }
   .up { animation: nudge 2.4s ease-in-out infinite; }
+  .pass { --pad-rgb: var(--his-ink-rgb); }
   .code { height: 100%; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; align-items: center; padding: clamp(4px, 7cqh, 64px) 18px calc(14px + var(--safe-bottom)); gap: 14px; animation: in 0.25s ease-out; }
   .hint { min-height: 2.9em; font-size: 14px; line-height: 1.45; text-align: center; opacity: 0.95; }
   .help { margin-top: auto; min-height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-size: 14px; text-align: center; }

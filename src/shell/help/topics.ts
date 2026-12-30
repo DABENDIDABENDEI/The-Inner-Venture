@@ -12,6 +12,7 @@ const SHELL: { id: string; name: string; icon: string; key: string; to?: RouteLo
   { id: 'about', name: 'shell.about.name', icon: 'info', key: 'shell.about.help' },
   { id: 'api', name: 'shell.settings.apiProfiles', icon: 'bolt', key: 'shell.api.help', to: { name: 'settings-api' } },
   { id: 'voice', name: 'shell.voice.title', icon: 'mic', key: 'shell.voice.help', to: { name: 'settings-voice' } },
+  { id: 'lock', name: 'shell.lock.title', icon: 'lock', key: 'shell.lock.help', to: { name: 'settings-lock' } },
   { id: 'settings', name: 'shell.settings.title', icon: 'gear', key: 'shell.settings.help', to: { name: 'settings' } },
   { id: 'home', name: 'shell.packs.places.home', icon: 'phone', key: 'shell.home.help', to: { name: 'home' } },
   { id: 'beautify', name: 'shell.studio.title', icon: 'sparkle', key: 'shell.studio.help', to: { name: 'theme-studio' } },

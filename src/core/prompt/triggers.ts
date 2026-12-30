@@ -1,3 +1,4 @@
+import { matchKeys } from './keys'
 import { entrySettings } from './settings'
 import type { Decision, HistoryLine, PromptContext, Reason } from './types'
 
@@ -17,10 +18,9 @@ function roll(seed: string): number {
   return (n >>> 0) / 4294967296 * 100
 }
 
-function match(entry: Rule, text: string) {
-  const lower = text.toLowerCase()
-  return entry.keys.find((key) => key.trim() && lower.includes(key.trim().toLowerCase()))
-}
+/** 這一輪要看的訊息，最新的在前面。 */
+const recent = ({ history, end }: Turn, depth: number): string[] =>
+  history.slice(Math.max(0, end - depth), end).reverse().map((line) => line.content)
 
 function activate(entry: Rule, turn: Turn, reason: Reason, key?: string, source?: string): Decision {
   const active = roll(JSON.stringify([turn.seed, entry.bookId, entry.id])) < entry.probability
@@ -37,22 +37,19 @@ function evaluate(entry: Rule, turn: Turn): Decision {
     if (remaining + entry.cooldown > 0) return { entry, reason: 'cooldown', active: false, remaining: remaining + entry.cooldown }
   }
   if (entry.always) return activate(entry, turn, 'always')
-  const start = Math.max(0, turn.end - entry.scanDepth)
-  for (let i = turn.end - 1; i >= start; i--) {
-    const key = match(entry, turn.history[i].content)
-    if (key) return activate(entry, turn, 'keyword', key)
-  }
-  return { entry, reason: 'unmatched', active: false }
+  const { key, ok } = matchKeys(entry, recent(turn, entry.scanDepth))
+  if (ok) return activate(entry, turn, 'keyword', key)
+  return { entry, reason: key ? 'secondary' : 'unmatched', active: false, key }
 }
 
 // 每條規則每回合最多判定一次機率，互相引用也會停止。
 function cascade(decisions: Decision[], turn: Turn) {
   const sources = decisions.filter((d) => d.active)
-  const waiting = new Set(decisions.filter((d) => d.entry.recursive && d.reason === 'unmatched'))
+  const waiting = new Set(decisions.filter((d) => d.entry.recursive && (d.reason === 'unmatched' || d.reason === 'secondary')))
   for (const source of sources) {
     for (const d of waiting) {
-      const key = match(d.entry, source.entry.content)
-      if (!key) continue
+      const { key, ok } = matchKeys(d.entry, [source.entry.content, ...recent(turn, d.entry.scanDepth)])
+      if (!ok) continue
       waiting.delete(d)
       Object.assign(d, activate(d.entry, turn, 'recursive', key, source.entry.title))
       if (d.active) sources.push(d)

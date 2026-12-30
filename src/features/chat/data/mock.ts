@@ -186,6 +186,13 @@ const repo: ChatRepo = {
     // 改了他說的內容，長度也跟著變。
     if (m.voice && !m.voice.clip) m.voice.seconds = secondsOf(text)
   }),
+  respond: (id, messageId, state, event) => editLog(id, (rows) => {
+    const m = rows.find((x) => x.id === messageId)
+    if (!m?.share?.invite || m.share.invite.state) return
+    m.share.invite.state = state
+    if (m.from === 'me') return
+    rows.push({ id: newId(), at: Date.now(), from: 'me', state: 'sent', text: '', event: { kind: state === 'yes' ? 'accept' : 'decline', by: 'me', ...event } })
+  }),
   heard: (id, messageId) => editLog(id, (rows) => {
     const m = rows.find((x) => x.id === messageId)
     if (m?.voice) m.voice.heard = true

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import PhoneFrame from './components/PhoneFrame.vue'
 import WallpaperLayer from './components/WallpaperLayer.vue'
 import LockScreen from './components/LockScreen.vue'
@@ -8,7 +8,7 @@ import HomeHost from './screens/HomeHost.vue'
 import PackFilters from './packs/PackFilters.vue'
 import { packAt } from './customize/store'
 import { locked } from './composables/useLock'
-import { CallHost, ToastHost, showToast } from '@/ui'
+import { CallHost, ToastHost, callCard, showToast } from '@/ui'
 import { useI18n } from '@/core/i18n'
 import { homeShown } from './composables/useHomeShown'
 import { useSafeModeGesture } from './composables/useSafeModeGesture'
@@ -28,6 +28,10 @@ const place = usePlace()
 const pack = computed(() => packAt(place.value))
 usePageColor(computed(() => frame.value?.$el as HTMLElement | undefined), pack)
 const route = useRoute()
+const router = useRouter()
+/** 鎖著也能接電話：只露出通話畫面，講完或離開那一頁就再鎖上。 */
+const onCall = computed(() => { const card = callCard.value; return !!card && !card.ringing && router.resolve(card.to).fullPath === route.fullPath })
+const covered = computed(() => locked.value && !onCall.value)
 /** 去過主畫面以後就一直留著它。 */
 const homeReady = ref(false)
 watch(() => route.name === 'home', (on) => {
@@ -42,13 +46,13 @@ useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studi
   <PhoneFrame ref="frame" :data-look="pack === 'glass' ? undefined : pack">
     <PackFilters />
     <WallpaperLayer :place="place" />
-    <div class="view" :inert="locked || undefined">
+    <div class="view" :inert="covered || undefined">
       <RouterView />
       <HomeHost v-if="homeReady" />
     </div>
-    <LockScreen v-if="locked" />
+    <LockScreen v-if="covered" />
     <CallHost />
-    <ToastHost />
+    <ToastHost v-if="!covered" />
   </PhoneFrame>
 </template>
 

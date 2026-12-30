@@ -42,7 +42,7 @@ shell     ─┼─>  ui  ─>  core
 - `ui` 不能 import `shell`、`features`。
 - `shell` 只能透過 `src/features/registry.ts` 認識功能。
 - **功能之間不能互相 import**。要合作的話用：
-  - 事件（`@/core/events` 的 `on`／`emit`）。他做好了一樣東西要拿給你（寫好的日記、一封信），發 `companion:tell`：話已經寫好，直接存進聊天，不再用 API；想讓角色主動提起剛發生的事，發 `companion:cue`（`characterId`、`about` 寫給他看的一段話、`sure` 你正等著他反應），要不要說、多久說一次由「對話」決定；
+  - 事件（`@/core/events` 的 `on`／`emit`）。他做好了一樣東西要拿給你（寫好的日記、一封信），發 `companion:tell`：話已經寫好，直接存進聊天，不再用 API；想讓角色主動提起剛發生的事，發 `companion:cue`（`characterId`、`about` 寫給他看的一段話、`sure` 你正等著他反應、`topic` 是哪一項 `knows`，使用者關掉那一項就不說），要不要說、多久說一次由「對話」決定；和某位角色的紀念日當天會發一次 `companion:day`（`characterId`、`n` 第幾天），想在那天做點什麼的功能自己聽；
   - 共用角色摘要和使用範圍（`@/core/identity`）；
   - 路由跳轉（`featureRoute('music', 'player')`）；
   - manifest 裡的 `chat`（和聊天的關聯，見下面）、`links`、`tools`。
@@ -102,6 +102,8 @@ shell     ─┼─>  ui  ─>  core
 - `run.ts`：迴圈。問 → 做 → 把結果交回去 → 再問。處理重複、少參數、逾時、出錯、等你同意、停止；最後一次不能再用工具，要直接說結果。它不認得聊天，別的功能要「請 AI 分幾步做完一件事」也可以直接用 `runAgent`。
 - 聊天這邊的接法在 `features/chat/logic/agent.ts`（誰在說話、最近做過什麼、等你同意），步驟存在訊息的 `steps`。
 
+**通知**（`core/notify`）：系統通知。`notify()` 沒開就什麼都不做；`reachable()` 是使用者現在收不收得到（畫面開著，或在背景但有開系統通知），角色在背景主動說話前先看這個。平台的差別在 `core/platform` 的 `notify`。
+
 **聲音**（`core/voice`）不認得角色和聊天，只負責念字和聽字：
 
 - `engines/`：一個檔案一種語音服務（內建、OpenAI 相容、MiniMax），做的事只有列出聲音、把一句話變成聲音檔。要接新的服務，加一個檔案、在 `engines/index.ts` 登記，設定頁和角色的聲音清單就會出現。
@@ -115,7 +117,7 @@ shell     ─┼─>  ui  ─>  core
 
 ### 角色卡檔案
 
-`features/character/logic/`：`png.ts` 讀寫 PNG 的文字區塊，`stCard.ts` 轉換通用的 V1／V2／V3 格式，`cardFile.ts` 把兩個接起來。內嵌的世界書由 `features/worldbook/logic/cardBook.ts` 轉成一本綁定他的書；「指定深度的提示」變成一條固定生效的條目。沒有對應的欄位（次要關鍵字、正則、群組）不帶入。
+`features/character/logic/`：`png.ts` 讀寫 PNG 的文字區塊，`stCard.ts` 轉換通用的 V1／V2／V3 格式，`cardFile.ts` 把兩個接起來。內嵌的世界書由 `features/worldbook/logic/cardBook.ts` 轉成一本綁定他的書；「指定深度的提示」變成一條固定生效的條目。次要關鍵字和寫成 `/…/i` 的正則一起帶入；沒有對應的欄位（群組、延遲）不帶入。
 
 ## 資料：假資料和真資料
 

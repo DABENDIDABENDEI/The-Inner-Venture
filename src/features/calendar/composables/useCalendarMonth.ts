@@ -2,9 +2,10 @@
 import { computed, ref, shallowRef, watch, onMounted } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { showToast, useKept } from '@/ui'
+import { carePeriod } from '../logic/care'
 import type { Body } from '../logic/body'
 import type { MonthData, Owner, PeriodChange } from '../types'
-import { dateKey } from '../logic/dates'
+import { dateKey, todayKey, toNum } from '../logic/dates'
 import { buildMonthCells, shiftMonth } from '../logic/monthCells'
 import { rangeText } from '../logic/statusText'
 import { change, loadCalendar } from './useCalendar'
@@ -48,6 +49,7 @@ export function useCalendarMonth() {
   async function setPeriod(kind: PeriodChange): Promise<void> {
     const date = dateKey(ym.value.year, ym.value.month, selected.value)
     await change(async (repo) => showToast(t(`calendar.cycle.changed.${kind}`, { range: rangeText(await repo.setPeriod(date, kind)) })))
+    if (kind === 'on' && [0, 1].includes(toNum(todayKey()) - toNum(date))) void carePeriod()
     await load()
   }
 

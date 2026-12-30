@@ -1,4 +1,5 @@
 import { LocateError, type Platform } from './types'
+import { webNotify } from './webNotify'
 
 export function createWebPlatform(): Platform {
   const hasHover = typeof matchMedia === 'function' && matchMedia('(hover: hover)').matches
@@ -29,6 +30,7 @@ export function createWebPlatform(): Platform {
         )
       })
     },
+    ...webNotify,
     saveFile(name, blob) {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')

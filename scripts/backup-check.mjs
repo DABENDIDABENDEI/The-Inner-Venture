@@ -19,7 +19,7 @@ const dump = (page) => page.evaluate(async () => {
     if (key.startsWith('undo')) continue
     content[key] = v.blob ? { refs: v.refs, type: v.blob.type, hash: [...new Uint8Array(await crypto.subtle.digest('SHA-256', await v.blob.arrayBuffer()))].join() } : v
   }
-  const settings = Object.fromEntries(Object.entries(localStorage).filter(([k]) => k.startsWith('baby:') && !['baby:backup.last', 'baby:api.log', 'baby:app.errors', 'baby:pomodoro.timer', 'baby:music.login', 'baby:music.device', 'baby:music.at', 'baby:backup.auto', 'baby:backup.marks', 'baby:backup.github', 'baby:backup.device', 'baby:backup.seen', 'baby:calendar.reminded'].includes(k)))
+  const settings = Object.fromEntries(Object.entries(localStorage).filter(([k]) => k.startsWith('baby:') && !['baby:backup.last', 'baby:api.log', 'baby:app.errors', 'baby:pomodoro.timer', 'baby:music.login', 'baby:music.device', 'baby:music.at', 'baby:backup.auto', 'baby:backup.marks', 'baby:backup.github', 'baby:backup.device', 'baby:backup.seen', 'baby:calendar.reminded', 'baby:lock.tries', 'baby:lock.reset', 'baby:lock.code', 'baby:notify.system'].includes(k)))
   return { content, settings, undo: keys.filter((k) => k.startsWith('undo')).length }
 })
 const setKey = ({ page }, key) => page.evaluate((k) => localStorage.setItem('baby:api.profiles', localStorage.getItem('baby:api.profiles').replace(/"apiKey":"[^"]*"/, `"apiKey":"${k}"`)), key)
@@ -116,7 +116,9 @@ async function move() {
   await fresh.setApi()
   await setKey(fresh, 'sk-new')
   await fresh.go('character/home')
+  await fresh.find('[data-screen=character-list]').waitFor()
   await fresh.go('character/edit?id=c2')
+  await fresh.find('main .field input').first().waitFor()
   await fresh.page.reload()
   await fresh.find('main .field input').first().fill('新手机的人')
   await fresh.find('.save').click()

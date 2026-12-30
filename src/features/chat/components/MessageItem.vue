@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 一則訊息：文字、語音、圖片、分享卡或通話記錄，下面是他順手做的事。點一下（或 Enter）打開操作。只有圖片時不畫氣泡。
+// 一則訊息：文字、語音、圖片、分享卡、邀請或通話記錄，下面是他順手做的事。點一下（或 Enter）打開操作。只有圖片時不畫氣泡。
 import { computed } from 'vue'
 import { useAssetUrl } from '@/core/assets'
 import { formatTime, useI18n } from '@/core/i18n'
@@ -9,17 +9,18 @@ import type { ChatMessage } from '../types'
 import type { Face } from './ChatFace.vue'
 import CallNote from './CallNote.vue'
 import ChatRow from './ChatRow.vue'
+import InviteCard from './InviteCard.vue'
 import ShareCardView from './ShareCardView.vue'
 import StepList from './StepList.vue'
 import VoiceBubble from './VoiceBubble.vue'
 
-/** name：群聊時寫在氣泡上面。speaker：做了事的是誰（群聊）。event：發生了什麼，寫成一行小字。 */
-const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean; name?: string; speaker?: string; shake?: boolean; event?: string }>()
-const emit = defineEmits<{ open: []; face: []; poke: []; play: [] }>()
+/** name：群聊時寫在氣泡上面。speaker：做了事的是誰（群聊）。who：邀請卡上寫誰邀你。event：發生了什麼，寫成一行小字。 */
+const props = defineProps<{ message: ChatMessage; look: ChatLook; face?: Face; faceLabel?: string; read?: boolean; name?: string; speaker?: string; who?: string; shake?: boolean; event?: string }>()
+const emit = defineEmits<{ open: []; face: []; poke: []; play: []; answer: [yes: boolean] }>()
 const { t } = useI18n()
 const image = useAssetUrl(() => props.message.imageId)
 const side = computed(() => (props.message.from === 'me' ? 'me' : 'him'))
-const bare = computed(() => !!image.value && !props.message.text && !props.message.share)
+const bare = computed(() => !!props.message.share?.invite || (!!image.value && !props.message.text && !props.message.share))
 const did = computed(() => props.message.did?.join(t('chat.and')))
 /** 正在選取文字時不要跳出操作。 */
 function open(): void {
@@ -35,7 +36,8 @@ function open(): void {
       :role="side === 'me' ? 'user' : 'char'" :meta="read ? t('chat.read', { time: formatTime(new Date(message.at)) }) : undefined" class="msg" :class="{ bare }"
       tabindex="0" :data-message="message.id" @click="open" @keydown.enter.self="open"
     >
-      <ShareCardView v-if="message.share" :card="message.share" />
+      <InviteCard v-if="message.share?.invite" :card="message.share" :mine="side === 'me'" :face="face" :name="who" @answer="emit('answer', $event)" />
+      <ShareCardView v-else-if="message.share" :card="message.share" />
       <img v-if="message.imageId && image" :src="image" :alt="t('chat.image')" class="img">
       <span v-else-if="message.imageId">{{ t('chat.image') }}</span>
       <CallNote v-if="message.call" :call="message.call" :mine="side === 'me'" />

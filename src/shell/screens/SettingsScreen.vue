@@ -10,7 +10,7 @@ import ProfileCard from '../components/settings/ProfileCard.vue'
 import QuickLinks from '../components/settings/QuickLinks.vue'
 import InlineChoice from '../components/settings/InlineChoice.vue'
 import { useAppearance } from '../composables/useAppearance'
-import { lockEnabled, setLockEnabled } from '../composables/useLock'
+import { lockEnabled, passcode } from '../composables/useLock'
 import { useStorageUsage } from '../composables/useStorageUsage'
 import { useRelativeTime } from '../composables/useRelativeTime'
 import { lastBackup } from '../backup/useBackup'
@@ -19,7 +19,6 @@ const { t } = useI18n()
 const { size, glassLite, locale } = useAppearance()
 const { used } = useStorageUsage()
 const relative = useRelativeTime()
-const lock = computed({ get: () => lockEnabled.value, set: setLockEnabled })
 const mock = computed({ get: () => mockMode.value, set: setMockMode })
 const languages = [{ id: 'zh-CN', label: '简体中文' }, { id: 'zh-TW', label: '繁體中文' }]
 const sizes = computed(() => ['small', 'medium', 'large'].map(id => ({ id, label: t(`shell.settings.size.${id}`) })))
@@ -59,9 +58,7 @@ const sizes = computed(() => ['small', 'medium', 'large'].map(id => ({ id, label
         <SettingsGroup class="system" :title="t('shell.settings.sections.phone')">
           <SettingsRow icon="mic" :title="t('shell.voice.title')" :to="{ name: 'settings-voice' }" :value="t(`shell.voice.kinds.${voiceSettings.kind}`)" />
           <SettingsRow icon="help" :title="t('shell.help.name')" :to="{ name: 'help' }" />
-          <SettingsRow icon="lock" :title="t('shell.settings.lock')" :hint="t('shell.settings.lockHint')">
-            <ToggleSwitch v-model="lock" :label="t('shell.settings.lock')" />
-          </SettingsRow>
+          <SettingsRow icon="lock" :title="t('shell.lock.title')" :to="{ name: 'settings-lock' }" :value="t(passcode ? 'shell.lock.withCode' : lockEnabled ? 'shell.lock.on' : 'shell.lock.off')" />
         </SettingsGroup>
         <details class="advanced">
           <summary><Icon name="code" :size="21" />{{ t('shell.settings.sections.advanced') }}<Icon name="down" :size="18" /></summary>

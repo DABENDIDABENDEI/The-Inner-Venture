@@ -3,11 +3,16 @@ import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { loadRepo } from '@/core/feature'
 import type { MusicRepo } from '../data/repo'
+import { player } from '../player'
+import { loading, playing, track } from '../player/state'
 import { session } from '../player/together'
 import type { Together } from '../types'
 
 export function usePlayerScreen() {
-  const together = ref(useRoute().query.together === '1')
+  const { query } = useRoute()
+  /** 從聊天的邀請進來（?with=角色）：順便開始播。還沒有歌時先不打開卡片，讓使用者選歌。 */
+  const invited = !!query.with
+  const together = ref(query.together === '1' && (!invited || !!(track.value || query.song)))
   const info = shallowRef<Together>()
   let gone = false
   onBeforeUnmount(() => { gone = true })
@@ -26,6 +31,17 @@ export function usePlayerScreen() {
     await session.stop()
     info.value = undefined
   }
-  watch(together, (on) => { if (on && !info.value) void meet() }, { immediate: true })
+  /** 沒指定歌：接著上次的播，沒有就從最近聽過的開始。 */
+  async function resume(): Promise<void> {
+    if (query.song || playing.value || loading.value) return
+    if (track.value) return player.toggle()
+    const recent = await (await loadRepo<MusicRepo>('music')).heard()
+    if (gone || !recent.length) return
+    player.playFrom(recent, recent[0].id)
+    together.value = true
+  }
+  if (invited) void resume()
+  if (query.together === '1') void meet()
+  watch(together, (on) => { if (on && !info.value) void meet() })
   return { together, info, seconds: session.seconds, active: session.partner, meet, end }
 }

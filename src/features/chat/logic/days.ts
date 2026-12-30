@@ -3,6 +3,7 @@ import type { ChatContact, ChatMessage } from '../types'
 
 const DAY = 86_400_000
 const SPECIAL = [52, 520, 1314]
+const YEAR = 365
 const midnight = (at: number): number => new Date(at).setHours(0, 0, 0, 0)
 
 /** 記過的日子優先，沒記過就用現存的第一句話。 */
@@ -11,9 +12,9 @@ export const sinceOf = (contact: ChatContact, messages: ChatMessage[]): number |
 export function dayCount(since: number, now = Date.now()): number {
   return Math.max(1, Math.round((midnight(now) - midnight(since)) / DAY) + 1)
 }
-/** 今天或接下來最近的紀念日：52、每一百天、520、1314。left 是 0 就是今天。 */
+/** 今天或接下來最近的紀念日：52、每一百天、每一年、520、1314。left 是 0 就是今天。 */
 export function nextMark(day: number): { day: number; left: number } {
-  const mark = Math.min(Math.ceil(day / 100) * 100, ...SPECIAL.filter((d) => d >= day))
+  const mark = Math.min(Math.ceil(day / 100) * 100, Math.ceil(day / YEAR) * YEAR, ...SPECIAL.filter((d) => d >= day))
   return { day: mark, left: mark - day }
 }
 /** 日期輸入框用的 YYYY-MM-DD，照手機的時區。 */

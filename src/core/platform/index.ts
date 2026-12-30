@@ -4,4 +4,4 @@ import type { Platform } from './types'
 
 export const platform: Platform = createWebPlatform()
 export { LocateError } from './types'
-export type { Platform, PlatformKind } from './types'
+export type { NotifyState, Platform, PlatformKind } from './types'

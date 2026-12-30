@@ -12,7 +12,7 @@ export const PERIOD_LEADS = [0, 1, 2, 3] as const
 export const MORNING = '09:00'
 const MINUTE = 60_000
 
-export interface Reminder { kind: 'task' | 'period'; at: number; name?: string; date: string; time?: string }
+export interface Reminder { kind: 'task' | 'period'; at: number; name?: string; date: string; time?: string; /** 哪位角色約的 */ by?: string }
 
 const momentOf = (date: string, time = MORNING): number => {
   const [y, m, d] = date.split('-').map(Number)
@@ -28,7 +28,7 @@ export function dueTasks(tasks: Task[], from: number, to: number): Reminder[] {
   return tasks.filter((k) => k.remind !== undefined).flatMap((k) => days.flatMap((date): Reminder[] => {
     if (!occursOn(k, date) || (k.repeat ? k.doneOn?.includes(date) : k.done)) return []
     const at = momentOf(date, k.time) - k.remind! * MINUTE
-    return at > from && at <= to ? [{ kind: 'task', at, name: k.name, date, time: k.time }] : []
+    return at > from && at <= to ? [{ kind: 'task', at, name: k.name, date, time: k.time, ...(k.by ? { by: k.by } : {}) }] : []
   })).sort((a, b) => a.at - b.at)
 }
 

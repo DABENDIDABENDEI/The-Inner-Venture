@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 下棋：上面是對手和他說的話，中間棋盤，下面是你的操作。你的棋永遠在下面。
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { aiReady } from '@/core/ai'
 import { useI18n } from '@/core/i18n'
@@ -12,9 +12,10 @@ import SideDot from '../components/SideDot.vue'
 import TakenPieces from '../components/TakenPieces.vue'
 import TalkLog from '../components/TalkLog.vue'
 import { useMatch } from '../composables/useMatch'
+import { useVisit } from '../composables/useVisit'
 import { usePicking } from '../composables/usePicking'
 import { fiveAt, other, RULES } from '../logic/boards'
-import { isBoard, outcome } from '../logic/match'
+import { isBoard, lastChoices, outcome, setupFor } from '../logic/match'
 
 const { t } = useI18n()
 const asked = useRoute().query.game
@@ -40,8 +41,8 @@ const note = computed(() => {
   const state = thinking.value || !myTurn.value ? t('games.board.thinking') : t('games.board.yourTurn')
   return now.value.check ? `${t('games.board.check')} · ${state}` : state
 })
-// 沒有下過的棋，一進來就直接選對手。
-watch(loading, (on) => { if (!on && !error.value && !match.value) setup.value = true })
+// 沒有下過的棋，一進來就直接選對手；從聊天的邀請進來就直接開始。
+useVisit({ loading, error, now: () => match.value, begin: (card) => void begin(setupFor(game, card, lastChoices(), aiReady.value, t('games.computer'))), ask: () => { setup.value = true } })
 async function submit(): Promise<void> {
   const text = draft.value.trim()
   if (!text) return

@@ -1,5 +1,6 @@
 import { defineFeature } from '@/core/feature'
 import { tools } from './agent'
+import { chat } from './chat'
 
 export default defineFeature({
   id: 'pomodoro',
@@ -21,8 +22,9 @@ export default defineFeature({
     { name: 'pomodoro_talk', version: 1, backup: 'small', sync: true },
   ],
   ai: { slots: ['pomodoro-chat'] },
-  prompts: { texts: [{ key: 'pomodoro.ask', label: 'pomodoro.askLabel', vars: ['user', 'task', 'minutes', 'text'] }] },
+  prompts: { texts: [{ key: 'pomodoro.ask', label: 'pomodoro.askLabel', vars: ['user', 'task', 'minutes', 'text'] }, { key: 'pomodoro.after', label: 'pomodoro.afterLabel', vars: ['user', 'task', 'minutes'] }] },
   emits: ['pomodoro:finished'],
   background: () => import('./logic/background'),
+  chat,
   tools,
 })

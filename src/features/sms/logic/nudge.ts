@@ -1,6 +1,7 @@
 // 角色主動發短信：打開著 App 時每分鐘看一次，太久沒往來就發。照每段短信自己的設定；沒設過時平常不發，在對話裡被拉黑才會。
 import { aiReady } from '@/core/ai'
 import { isUsable } from '@/core/feature'
+import { reachable } from '@/core/notify'
 import type { SmsThread } from '../types'
 import { chatSides, type ChatSide } from './chatSide'
 import { ask, live, smsRepo, viewing } from './engine'
@@ -32,7 +33,7 @@ const tried = new Map<string, number>()
 let busy = false
 
 export async function checkNudges(now = Date.now()): Promise<void> {
-  if (busy || !aiReady.value || !isUsable('sms') || document.hidden) return
+  if (busy || !aiReady.value || !isUsable('sms') || !reachable()) return
   busy = true
   try {
     const [threads, sides] = await Promise.all([(await smsRepo()).listThreads(), chatSides()])

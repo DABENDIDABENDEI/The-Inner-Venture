@@ -1,4 +1,5 @@
 export { entrySettings } from './settings'
+export { splitKeys, badKey, KEY_LOGICS, type KeyLogic } from './keys'
 export { assemblePrompt } from './assemble'
 export { loadPromptContext, contextFor, getCard, previewTarget, historyLine, eventNames, callMember, deeds, type PromptThread, type PromptCard, type GroupMember } from './context'
 export { askReply, askOnce, askAs, speakAs, budgetedLines } from './send'

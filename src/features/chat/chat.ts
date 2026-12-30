@@ -9,6 +9,7 @@ import { laterCalls, lineOf, planCall } from './logic/call/later'
 import { nextBond, nextNotes } from './logic/bond'
 import { dayCount, nextMark, sinceOf } from './logic/days'
 import { groupActs, groupTalk } from './logic/groupActs'
+import { inviteActs, myInvites } from './logic/inviteActs'
 import { nextMood } from './logic/statusBar'
 import type { ChatContact, ContactPatch } from './types'
 
@@ -85,6 +86,8 @@ export const chat: ChatExtension = {
       state: async ({ chatId }) => { const list = laterCalls(chatId); return list.length ? wording('chat.call.laterState', { text: list.map(lineOf).join('；') }) : '' },
       run: async (text, { chatId }) => planCall(chatId, text),
     },
+    ...inviteActs,
     ...groupActs,
   ],
+  shares: [{ id: 'invite', label: 'chat.invite.title', icon: 'sparkle', list: myInvites }],
 }

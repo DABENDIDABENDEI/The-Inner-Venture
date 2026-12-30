@@ -6,6 +6,7 @@ import { platform } from '@/core/platform'
 import { readSetting, writeSetting } from '@/core/storage'
 import { showToast } from '@/ui'
 import type { CalendarRepo } from '../data/repo'
+import { careDate } from './care'
 import { shortDate, todayKey, toNum } from './dates'
 import type { Reminder } from './remind'
 
@@ -40,6 +41,7 @@ export async function check(now = Date.now()): Promise<void> {
   // 短信會跳提醒並留下記錄；短信停用時只跳提醒。
   if (isUsable('sms')) emit('notice:new', { from: 'calendar', text })
   else showToast(text)
+  await careDate(due.filter((x) => now - x.at < LATE), (x) => reminderText(x, now))
 }
 
 export default function start(): void {

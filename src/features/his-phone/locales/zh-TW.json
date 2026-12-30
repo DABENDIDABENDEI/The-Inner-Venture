@@ -4,8 +4,6 @@
   "unlock": "上滑解鎖",
   "enterCode": "輸入密碼",
   "wrong": "密碼錯誤",
-  "typed": "已輸入 {n} 位",
-  "del": "刪除",
   "lockBack": "鎖定",
   "pinned": "置頂",
   "apps": {

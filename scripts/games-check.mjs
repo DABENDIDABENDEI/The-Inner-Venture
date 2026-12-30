@@ -142,17 +142,14 @@ async function xiangqi() {
 }
 async function invited() {
   await go('chat/room?id=him')
-  answer.text = '来一局？\n<play>象棋</play>'
+  answer.text = '来一局？\n<invite>象棋</invite>'
   await say('在干嘛')
-  await toast('邀请你玩象棋')
+  await find('.log [data-part=invite]').getByText('象棋', { exact: true }).waitFor()
   const body = sent.at(-1)
   assert.match(systemOf(body), /最近一起玩的小游戏/)
   assert.match(systemOf(body), /五子棋：认输/)
   assert.match(systemOf(body), /象棋：还没结束/)
-  assert.match(systemOf(body), /<play>/)
-  await go('sms/thread?id=notice-games')
-  await find('[data-act=open-app]').click()
-  await find('[data-screen=games-hub]').waitFor()
+  assert.match(systemOf(body), /<invite>/)
 }
 async function reminded() {
   await page.evaluate(async () => {
@@ -162,6 +159,9 @@ async function reminded() {
   })
   await page.reload()
   await toast('还没下完，轮到你了')
+  await go('sms/thread?id=notice-games')
+  await find('[data-act=open-app]').click()
+  await find('[data-screen=games-hub]').waitFor()
   await page.reload()
   await page.waitForTimeout(4600)
   assert.equal(await find('[data-part=toast]').count(), 0)

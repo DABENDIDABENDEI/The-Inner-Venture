@@ -18,6 +18,7 @@ export const router = createRouter({
     { path: '/settings/api', name: 'settings-api', component: () => import('../screens/ApiProfilesScreen.vue') },
     { path: '/settings/api/:id', name: 'settings-api-edit', component: () => import('../screens/ApiProfileEditScreen.vue') },
     { path: '/settings/voice', name: 'settings-voice', component: () => import('../screens/VoiceScreen.vue') },
+    { path: '/settings/lock', name: 'settings-lock', component: () => import('../screens/LockScreenSettings.vue') },
     { path: '/settings/backup', name: 'settings-backup', component: () => import('../screens/BackupScreen.vue') },
     { path: '/settings/backup/github', name: 'settings-backup-github', component: () => import('../screens/GithubBackupScreen.vue') },
     { path: '/settings/storage', name: 'settings-storage', component: () => import('../screens/StorageScreen.vue') },

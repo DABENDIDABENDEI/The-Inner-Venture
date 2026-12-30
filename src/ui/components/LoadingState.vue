@@ -12,7 +12,7 @@ const { t } = useI18n()
 
 <style scoped>
 @layer components {
-  .loading { padding: 48px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 12px; opacity: 0.85; animation: appear 0.15s 0.3s backwards; }
+  .loading { padding: var(--state-pad, 48px 20px); display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 12px; opacity: 0.85; animation: appear 0.15s 0.3s backwards; }
   /* 很快就好的不顯示，免得閃一下。 */
   @keyframes appear { from { opacity: 0; } }
   .dots { display: flex; gap: 6px; }

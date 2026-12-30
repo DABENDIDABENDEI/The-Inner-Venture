@@ -26,7 +26,7 @@ async function create() {
   await page.goto(base + '#/app/worldbook/book?id=b1')
   await click('.end button')
   await find('.field input').first().fill('夜航')
-  await find('.field input').last().fill('白帆')
+  await find('.field input').nth(1).fill('白帆')
   await find('textarea').fill('今晚乘船。')
   assert.equal(await depth.count(), 0)
   await choice('指定聊天深度')

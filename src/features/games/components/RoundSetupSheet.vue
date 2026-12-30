@@ -6,7 +6,7 @@ import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { companionFor, type CharacterSummary } from '@/core/identity'
 import { AvatarBlob, BottomSheet, CompanionSheet, GlassButton, Icon, SegPick } from '@/ui'
-import { keepChoice, lastChoice, type RoundChoice } from '../logic/round'
+import { keepChoice, lastChoice, roundFor, type RoundChoice } from '../logic/round'
 import type { RoundSetup, WordId } from '../types'
 
 const open = defineModel<boolean>('open', { required: true })
@@ -35,7 +35,7 @@ const cost = computed(() => {
 function start(): void {
   keepChoice(props.game, { ...form })
   open.value = false
-  emit('start', { game: props.game, characterId: him.value?.id ?? '', name: him.value?.name ?? t('games.computer'), host: props.game === 'guess' ? 'them' : form.host, source: source.value })
+  emit('start', roundFor(props.game, him.value, form, canAsk.value, t('games.computer')))
 }
 </script>
 

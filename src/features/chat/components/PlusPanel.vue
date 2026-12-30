@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 輸入列下面的「＋」：讓角色先說話、打電話、從其他 App 挑東西分享、換裝扮。一頁兩排、每排四個，放不下時左右滑到下一頁。寬螢幕排成一排。
+// 輸入列下面的「＋」：讓角色先說話、打電話、邀請、從其他 App 挑東西分享、換裝扮。一頁兩排、每排四個，放不下時左右滑到下一頁。寬螢幕排成一排。
 import { computed, ref } from 'vue'
 import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
@@ -12,11 +12,13 @@ const { t } = useI18n()
 const PAGE = 8
 const SPEAK = 'speak'
 const CALL = 'call'
+/** 邀請排最前面，其他照功能的順序。 */
+const sources = () => shareSources().sort((a, b) => Number(b.key === 'chat/invite') - Number(a.key === 'chat/invite'))
 const pages = computed(() => {
   const all = [
     { key: SPEAK, label: t('chat.letHim'), icon: 'chat' as IconName, to: undefined, on: false },
     ...(props.canCall ? [{ key: CALL, label: t('chat.call.title'), icon: 'call' as IconName, to: undefined, on: false }] : []),
-    ...shareSources().map((s) => ({ key: s.key, label: s.label, icon: s.icon as IconName, to: undefined, on: false })),
+    ...sources().map((s) => ({ key: s.key, label: s.label, icon: s.icon as IconName, to: undefined, on: false })),
     { key: 'agent', label: t('chat.agent.title'), icon: 'bolt' as const, to: featureRoute('chat', 'agent', { id: props.chatId }), on: props.agent },
     { key: 'look', label: t('chat.look.title'), icon: 'palette' as const, to: featureRoute('chat', 'look', { id: props.chatId }), on: false },
   ]

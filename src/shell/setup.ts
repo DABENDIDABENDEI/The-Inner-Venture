@@ -11,6 +11,8 @@ import { restoreTheme } from '@/core/theme'
 import { installFeatures, startBackground } from '@/core/feature'
 import { platform } from '@/core/platform'
 import { FEATURES } from '@/features/registry'
+import { watchInbox } from './composables/useInbox'
+import { watchSystemNotify } from './composables/useSystemNotify'
 import { startAutoBackup } from './backup/auto/schedule'
 import { tidyUndo } from './backup/useBackup'
 import { upgradeWide } from './layout/layoutStore'
@@ -31,6 +33,8 @@ export async function setupShell(): Promise<void> {
   await Promise.all([installFeatures(FEATURES), loadMyPacks([home, chat, apps]).catch((err) => console.warn('[packs] load failed', err))])
   upgradeWide()
   startBackground()
+  watchInbox()
+  watchSystemNotify()
   void platform.requestPersistentStorage()
   void tidyUndo().catch((err) => console.warn('[backup] tidy failed', err))
   startAutoBackup()

@@ -59,6 +59,8 @@ export default defineFeature({
   - `knows`：AI 可取得的資訊。`{ id, label, short, icon, defaultOn, solo?, build(ctx) }`，`build` 回傳一小段文字，空字串就不放。只和一位角色有關的寫 `solo: true`，群聊裡就沒有這一項。私密的內容 `defaultOn` 寫 `false`；日曆的待辦和經期例外，因為角色要能自己問、又不重複記，更新通知和說明裡都寫明了怎麼關。
   - `shares`：「＋」裡可以分享的東西。`{ id, label, icon, list(ctx) }`，回傳 `ShareCard[]`（`title`／`note` 給人看，`text` 給 AI 看，`link` 點開回到你的畫面）。
   - `actions`：他能做的事。`{ tag, label, short, icon, guide, defaultOn, anywhere?, group?, state?(ctx), run(text, ctx) }`，他在回覆裡寫 `<tag>內容</tag>` 就會執行。改使用者資料的（日曆、天氣城市）要做到「不重複改」：`state` 回傳現在記了什麼，寫在說明下面，他才知道要不要問、要不要改；`about` 寫是 `knows` 的哪一項，使用者關掉那一項時就不說；`run` 回傳改了什麼（一行字，會顯示在訊息下面，也會在下次告訴他最近做過），本來就那樣、沒有改到就回傳 `false`，不顯示也不算做過。`anywhere: true` 表示短信裡也能做；空間留言、小遊戲這些地方只說話，不給操作。`group`：`also` 群聊也能做、`only` 只有群聊、`never` 群聊不行；群聊裡 `ctx.characterId` 是說話的那位。`ctx.post?.({ share })` 可以在這次回覆裡多放一張卡片。例子：`features/calendar/chat.ts`、`logic/edits.ts`。
+  - `invites`：可以一起做的事，角色和使用者都能拿來邀請對方。`{ id, label, icon, detail?, needs?, card(ctx, detail), accept?(ctx, detail) }`。`card` 做出邀請卡（標題、一句話、接受後打開哪裡），現在不能邀就回傳 `undefined`；`accept` 是接受後要先存的東西；`detail` 是語言檔的 key，告訴角色「｜」後面怎麼寫，一定要寫的加 `needs: true`。接受後會打開 `card` 的 `link`，沒有 `link` 就留在聊天，由角色接著說。例子：`features/games/chat.ts`（`?with=角色` 進來直接開局）、`features/calendar/invite.ts`（約定）。
+  - `now`：現在正和這位角色一起做的事，顯示在聊天室上方。`{ id, build(ctx) }` 回傳 `{ icon, text, link, same? }`，沒有就 `undefined`。使用者收起後，字有變才會再出現；字會一直變的（剩幾分鐘、播到哪首）用 `same` 認出是同一件事。
   - 要在你的畫面裡把東西拿去問某位角色：`loadRepo('chat')` 的 `shareTo(角色, card)` 會放進對話並回傳對話 id，再開 `featureRoute('chat', 'room', { id, ask: '1' })`，他就會接著說話。
   - 例子：`features/space/chat.ts`、`features/music/chat.ts`。
 - `tools`：Agent 模式的工具，寫在自己的 `agent.ts` 再放進 manifest，會自動出現在工具設定頁和提示詞 App。`{ name, label, icon, guide, kind, input, about?, instead?, seconds?, defaultPermission, run(input, ctx) }`：
@@ -71,6 +73,7 @@ export default defineFeature({
   - `slots`：聊天提示詞裡的一段資料。`{ name, label, place, build(ctx) }`，使用者就能在提示詞組裡寫 `{{name}}`；沒寫時自動補在聊天記錄之前（`before`）或之後（`after`）。也要放進內建的兩組（`features/prompts/data/builtin.ts`）。可以和 `chat.actions` 配成一對：他用標記寫、下次從這裡讀回來（像 `bond`）。
   - `texts`：請 AI 做一件事用的提示詞。`{ key, label, vars }`，內文寫在語言檔，問 AI 時用 `wording(key, { 變數 })` 拿，不要用 `t()`。登記之後使用者就能在提示詞 App 改。`vars` 的每個名字在 `src/core/i18n/locales` 的 `prompt.args` 要有中文名稱。固定的輸出格式（JSON 之類）不要放進去，另外接在後面，才不會被改壞。
   - 提示詞怎麼寫：對他說「你」，對方用 `{user}`；講具體要做什麼，別堆規則；不要「扮演」「請以……身份」這種口氣。
+- `inbox`：還沒看的東西，`() => Promise<InboxItem[]>`，每則是 `{ id, name, text, at, link, seed?, avatarId?, count? }`。桌面圖示的數字、鎖屏和系統通知都用這份，不用另外做。看過就不要再回傳；有變動時發 `<功能>:changed` 事件，並寫進 `emits`，數字才會馬上更新。例子：`features/sms/inbox.ts`。
 - `background`：打開 App 後在背後跑的事，例如短信的主動發短信（`features/sms/logic/background.ts`）。`() => import(…)`，那個檔案的 default 是啟動用的函式；每次做事前自己看 `isUsable`。
 - `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
 
@@ -143,7 +146,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 
 ### 他拿東西來找你
 
-功能裡的角色做好了一件東西（寫完日記、信送到了），用 `emit('companion:tell', { characterId, text, share, notice })`：`text` 是他說的話，和那件東西同一次 API 一起寫好，不用再問；`share` 是點了會打開的卡片。沒聊過、被封鎖或聊天停用時會改用 `notice`。只是發生了一件事、想讓他自己決定要不要說，用 `companion:cue`（會用一次 API，而且有次數限制）。
+功能裡的角色做好了一件東西（寫完日記、信送到了），用 `emit('companion:tell', { characterId, text, share, notice })`：`text` 是他說的話，和那件東西同一次 API 一起寫好，不用再問；`share` 是點了會打開的卡片。沒聊過、被封鎖或聊天停用時會改用 `notice`。只是發生了一件事、想讓他自己決定要不要說，用 `companion:cue`（會用一次 API，而且有次數限制；和哪一項 `knows` 有關就寫 `topic: '功能/id'`）。一次玩好幾局、聽好幾首這種，離開時總結成一次再發，不要每一次都發。
 
 ## 6. 截圖和檢查
 

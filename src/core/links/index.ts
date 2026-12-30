@@ -30,6 +30,13 @@ export function chatLinks(choices: LinkChoices = {}, reach: Reach = 'all'): Chat
   })
 }
 
+/** 使用者讓不讓他知道這一項。key 是「功能/id」；沒有登記過的當成可以。 */
+export function mayKnow(key: string, choices: LinkChoices = {}): boolean {
+  const [id, item] = key.split('/')
+  const known = usable().find((x) => x.feature.id === id)?.chat.knows?.find((k) => k.id === item)
+  return !known || isOn(choices, key, known.defaultOn)
+}
+
 /** 開著的「近況」。某個功能讀不到資料時跳過，不影響聊天。群聊裡不說 solo 的。 */
 export async function lifeText(ctx: ChatLinkContext, choices: LinkChoices = {}, reach: Reach = 'all'): Promise<string> {
   const on = usable().flatMap(({ feature: f, chat }) => (chat.knows ?? []).filter((k) => (reach !== 'group' || !k.solo) && isOn(choices, `${f.id}/${k.id}`, k.defaultOn)))
@@ -86,4 +93,5 @@ export async function runActions(found: { tag: string; text: string }[], ctx: Ch
 
 /** 所有功能登記過的標籤，不管有沒有開：關掉的也不能露在氣泡裡。 */
 export const knownTags = (): string[] => installed.value.flatMap((f) => (f.chat?.actions ?? []).map((a) => a.tag))
+export { acceptInvite, inviteName, makeInvite, openInvites, togetherNow, type OpenInvite } from './invites'
 export { parseReply } from './tags'

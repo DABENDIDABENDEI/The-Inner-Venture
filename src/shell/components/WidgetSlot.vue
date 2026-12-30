@@ -53,7 +53,7 @@ const resize = useWidgetResize(() => props.itemKey, () => props.sizes, () => pro
 
 <style scoped>
 @layer components {
-  .slot { position: relative; z-index: 0; min-width: 0; }
+  .slot { position: relative; z-index: 0; min-width: 0; --state-pad: 16px 10px; }
   .narrow { container: side-column / inline-size; }
   .body { zoom: var(--widget-zoom, 1); }
   .s-2x2 { grid-column: span 2; }

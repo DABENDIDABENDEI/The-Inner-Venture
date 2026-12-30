@@ -109,6 +109,10 @@
         "cat": "貓",
         "note": "音符"
       }
+    },
+    "pass": {
+      "typed": "已輸入 {n} 位",
+      "del": "刪除"
     }
   },
   "prompt": {
@@ -194,7 +198,7 @@
       "n": "數量",
       "recent": "近期內容",
       "task": "目前任務",
-      "minutes": "剩餘分鐘數",
+      "minutes": "分鐘數",
       "game": "遊戲名稱",
       "moment": "剛剛發生的事",
       "lead": "目前局勢",
@@ -205,14 +209,19 @@
       "since": "上次更新時間",
       "group": "群名",
       "results": "執行結果",
-      "pages": "日記內容"
+      "pages": "日記內容",
+      "list": "列表",
+      "mood": "心情",
+      "song": "歌曲"
     },
     "events": {
       "poke": "（{by}拍了拍{to}{text}）",
       "rename": "（{by}把群名改成了「{text}」）",
       "nick": "（{by}把{to}的群暱稱改成了「{text}」）",
       "join": "（{by}邀請{to}進了群）",
-      "leave": "（{to}離開了群聊）"
+      "leave": "（{to}離開了群聊）",
+      "accept": "（{by}接受了{to}的邀請：{text}）",
+      "decline": "（{by}這次先不了，沒有接受{to}的邀請：{text}）"
     },
     "group": {
       "scene": "這是一個叫「{group}」的群聊，群裡有{names}，還有{user}。\n你同時扮演{names}，寫出他們在群裡發的訊息。每個人都有自己的性格、立場和說話習慣，彼此之間也有關係，別讓他們變得像同一個人。",
@@ -246,6 +255,7 @@
       "missed": "（{by}打語音電話給{to}，{to}沒有接到。）",
       "declined": "（{by}打語音電話給{to}，{to}沒有接，按掉了。）",
       "cancelled": "（{by}打語音電話給{to}，還沒接通就先結束通話了。）"
-    }
+    },
+    "invited": "（{user}邀請你：{text}）"
   }
 }

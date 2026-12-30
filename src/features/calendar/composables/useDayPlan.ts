@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import type { DayPlan, Mood, TaskDraft } from '../types'
+import { careMood } from '../logic/care'
 import { readDate, todayKey } from '../logic/dates'
 import { change, loadCalendar } from './useCalendar'
 
@@ -31,7 +32,10 @@ export function useDayPlan() {
     return ok
   }
   /** 再點一次同一個心情就是取消。 */
-  const setMood = (mood: Mood) => act((repo) => repo.setMood(ownerId, date, plan.value?.mood === mood ? undefined : mood))
+  const setMood = async (picked: Mood): Promise<void> => {
+    const mood = plan.value?.mood === picked ? undefined : picked
+    if (await act((repo) => repo.setMood(ownerId, date, mood)) && ownerId === 'me' && date === todayKey()) void careMood(mood)
+  }
   const setNote = (note: string) => act((repo) => repo.setNote(ownerId, date, note))
   const toggle = (id: string) => act((repo) => repo.toggleTask(id, date))
   const save = (task: TaskDraft) => act((repo) => repo.saveTask(ownerId, task))

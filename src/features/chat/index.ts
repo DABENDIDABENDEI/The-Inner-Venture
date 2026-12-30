@@ -1,6 +1,7 @@
 import { defineFeature } from '@/core/feature'
 import { tools } from './agentTools'
 import { chat } from './chat'
+import { inbox } from './inbox'
 import { prompts } from './prompts'
 
 export default defineFeature({
@@ -22,6 +23,7 @@ export default defineFeature({
   chat,
   tools,
   prompts,
+  inbox,
   background: () => import('./logic/background'),
   emits: ['chat:changed', 'chat:blocked', 'chat:reply-finished'],
   ai: { slots: ['chat-reply', 'chat-summary'] },

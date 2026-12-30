@@ -2,6 +2,7 @@
 import { loadRepo, type ChatExtension } from '@/core/feature'
 import { i18n } from '@/core/i18n'
 import type { CalendarRepo } from './data/repo'
+import { dateInvite, nextDate } from './invite'
 import { bodyText } from './logic/bodyText'
 import { todayKey, toKey, toNum } from './logic/dates'
 import { editCycle, editMood, editPlans } from './logic/edits'
@@ -87,6 +88,8 @@ export const chat: ChatExtension = {
     },
     { id: 'festival', label: 'calendar.links.festival', short: 'calendar.links.festivalShort', icon: 'star', defaultOn: true, build: async () => festivalText() },
   ],
+  invites: [dateInvite],
+  now: [{ id: 'date', build: nextDate }],
   actions: [
     {
       tag: 'date', label: 'calendar.links.plan', short: 'calendar.links.planShort', icon: 'calendar', guide: 'calendar.links.planGuide', defaultOn: true, anywhere: true, about: 'tasks',

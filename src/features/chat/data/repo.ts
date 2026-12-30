@@ -44,6 +44,8 @@ export interface ChatRepo extends GroupRepo {
   /** 還沒開始聊時換一句開場白。 */
   setGreeting(id: string, greeting: string): Promise<void>
   editMessage(id: string, messageId: string, text: string): Promise<void>
+  /** 回應他的邀請：記在卡片上；第一次回應時多一行「你接受了邀請」，他才知道。你發出的邀請只記狀態。 */
+  respond(id: string, messageId: string, state: 'yes' | 'no', event: { to?: string; text: string }): Promise<void>
   /** 語音聽過了。 */
   heard(id: string, messageId: string): Promise<void>
   removeMessages(id: string, messageIds: string[]): Promise<void>

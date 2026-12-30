@@ -24,6 +24,8 @@ export interface Letter {
   /** 寫給他的：他什麼時候回信；回了以後拿掉。 */
   replyAt?: number
   sample?: boolean
+  /** 送到一天你還沒打開，他已經問過一次。 */
+  asked?: boolean
 }
 export type LetterDraft = Pick<Letter, 'to' | 'title' | 'body' | 'sheet' | 'envelope' | 'stamp'>
 export type NewLetter = Omit<Letter, 'id' | 'writtenAt' | 'delivered' | 'openedAt'>

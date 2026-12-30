@@ -18,7 +18,7 @@ const TOOLS: { id: Tool; icon: IconName }[] = [{ id: 'photo', icon: 'photo' }, {
 const tool = ref<Tool>()
 const file = ref<HTMLInputElement>()
 // 不能把動態附在動態裡。
-const sources = shareSources().filter((s) => !s.key.startsWith('space/'))
+const sources = shareSources().filter((s) => !s.key.startsWith('space/') && s.key !== 'chat/invite')
 const cards = shallowRef<ShareCard[]>([])
 const draft = props.compose.draft
 const used = (id: Tool): boolean => ({ photo: draft.images.length > 0, paper: !!draft.paper, mood: !!draft.mood, place: !!draft.place.trim(), card: !!draft.card })[id]

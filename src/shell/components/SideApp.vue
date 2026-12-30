@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { Icon, type IconName } from '@/ui'
 import { useItemLook } from '../composables/useItemLook'
+import BadgeCount from './BadgeCount.vue'
 import type { ResolvedApp } from '../composables/useHomeItems'
 
 const props = defineProps<{ app: ResolvedApp; editing?: boolean; selected?: boolean }>()
@@ -23,6 +24,7 @@ const name = computed(() => look.value.name || t(props.app.label))
       <Icon v-else :name="look.line || (app.icon as IconName)" :size="21" />
     </span>
     <span class="name">{{ name }}</span>
+    <BadgeCount v-if="!editing" :app="app.key" class="count" />
     <template v-if="editing">
       <button type="button" class="cover" :aria-label="t('shell.edit.customize', { name })" @click="$emit('pick')" />
       <button v-if="!selected" type="button" class="minus" :aria-label="t('shell.edit.remove', { name })" @click="$emit('remove')">−</button>
@@ -40,6 +42,7 @@ const name = computed(() => look.value.name || t(props.app.label))
   .img img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .img.art { padding: 1px; background: var(--art-plate, none); }
   .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .count { position: static; margin-inline-start: auto; }
   .cover { position: absolute; inset: 0; border-radius: inherit; cursor: grab; }
   .app[data-state='selected'] .cover { outline: 1.5px dashed currentColor; outline-offset: -2px; }
   .minus {

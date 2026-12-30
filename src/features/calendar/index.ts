@@ -25,4 +25,5 @@ export default defineFeature({
   background: () => import('./logic/background'),
   chat,
   tools,
+  prompts: { texts: [{ key: 'calendar.ai.mood', label: 'calendar.ai.labels.mood', vars: ['user', 'mood'] }, { key: 'calendar.ai.period', label: 'calendar.ai.labels.period', vars: ['user'] }, { key: 'calendar.ai.date', label: 'calendar.ai.labels.date', vars: ['user', 'text'] }] },
 })

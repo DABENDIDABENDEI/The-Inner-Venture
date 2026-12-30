@@ -19,7 +19,7 @@ export function pickSong(rows: Track[], want: string): Track | undefined {
   const near = rows.filter((x) => plain(x.title).includes(title) || title.includes(plain(x.title)))
   return near.find((x) => artist && plain(x.artist).includes(artist)) ?? (artist ? undefined : near[0]) ?? near.find((x) => plain(x.title) === title)
 }
-async function findSong(want: string): Promise<Track | undefined> {
+export async function findSong(want: string): Promise<Track | undefined> {
   return pickSong((await (await repo()).search(want.replace(/[《》]/g, '').replace(/\s+[-–—]\s+/, ' '), 'songs')).tracks, want)
 }
 /** 一首一首找：同時找好幾首，前面的會被後面的擠掉。 */

@@ -21,4 +21,14 @@ describe('角色卡內嵌的世界書', () => {
     expect(fromCardBook(toCardBook([book])!)).toEqual(entries)
     expect(toCardBook([{ ...book, entries: [] }])).toBeUndefined()
   })
+  it('次要關鍵字和條件來回都一樣；對方沒開的不帶', () => {
+    const e = { keys: ['/雨+/i'], secondary_keys: ['伞', ' '], content: 'x', selective: true, extensions: { selectiveLogic: 3 } }
+    const [on, off] = fromCardBook({ entries: [e, { ...e, selective: false }] })
+    expect(on).toMatchObject({ keys: ['/雨+/i'], secondary: ['伞'], logic: 'all' })
+    expect(off.secondary).toEqual([])
+    const book: WorldBook = { id: 'b', name: 'b', note: '', binding: { kind: 'global' }, design: 'rain', cover: { kind: 'auto' }, on: true, entries: [{ ...on, id: '1' }, { ...off, id: '2' }] }
+    const back = toCardBook([book])!
+    expect(Object.values(back.entries!)[0]).toMatchObject({ secondary_keys: ['伞'], selective: true, extensions: { selectiveLogic: 3 } })
+    expect(fromCardBook(back)[0]).toEqual(on)
+  })
 })

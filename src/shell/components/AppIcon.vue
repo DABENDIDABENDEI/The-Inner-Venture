@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { Icon, type IconName } from '@/ui'
 import { useItemLook } from '../composables/useItemLook'
+import BadgeCount from './BadgeCount.vue'
 
 const props = defineProps<{ label: string; icon: string; to: object; appId: string; editing?: boolean; selected?: boolean }>()
 defineEmits<{ pick: []; remove: [] }>()
@@ -26,6 +27,7 @@ const shown = computed(() => look.value.name || props.label)
       <img v-else-if="look.art" :src="look.art" :data-art-set="look.artSet" alt="" class="drawn" draggable="false">
       <Icon v-else :name="look.line || (icon as IconName)" />
       <span v-if="editing && look.touched" class="dot" aria-hidden="true" />
+      <BadgeCount v-if="!editing" :app="appId" />
     </component>
     <span v-if="look.label" data-part="app-label" class="label" @click="editing && $emit('pick')">{{ shown }}</span>
     <button v-if="editing && !selected" type="button" class="minus" :aria-label="t('shell.edit.remove', { name: shown })" @click="$emit('remove')">−</button>

@@ -31,4 +31,5 @@ export default defineFeature({
   ai: { slots: ['music-together-chat'] },
   chat,
   tools,
+  prompts: { texts: [{ key: 'music.after', label: 'music.afterLabel', vars: ['user', 'minutes', 'song'] }] },
 })

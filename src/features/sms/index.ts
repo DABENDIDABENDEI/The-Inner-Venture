@@ -1,5 +1,6 @@
 import { defineFeature } from '@/core/feature'
 import { chat } from './chat'
+import { inbox } from './inbox'
 import { prompts } from './prompts'
 
 export default defineFeature({
@@ -23,6 +24,7 @@ export default defineFeature({
   ],
   chat,
   prompts,
+  inbox,
   background: () => import('./logic/background'),
   ai: { slots: ['sms'] },
   emits: ['sms:changed'],

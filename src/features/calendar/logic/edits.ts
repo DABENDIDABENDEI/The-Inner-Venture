@@ -17,7 +17,7 @@ export const MOODS: Mood[] = ['happy', 'excited', 'calm', 'love', 'tired', 'sad'
 const nameOf = (k: Pick<Task, 'date' | 'time' | 'name'>): string => [shortDate(k.date), k.time, k.name].filter(Boolean).join(' ')
 const draftOf = ({ id, date, since, name, time, note, repeat, remind, by }: Task): TaskDraft => ({ id, date: since ?? date, name, time, note, repeat, remind, by })
 
-async function addPlan(repo: CalendarRepo, plan: TaskDraft, by: string): Promise<string | undefined> {
+export async function addPlan(repo: CalendarRepo, plan: TaskDraft, by: string): Promise<string | undefined> {
   const old = already((await repo.getDayPlan('me', plan.date)).tasks, plan)
   if (!old) {
     await repo.saveTask('me', { ...plan, by })

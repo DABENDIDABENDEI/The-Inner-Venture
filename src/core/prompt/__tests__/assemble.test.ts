@@ -22,7 +22,7 @@ const order = (ctx: PromptContext) => assemblePrompt(ctx).messages.map((m) => m.
 describe('worldbook insertion', () => {
   it('defaults old entries and normalizes invalid input without losing zeroes', () => {
     expect(entrySettings()).toEqual({
-      position: 'prompt', role: 'system', depth: 4, scanDepth: 10, recursive: false,
+      secondary: [], logic: 'any', position: 'prompt', role: 'system', depth: 4, scanDepth: 10, recursive: false,
       probability: 100, priority: 100, duration: 0, cooldown: 0,
     })
     expect(entrySettings({ depth: -8, probability: 0, scanDepth: 0, priority: Infinity }))

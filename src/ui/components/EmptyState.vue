@@ -13,6 +13,6 @@ const { t } = useI18n()
 
 <style scoped>
 @layer components {
-  .empty { padding: 56px 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 13px; line-height: 1.7; opacity: 0.8; }
+  .empty { padding: var(--state-pad, 56px 20px); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 13px; line-height: 1.7; opacity: 0.8; }
 }
 </style>

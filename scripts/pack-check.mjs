@@ -208,12 +208,40 @@ async function fits(pack, width, height) {
   await page.context().close()
   return bad.map((b) => `${pack} ${width}x${height} ${b}`)
 }
+/** 彈出的面板要有實心的底，不能透出後面的字：設定頁和一般頁各看一個。 */
+async function solid(pack, dark) {
+  const page = await open(390, 844, pack)
+  await page.evaluate((d) => localStorage.setItem('baby:theme', JSON.stringify(d ? 'dark' : 'light')), dark)
+  await page.reload()
+  const clear = async () => {
+    await page.locator('[data-part=sheet]').waitFor()
+    return page.locator('[data-part=sheet]').evaluate((el) => {
+      const { backgroundColor, backgroundImage } = getComputedStyle(el)
+      const alpha = /\/ ([\d.]+)|rgba\([^)]*, ([\d.]+)\)/.exec(backgroundColor)
+      return backgroundImage === 'none' && alpha ? Number(alpha[1] ?? alpha[2]) < 0.9 : false
+    })
+  }
+  const bad = []
+  await visit(page, '/app/worldbook/book?id=b1', 'worldbook-book')
+  await page.locator('.end button').first().click()
+  if (await clear()) bad.push(`${pack} 一般頁的面板是透明的`)
+  await page.keyboard.press('Escape')
+  await page.locator('[data-part=sheet]').waitFor({ state: 'detached' })
+  await visit(page, '/settings/lock', 'settings-lock')
+  await page.locator('[role=switch]').first().click()
+  await page.locator('[data-act=set-code]').click()
+  if (await clear()) bad.push(`${pack} 設定頁的面板是透明的`)
+  await page.context().close()
+  return bad
+}
+const PACKS = ['plain', 'glass', 'cookie', 'blob', 'ink', 'plush']
 try {
   await Promise.all([flow(390, 844, false), flow(1220, 700, true), maker(390, 844), maker(1220, 700)])
   const bad = []
   for (const size of [[320, 568], [375, 667], [390, 844], [430, 932], [1220, 523], [1920, 1080]]) {
-    bad.push(...(await Promise.all(['plain', 'glass', 'cookie', 'blob', 'ink', 'plush'].map((p) => fits(p, ...size)))).flat())
+    bad.push(...(await Promise.all(PACKS.map((p) => fits(p, ...size)))).flat())
   }
+  for (const dark of [false, true]) bad.push(...(await Promise.all(PACKS.map((p) => solid(p, dark)))).flat())
   assert.deepEqual(bad.filter((b) => !b.startsWith('glass')), [], `玻璃：${bad.filter((b) => b.startsWith('glass'))}`)
   console.log('Pack switching, icon, name, widget style, custom packs, reload and layout passed')
 } finally {

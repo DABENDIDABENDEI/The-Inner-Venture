@@ -255,6 +255,10 @@
     "hash": "/settings/voice"
   },
   {
+    "name": "settings-lock",
+    "hash": "/settings/lock"
+  },
+  {
     "name": "space",
     "hash": "/app/space/home"
   },

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // 猜詞、你畫我猜、二十問、真心話共用的外框：上面是對方和說過的話，中間放遊戲自己的東西，下面是操作或結果。
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
+import { aiReady } from '@/core/ai'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, GlassButton, Icon } from '@/ui'
 import type { RoundTools } from '../composables/useRound'
-import { answerOf } from '../logic/round'
+import { useVisit } from '../composables/useVisit'
+import { answerOf, lastChoice, roundFor } from '../logic/round'
 import type { RoundSetup, WordId } from '../types'
 import RivalBar from './RivalBar.vue'
 import RoundSetupSheet from './RoundSetupSheet.vue'
@@ -23,8 +25,12 @@ const outcome = computed(() => {
   const word = answerOf(r)
   return word ? t('games.round.answer', { word }) : t('games.round.missed', { who: rival.value?.name ?? r.name })
 })
-// 沒有玩過的，一進來就直接選對手。
-watch(loading, (on) => { if (!on && !error.value && !round.value) setup.value = true })
+// 沒有玩過的，一進來就直接選對手；從聊天的邀請進來就直接開始。要靠 API 的遊戲，沒設定好就照樣打開設定。
+useVisit({
+  loading, error, now: () => round.value,
+  begin: (card) => { if (aiReady.value || props.game === 'guess') emit('start', roundFor(props.game, card, lastChoice(props.game), aiReady.value, t('games.computer'))); else setup.value = true },
+  ask: () => { setup.value = true },
+})
 </script>
 
 <template>

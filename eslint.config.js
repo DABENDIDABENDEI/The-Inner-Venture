@@ -37,8 +37,8 @@ export default tseslint.config(
     languageOptions: { parserOptions: { parser: tseslint.parser } },
   },
   {
-    // 貼到 Cloudflare Workers 的伺服器：單獨一個檔案，不和 src 共用。
-    files: ['server/**/*.js'],
+    // 貼到 Cloudflare Workers 的伺服器，和瀏覽器的 service worker（public/sw.js）：都是單獨一個檔案，不和 src 共用。
+    files: ['server/**/*.js', 'public/sw.js'],
     languageOptions: { globals: { ...globals.serviceworker } },
   },
   {
@@ -53,6 +53,7 @@ export default tseslint.config(
       'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
       'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
       'vue/max-lines-per-block': ['error', { template: 150, script: 150, style: 150, skipBlankLines: true }],
+      'vue/no-undef-components': ['error', { ignorePatterns: ['RouterLink', 'RouterView'] }],
       'vue/multi-word-component-names': 'off',
       // 用解構拿掉不要的欄位（const { img, ...rest } = x）是常見寫法。
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true, argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],

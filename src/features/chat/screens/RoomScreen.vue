@@ -18,6 +18,7 @@ import IdeaPanel from '../components/IdeaPanel.vue'
 import IdeaSheet from '../components/IdeaSheet.vue'
 import MessageItem from '../components/MessageItem.vue'
 import MessageSheet from '../components/MessageSheet.vue'
+import NowBar from '../components/NowBar.vue'
 import PlusPanel from '../components/PlusPanel.vue'
 import RoomComposer, { type Drawer } from '../components/RoomComposer.vue'
 import RoomNotice from '../components/RoomNotice.vue'
@@ -32,6 +33,7 @@ import { useChatRoom } from '../composables/useChatRoom'
 import { useMyFace } from '../composables/useMyFace'
 import { usePeople } from '../composables/usePeople'
 import { useDraft } from '../composables/useDraft'
+import { useInvite } from '../composables/useInvite'
 import { useIdeas } from '../composables/useIdeas'
 import { useStatusLine } from '../composables/useStatusLine'
 import { useMessageMenu } from '../composables/useMessageMenu'
@@ -72,6 +74,7 @@ const waiting = computed(() => writing.value?.bubbles.some((b) => b.steps?.some(
 const blocked = computed(() => isBlocked(contact.value))
 const infoRoute = computed(() => featureRoute('chat', group.value ? 'group' : 'settings', { id: id.value }))
 const context = computed(() => ({ chatId: id.value, characterId: contact.value?.characterId, personaId: me.value?.id, charName: contact.value?.name ?? '', userName: callMe(me.value) }))
+const respond = useInvite(room, context)
 const swappable = computed(() => messages.value.length === 1 && messages.value[0].from === 'them' && greetings.value.length > 1)
 watch(() => contact.value?.characterId, async (card) => { greetings.value = await greetingsOf(card).catch(() => []) })
 // 裝扮比訊息晚讀到時，高度會變，再捲一次到底。
@@ -117,12 +120,13 @@ function swap(): void {
     <AsyncBlock :loading="loading || (!look && !!contact)" :error="error" @retry="reload">
       <EmptyState v-if="!contact || !look" :text="t('chat.missing')" />
       <div v-else ref="scroller" class="log" role="log" :aria-label="t('chat.log')" @click="drawer = ''">
+        <NowBar v-if="!group" :context="context" />
         <template v-for="{ m, stamp, face, label, event, name, speaker: by } in rows" :key="m.id">
           <p v-if="stamp" class="stamp chip">{{ stamp }}</p>
-          <MessageItem v-if="m.from === 'me'" :message="m" :look="look" :face="me" :face-label="t('chat.me.open', { name: me?.name ?? '' })" :read="m.id === lastRead" :event="event" :shake="shaking === 'me'" @open="menu.show(m)" @play="voice.play(m)" @face="choosing = true" />
+          <MessageItem v-if="m.from === 'me'" :message="m" :look="look" :face="me" :face-label="t('chat.me.open', { name: me?.name ?? '' })" :read="m.id === lastRead" :event="event" :shake="shaking === 'me'" @answer="respond(m, $event)" @open="menu.show(m)" @play="voice.play(m)" @face="choosing = true" />
           <MessageItem
-            v-else :message="m" :look="look" :face="face" :face-label="label" :name="name" :speaker="by" :event="event" :shake="shaking === (m.who ?? contact.characterId)"
-            @open="menu.show(m)" @play="voice.play(m)" @face="m.who ? who = m.who : router.push(infoRoute)" @poke="poke(m.who)"
+            v-else :message="m" :look="look" :face="face" :face-label="label" :name="name" :who="by ?? contact.name" :speaker="by" :event="event" :shake="shaking === (m.who ?? contact.characterId)"
+            @answer="respond(m, $event)" @open="menu.show(m)" @play="voice.play(m)" @face="m.who ? who = m.who : router.push(infoRoute)" @poke="poke(m.who)"
           />
         </template>
         <template v-for="(line, i) in writing?.bubbles" :key="i">
@@ -130,7 +134,7 @@ function swap(): void {
           <ChatRow v-else side="him" :look="look" :face="speaker(line.who) ?? contact" :name="nameOver(line.who, writing!.bubbles[i - 1])"><ChatBubble role="char"><VoiceBubble v-if="line.voice" id="writing" :voice="{ seconds: secondsOf(line.text) }" :text="line.text" /><template v-else>{{ line.text }}</template></ChatBubble></ChatRow>
         </template>
         <ChatRow v-if="writing && !waiting" side="him" :look="look" :face="contact"><ChatBubble role="char"><TypingDots :label="t('chat.typing', { name: contact.name })" /></ChatBubble></ChatRow>
-        <RoomNotice v-else-if="!writing && !blocked" class="chip" :failure="failure" :ready="aiReady" :waiting="messages.at(-1)?.from === 'me' && !messages.at(-1)?.call" :swappable="swappable" @again="again()" @swap="swap" />
+        <RoomNotice v-else-if="!writing && !blocked" class="chip" :failure="failure" :ready="aiReady" :waiting="messages.at(-1)?.from === 'me' && !messages.at(-1)?.call && messages.at(-1)?.event?.kind !== 'accept'" :swappable="swappable" @again="again()" @swap="swap" />
       </div>
     </AsyncBlock>
     <template #bottom>

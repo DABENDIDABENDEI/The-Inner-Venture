@@ -6,7 +6,7 @@ import { useI18n } from '@/core/i18n'
 import { companionFor, type CharacterSummary } from '@/core/identity'
 import { AvatarBlob, BottomSheet, CompanionSheet, GlassButton, Icon, SegPick, ToggleSwitch } from '@/ui'
 import type { BoardId } from '../logic/boards'
-import { keepChoices, lastChoices, sideFor, type Choices } from '../logic/match'
+import { keepChoices, lastChoices, setupFor, type Choices } from '../logic/match'
 import type { MatchSetup } from '../types'
 
 const open = defineModel<boolean>('open', { required: true })
@@ -26,7 +26,7 @@ const firsts = computed(() => (['me', 'them', 'random'] as const).map((v) => ({ 
 function start(): void {
   keepChoices({ ...form })
   open.value = false
-  emit('start', { game: props.game, characterId: him.value?.id ?? '', name: him.value?.name ?? t('games.computer'), level: form.level, brain: aiReady.value ? form.brain : 'local', mine: sideFor(form.first), speak: form.speak })
+  emit('start', setupFor(props.game, him.value, form, aiReady.value, t('games.computer')))
 }
 </script>
 

@@ -42,7 +42,7 @@ if (song) {
     <template v-if="tr" #end>
       <GlassButton variant="round" :aria-label="t('music.more')" @click="menu.open(tr)"><Icon name="more" :size="20" :stroke-width="2.8" /></GlassButton>
     </template>
-    <EmptyState v-if="!tr" :text="t('music.player.empty')">
+    <EmptyState v-if="!tr" :text="info?.partner ? t('music.player.pick', { name: info.partner.name }) : t('music.player.empty')">
       <RouterLink :to="featureRoute('music', 'home')" class="find">{{ t('music.player.find') }}</RouterLink>
     </EmptyState>
     <div v-else class="col">

@@ -64,8 +64,8 @@ export interface LinkDef {
   defaultOn: boolean
 }
 
-/** 不是說話，是發生了一件事：拍一拍、改群名、改群暱稱、有人進群或離開。by／to 是 me 或角色 id，to 可以用逗號連好幾位。 */
-export interface TalkEvent { kind: 'poke' | 'rename' | 'nick' | 'join' | 'leave'; by?: string; to?: string; text?: string }
+/** 不是說話，是發生了一件事：拍一拍、改群名、改群暱稱、有人進群或離開、你接受或拒絕了邀請。by／to 是 me 或角色 id，to 可以用逗號連好幾位。 */
+export interface TalkEvent { kind: 'poke' | 'rename' | 'nick' | 'join' | 'leave' | 'accept' | 'decline'; by?: string; to?: string; text?: string }
 /** 語音訊息。seconds：大約幾秒。clip：錄下來的聲音；他的語音點了才做，所以沒有。heard：你聽過了。 */
 export interface TalkVoice { seconds: number; clip?: string; heard?: boolean }
 /** 一通電話，誰打的看訊息的 from。lines：電話裡說的話，me 是你說的。at：約好的時間（baby机 沒開著，錯過了）。 */
@@ -89,8 +89,27 @@ export interface ShareCard {
   /** 沒有封面時用的圖示。 */
   icon?: string
   text: string
-  link?: { feature: string; screen?: string; query?: Record<string, string> }
+  link?: FeatureLink
+  /** 有就是邀請：對方可以接受或拒絕。 */
+  invite?: CardInvite
 }
+export interface FeatureLink { feature: string; screen?: string; query?: Record<string, string> }
+/** key 是「功能/邀請的 id」，detail 是邀請時寫的細節（歌名、約定的時間）。state 沒有就是還沒回應。 */
+export interface CardInvite { key: string; detail?: string; state?: 'yes' | 'no' }
+
+/**
+ * 可以一起做的一件事：下一局棋、一起聽歌、約個時間。他在聊天裡寫 <invite>名稱｜細節</invite> 邀你，你也可以從「＋」邀他。
+ * label：名稱，他就照這個寫。detail：細節怎麼寫（給 AI 看的語言檔 key）；沒有的話，「｜」後面就當成他想說的一句話。needs：沒寫細節就不能邀，「＋」裡也不列。
+ * card：現在不能邀（看不懂時間、還沒有日記本）就回傳 undefined。text 只寫是什麼事，誰邀誰、答應了沒由聊天補上。
+ * accept：答應時先做的事（記住和誰、記到日曆），做完才打開 link；沒有 link 的留在聊天裡。
+ */
+export interface InviteDef {
+  id: string; label: string; icon: string; detail?: string; needs?: boolean
+  card: (ctx: ChatLinkContext, detail: string) => Promise<ShareCard | undefined>
+  accept?: (ctx: ChatLinkContext, detail: string) => Promise<void>
+}
+/** 你們正在一起做的事：顯示在和他的聊天上方，點了回到那裡。same：字會一直變（剩幾分鐘、播到哪首）時，用來認出是同一件事，收起後才不會又冒出來。 */
+export interface NowItem { icon: string; text: string; link: FeatureLink; same?: string }
 
 /**
  * 他能做的事：他在回覆裡寫 <tag>內容</tag>，就會執行並從氣泡裡拿掉。
@@ -112,6 +131,8 @@ export interface ChatExtension {
   /** 「＋」裡可以挑來分享的東西。 */
   shares?: { id: string; label: string; icon: string; list: (ctx: ChatLinkContext) => Promise<ShareCard[]> }[]
   actions?: ChatAction[]
+  invites?: InviteDef[]
+  now?: { id: string; build: (ctx: ChatLinkContext) => Promise<NowItem | undefined> }[]
 }
 
 /** 一段使用者可以改的提示詞。key 是語言檔 key；vars 是內文裡的 {變數}，要一個不漏地列出來。 */
@@ -122,6 +143,9 @@ export interface PromptSlot { name: string; label: string; place: 'before' | 'af
 
 /** 這個功能的提示詞接口。 */
 export interface PromptExtension { slots?: PromptSlot[]; texts?: PromptText[] }
+
+/** 一件還沒看的事：誰、說了什麼、點了去哪裡。count 是幾則，沒寫是 1。沒有 seed 就是 App 發的，用 App 的圖示代替頭像。 */
+export interface InboxItem { id: string; name: string; text: string; at: number; link: FeatureLink; seed?: number; avatarId?: string; count?: number }
 
 export interface FeatureManifest {
   id: string
@@ -147,4 +171,6 @@ export interface FeatureManifest {
   background?: () => Promise<{ default: () => void }>
   ai?: { slots: string[] }
   prompts?: PromptExtension
+  /** 還沒看的（未讀訊息、剛送到的信）。桌面圖示的數字和鎖屏的通知都從這裡來；看過就不要再回傳。 */
+  inbox?: () => Promise<InboxItem[]>
 }

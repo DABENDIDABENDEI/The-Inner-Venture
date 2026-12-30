@@ -1,3 +1,4 @@
+import { KEY_LOGICS } from './keys'
 import type { EntrySettings } from './types'
 
 function number(value: unknown, fallback: number, min = 0, max = 9999): number {
@@ -7,8 +8,10 @@ function number(value: unknown, fallback: number, min = 0, max = 9999): number {
 
 // 舊資料在讀取時取得預設值，不需全庫重寫。
 export function entrySettings(input: Partial<EntrySettings> = {}): EntrySettings {
-  const { role, position } = input
+  const { role, position, logic, secondary } = input
   return {
+    secondary: Array.isArray(secondary) ? secondary.filter((k) => typeof k === 'string' && k.trim()) : [],
+    logic: logic && KEY_LOGICS.includes(logic) ? logic : 'any',
     position: position && ['beforeCard', 'afterCard', 'beforeChat', 'depth'].includes(position) ? position : 'prompt',
     role: role === 'assistant' || role === 'user' ? role : 'system',
     depth: number(input.depth, 4),

@@ -4,7 +4,8 @@ import { aiReady } from '@/core/ai'
 import { emit } from '@/core/events'
 import { isUsable, loadRepo, type ShareCard } from '@/core/feature'
 import { i18n } from '@/core/i18n'
-import { listCharacters } from '@/core/identity'
+import { callMe, listCharacters, meFor } from '@/core/identity'
+import { wording } from '@/core/wording'
 import type { LettersRepo } from '../data/repo'
 import type { HisLetter, Letter, LetterDraft } from '../types'
 import { hisLetter } from './write'
@@ -78,11 +79,27 @@ async function deliver(x: Letter, now: number): Promise<void> {
   if (name) emit('companion:tell', { characterId: x.from, text: x.say ?? '', share: cardOf(x, name, false), notice })
   else emit('notice:new', notice)
 }
+/** 他的信送到一天了你還沒打開，他會在聊天裡問一次。 */
+async function remind(now: number): Promise<void> {
+  const repo = await lettersRepo()
+  const x = (await repo.list()).find((l) => l.from !== 'me' && !l.sample && l.delivered && !l.openedAt && !l.asked && now - l.arriveAt > 24 * HOUR)
+  if (!x || !await nameOf(x.from)) return
+  await repo.update(x.id, { asked: true })
+  emit('companion:cue', { characterId: x.from, topic: 'letters/letters', about: wording('letters.ai.unread', { user: callMe(await meFor({ characterId: x.from })) }) })
+}
+/** 認識的紀念日：他自己寫一封，當天晚一點送到。用一次 API。 */
+export async function markDay(characterId: string, n: number, now = Date.now()): Promise<void> {
+  if (!isUsable('letters') || !aiReady.value) return
+  const user = callMe(await meFor({ characterId }))
+  await ask(characterId, wording('letters.ai.day', { user, n }), Math.min(now + Math.round((1 + Math.random() * 4) * HOUR), new Date(now).setHours(23, 30, 0, 0)))
+}
+
 const tries = new Map<string, number>()
 let running: Promise<void> | undefined
 async function round(now: number): Promise<void> {
   const repo = await lettersRepo()
   for (const x of await repo.list()) if (!x.delivered && x.arriveAt <= now) await deliver(x, now)
+  await remind(now)
   if (!aiReady.value) return
   const known = new Set((await listCharacters()).map((c) => c.id))
   for (const x of await repo.list()) {

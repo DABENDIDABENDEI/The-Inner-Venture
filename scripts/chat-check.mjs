@@ -436,7 +436,7 @@ async function cards() {
   await page.getByRole('button', { name: '新建世界书' }).click()
   await find('[data-screen=worldbook-book] .end button').click()
   await find('[aria-modal=true] .field input').first().fill('海边')
-  await find('[aria-modal=true] .field input').last().fill('看海')
+  await find('[aria-modal=true] .field input').nth(1).fill('看海')
   await find('[aria-modal=true] textarea').fill('你们约好冬天去看海。')
   await find('[aria-modal=true] .btns button').last().click()
   await find('.card .title').waitFor()
