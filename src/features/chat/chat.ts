@@ -10,6 +10,7 @@ import { nextBond, nextNotes } from './logic/bond'
 import { dayCount, nextMark, sinceOf } from './logic/days'
 import { groupActs, groupTalk } from './logic/groupActs'
 import { inviteActs, myInvites } from './logic/inviteActs'
+import { starAct, starredLines } from './logic/starAct'
 import { nextMood } from './logic/statusBar'
 import { stickerNames } from './logic/sticker'
 import type { ChatContact, ContactPatch } from './types'
@@ -57,6 +58,7 @@ export const chat: ChatExtension = {
         return block.until ? wording('chat.block.knowFreed', { user, time, when: formatDateTime(new Date(block.until)) }) : wording('chat.block.know', { user, time })
       },
     },
+    { id: 'stars', label: 'chat.star.know', short: 'chat.star.title', icon: 'star', defaultOn: true, solo: true, build: starredLines },
     { id: 'groups', label: 'chat.links.groups', short: 'chat.links.groupsShort', icon: 'chat', defaultOn: true, solo: true, build: groupTalk },
   ],
   actions: [
@@ -76,6 +78,7 @@ export const chat: ChatExtension = {
       tag: 'plan', label: 'chat.links.plan', short: 'chat.links.planShort', icon: 'checklist', guide: 'chat.links.planGuide', defaultOn: true, group: 'also',
       run: (text, { chatId }) => edit(chatId, ({ notes }) => ({ notes: nextNotes(notes, text, 'him', newId) })),
     },
+    starAct,
     // 引用、表情包和語音在讀回覆時就換成氣泡了，這裡只登記開關和說明。
     { tag: 'quote', label: 'chat.quote.link', short: 'chat.quote.title', icon: 'reply', guide: 'chat.quote.guide', groupGuide: 'chat.quote.guideGroup', defaultOn: true, group: 'also', run: async () => false },
     {

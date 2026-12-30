@@ -2,9 +2,9 @@
 import { isUsable, loadRepo, type TalkCall } from '@/core/feature'
 import { callMe, meFor, type Me } from '@/core/identity'
 import { lineText } from '../logic/lines'
-import type { AlbumShot, ChatLine, ChatLog, Face, Notice, OurNote, PhoneCall } from '../types'
+import type { AlbumShot, ChatLine, ChatLog, Face, KeptLine, Notice, OurNote, PhoneCall } from '../types'
 
-interface Line { id: string; from: 'me' | 'them'; who?: string; text: string; at: number; imageId?: string; sticker?: { name: string }; voice?: unknown; share?: { title: string }; call?: TalkCall }
+interface Line { id: string; from: 'me' | 'them'; who?: string; text: string; at: number; imageId?: string; sticker?: { name: string }; voice?: unknown; share?: { title: string }; call?: TalkCall; stars?: { by: string; at: number }[] }
 interface Contact { since?: number; notes?: OurNote[] }
 interface Talk { lines: Line[]; contact?: Contact; me?: Me }
 interface Person { id: string; name: string; nick?: string; muted?: boolean; seed: number; avatarId?: string }
@@ -58,6 +58,18 @@ export async function ourGroups(characterId: string): Promise<ChatLog[]> {
     const lines = linesOf(messages, (m) => (m.from === 'them' && m.who === characterId ? { from: 'him' } : { from: 'them', by: by(m) }))
     return { id, name, seed, avatarId, at: messages.at(-1)!.at, lines, group: true, muted: members.find((x) => x.id === characterId)?.muted }
   }))
+}
+/** 他收藏的你說過的話，最近收藏的在前。 */
+export async function ourKept(characterId: string): Promise<KeptLine[]> {
+  if (!isUsable('chat')) return []
+  const groups = await (await loadRepo<Chat>('chat')).groupsWith(characterId)
+  const starred = (messages: Line[], group?: string): (KeptLine & { on: number })[] => messages.flatMap((m) => {
+    const on = m.stars?.find((s) => s.by === characterId)?.at
+    const l = on && shown(m)
+    return l ? [{ text: lineText({ from: 'them', ...l }), at: m.at, on, ...(group ? { group } : {}) }] : []
+  })
+  return [...starred((await talk(characterId)).lines), ...groups.flatMap((g) => starred(g.messages, g.contact.name))]
+    .sort((a, b) => b.on - a.on).map(({ text, at, group }) => ({ text, at, ...(group ? { group } : {}) }))
 }
 /** 用他的手機在群裡說一句：真的寫進那個群聊。 */
 export async function sayInGroup(characterId: string, chatId: string, text: string): Promise<void> {

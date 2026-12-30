@@ -1,19 +1,32 @@
 // 引用：正在引用哪一句、下一則訊息帶上它、點引用跳回原本那句。
-import { computed, onUnmounted, ref, shallowRef, type Ref } from 'vue'
+import { computed, onUnmounted, ref, shallowRef, watch, type Ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import type { TalkQuote } from '@/core/feature'
-import { showToast } from '@/ui'
+import { showToast, useKept } from '@/ui'
 import { placeOf, quoteOf } from '../logic/quote'
 import type { ChatMessage, NewMessage } from '../types'
 
 interface Room {
+  scroller: Ref<HTMLElement | null>
   messages: Ref<ChatMessage[]>
   reveal: (index: number, id: string) => Promise<void>
   send: (msg: Omit<NewMessage, 'from'>) => Promise<boolean>
 }
 const FLASH = 1600
 
-export function useQuote({ messages, reveal, send }: Room, nameOf: (who?: string) => string) {
+/** ?at=：從聊天記錄點過來的，畫好以後跳到那一則。從下一頁返回時不再跳一次。 */
+function useArrive(scroller: Ref<HTMLElement | null>, jump: (to: TalkQuote) => Promise<void>): void {
+  const at = String(useRoute().query.at ?? '')
+  const arrived = useKept('arrived', !at)
+  watch(scroller, (el) => {
+    if (!el || arrived.value) return
+    arrived.value = true
+    void jump({ id: at, text: '' })
+  }, { flush: 'post' })
+}
+
+export function useQuote({ scroller, messages, reveal, send }: Room, nameOf: (who?: string) => string) {
   const { t } = useI18n()
   const picked = shallowRef<TalkQuote>()
   /** 剛跳過去的那一則，亮一下。 */
@@ -30,6 +43,7 @@ export function useQuote({ messages, reveal, send }: Room, nameOf: (who?: string
     clearTimeout(timer)
     timer = setTimeout(() => { marked.value = '' }, FLASH)
   }
+  useArrive(scroller, jump)
   /** 傳出去的下一則帶上引用；沒傳成功就留著。 */
   async function say(msg: Omit<NewMessage, 'from'>): Promise<boolean> {
     const quote = picked.value

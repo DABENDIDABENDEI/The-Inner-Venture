@@ -9,6 +9,7 @@ import type { MessageAction } from '../components/MessageSheet.vue'
 import type { ChatRepo } from '../data/repo'
 import { keepSticker } from '../data/stickers'
 import { whoIs } from '../logic/group'
+import { MINE } from '../logic/stars'
 import type { ChatContact, ChatMessage } from '../types'
 
 interface Room {
@@ -38,6 +39,8 @@ export function useMessageMenu({ id, contact, messages, act, again }: Room, { di
   }
   const run: Record<MessageAction, (m: ChatMessage) => Promise<unknown>> = {
     quote: async (m) => quote(m),
+    star: async (m) => { if (await act((r) => r.star(id.value, m.id, MINE, true))) showToast(t('chat.star.done')) },
+    unstar: (m) => act((r) => r.star(id.value, m.id, MINE, false)),
     keep: async ({ sticker, imageId }) => {
       try { showToast(t(await keepSticker({ name: sticker?.name ?? '', url: sticker?.url, imageId }) ? 'chat.sticker.kept' : 'chat.sticker.had')) } catch { showToast(t('common.error'), 'error') }
     },

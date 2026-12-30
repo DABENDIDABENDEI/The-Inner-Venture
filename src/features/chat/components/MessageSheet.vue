@@ -1,13 +1,14 @@
 <script setup lang="ts">
-// 點一則訊息的操作：複製、編輯、重新生成、從這裡重來、記到隨筆、刪除。
+// 點一則訊息的操作：引用、收藏、複製、編輯、重新生成、從這裡重來、記到隨筆、刪除。
 import { computed, nextTick, ref, watch } from 'vue'
 import { isUsable } from '@/core/feature'
 import { formatTime, useI18n } from '@/core/i18n'
 import { BottomSheet, GlassButton, TextField, useDraft } from '@/ui'
 import type { ChatMessage } from '../types'
+import { starredBy } from '../logic/stars'
 import CallLines from './CallLines.vue'
 
-export type MessageAction = 'quote' | 'keep' | 'copy' | 'again' | 'rewind' | 'note' | 'call' | 'remove' | 'removeAfter'
+export type MessageAction = 'quote' | 'star' | 'unstar' | 'keep' | 'copy' | 'again' | 'rewind' | 'note' | 'call' | 'remove' | 'removeAfter'
 const open = defineModel<boolean>('open', { required: true })
 /** mute：他現在不能回（拉黑中）。 */
 const props = defineProps<{ message?: ChatMessage; isLastTurn: boolean; isLast: boolean; mute?: boolean; nameOf: (who?: string) => string }>()
@@ -21,6 +22,7 @@ const actions = computed<(MessageAction | 'edit')[]>(() => {
   if (!m) return []
   return [
     ...(props.mute ? [] : ['quote' as const]),
+    ...(m.event ? [] : [starredBy(m) ? 'unstar' as const : 'star' as const]),
     ...(m.text ? ['edit' as const, 'copy' as const] : []),
     ...(m.imageId || m.sticker?.url ? ['keep' as const] : []),
     ...(m.call && !props.mute ? ['call' as const] : []),

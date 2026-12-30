@@ -1,7 +1,7 @@
 import { collection } from '@/core/storage'
 import { markFresh, putBill, putCall, putChat, putDraft, putLock, putLook, putMemo, putShot, putSong, putVisit, sortMemos, type StoredMemo } from '../logic/merge'
 import type { HisAppData, HisAppId, Notice, PhoneNews, PhoneRow } from '../types'
-import { noticesFrom, ourCalls, ourChat, ourGroups, ourNotes, sinceDay, yourPhotos } from './ours'
+import { noticesFrom, ourCalls, ourChat, ourGroups, ourKept, ourNotes, sinceDay, yourPhotos } from './ours'
 import type { HisPhoneRepo } from './repo'
 import { sampleMemos, samplePhones } from './samples'
 
@@ -30,8 +30,8 @@ const LOADERS: { [K in HisAppId]: (id: string) => Promise<HisAppData[K]> } = {
   // 和你的那段放最前面，像置頂；你們的群聊和別人的照時間排。
   chats: async (id) => {
     const { chats, draft } = await phone(id)
-    const [ours, groups] = await Promise.all([ourChat(id, !!draft), ourGroups(id)])
-    return { logs: [...(ours ? [ours] : []), ...newest([...groups, ...chats])], ...(draft ? { draft } : {}) }
+    const [ours, groups, kept] = await Promise.all([ourChat(id, !!draft), ourGroups(id), ourKept(id)])
+    return { logs: [...(ours ? [ours] : []), ...newest([...groups, ...chats])], ...(draft ? { draft } : {}), ...(kept.length ? { kept } : {}) }
   },
   browser: async (id) => newest((await phone(id)).visits),
   music: async (id) => newest((await phone(id)).songs),

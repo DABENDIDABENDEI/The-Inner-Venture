@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // 群聊信息：成員、群名、誰說話、和私聊互通、記憶和共同待辦，下面是和一對一共用的對話設置。
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import HelpButton from '@/ui/components/HelpButton.vue'
 import ImagePicker from '@/ui/components/ImagePicker.vue'
@@ -24,6 +25,7 @@ import { MOST } from '../logic/group'
 import { CUE_LEVELS, TALKS, type CueLevel, type Talk } from '../types'
 
 const { t } = useI18n()
+const router = useRouter()
 const { id, contact, options, form, links, loading, error, thinking, load, save, remember, wipe, seat, setMember, rename } = useChatSettings()
 const { me, choosing, become } = useMyFace(contact)
 const { notes, busy, ask, addNote, toggleNote, removeNote } = useBond(id)
@@ -72,6 +74,7 @@ function saveName(): void {
         <InfoRow icon="link" data-set="recall" :label="t('chat.group.recall.title')" :value="t(`chat.group.recall.${form.recall ? 'on' : 'off'}`)" @click="recallOpen = true" />
         <InfoRow icon="archive" data-set="memory" :label="t('chat.memory.title')" :value="t('chat.settings.count', { n: form.memoryItems.length })" :preview="form.memoryItems[0]?.text" @click="memoryOpen = true" />
         <InfoRow icon="book" data-open="notes" :label="t('chat.notes.title')" :value="t('chat.settings.pending', { n: notes.filter((n) => !n.done).length })" @click="notebook = true" />
+        <InfoRow icon="search" data-open="history" :label="t('chat.history.title')" @click="router.push(featureRoute('chat', 'history', { id }))" />
       </InfoSection>
       <InfoPreferences :id="id" :options="options" :preset-id="form.presetId" :agent="!!contact.agent" :links="links" :choices="form.links" @save="save">
         <InfoRow v-if="form.talk !== 'called'" icon="bell" data-set="cues" :label="t('chat.cues.title')" :value="t(`chat.cues.${form.cues}`)" @click="cuesOpen = true" />

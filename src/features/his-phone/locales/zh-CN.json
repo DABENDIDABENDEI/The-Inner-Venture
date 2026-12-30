@@ -165,6 +165,7 @@
     "next": "下一张"
   },
   "chats": {
+    "kept": "收藏",
     "draft": "[草稿]",
     "recalled": "已撤回",
     "recalledBy": "{name}撤回了一条消息，点击查看",
@@ -224,6 +225,7 @@
     "song": "（拿着你的手机，翻到你最近听的这首歌给你看）\n{name} - {author}",
     "bill": "（拿着你的手机，指着账单里的这一笔给你看）\n{what} {amount}",
     "usage": "（拿着你的手机，翻到使用时间给你看）\n{text}",
+    "kept": "（拿着你的手机，翻到你收藏的这句话给你看，是我说过的）\n「{text}」",
     "call": "（拿着你的手机，指着通话记录里的这一通给你看）\n{kind} {name} {time}",
     "mail": "（拿着你的手机，指着{name}留给你的语音留言给你看）\n{text}"
   },
@@ -236,6 +238,7 @@
     "bill": "看了账单：{what} {amount}",
     "usage": "看了使用时间：{text}",
     "chat": "看了你和{name}的聊天",
+    "kept": "看到你收藏的话：「{text}」",
     "recalled": "点开了你发给{name}又撤回的消息：「{text}」",
     "draft": "看到你打好没发出去的话：「{text}」",
     "code": "猜到了锁屏密码：{text}",

@@ -197,6 +197,12 @@ const repo: ChatRepo = {
     const m = rows.find((x) => x.id === messageId)
     if (m) m.kept = kept
   }),
+  star: (id, messageId, by, on) => editLog(id, (rows) => {
+    const m = rows.find((x) => x.id === messageId)
+    if (!m) return
+    const others = (m.stars ?? []).filter((s) => s.by !== by)
+    m.stars = on ? [...others, { by, at: Date.now() }] : others
+  }),
   heard: (id, messageId) => editLog(id, (rows) => {
     const m = rows.find((x) => x.id === messageId)
     if (m?.voice) m.voice.heard = true

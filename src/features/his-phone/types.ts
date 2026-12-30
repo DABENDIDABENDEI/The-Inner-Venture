@@ -40,12 +40,14 @@ export interface OurNote { id: string; text: string; by: 'him' | 'me'; done?: bo
 export interface Notice { id: string; app: HisAppId; item?: string; from: string; seed: number; avatarId?: string; text: string; at: number }
 export interface LockInfo { lock?: Lock; notices: Notice[] }
 
+/** 他收藏的你說過的話。at 是你說的時間；group 是在哪個群說的。 */
+export interface KeptLine { text: string; at: number; group?: string }
 export interface HisAppData {
   memo: { memos: Memo[]; ours: OurNote[] }
   wallet: Bill[]
   usage: Usage[]
   calls: PhoneCall[]
-  chats: { logs: ChatLog[]; draft?: Draft }
+  chats: { logs: ChatLog[]; draft?: Draft; kept?: KeptLine[] }
   browser: Visit[]
   album: AlbumShot[]
   music: Song[]

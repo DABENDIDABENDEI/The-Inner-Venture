@@ -1,5 +1,6 @@
 // 聊天補強的整條路：引用、表情包、自動整理記憶、收藏和查找。用假的 API，不會連到真的服務。
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { openWithFakeApi, tinyGif } from './fake-api.mjs'
 
 const { page, sent, answer, find, go, say, systemOf, until, setApi, runSteps } = await openWithFakeApi(process.argv[2] ?? 'http://localhost:5173/')
@@ -103,6 +104,66 @@ async function autoMemory() {
   await find('[data-set=auto-memory]').getByText('关闭').waitFor()
   await find('[data-part=sheet] .close').click()
 }
+/** 你收藏他的、他收藏你的；聊天記錄裡找得到、點了回到那一句、匯出；他的手機裡看得到他收藏了什麼。 */
+async function history() {
+  await go('chat/room?id=him')
+  answer.text = '以后打雷就打给我。\n<star>有你在就不怕</star>'
+  await say('有你在就不怕打雷了')
+  await until('以后打雷就打给我。')
+  await find('.log [data-side=him] ~ *').getByText('收藏了你的消息').last().waitFor()
+  await act('以后打雷就打给我。', 'star')
+  await page.getByText('已收藏').first().waitFor()
+  answer.text = '记得。'
+  await say('还记得吗')
+  await until('记得。')
+  assert.match(systemOf(sent.at(-1)), /收藏了你说过的这几句话：「以后打雷就打给我。」/)
+  assert.match(systemOf(sent.at(-1)), /你已经收藏的，不用再收藏：「有你在就不怕打雷了」/)
+  await go('chat/settings?id=him')
+  await find('[data-open=history]').click()
+  const box = find('[data-screen=chat-history]')
+  await box.locator('[data-hit]').first().waitFor()
+  await shot('history')
+  await box.getByRole('tab', { name: '收藏' }).click()
+  await box.getByText('你已收藏').waitFor()
+  assert.equal(await box.locator('[data-hit]').count(), 2)
+  await shot('history-star')
+  const file = page.waitForEvent('download')
+  await find('[data-act=export]').click()
+  await shot('history-export')
+  await find('[role=radio]').getByText('收藏的消息').click()
+  const saved = await file
+  assert.match(saved.suggestedFilename(), /的聊天记录\.txt$/)
+  const text = await readFile(await saved.path(), 'utf8')
+  assert.match(text, /有你在就不怕打雷了\n\n[^\n]+\n以后打雷就打给我。\n$/)
+  await box.getByRole('tab', { name: '全部' }).click()
+  await box.locator('input').fill('第 40 句')
+  await box.locator('mark').first().waitFor()
+  await shot('history-find')
+  await box.locator('[data-hit=old40]').click()
+  await find('[data-message=old40][data-mark]').waitFor()
+  const seen = await find('[data-message=old40]').boundingBox()
+  assert.ok(seen.y > 80 && seen.y < 700, `y=${seen.y}`)
+  await page.goBack()
+  await box.locator('mark').first().waitFor()
+  assert.equal(await box.locator('input').inputValue(), '第 40 句')
+}
+/** 他的手機裡看得到他收藏了你哪句話，點了帶去聊天問他。 */
+async function hisStars() {
+  await go('his-phone/phone?with=c1')
+  await find('.unlock').click()
+  for (const n of '0520') await find('.keys').getByText(n, { exact: true }).click()
+  await find('[data-app=chats]').click()
+  await find('[data-chat=kept]').getByText('有你在就不怕打雷了').waitFor()
+  await shot('his-chats')
+  await find('[data-chat=kept]').click()
+  await find('[data-act=ask]').waitFor()
+  await page.waitForTimeout(300)
+  await shot('his-kept')
+  answer.text = '被你看到了。'
+  await find('[data-act=ask]').click()
+  await until('被你看到了。')
+  assert.match(lastUser(), /翻到你收藏的这句话给你看[^]*「有你在就不怕打雷了」/)
+}
 /** 群聊裡引用另一位成員。 */
 async function groupQuote() {
   await go('chat/room?id=club')
@@ -200,4 +261,4 @@ async function manage() {
 }
 
 await go('chat/home')
-await runSteps([setApi, quote, far, autoMemory, groupQuote, stickers, manage], 'talk ok')
+await runSteps([setApi, quote, far, autoMemory, history, hisStars, groupQuote, stickers, manage], 'talk ok')

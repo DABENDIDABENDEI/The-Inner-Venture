@@ -48,6 +48,8 @@ export interface ChatRepo extends GroupRepo {
   respond(id: string, messageId: string, state: 'yes' | 'no', event: { to?: string; text: string }): Promise<void>
   /** 在這則下面寫上自動記下了什麼。那則已經不在就算了。 */
   markKept(id: string, messageId: string, kept: string[]): Promise<void>
+  /** 收藏或取消收藏一則。by：me 或角色 id。 */
+  star(id: string, messageId: string, by: string, on: boolean): Promise<void>
   /** 語音聽過了。 */
   heard(id: string, messageId: string): Promise<void>
   removeMessages(id: string, messageIds: string[]): Promise<void>

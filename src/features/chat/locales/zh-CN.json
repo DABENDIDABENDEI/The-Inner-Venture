@@ -201,6 +201,8 @@
   "message": {
     "title": "消息操作",
     "quote": "引用",
+    "star": "收藏",
+    "unstar": "取消收藏",
     "keep": "添加到表情包",
     "text": "内容",
     "edit": "编辑",
@@ -829,6 +831,41 @@
       "party": "庆祝",
       "bye": "拜拜"
     }
+  },
+  "star": {
+    "title": "收藏",
+    "done": "已收藏",
+    "know": "收藏的消息",
+    "knowText": "{user}收藏了你说过的这几句话：{text}。心里知道就好，聊到相关的事时才自然提起。",
+    "link": "收藏了你的消息",
+    "short": "收藏消息",
+    "guide": "把{user}说过的一句话收藏起来，里面照抄那句话开头的几个字。真的打动你、想一直留着的话才收藏，很久一次",
+    "state": "你已经收藏的，不用再收藏：{text}",
+    "stateLabel": "角色已收藏的消息"
+  },
+  "history": {
+    "title": "聊天记录",
+    "search": "搜索聊天记录",
+    "tabsLabel": "聊天记录分类",
+    "tabs": {
+      "all": "全部",
+      "star": "收藏",
+      "media": "图片"
+    },
+    "none": "暂无聊天记录",
+    "noStar": "暂无收藏。点击聊天中的消息，选择「收藏」。",
+    "noMedia": "暂无图片",
+    "noMatch": "没有找到相关消息",
+    "more": "显示更多",
+    "by": "{names}已收藏",
+    "export": "导出聊天记录",
+    "exportHint": "保存为 TXT 文件，图片和表情包以文字标记代替。",
+    "exportAll": "全部消息",
+    "exportStar": "收藏的消息",
+    "exported": "已导出 {n} 条消息",
+    "head": "与{name}的聊天记录",
+    "headGroup": "「{name}」的聊天记录",
+    "when": "导出时间：{time}"
   },
   "voice": {
     "title": "语音",

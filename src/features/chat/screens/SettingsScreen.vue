@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { aiReady } from '@/core/ai'
 import HelpButton from '@/ui/components/HelpButton.vue'
 import ImagePicker from '@/ui/components/ImagePicker.vue'
-import { isUsable } from '@/core/feature'
+import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { BottomSheet, Icon, TextField, ChoiceSheet, IdentitySheet, ModalDialog } from '@/ui'
 import BondSheet from '../components/BondSheet.vue'
@@ -27,6 +27,7 @@ import { dayCount } from '../logic/days'
 import { CUE_LEVELS, type CueLevel } from '../types'
 
 const { t } = useI18n()
+const router = useRouter()
 const { id, contact, options, form, links, loading, error, thinking, load, save, type, remember, wipe, block } = useChatSettings()
 const { me, choosing, become } = useMyFace(contact)
 const { bond, notes, busy, ask, writeBond, addNote, toggleNote, removeNote } = useBond(id)
@@ -63,6 +64,7 @@ const notebook = ref(false)
         <InfoRow v-if="contact.characterId" icon="heart" data-open="bond" :label="t('chat.bond.title')" @click="bondOpen = true" />
         <InfoRow icon="archive" data-set="memory" :label="t('chat.memory.title')" :value="t('chat.settings.count', { n: form.memoryItems.length })" :preview="form.memoryItems[0]?.text" @click="memoryOpen = true" />
         <InfoRow v-if="contact.characterId" icon="book" data-open="notes" :label="t('chat.notes.title')" :value="t('chat.settings.pending', { n: notes.filter(n => !n.done).length })" @click="notebook = true" />
+        <InfoRow icon="search" data-open="history" :label="t('chat.history.title')" @click="router.push(featureRoute('chat', 'history', { id }))" />
       </InfoSection>
       <InfoPreferences :id="id" :options="options" :preset-id="form.presetId" :agent="!!contact.agent" :links="links" :choices="form.links" @save="save">
         <InfoRow v-if="contact.characterId" icon="bell" data-set="cues" :label="t('chat.cues.title')" :value="t(`chat.cues.${form.cues}`)" @click="cuesOpen = true" />

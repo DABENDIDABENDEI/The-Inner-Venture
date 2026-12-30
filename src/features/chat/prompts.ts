@@ -38,6 +38,8 @@ export const prompts: PromptExtension = {
     { key: 'chat.days.knowMark', label: 'chat.days.knowMarkLabel', vars: ['user', 'n'] },
     { key: 'chat.block.know', label: 'chat.block.knowLabel', vars: ['user', 'time'] },
     { key: 'chat.block.knowFreed', label: 'chat.block.knowFreedLabel', vars: ['user', 'time', 'when'] },
+    { key: 'chat.star.knowText', label: 'chat.star.know', vars: ['user', 'text'] },
+    { key: 'chat.star.state', label: 'chat.star.stateLabel', vars: ['text'] },
     { key: 'chat.status.know', label: 'chat.status.knowLabel', vars: ['text'] },
     { key: 'chat.ideas.along', label: 'chat.ideas.alongLabel', vars: ['user'] },
     { key: 'chat.ideas.system', label: 'chat.ideas.systemLabel', vars: ['user', 'char'] },

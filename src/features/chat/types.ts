@@ -69,6 +69,8 @@ export type ContactPatch = Partial<Pick<ChatContact, 'status' | 'mood' | 'ideas'
 /** who、event：群聊的最後一則是誰說的、發生了什麼。 */
 export interface ChatLast { text: string; at: number; image?: boolean; sticker?: string; voice?: boolean; call?: boolean; who?: string; event?: TalkEvent }
 export interface ChatThread { contact: ChatContact; last?: ChatLast; unread: number }
+/** by：me 是你，其他是角色 id。 */
+export interface Star { by: string; at: number }
 export interface ChatMessage {
   id: string; from: 'me' | 'them'; text: string; at: number
   state?: 'sent' | 'read'
@@ -92,6 +94,8 @@ export interface ChatMessage {
   did?: string[]
   /** 聊到這裡時自動記下的事，只給你看。 */
   kept?: string[]
+  /** 誰收藏了這句、什麼時候。 */
+  stars?: Star[]
   /** Agent 模式：說完這句之後用了哪些工具。 */
   steps?: AgentStep[]
   /** 他主動來找你說的。 */

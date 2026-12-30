@@ -8,9 +8,11 @@ import { useWhen } from '../composables/useWhen'
 import { lineText } from '../logic/lines'
 import type { ChatLog, HisAppData } from '../types'
 import AppPage from './AppPage.vue'
+import KeptView from './KeptView.vue'
 import ThreadView from './ThreadView.vue'
 
 const OURS = 'us'
+const KEPT = 'kept'
 const props = defineProps<{ data: HisAppData['chats'] }>()
 const { t } = useI18n()
 const when = useWhen()
@@ -24,12 +26,22 @@ function read(c: ChatLog): void {
   if (c.id !== OURS && !c.group) saw(t('his-phone.seen.chat', { name: c.name }))
   open(c.id)
 }
+function look(): void {
+  saw(t('his-phone.seen.kept', { text: props.data.kept![0].text }))
+  open(KEPT)
+}
 </script>
 
 <template>
   <ThreadView v-if="log" :key="log.id" :log="log" :draft="log.id === OURS ? data.draft : undefined" :ours="log.id === OURS" />
+  <KeptView v-else-if="item === KEPT && data.kept" :lines="data.kept" />
   <AppPage v-else :title="t('his-phone.apps.chats')">
     <div v-if="logs.length" class="list">
+      <button v-if="data.kept" type="button" class="chat" data-chat="kept" @click="look">
+        <span class="mark"><Icon name="star" :size="25" /></span>
+        <span class="who"><span class="name">{{ t('his-phone.chats.kept') }}</span><span class="last">{{ data.kept[0].text }}</span></span>
+        <span class="time">{{ data.kept.length }}</span>
+      </button>
       <button v-for="c in logs" :key="c.id" type="button" class="chat" :data-chat="c.id" @click="read(c)">
         <AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="52" shape="round" />
         <span class="who">
@@ -50,6 +62,8 @@ function read(c: ChatLog): void {
   .chat:active { background: rgb(var(--his-text-rgb) / 0.06); }
   .chat :deep([data-part='avatar']) { border: 0; box-shadow: none; }
   .chat + .chat::before { content: ''; position: absolute; top: 0; left: 83px; right: 0; height: 1px; background: rgb(var(--his-text-rgb) / 0.08); }
+  .mark { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; color: var(--his-accent); background: rgb(var(--his-text-rgb) / 0.07); }
+  .mark svg { fill: currentColor; }
   .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .name { display: flex; align-items: center; gap: 5px; font-size: 16.5px; font-weight: 600; }
   .name svg { color: var(--his-accent); }
