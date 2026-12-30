@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, watch, onMounted } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { showToast, useKept } from '@/ui'
+import type { Body } from '../logic/body'
 import type { MonthData, Owner, PeriodChange } from '../types'
 import { dateKey } from '../logic/dates'
 import { buildMonthCells, shiftMonth } from '../logic/monthCells'
@@ -50,6 +51,11 @@ export function useCalendarMonth() {
     await load()
   }
 
+  async function setBody(body: Body): Promise<void> {
+    await change((repo) => repo.setBody(dateKey(ym.value.year, ym.value.month, selected.value), body))
+    await load()
+  }
+
   /** 換一位角色的日曆來看。 */
   async function visit(id: string): Promise<void> {
     owners.value = await (await loadCalendar()).listOwners()
@@ -58,5 +64,5 @@ export function useCalendarMonth() {
 
   watch([ownerId, ym], load)
   onMounted(load)
-  return { visit, owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload: load, go, today, status, setPeriod }
+  return { visit, owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload: load, go, today, status, setPeriod, setBody }
 }

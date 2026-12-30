@@ -11,12 +11,16 @@ const { t } = useI18n()
 const self = computed(() => props.owner?.kind !== 'char')
 const PHASES = ['period', 'luteal', 'fertile', 'ovu', 'predict'] as const
 
-function label(c: Extract<MonthCell, { kind: 'day' }>): string {
+type DayCell = Extract<MonthCell, { kind: 'day' }>
+/** 還沒做完的。重複的過了那天就不再提。 */
+const leftOf = (c: DayCell): number => c.record.tasks.filter((k) => !k.done && !(k.repeat && !c.isFuture && !c.isToday)).length
+
+function label(c: DayCell): string {
   const r = c.record
-  const parts = [t('calendar.month.cellAria', { month: props.month, day: r.day })]
+  const parts = [t('calendar.month.cellAria', { month: props.month, day: r.day }), ...c.festivals.map((f) => t(`calendar.festivals.${f}`))]
   parts.push(r.mood ? t(`calendar.moods.${r.mood}`) : t('calendar.month.unrecorded'))
   if (self.value && r.phase !== 'none') parts.push(t(`calendar.phases.${r.phase}`))
-  const left = r.tasks.filter((k) => !k.done).length
+  const left = leftOf(c)
   if (left) parts.push(t('calendar.month.todoCount', { n: left }))
   if (c.isToday) parts.push(t('calendar.month.today'))
   return parts.join('，')
@@ -33,7 +37,7 @@ function label(c: Extract<MonthCell, { kind: 'day' }>): string {
       <MoodCell
         v-else :day="c.record.day" :mood="c.record.mood" :phase="self ? c.record.phase : 'none'"
         :is-today="c.isToday" :is-future="c.isFuture" :selected="selected === c.record.day"
-        :dots="c.record.tasks.filter((k) => !k.done).length" :late="!c.isFuture && !c.isToday"
+        :dots="leftOf(c)" :late="!c.isFuture && !c.isToday" :festival="!!c.festivals.length"
         :label="label(c)" @click="selected = c.record.day"
       />
     </template>
@@ -45,6 +49,7 @@ function label(c: Extract<MonthCell, { kind: 'day' }>): string {
     <span v-else class="item"><i class="sw" />{{ t('calendar.month.legendChar', { name: owner?.name }) }}</span>
     <span class="item"><i class="dot" />{{ t('calendar.month.legendTodo') }}</span>
     <span class="item"><i class="dot late" />{{ t('calendar.month.legendLate') }}</span>
+    <span class="item"><i class="dot festival" />{{ t('calendar.month.legendFestival') }}</span>
   </div>
 </template>
 
@@ -63,6 +68,7 @@ function label(c: Extract<MonthCell, { kind: 'day' }>): string {
   .sw[data-phase='ovu'] { background: rgb(var(--lemon-rgb) / 0.42); border-color: rgb(var(--lemon-rgb) / 0.9); }
   .sw[data-phase='luteal'] { background: rgb(var(--lilac-rgb) / 0.24); border-color: rgb(var(--lilac-rgb) / 0.5); }
   .dot { width: 6px; height: 6px; margin: 2px; border-radius: 50%; background: rgb(var(--rose-rgb)); box-shadow: 0 0 5px rgb(var(--rose-rgb) / 0.9); }
+  .dot.festival { background: rgb(var(--mint-rgb)); box-shadow: 0 0 5px rgb(var(--mint-rgb) / 0.9); }
   .dot.late { background: rgb(var(--lemon-rgb)); box-shadow: 0 0 5px rgb(var(--lemon-rgb) / 0.9); }
 }
 </style>

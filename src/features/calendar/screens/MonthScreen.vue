@@ -11,7 +11,7 @@ import { useCalendarMonth } from '../composables/useCalendarMonth'
 const { t } = useI18n()
 const choosing = ref(false)
 const cycling = ref(false)
-const { visit, owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload, go, today, status, setPeriod } = useCalendarMonth()
+const { visit, owners, owner, ownerId, ym, selected, selectedDay, cells, loading, error, reload, go, today, status, setPeriod, setBody } = useCalendarMonth()
 const isToday = computed(() => ym.value.year === today.getFullYear() && ym.value.month === today.getMonth() + 1 && selected.value === today.getDate())
 const isFuture = computed(() => new Date(ym.value.year, ym.value.month - 1, selected.value) > today)
 const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.name : t('calendar.month.ownerSelf')))
@@ -36,7 +36,7 @@ const ownerName = computed(() => (owner.value?.kind === 'char' ? owner.value.nam
         <GlassCard v-if="selectedDay" class="day" radius="card" pad="12px 14px">
           <DayDetail
             :record="selectedDay" :year="ym.year" :month="ym.month" :owner="owner" :is-today="isToday" :is-future="isFuture"
-            :status="status" @period="setPeriod" @cycle="cycling = true"
+            :status="status" @period="setPeriod" @body="setBody" @cycle="cycling = true"
           />
         </GlassCard>
       </div>

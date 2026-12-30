@@ -3,7 +3,7 @@
 import { isUsable, loadRepo } from '@/core/feature'
 import { callMe, listCharacters, matchesBinding, meFor, type Binding, type ChatSummary } from '@/core/identity'
 import { currentLocale, formatDateTime, i18n } from '@/core/i18n'
-import { abilityText, lifeText, type LinkChoices } from '@/core/links'
+import { abilityText, lifeText, type Deed, type LinkChoices, type Reach } from '@/core/links'
 import { wording } from '@/core/wording'
 import { memoryText, type MemoryItem } from './memories'
 import { featureSlots, fillNames } from './slots'
@@ -11,7 +11,7 @@ import type { EntryRule, HistoryLine, PromptContext, PromptMode, TemplateBlock }
 
 export interface PromptThread {
   contact: ChatSummary & { presetId?: string; memory?: string; memoryItems?: MemoryItem[]; links?: LinkChoices }
-  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; imageId?: string; share?: { text: string } }[]
+  messages: { id: string; from: 'me' | 'them'; text: string; at?: number; imageId?: string; share?: { text: string }; did?: string[] }[]
 }
 export interface PromptCard {
   id: string; name: string; tagline: string; personality: string; scenario: string
@@ -72,12 +72,17 @@ export function historyLine(m: PromptThread['messages'][number]): HistoryLine {
   return { id: m.id, role: m.from === 'me' ? 'user' : 'assistant', content: parts.filter(Boolean).join('\n'), ...(m.imageId ? { imageId: m.imageId } : {}) }
 }
 
-export async function contextFor({ contact, messages }: PromptThread, online = false): Promise<PromptContext> {
+/** 他最近幾次順手做的事，讓他記得做過。 */
+const RECENT_DEEDS = 6
+const deeds = (messages: PromptThread['messages']): Deed[] => messages.filter((m) => m.did?.length).slice(-RECENT_DEEDS)
+  .map((m) => ({ time: m.at ? formatDateTime(new Date(m.at)) : '', did: m.did! }))
+
+export async function contextFor({ contact, messages }: PromptThread, online = false, reach: Reach = 'all'): Promise<PromptContext> {
   const [card, me, entries, preset] = await Promise.all([getCard(contact.characterId), meFor(contact), getEntries(contact), getPreset(contact.presetId, online)])
   // 暱稱是你給他的備註，他的本名仍以角色卡為準。
   const names = { char: card?.name ?? contact.name, user: callMe(me) }
   const link = { chatId: contact.id, characterId: card && contact.characterId, personaId: me?.id, charName: names.char, userName: names.user }
-  const [life, own] = await Promise.all([lifeText(link, contact.links), featureSlots(link)])
+  const [life, own, abilities] = await Promise.all([lifeText(link, contact.links), featureSlots(link), abilityText(link, contact.links, reach, deeds(messages))])
   const memory = memoryText(contact, messages)
   return {
     chatId: contact.id, blocks: preset.blocks, preset: preset.name, mode: preset.mode, entries,
@@ -87,8 +92,7 @@ export async function contextFor({ contact, messages }: PromptThread, online = f
       persona: me ? `${wording('prompt.persona', { user: names.user })}\n` + sections([['name', me.name], ['bio', me.bio]]) : '',
       memory: memory ? `${wording('prompt.memory')}\n${memory}` : '',
       life: life && `${wording('prompt.life', { user: names.user })}\n${life}`,
-      time: nowText(messages, names.user),
-      abilities: abilityText(link, contact.links),
+      time: nowText(messages, names.user), abilities,
     },
   }
 }

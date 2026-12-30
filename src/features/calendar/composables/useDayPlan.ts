@@ -33,9 +33,9 @@ export function useDayPlan() {
   /** 再點一次同一個心情就是取消。 */
   const setMood = (mood: Mood) => act((repo) => repo.setMood(ownerId, date, plan.value?.mood === mood ? undefined : mood))
   const setNote = (note: string) => act((repo) => repo.setNote(ownerId, date, note))
-  const toggle = (id: string) => act((repo) => repo.toggleTask(id))
+  const toggle = (id: string) => act((repo) => repo.toggleTask(id, date))
   const save = (task: TaskDraft) => act((repo) => repo.saveTask(ownerId, task))
-  const remove = (id: string) => act((repo) => repo.removeTask(id))
+  const remove = (id: string, only?: string) => act((repo) => repo.removeTask(id, only))
 
   const done = computed(() => plan.value?.tasks.filter((k) => k.done) ?? [])
   const todo = computed(() => plan.value?.tasks.filter((k) => !k.done) ?? [])

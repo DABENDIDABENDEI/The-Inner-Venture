@@ -59,14 +59,26 @@ export interface ShareCard {
   link?: { feature: string; screen?: string; query?: Record<string, string> }
 }
 
+/**
+ * 他能做的事：他在回覆裡寫 <tag>內容</tag>，就會執行並從氣泡裡拿掉。
+ * state：現在記了什麼，寫在說明下面，他才知道要不要問、要不要改。about：說的是 knows 的哪一項；使用者不讓他知道那一項時，state 和做過的都不說。
+ * run 回傳改了什麼（會顯示，也讓他記得做過）；false 是本來就這樣，什麼都沒改。
+ * anywhere：不只聊天，短信裡也能做。
+ */
+export interface ChatAction {
+  tag: string; label: string; short: string; icon: string; guide: string; defaultOn: boolean; anywhere?: boolean
+  about?: string
+  state?: (ctx: ChatLinkContext) => Promise<string>
+  run: (text: string, ctx: ChatLinkContext) => Promise<string | false | void>
+}
+
 /** 功能和聊天的關聯。每一項都可以在聊天設定裡，按對話各自開關。label／short／guide 是語言檔 key；short 是開關上的短名稱（四個字內），icon 是 src/ui 的圖示名稱。 */
 export interface ChatExtension {
   /** 他會知道的事：組提示詞時放進「近況」。回傳空字串就不放。 */
   knows?: { id: string; label: string; short: string; icon: string; defaultOn: boolean; build: (ctx: ChatLinkContext) => Promise<string> }[]
   /** 「＋」裡可以挑來分享的東西。 */
   shares?: { id: string; label: string; icon: string; list: (ctx: ChatLinkContext) => Promise<ShareCard[]> }[]
-  /** 他能做的事：他在回覆裡寫 <tag>內容</tag>，就會執行並從氣泡裡拿掉。 */
-  actions?: { tag: string; label: string; short: string; icon: string; guide: string; defaultOn: boolean; run: (text: string, ctx: ChatLinkContext) => Promise<void> }[]
+  actions?: ChatAction[]
 }
 
 /** 一段使用者可以改的提示詞。key 是語言檔 key；vars 是內文裡的 {變數}，要一個不漏地列出來。 */

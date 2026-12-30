@@ -31,7 +31,7 @@ describe('經期記錄', () => {
     expect(averages(toRuns(span('2026-12-01', 2)), n('2026-12-02'), DEFAULT_CYCLE)).toEqual({ cycle: 28, length: 5 })
   })
   it('自己填的天數優先', () => {
-    expect(averages(toRuns(span('2026-12-01', 4)), n('2026-12-20'), { auto: false, cycle: 33, length: 6 })).toEqual({ cycle: 33, length: 6 })
+    expect(averages(toRuns(span('2026-12-01', 4)), n('2026-12-20'), { auto: false, cycle: 33, length: 6, remind: 0 })).toEqual({ cycle: 33, length: 6 })
   })
 })
 

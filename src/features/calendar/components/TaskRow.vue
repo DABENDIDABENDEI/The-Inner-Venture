@@ -8,7 +8,10 @@ import type { Task } from '../types'
 const props = defineProps<{ task: Task }>()
 const emit = defineEmits<{ toggle: []; edit: [] }>()
 const { t } = useI18n()
-const more = computed(() => [props.task.focus && t('calendar.focus.note', { n: props.task.focus }), props.task.note].filter(Boolean).join(' · '))
+const more = computed(() => [
+  props.task.repeat && t(`calendar.repeat.${props.task.repeat}`), props.task.focus && t('calendar.focus.note', { n: props.task.focus }),
+  props.task.by && t('calendar.task.by', { name: props.task.by }), props.task.note,
+].filter(Boolean).join(' · '))
 </script>
 
 <template>
@@ -21,6 +24,7 @@ const more = computed(() => [props.task.focus && t('calendar.focus.note', { n: p
     </button>
     <button type="button" class="main" :aria-label="t('calendar.task.editNamed', { name: task.name })" @click="emit('edit')">
       <span class="text"><span class="name">{{ task.name }}</span><span v-if="more" class="more">{{ more }}</span></span>
+      <Icon v-if="task.remind !== undefined && !task.done" name="bell" :size="14" />
       <span v-if="task.time" class="time">{{ task.time }}</span>
     </button>
   </div>

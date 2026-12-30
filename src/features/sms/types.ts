@@ -31,10 +31,12 @@ export interface SmsMessage {
   state?: 'sent' | 'read'
   /** 同一次回覆的幾則共用一個。 */
   turn?: string
+  /** 順便幫你做的事，例如更新日曆。 */
+  did?: string[]
   /** 拉黑期間發來、被攔下的。 */
   held?: boolean
   /** 範例，不是真的說過的話。 */
   sample?: boolean
 }
-export type NewSms = Pick<SmsMessage, 'from' | 'text'>
+export type NewSms = Pick<SmsMessage, 'from' | 'text' | 'did'>
 export interface SmsDetail { thread: SmsThread; messages: SmsMessage[] }

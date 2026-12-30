@@ -8,8 +8,20 @@ import { recentBlock } from './logic/block'
 import { nextBond, nextNotes } from './logic/bond'
 import { dayCount, nextMark, sinceOf } from './logic/days'
 import { nextMood } from './logic/statusBar'
+import type { ChatContact, ContactPatch } from './types'
 
 const repo = (): Promise<ChatRepo> => loadRepo<ChatRepo>('chat')
+/** 除了時間以外都一樣，就是沒改。 */
+const plain = (value: unknown): string => JSON.stringify(value, (key, x: unknown) => (key === 'at' ? undefined : x)) ?? ''
+async function edit(chatId: string, next: (contact: ChatContact) => ContactPatch): Promise<void | false> {
+  let changed = false
+  await (await repo()).change(chatId, (contact) => {
+    const patch = next(contact)
+    changed = (Object.keys(patch) as (keyof ContactPatch)[]).some((key) => plain(patch[key]) !== plain(contact[key]))
+    return changed ? patch : {}
+  })
+  if (!changed) return false
+}
 
 export const chat: ChatExtension = {
   knows: [
@@ -45,19 +57,19 @@ export const chat: ChatExtension = {
   actions: [
     {
       tag: 'status', label: 'chat.links.status', short: 'chat.links.statusShort', icon: 'bolt', guide: 'chat.links.statusGuide', defaultOn: true,
-      run: async (text, { chatId }) => (await repo()).update(chatId, { status: text.split('\n')[0].slice(0, 30) }),
+      run: (text, { chatId }) => edit(chatId, () => ({ status: text.split('\n')[0].slice(0, 30) })),
     },
     {
       tag: 'mood', label: 'chat.links.mood', short: 'chat.links.moodShort', icon: 'smile', guide: 'chat.links.moodGuide', defaultOn: true,
-      run: async (text, { chatId }) => (await repo()).change(chatId, ({ mood }) => ({ mood: nextMood(mood, text) })),
+      run: (text, { chatId }) => edit(chatId, ({ mood }) => ({ mood: nextMood(mood, text) })),
     },
     {
       tag: 'bond', label: 'chat.links.bond', short: 'chat.links.bondShort', icon: 'heart', guide: 'chat.links.bondGuide', defaultOn: true,
-      run: async (text, { chatId }) => (await repo()).change(chatId, ({ bond }) => ({ bond: nextBond(bond, text) })),
+      run: (text, { chatId }) => edit(chatId, ({ bond }) => ({ bond: nextBond(bond, text) })),
     },
     {
       tag: 'plan', label: 'chat.links.plan', short: 'chat.links.planShort', icon: 'checklist', guide: 'chat.links.planGuide', defaultOn: true,
-      run: async (text, { chatId }) => (await repo()).change(chatId, ({ notes }) => ({ notes: nextNotes(notes, text, 'him', newId) })),
+      run: (text, { chatId }) => edit(chatId, ({ notes }) => ({ notes: nextNotes(notes, text, 'him', newId) })),
     },
   ],
 }

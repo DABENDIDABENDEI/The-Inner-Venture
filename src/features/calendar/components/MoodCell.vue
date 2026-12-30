@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// 日期格子：數字當鼻子，心情畫成眼睛和嘴；底色是經期階段；右上角小點是待辦。
+// 日期格子：數字當鼻子，心情畫成眼睛和嘴；底色是經期階段；右上角小點是待辦，左上角是節日。
 import { MOOD_FACES } from '../logic/moodFaces'
 import type { Mood, Phase } from '../types'
 
 defineProps<{
   day: number; mood?: Mood; phase: Phase; isToday?: boolean; isFuture?: boolean; selected?: boolean
-  dots?: number; late?: boolean; label: string; as?: 'button' | 'span'
+  dots?: number; late?: boolean; festival?: boolean; label: string; as?: 'button' | 'span'
 }>()
 </script>
 
@@ -17,6 +17,7 @@ defineProps<{
   >
     <svg v-if="mood" class="face" viewBox="0 0 41 48" aria-hidden="true"><path :d="MOOD_FACES[mood]" /></svg>
     <span class="num">{{ day }}</span>
+    <i v-if="festival" class="festival" aria-hidden="true" />
     <span v-if="dots" class="dots" aria-hidden="true">
       <i v-for="i in Math.min(3, dots)" :key="i" :class="{ late }" />
     </span>
@@ -39,6 +40,7 @@ defineProps<{
   .cell[data-phase='luteal'] { background: rgb(var(--lilac-rgb) / 0.24); border-color: rgb(var(--lilac-rgb) / 0.5); }
   .cell[data-state='today'] { box-shadow: 0 0 0 2px var(--text), 0 0 14px var(--glass-border); }
   .selected { outline: 1.5px dashed rgb(var(--ink-rgb) / 0.9); outline-offset: 2px; }
+  .festival { position: absolute; left: 4px; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: rgb(var(--mint-rgb)); box-shadow: 0 0 5px rgb(var(--mint-rgb) / 0.9); }
   .dots { position: absolute; right: 4px; top: 4px; display: flex; gap: 2px; }
   .dots i { width: 5px; height: 5px; border-radius: 50%; background: rgb(var(--rose-rgb)); box-shadow: 0 0 5px rgb(var(--rose-rgb) / 0.9); }
   .dots i.late { background: rgb(var(--lemon-rgb)); box-shadow: 0 0 5px rgb(var(--lemon-rgb) / 0.9); }

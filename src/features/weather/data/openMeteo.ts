@@ -1,5 +1,6 @@
 // 天氣資料來自 Open-Meteo（https://open-meteo.com）：免費、不用密鑰，條件是非商業使用並標示出處。
 // 只送出座標（取到小數兩位，約一公里）和搜尋的地名。
+import { currentLocale } from '@/core/i18n'
 import { newId } from '@/core/storage'
 import { WeatherError, type Forecast, type Place } from '../types'
 import { skyOf } from '../logic/sky'
@@ -13,7 +14,7 @@ const HOURS = 24
 type Column = (number | string | null)[] | undefined
 type Table = Record<string, Column>
 export interface RawForecast { utc_offset_seconds?: number; current?: Record<string, number | string>; hourly?: Table; daily?: Table }
-export interface RawPlace { id: number; name: string; latitude: number; longitude: number; admin1?: string; country?: string }
+export interface RawPlace { id: number; name: string; latitude: number; longitude: number; admin1?: string; admin2?: string; country?: string; country_code?: string; feature_code?: string }
 
 async function ask<T>(url: string, query: Record<string, string>): Promise<T> {
   let res: Response
@@ -65,15 +66,22 @@ export async function fetchForecast(place: Place): Promise<Forecast> {
   }))
 }
 
+/** 對方的國名只有簡體，有的地區名是「A or B」，所以國名用瀏覽器的，地區名取後面那個。台灣的第一層是省，用縣市才分得出來。 */
+function areaOf({ name, admin1, admin2, country, country_code: code }: RawPlace): string | undefined {
+  const region = (code === 'TW' ? admin2 : undefined) ?? admin1
+  const nation = code ? new Intl.DisplayNames([currentLocale()], { type: 'region' }).of(code) : country
+  return [...new Set([region?.split(' or ').at(-1), nation])].filter((x) => x && x !== name).join('，') || undefined
+}
+/** 機場、宮殿這些不是住的地方，不列出來。 */
+const isTown = ({ feature_code: kind = 'PPL' }: RawPlace): boolean => /^(PPL|ADM|ISL)/.test(kind)
+
 /** 對方的規則：一個字查不到，兩個字要完全一樣，三個字以上才從開頭比對。所以兩個字的中文多查一次「市」。 */
 export async function searchOnline(name: string): Promise<Place[]> {
   const names = /^[\u4e00-\u9fff]{2}$/.test(name) ? [name, `${name}市`] : [name]
   const found = await Promise.all(names.map((q) => ask<{ results?: RawPlace[] }>(SEARCH, { name: q, count: '10', language: 'zh', format: 'json' })))
   const seen = new Set<number>()
-  return found.flatMap((x) => x.results ?? []).filter((r) => !seen.has(r.id) && !!seen.add(r.id)).map((r) => ({
-    id: `g${r.id}`, name: r.name, lat: r.latitude, lon: r.longitude,
-    area: [...new Set([r.admin1, r.country])].filter((x) => x && x !== r.name).join('，') || undefined,
-  }))
+  return found.flatMap((x) => x.results ?? []).filter((r) => isTown(r) && !seen.has(r.id) && !!seen.add(r.id)).map((r) => ({
+    id: `g${r.id}`, name: r.name, lat: r.latitude, lon: r.longitude, area: areaOf(r) }))
 }
 
 /** 定位來的位置；座標先取到約一公里，存下來的也是。 */

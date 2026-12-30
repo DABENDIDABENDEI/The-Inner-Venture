@@ -1,16 +1,20 @@
 import { companionFor, getMe, SAMPLE_CHARACTER } from '@/core/identity'
-import { collection, newId, readSetting, writeSetting } from '@/core/storage'
+import { collection, readSetting, writeSetting } from '@/core/storage'
+import { commonSigns, isEmpty, type Body } from '../logic/body'
 import { DEFAULT_CYCLE, markLast, markOff, markOn, phaseAt, readCycle, statusOf, type Cycle, type CycleSetting } from '../logic/cycle'
 import { dateKey, toKey, toNum, todayKey } from '../logic/dates'
+import { duePeriod, dueTasks } from '../logic/remind'
 import type { DayRecord, Mood, Owner, Task } from '../types'
+import { addFocus, plansAhead, plansOf, plansOn, removePlan, savePlan, togglePlan } from './plans'
 import type { CalendarRepo } from './repo'
-import { HIS_MOODS, HIS_NOTES, HIS_TASKS } from './samples'
+import { HIS_MOODS, HIS_NOTES } from './samples'
 
 /** 每一天記的東西。key 是「誰/年-月-日」，月和日沒有補零（舊資料就是這樣存的）。 */
-interface Mark { key: string; mood?: Mood; period?: boolean; note?: string }
+interface Mark { key: string; mood?: Mood; period?: boolean; note?: string; body?: Body }
 const db = collection<Mark>('calendar_marks', [], () => undefined)
-const tasks = collection<Task>('calendar_tasks', HIS_TASKS, () => undefined)
 const CYCLE = 'calendar.cycle'
+/** 常見症狀看最近幾天。 */
+const RECENT_DAYS = 90
 
 const ME = 'me'
 const keyOf = (ownerId: string, date: string): string => `${ownerId}/${date.split('-').map(Number).join('-')}`
@@ -23,7 +27,7 @@ const mark = (ownerId: string, dates: string[], patch: Omit<Mark, 'key'>): Promi
     else rows.push({ key, ...patch })
   }
   // 範例角色的心情清掉後要記得是清掉的，不能刪掉那一列。
-  const kept = rows.filter((m) => m.mood || m.period || m.note || !m.key.startsWith(`${ME}/`))
+  const kept = rows.filter((m) => m.mood || m.period || m.note || m.body || !m.key.startsWith(`${ME}/`))
   rows.splice(0, rows.length, ...kept)
 })
 
@@ -33,13 +37,10 @@ function cycleOf(rows: Mark[]): Cycle {
   return readCycle(days, toNum(todayKey()), setting())
 }
 
-/** 有時間的照時間排在前面，其他照新增的順序。 */
-const inOrder = (a: Task, b: Task): number => (a.time ?? '99').localeCompare(b.time ?? '99') || a.createdAt - b.createdAt
-
 interface Saved { marks: Map<string, Mark>; tasks: Task[]; cycle?: Cycle }
 async function readAll(ownerId: string): Promise<Saved> {
-  const [rows, all] = await Promise.all([db.list(), tasks.list()])
-  return { marks: new Map(rows.map((m) => [m.key, m])), tasks: all.filter((k) => k.ownerId === ownerId).sort(inOrder), cycle: ownerId === ME ? cycleOf(rows) : undefined }
+  const [rows, tasks] = await Promise.all([db.list(), plansOf(ownerId)])
+  return { marks: new Map(rows.map((m) => [m.key, m])), tasks, cycle: ownerId === ME ? cycleOf(rows) : undefined }
 }
 
 function buildDay(saved: Saved, ownerId: string, date: string): DayRecord {
@@ -52,7 +53,8 @@ function buildDay(saved: Saved, ownerId: string, date: string): DayRecord {
     day, phase, canEnd: phase === 'period' && saved.cycle?.marked.has(n + 1),
     mood: found?.mood ?? (sample ? HIS_MOODS[(day - 1) % HIS_MOODS.length] : undefined),
     note: found?.note ?? (ownerId === SAMPLE_CHARACTER ? HIS_NOTES[day] : undefined),
-    tasks: saved.tasks.filter((k) => k.date === date),
+    body: found?.body,
+    tasks: plansOn(saved.tasks, date),
   }
 }
 
@@ -68,26 +70,17 @@ const repo: CalendarRepo = {
     return { ownerId, year, month, days, cycle: saved.cycle && statusOf(saved.cycle) }
   },
   async getDayPlan(ownerId, date) {
-    const { mood, note, tasks: list } = buildDay(await readAll(ownerId), ownerId, date)
-    return { date, mood, note, tasks: list }
+    const { mood, note, body, tasks } = buildDay(await readAll(ownerId), ownerId, date)
+    return { date, mood, note, body, tasks }
   },
   setMood: (ownerId, date, mood) => mark(ownerId, [date], { mood }),
   setNote: (ownerId, date, note) => mark(ownerId, [date], { note: note.trim() || undefined }),
-  saveTask: (ownerId, { id, ...draft }) => tasks.update((rows) => {
-    const row = rows.find((k) => k.id === id)
-    if (row) Object.assign(row, draft)
-    else rows.push({ id: newId(), ownerId, ...draft, done: false, createdAt: Date.now() })
-  }),
-  addFocus: (date, name, minutes) => tasks.update((rows) => {
-    const row = rows.find((k) => k.ownerId === ME && k.date === date && k.name === name)
-    if (row) row.focus = (row.focus ?? 0) + minutes
-    else rows.push({ id: newId(), ownerId: ME, date, name, done: true, focus: minutes, createdAt: Date.now() })
-  }),
-  removeTask: (id) => tasks.update((rows) => { rows.splice(0, rows.length, ...rows.filter((k) => k.id !== id)) }),
-  toggleTask: (id) => tasks.update((rows) => {
-    const row = rows.find((k) => k.id === id)
-    if (row) row.done = !row.done
-  }),
+  upcoming: async (from, days) => plansAhead(await plansOf(ME), from, days),
+  saveTask: savePlan,
+  addFocus: (date, name, minutes) => addFocus(ME, date, name, minutes),
+  removeTask: removePlan,
+  toggleTask: togglePlan,
+  setBody: (date, body) => mark(ME, [date], { body: isEmpty(body) ? undefined : body }),
   async setPeriod(date, change) {
     const cycle = cycleOf(await db.list())
     const { on, off, range } = { on: markOn, off: markOff, last: markLast }[change](cycle, toNum(date))
@@ -96,11 +89,18 @@ const repo: CalendarRepo = {
     return range
   },
   async cycle() {
-    const c = cycleOf(await db.list())
+    const rows = await db.list()
+    const c = cycleOf(rows)
+    const recent = rows.filter((m) => m.body && m.key.startsWith(`${ME}/`) && toNum(m.key.slice(ME.length + 1)) > c.today - RECENT_DAYS)
     const history = c.runs.map((r, i) => ({ ...r, gap: i ? r.start - c.runs[i - 1].start : undefined })).reverse()
-    return { setting: setting(), status: statusOf(c), cycle: c.cycle, length: c.length, history, predicted: c.predicted }
+    return { setting: setting(), status: statusOf(c), cycle: c.cycle, length: c.length, history, predicted: c.predicted, common: commonSigns(recent.map((m) => m.body!)) }
   },
   async setCycle(next) { writeSetting(CYCLE, next) },
+  async reminders(from, to) {
+    const { tasks, cycle } = await readAll(ME)
+    const soon = cycle && !cycle.late ? cycle.predicted[0] : undefined
+    return [...dueTasks(tasks, from, to), ...duePeriod(soon, setting().remind, from, to)].sort((a, b) => a.at - b.at)
+  },
 }
 
 export default repo

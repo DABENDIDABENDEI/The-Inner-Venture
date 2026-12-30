@@ -82,6 +82,15 @@ describe('找城市', () => {
   })
 })
 
+it('線上的地名：國名照介面語言，台灣寫縣市，機場這類不列', async () => {
+  vi.stubGlobal('fetch', reply({ results: [
+    { id: 1, name: '礁溪', latitude: 24.8, longitude: 121.7, admin1: '臺灣省 or 台灣省', admin2: '宜蘭縣', country: '台湾', country_code: 'TW', feature_code: 'PPL' },
+    { id: 2, name: '京都', latitude: 35, longitude: 135.7, admin1: '京都府', country: '日本', country_code: 'JP', feature_code: 'PPLA' },
+    { id: 3, name: 'Kyoto Heliport', latitude: 35, longitude: 135.7, admin1: '京都府', country: '日本', country_code: 'JP', feature_code: 'AIRH' },
+  ] }))
+  expect((await searchOnline('Kyoto')).map((p) => [p.name, p.area])).toEqual([['礁溪', expect.stringMatching(/^宜蘭縣，(台灣|台湾)$/)], ['京都', '京都府，日本']])
+})
+
 it('天氣代碼換成種類和圖示；不認得的當陰天', () => {
   expect([0, 2, 45, 82, 86, 99, 12].map(skyOf)).toEqual(['clear', 'partly', 'fog', 'heavyRain', 'heavySnow', 'hail', 'overcast'])
   expect([skyIcon('clear'), skyIcon('clear', false), skyIcon('partly', false), skyIcon('rain', false)]).toEqual(['sun', 'moon', 'cloud-moon', 'rain'])

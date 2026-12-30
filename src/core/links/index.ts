@@ -8,6 +8,8 @@ const t = (key: string): string => i18n.global.t(key)
 /** 每段對話自己的開關；沒記的照功能預設。 */
 export type LinkChoices = Record<string, boolean>
 export interface ChatLink { key: string; kind: 'knows' | 'actions'; app: string; icon: string; label: string; short: string; on: boolean }
+/** 在哪裡說話：聊天什麼都能做，短信只能做 anywhere 的，其他地方只說話。 */
+export type Reach = 'all' | 'anywhere' | 'none'
 type Usable = { feature: FeatureManifest; chat: ChatExtension }
 
 const usable = (): Usable[] => installed.value.flatMap((feature) => (feature.chat && isUsable(feature.id) ? [{ feature, chat: feature.chat }] : []))
@@ -36,27 +38,43 @@ export function shareSources() {
 }
 
 /** 要替角色做事，所以只有綁了角色卡的對話才有。 */
-function openActions(ctx: ChatLinkContext, choices: LinkChoices) {
-  if (!ctx.characterId) return []
-  return usable().flatMap(({ feature: f, chat }) => (chat.actions ?? []).filter((a) => isOn(choices, `${f.id}/${a.tag}`, a.defaultOn)))
+function openActions(ctx: ChatLinkContext, choices: LinkChoices, reach: Reach) {
+  if (!ctx.characterId || reach === 'none') return []
+  return usable().flatMap(({ feature: f, chat }) => (chat.actions ?? []).filter((a) => (reach === 'all' || a.anywhere) && isOn(choices, `${f.id}/${a.tag}`, a.defaultOn)).map((a) => {
+    const about = chat.knows?.find((k) => k.id === a.about)
+    return { ...a, told: !about || isOn(choices, `${f.id}/${about.id}`, about.defaultOn) }
+  }))
 }
 
-export function abilityText(ctx: ChatLinkContext, choices: LinkChoices = {}): string {
-  const list = openActions(ctx, choices)
+/** 做過的事：什麼時候、runActions 回傳的那幾項。 */
+export interface Deed { time: string; did: string[] }
+/** 還開著的才說；關掉的、不讓他知道的（例如經期）連做過都不提。 */
+const deedLines = (deeds: Deed[], labels: string[]): string[] => deeds
+  .map(({ time, did }) => ({ time, did: did.filter((x) => labels.some((l) => x.startsWith(l))) }))
+  .filter((x) => x.did.length).map(({ time, did }) => `- ${[time, did.join('；')].filter(Boolean).join(' ')}`)
+
+/** 他能做什麼、現在記了什麼、最近做過什麼。 */
+export async function abilityText(ctx: ChatLinkContext, choices: LinkChoices = {}, reach: Reach = 'all', recent: Deed[] = []): Promise<string> {
+  const list = openActions(ctx, choices, reach)
   if (!list.length) return ''
-  return [wording('prompt.abilities', { user: ctx.userName }), ...list.map((a) => `<${a.tag}>…</${a.tag}> ${wording(a.guide, { user: ctx.userName })}`)].join('\n')
+  const lines = await Promise.all(list.map(async (a) => {
+    const state = a.told && await a.state?.(ctx).catch((err) => { console.warn('[links] state failed', a.tag, err); return '' })
+    return `<${a.tag}>…</${a.tag}> ${wording(a.guide, { user: ctx.userName })}${state ? `\n${state}` : ''}`
+  }))
+  const done = deedLines(recent, list.filter((a) => a.told).map((a) => t(a.label)))
+  return [wording('prompt.abilities', { user: ctx.userName }), ...lines, ...(done.length ? ['', wording('prompt.did'), ...done] : [])].join('\n')
 }
 
-/** 執行回覆裡的標籤，回傳做了哪些事（顯示用的文字）。 */
-export async function runActions(found: { tag: string; text: string }[], ctx: ChatLinkContext, choices: LinkChoices = {}): Promise<string[]> {
+/** 執行回覆裡的標籤，回傳做了哪些事（顯示用的文字）。本來就這樣、沒有改到的不算。 */
+export async function runActions(found: { tag: string; text: string }[], ctx: ChatLinkContext, choices: LinkChoices = {}, reach: Reach = 'all'): Promise<string[]> {
   const done: string[] = []
-  const open = openActions(ctx, choices)
+  const open = openActions(ctx, choices, reach)
   for (const { tag, text } of found) {
     const action = open.find((a) => a.tag === tag)
     if (!action || !text.trim()) continue
     try {
-      await action.run(text.trim(), ctx)
-      done.push(t(action.label))
+      const what = await action.run(text.trim(), ctx)
+      if (what !== false) done.push(what ? `${t(action.label)}：${what}` : t(action.label))
     } catch (err) { console.warn('[links] action failed', tag, err) }
   }
   return done

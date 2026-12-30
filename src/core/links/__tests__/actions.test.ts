@@ -1,0 +1,37 @@
+// 角色能做的事：現在的狀態和最近做過的都告訴他，沒改到的不算做了，短信裡只給能做的。
+import { beforeEach, expect, it, vi } from 'vitest'
+import type { ChatAction, FeatureManifest } from '@/core/feature'
+
+const app = vi.hoisted(() => ({ features: [] as unknown[] }))
+vi.mock('@/core/feature', () => ({ installed: { get value() { return app.features } }, isUsable: () => true }))
+vi.mock('@/core/i18n', () => ({ i18n: { global: { t: (key: string) => key } } }))
+vi.mock('@/core/wording', () => ({ wording: (key: string) => key }))
+const { abilityText, runActions } = await import('../index')
+
+const ctx = { chatId: 'a', characterId: 'c', charName: '他', userName: '我' }
+const action = (tag: string, more: Partial<ChatAction>): ChatAction => ({ tag, label: tag.toUpperCase(), short: tag, icon: '', guide: `guide-${tag}`, defaultOn: true, run: async () => {}, ...more })
+const install = (...actions: ChatAction[]): void => { app.features = [{ id: 'x', name: 'x', icon: '', chat: { actions, knows: [{ id: 'info', label: '', short: '', icon: '', defaultOn: true, build: async () => '' }] } } satisfies FeatureManifest] }
+beforeEach(() => install(
+  action('date', { anywhere: true, about: 'info', state: async () => 'saved: movie', run: async (text) => (text === 'movie' ? false : text) }),
+  action('post', {}), action('bad', { anywhere: true, state: async () => { throw new Error('no') } }),
+))
+
+it('說明下面寫現在的狀態，最後寫最近做過的（關掉的不提）；讀不到狀態不影響', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const text = await abilityText(ctx, {}, 'all', [{ time: '12/30', did: ['DATE：dinner', 'OFF：secret'] }, { time: '12/31', did: ['OFF：secret'] }])
+  expect(text).toBe('prompt.abilities\n<date>…</date> guide-date\nsaved: movie\n<post>…</post> guide-post\n<bad>…</bad> guide-bad\n\nprompt.did\n- 12/30 DATE：dinner')
+})
+it('已經是那樣的不算做了；有說改了什麼就寫出來', async () => {
+  const found = [{ tag: 'date', text: 'movie' }, { tag: 'date', text: 'dinner' }, { tag: 'post', text: 'hi' }]
+  expect(await runActions(found, ctx)).toEqual(['DATE：dinner', 'POST'])
+})
+it('不讓他知道的，不說現在的狀態，也不提做過；還是能改', async () => {
+  const text = await abilityText(ctx, { 'x/info': false, 'x/post': false, 'x/bad': false }, 'all', [{ time: '12/30', did: ['DATE：dinner'] }])
+  expect(text).toBe('prompt.abilities\n<date>…</date> guide-date')
+  expect(await runActions([{ tag: 'date', text: 'dinner' }], ctx, { 'x/info': false })).toEqual(['DATE：dinner'])
+})
+it('短信只能做 anywhere 的，其他地方只說話；關掉的不給', async () => {
+  expect(await abilityText(ctx, { 'x/bad': false }, 'anywhere')).toBe('prompt.abilities\n<date>…</date> guide-date\nsaved: movie')
+  expect(await runActions([{ tag: 'post', text: 'hi' }], ctx, {}, 'anywhere')).toEqual([])
+  expect(await abilityText(ctx, {}, 'none')).toBe('')
+})

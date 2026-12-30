@@ -1,13 +1,17 @@
 <script setup lang="ts">
-// 選中那天的經期：標記、取消、設成最後一天；右邊是目前狀態，點了看週期。
+// 選中那天的經期：標記、取消、設成最後一天、記錄身體狀況；最後是目前狀態，點了看週期。
+import { ref } from 'vue'
 import { useI18n } from '@/core/i18n'
+import type { Body } from '../logic/body'
 import type { CycleStatus } from '../logic/cycle'
 import { statusText } from '../logic/statusText'
 import type { DayRecord, PeriodChange } from '../types'
+import BodySheet from './BodySheet.vue'
 
-defineProps<{ record: DayRecord; isFuture: boolean; status?: CycleStatus }>()
-const emit = defineEmits<{ change: [PeriodChange]; open: [] }>()
+defineProps<{ record: DayRecord; isFuture: boolean; status?: CycleStatus; day: string }>()
+const emit = defineEmits<{ change: [PeriodChange]; body: [Body]; open: [] }>()
 const { t } = useI18n()
+const writing = ref(false)
 </script>
 
 <template>
@@ -17,9 +21,11 @@ const { t } = useI18n()
         <i class="drop" aria-hidden="true" />{{ t(record.phase === 'period' ? 'calendar.month.unmarkPeriod' : 'calendar.month.markPeriod') }}
       </button>
       <button v-if="record.canEnd" type="button" class="period" @click="emit('change', 'last')">{{ t('calendar.month.endPeriod') }}</button>
+      <button type="button" class="period status" aria-haspopup="dialog" data-role="body" @click="writing = true">{{ t('calendar.body.title') }}</button>
     </template>
     <button v-if="status" type="button" class="period status" aria-haspopup="dialog" @click="emit('open')">{{ status.kind === 'empty' ? t('calendar.cycle.title') : statusText(status) }}</button>
   </div>
+  <BodySheet v-model:open="writing" :body="record.body" :bleeding="record.phase === 'period'" :day="day" @save="emit('body', $event)" />
 </template>
 
 <style scoped>

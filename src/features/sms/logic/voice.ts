@@ -3,7 +3,7 @@ import { AiError, aiReady } from '@/core/ai'
 import { isUsable, loadRepo, type ChatLinkContext } from '@/core/feature'
 import { formatDateTime } from '@/core/i18n'
 import { callMe, meFor } from '@/core/identity'
-import { knownTags, parseReply } from '@/core/links'
+import { knownTags, parseReply, runActions } from '@/core/links'
 import { askReply, contextFor, type PromptThread } from '@/core/prompt'
 import { splitBubbles } from '@/core/talk'
 import { wording } from '@/core/wording'
@@ -32,24 +32,26 @@ function chatText(chat: PromptThread | undefined, { charName, userName: user }: 
   return [wording('sms.ai.chats', { user, time }), ...lines.map((m) => `${m.from === 'me' ? user : charName}：${clip(m.text)}`)].join('\n')
 }
 const EVENTS: Record<string, string> = { blocked: 'sms.ai.wasBlocked', unblocked: 'sms.ai.wasFreed', shut: 'sms.ai.wasShut', opened: 'sms.ai.wasOpened' }
-const asLine = (user: string) => ({ id, from, text, at }: SmsMessage): PromptThread['messages'][number] =>
-  (from === 'event' ? { id, from: 'me', text: wording(EVENTS[text], { user }), at } : { id, from, text, at })
+const asLine = (user: string) => ({ id, from, text, at, did }: SmsMessage): PromptThread['messages'][number] =>
+  (from === 'event' ? { id, from: 'me', text: wording(EVENTS[text], { user }), at } : { id, from, text, at, did })
 
-export async function write({ thread, messages }: SmsDetail, why: Why, signal: AbortSignal): Promise<string[]> {
+/** act：做他順便寫的事（更新日曆、換城市），回傳做了哪些。短信確定收得到才做。 */
+interface Written { texts: string[]; act: () => Promise<string[]> }
+export async function write({ thread, messages }: SmsDetail, why: Why, signal: AbortSignal): Promise<Written> {
   if (!aiReady.value) {
     await new Promise((done) => { setTimeout(done, 1200) })
-    return [why === 'shut' ? SAMPLE_SHUT : sampleReply(messages.length)]
+    return { texts: [why === 'shut' ? SAMPLE_SHUT : sampleReply(messages.length)], act: async () => [] }
   }
   const chat = await latestChat(thread.id)
   // 短信本身就是這次的記錄，「近況」裡不用再說一次。
   const contact = { ...chat?.contact, id: chat?.contact.id ?? `sms:${thread.id}`, name: thread.name, characterId: thread.id, links: { ...chat?.contact.links, 'sms/recent': false } }
   const user = callMe(await meFor(contact))
-  const ctx = await contextFor({ contact, messages: messages.map(asLine(user)) }, true)
+  const ctx = await contextFor({ contact, messages: messages.map(asLine(user)) }, true, 'anywhere')
   const { char } = ctx.variables
   ctx.variables.life = [ctx.variables.life, chatText(chat, { charName: char, userName: user })].filter(Boolean).join('\n\n')
-  // 短信只有字，不做其他事。
-  ctx.variables.abilities = ''
-  const texts = toTexts(await askReply(ctx, { signal, also: wording(TASKS[why], { user }) }), char)
+  const raw = await askReply(ctx, { signal, also: wording(TASKS[why], { user }) })
+  const texts = toTexts(raw, char)
   if (!texts.length) throw new AiError('empty')
-  return texts
+  const link = { chatId: contact.id, characterId: thread.id, personaId: chat?.contact.personaId, charName: char, userName: user }
+  return { texts, act: () => runActions(parseReply(raw, knownTags()).found, link, contact.links, 'anywhere') }
 }

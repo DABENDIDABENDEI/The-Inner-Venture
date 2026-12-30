@@ -21,9 +21,9 @@ const PEEK = 40
 export const smsRepo = (): Promise<SmsRepo> => loadRepo<SmsRepo>('sms')
 
 /** 收到幾則短信。quiet：不跳提醒。 */
-export async function receive(id: string, texts: string[], { replace, alone, quiet = false }: { replace?: string[]; alone?: boolean; quiet?: boolean } = {}): Promise<void> {
+export async function receive(id: string, texts: string[], { replace, alone, quiet = false, did }: { replace?: string[]; alone?: boolean; quiet?: boolean; did?: string[] } = {}): Promise<void> {
   const away = viewing.value !== id
-  const { name, blockedAt } = await (await smsRepo()).add(id, texts.map((text) => ({ from: 'them', text })), { replace, away, alone })
+  const { name, blockedAt } = await (await smsRepo()).add(id, texts.map((text, i) => ({ from: 'them', text, ...(i === texts.length - 1 ? { did } : {}) })), { replace, away, alone })
   if (away && !quiet && !blockedAt) showToast(i18n.global.t('sms.received', { name, text: clip(texts[0].split('\n')[0], PEEK) }))
 }
 /** 最近一次發來的那幾則，用來重新回覆。拉黑時的那行不算。 */
@@ -43,9 +43,9 @@ export async function ask(id: string, why: Why = 'reply', again = false): Promis
     if (!found || !current()) return false
     const replace = again ? latest(found.messages) : []
     live[id].replacing = replace
-    const texts = await write({ ...found, messages: found.messages.filter((m) => !replace.includes(m.id)) }, why, job.signal)
+    const { texts, act } = await write({ ...found, messages: found.messages.filter((m) => !replace.includes(m.id)) }, why, job.signal)
     if (!current()) return false
-    await receive(id, texts, { replace, alone: !asked })
+    await receive(id, texts, { replace, alone: !asked, did: await act() })
     return true
   } catch (err) {
     if (!current()) return false

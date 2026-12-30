@@ -4,9 +4,9 @@ import type { Phase } from '../types'
 /** 起訖都包含在內。 */
 export interface Run { start: number; end: number }
 /** auto：從記錄算平均；關掉時用自己填的天數。 */
-export interface CycleSetting { auto: boolean; cycle: number; length: number }
+export interface CycleSetting { auto: boolean; cycle: number; length: number; /** 預測日前幾天提醒，0 是不提醒。 */ remind: number }
 
-export const DEFAULT_CYCLE: CycleSetting = { auto: true, cycle: 28, length: 5 }
+export const DEFAULT_CYCLE: CycleSetting = { auto: true, cycle: 28, length: 5, remind: 0 }
 export const CYCLE_RANGE = { min: 20, max: 45 }
 export const LENGTH_RANGE = { min: 2, max: 10 }
 /** 合理的週期天數；中間漏記一次會變成兩倍長，不能算進平均。 */

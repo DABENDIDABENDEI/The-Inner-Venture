@@ -25,6 +25,7 @@ function open(): void {
     v-else :role="message.from === 'me' ? 'user' : 'char'" :meta="meta" class="msg" :class="{ held: message.held }"
     tabindex="0" :data-message="message.id" @click="open" @keydown.enter.self="open"
   >{{ message.text }}</ChatBubble>
+  <ChatBubble v-if="message.did?.length" role="system">{{ message.did.join('；') }}</ChatBubble>
 </template>
 
 <style scoped>

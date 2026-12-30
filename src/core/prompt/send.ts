@@ -1,7 +1,7 @@
 // 真的問 AI：把組好的提示詞裁到長度內送出去。沒有設定 API 時呼叫的人要先用 aiReady 判斷。
 import { activeProfile, chat, type AiMessage, type ApiProfile, type ChatOptions } from '@/core/ai'
 import { isUsable, loadRepo } from '@/core/feature'
-import { knownTags, parseReply } from '@/core/links'
+import { knownTags, parseReply, type Reach } from '@/core/links'
 import { wording } from '@/core/wording'
 import { readImage } from '@/core/storage'
 import { assemblePrompt } from './assemble'
@@ -53,9 +53,9 @@ export async function askReply(ctx: PromptContext, { also, ...options }: ChatOpt
 export const askOnce = async (system: string, content: string, { profile, ...options }: ChatOptions & { profile?: ApiProfile } = {}, imageIds?: string[]): Promise<string> =>
   chat(profile ?? activeProfile.value!, [{ role: 'system', content: system }, { role: 'user', content, ...await pictures(imageIds) }], options)
 
-/** 帶著一段對話的來龍去脈，請他做一件事。一律用線上那組。回傳文字和他寫的標記，要不要照標記做由呼叫的人決定。 */
-export async function askAs(thread: PromptThread, task: string, imageIds?: string[]): Promise<ReturnType<typeof parseReply>> {
-  const ctx = await contextFor(thread, true)
+/** 帶著一段對話的來龍去脈，請他做一件事。一律用線上那組。回傳文字和他寫的標記，要不要照標記做由呼叫的人決定；不會照做的，reach 要寫 none，他才不會說做了。 */
+export async function askAs(thread: PromptThread, task: string, imageIds?: string[], reach: Reach = 'all'): Promise<ReturnType<typeof parseReply>> {
+  const ctx = await contextFor(thread, true, reach)
   const messages = await toMessages(ctx, budgetedLines(ctx))
   return parseReply(await chat(activeProfile.value!, [...messages, { role: 'user', content: task, ...await pictures(imageIds) }]), knownTags())
 }
@@ -69,5 +69,5 @@ export async function speakAs(characterId: string, task: string, imageIds?: stri
     const found = await (await loadRepo<{ latestWith(id: string): Promise<PromptThread | undefined> }>('chat')).latestWith(characterId)
     if (found) thread = { ...found, messages: found.messages.slice(-20) }
   }
-  return (await askAs(thread, task, imageIds)).text
+  return (await askAs(thread, task, imageIds, 'none')).text
 }

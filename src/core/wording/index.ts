@@ -21,6 +21,7 @@ export const CORE_TEXTS: PromptText[] = [
   { key: 'prompt.now', label: 'prompt.texts.now', vars: ['now'] },
   { key: 'prompt.gap', label: 'prompt.texts.gap', vars: ['user', 'time'] },
   { key: 'prompt.abilities', label: 'prompt.texts.abilities', vars: ['user'] },
+  { key: 'prompt.did', label: 'prompt.texts.did' },
   { key: 'prompt.goOn', label: 'prompt.texts.goOn', vars: ['char', 'user'] },
 ]
 

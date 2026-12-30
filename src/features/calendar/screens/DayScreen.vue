@@ -8,6 +8,9 @@ import NoteCard from '../components/NoteCard.vue'
 import TaskRow from '../components/TaskRow.vue'
 import TaskSheet from '../components/TaskSheet.vue'
 import { useDayPlan } from '../composables/useDayPlan'
+import { toNum } from '../logic/dates'
+import { festivalsAt } from '../logic/festivals'
+import { lunarText } from '../logic/lunar'
 import type { Task } from '../types'
 
 const { t } = useI18n()
@@ -21,6 +24,7 @@ function edit(task?: Task): void {
 const total = computed(() => done.value.length + todo.value.length)
 const percent = computed(() => (total.value ? Math.round((done.value.length / total.value) * 100) : 0))
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'long' }).format(new Date(ymd.y, ymd.m - 1, ymd.d)).toLowerCase()
+const special = computed(() => [lunarText(toNum(date)), ...festivalsAt(date).map((f) => t(`calendar.festivals.${f}`))].filter(Boolean).join(' · '))
 const tabs = computed(() => [
   { id: 'todo', label: t('calendar.day.todo'), count: todo.value.length },
   { id: 'done', label: t('calendar.day.done') },
@@ -40,6 +44,7 @@ const tabs = computed(() => [
         <div class="date-row">
           <div>
             <div class="date">{{ ymd.y }} / {{ ymd.m }} / {{ ymd.d }}</div>
+            <div v-if="special" class="sum">{{ special }}</div>
             <div class="sum">{{ t('calendar.day.summary', { done: done.length, todo: todo.length }) }}</div>
           </div>
           <span class="serif wd">{{ weekday }}</span>

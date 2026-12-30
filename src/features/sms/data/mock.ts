@@ -75,8 +75,8 @@ const repo: SmsRepo = {
       drop(rows, replace)
       // 回了，代表前面的都看過了；自己想到要發的不算。
       if (theirs && !alone) for (const m of rows) if (m.from === 'me') m.state = 'read'
-      rows.push(...messages.map(({ from, text }): SmsMessage => ({
-        id: newId(), from, text, at: Date.now(), ...(from === 'me' ? { state: 'sent' } : from === 'them' ? { turn, ...(held ? { held } : {}) } : {}),
+      rows.push(...messages.map(({ from, text, did }): SmsMessage => ({
+        id: newId(), from, text, at: Date.now(), ...(did?.length ? { did } : {}), ...(from === 'me' ? { state: 'sent' } : from === 'them' ? { turn, ...(held ? { held } : {}) } : {}),
       })))
     }, (row) => {
       if (!theirs) { row.alone = 0; return }

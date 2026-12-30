@@ -82,7 +82,7 @@ async function bond() {
   answer.text = '那就冬天去。\n<bond>想一起过冬的人\n说出口之后，反而睡得着了。</bond>\n<plan>冬天去看海\n完成：听那张旧唱片</plan>'
   await say('一起去看海吧')
   await until('那就冬天去。')
-  await until('更新了角色关系、更新了共同待办')
+  await until('更新了角色关系；更新了共同待办')
   assert.match(systemOf(sent.at(-1)), /你心里是这样看你和.*\n会留一盏灯给你的人\n/)
   assert.match(systemOf(sent.at(-1)), /- 下雨天一起听那张旧唱片\n- 小猫写的：把蓝色的伞还给他（已经做到了）/)
   await go('chat/settings?id=him')
@@ -508,7 +508,7 @@ async function links() {
   answer.text = '喵，好听。\n<post>今天听了一首歌\n水面很亮</post><memo>他喜欢的歌\n深海</memo>'
   await find('.pick').first().click()
   await until('喵，好听。')
-  await find('.log').getByText('发布了动态、新增了备忘录').waitFor()
+  await find('.log').getByText('发布了动态；新增了备忘录').waitFor()
   assert.match(sent.at(-1).messages.map((m) => m.content).join('\n'), /分享了一首歌/)
   assert.match(systemOf(sent.at(-1)), /正在听：《/)
   await go('chat/settings?id=cat')
@@ -670,7 +670,7 @@ async function kept() {
   await find('.panel [type=submit]').click()
   await find('.panel').getByText('专心。').waitFor()
 }
-/** 天氣、計劃、經期都是自己記的：預設只有天氣會讓角色知道，其他要自己打開。 */
+/** 天氣、計劃、經期預設都讓角色知道；關掉的就不給，記了什麼也不說。 */
 async function agenda() {
   const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
   const days = [-1, 0, 1, 2].map(day)
@@ -701,9 +701,10 @@ async function agenda() {
   answer.text = '记得带伞哦。'
   await say('要出门了吗')
   await until('记得带伞哦。')
-  const closed = systemOf(sent.at(-1))
-  assert.match(closed, /所在地（高雄）的天气：多云 18°；今天小雨 13–21°，降雨概率 80%/)
-  assert.doesNotMatch(closed, /看牙医|生理期/)
+  const opened = systemOf(sent.at(-1))
+  assert.match(opened, /所在地（高雄）的天气：多云 18°；今天小雨 13–21°，降雨概率 80%/)
+  assert.match(opened, /今天的待办：09:30 看牙医复诊/)
+  assert.match(opened, /现在是生理期第 1 天/)
   await go('chat/settings?id=him')
   await find('[data-open=knows]').click()
   for (const key of ['calendar/tasks', 'calendar/period']) await find(`[data-link="${key}"]`).click()
@@ -713,10 +714,9 @@ async function agenda() {
   answer.text = '多休息。'
   await say('今天有点累')
   await until('多休息。')
-  const opened = systemOf(sent.at(-1))
-  assert.match(opened, /今天的待办：09:30 看牙医复诊/)
-  assert.match(opened, /现在是生理期第 1 天/)
-  assert.doesNotMatch(opened, /天气：/)
+  const closed = systemOf(sent.at(-1))
+  assert.doesNotMatch(closed, /看牙医|生理期|已经记了：这次|天气：|现在是高雄/)
+  assert.match(closed, /<cycle>…<\/cycle>/)
 }
 const steps = [withoutApi, setApi, reply, redo, away, settings, look, mine, statusLine, ideas, composer, bond, interact, cards, draft, prompts, links, switching, space, days, agenda, kept]
 await runSteps(steps, 'Chat, retry, regenerate, reply ideas, background reply, memory, relationship, notebook, editable prompts, interactive mode, card files, drafts, presets, app links, switching, weather, plans and period passed')

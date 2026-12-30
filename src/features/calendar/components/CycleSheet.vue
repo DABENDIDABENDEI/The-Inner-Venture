@@ -1,18 +1,21 @@
 <script setup lang="ts">
-// 經期週期：狀態、平均天數、接下來的預測和以前的記錄。
+// 經期週期：狀態、平均天數、提醒、接下來的預測、常見症狀和以前的記錄。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { BottomSheet, RangeField, ToggleSwitch } from '@/ui'
 import { useCycle } from '../composables/useCycle'
 import { CYCLE_RANGE, LENGTH_RANGE } from '../logic/cycle'
 import { toKey } from '../logic/dates'
+import { PERIOD_LEADS } from '../logic/remind'
 import { rangeText, statusText } from '../logic/statusText'
+import ChipPick from './ChipPick.vue'
 
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ change: [] }>()
 const { t } = useI18n()
-const { report, auto, cycle, length } = useCycle(open, () => emit('change'))
+const { report, auto, cycle, length, remind } = useCycle(open, () => emit('change'))
 const MAX = 12
+const leads = computed(() => PERIOD_LEADS.map((v) => ({ v, label: v ? t('calendar.cycle.lead', { n: v }) : t('calendar.lead.none') })))
 const history = computed(() => report.value?.history.slice(0, MAX).map((r) => ({
   key: r.start, year: toKey(r.start).slice(0, 4), range: rangeText(r), days: t('calendar.cycle.days', { n: r.end - r.start + 1 }),
   gap: r.gap ? t('calendar.cycle.gap', { n: r.gap }) : '',
@@ -32,9 +35,15 @@ const history = computed(() => report.value?.history.slice(0, MAX).map((r) => ({
         <RangeField v-model="cycle" :label="t('calendar.cycle.average')" :min="CYCLE_RANGE.min" :max="CYCLE_RANGE.max" :unit="t('calendar.cycle.unit')" />
         <RangeField v-model="length" :label="t('calendar.cycle.averageLength')" :min="LENGTH_RANGE.min" :max="LENGTH_RANGE.max" :unit="t('calendar.cycle.unit')" />
       </template>
+      <ChipPick :label="t('calendar.lead.label')" :options="leads" :picked="[remind as 0 | 1 | 2 | 3]" @change="remind = $event[0]" />
+      <p v-if="remind">{{ t('calendar.lead.hintMorning') }}</p>
       <template v-if="report.predicted.length">
         <h3>{{ t('calendar.cycle.upcoming') }}</h3>
         <ul class="chips"><li v-for="r in report.predicted" :key="r.start">{{ rangeText(r) }}</li></ul>
+      </template>
+      <template v-if="report.common.length">
+        <h3>{{ t('calendar.cycle.common') }}</h3>
+        <ul class="chips"><li v-for="x in report.common" :key="x.sign">{{ t(`calendar.body.signs.${x.sign}`) }} {{ t('calendar.cycle.days', { n: x.days }) }}</li></ul>
       </template>
       <h3>{{ t('calendar.cycle.history') }}</h3>
       <ul v-if="history.length">
