@@ -1,12 +1,13 @@
-// 畫設定頁最上面那張卡的插圖：貼圖兔子抱著星星睡在布月亮上。node scripts/art/banner.mjs 會重新產生 src/shell/components/settings/art/moon.svg。
-// 底是透明的，天空的顏色在 src/shell/components/settings/tokens.css（--banner-sky）。圖貼在卡片右下角，上面多留 120 的天空和吊線，卡片變高也接得到頂。
+// 畫設定頁的插圖：最上面那張卡（moon.svg，貼圖兔子抱著星星睡在布月亮上）和兩個捷徑的圖示（prompts.svg、worldbook.svg）。
+// node scripts/art/settings.mjs 會重新產生 src/shell/components/settings/art/ 裡的 SVG。
+// moon.svg 的底是透明的，天空的顏色在 src/shell/components/settings/tokens.css（--banner-sky）。圖貼在卡片右下角，上面多留 120 的天空和吊線，卡片變高也接得到頂。
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { svg } from './lib.mjs'
 import { bunnyHead } from './sticker-poses.mjs'
 
-const [INK, FUR, MOON, STAR, CLOUD, SHADE, BLANKET] = ['#5A4650', '#FFFDFB', '#FFE3A0', '#FFCB4D', '#F4FAFF', '#CFE3F2', '#6CC9B3']
+const [INK, FUR, MOON, STAR, CLOUD, SHADE, BLANKET, NAVY, COVER] = ['#5A4650', '#FFFDFB', '#FFE3A0', '#FFCB4D', '#F4FAFF', '#CFE3F2', '#6CC9B3', '#3F78AC', '#EE5A6B']
 const st = (w = 4.2) => `stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`
 const shape = (d, fill, w) => `<path d="${d}" fill="${fill}" ${st(w)}/>`
 /** 縫線。 */
@@ -33,6 +34,28 @@ const front = puffs([[60, 240, 24], [102, 236, 25], [150, 240, 27], [202, 232, 3
 const dots = [[24, 40], [60, 8], [120, -30], [204, 14], [286, 24], [276, 118], [150, -70], [40, -60], [250, -40]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1.6 : 2.2}" fill="${i % 2 ? '#FFFFFF' : '#FFE9B0'}" opacity=".8"/>`).join('')
 const z = (x, y, s) => at(x, y, `<path d="M-6 -6H6L-6 6H6" fill="none" stroke="#FFFFFF" stroke-width="${4.4}" stroke-linecap="round" stroke-linejoin="round"/>`, 8, s)
 
-const out = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/shell/components/settings/art/moon.svg')
-fs.writeFileSync(out, svg(`<g transform="translate(0 120)">${dots}${moon}${hung(176, 62, 10, 10)}${hung(222, 40, 8, -12)}${hung(262, 76, 11, 8)}${back}${bunny}${z(214, 88, 1)}${z(232, 70, 0.75)}${front}${seam('M84 226Q98 216 116 221M134 223Q150 215 168 222M184 212Q204 204 224 214M238 218Q254 211 272 217', '#8FB4D2', 2)}</g>`, 300, 360))
-console.log('moon.svg', (fs.statSync(out).size / 1024).toFixed(1), 'KB')
+/** 外面一圈白邊，像剪下來的貼紙：同一張圖把線加粗、全部塗白，墊在下面。深色背景上才看得清楚。 */
+const cut = (body) => `<g>${body.replace(/<path[^>]*stroke-dasharray[^>]*\/>/g, '').replace(/(fill|stroke)="#[0-9A-Fa-f]+"/g, '$1="#FFFFFF"').replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${Number(w) + 8}"`)}</g>${body}`
+
+/** 羽毛筆和墨水瓶。 */
+const quill = shape('M43 40C35 33 37 25 43 21L45 26C46 15 56 9 63 8L62 13C70 5 81 3 91 5C93 14 91 22 87 28L80 27L83 33C80 38 75 41 70 43L65 39L66 45C58 48 50 46 43 40Z', '#A9D8F2', 4.6)
+  + shape('M35 53Q50 34 76 17', 'none', 4.6)
+  + shape('M18 72Q18 60 30 59H52Q64 60 64 72V82Q64 94 52 94H30Q18 94 18 82Z', NAVY, 4.6) + shape('M29 50H53Q56 50 56 54.500Q56 59 53 59H29Q26 59 26 54.500Q26 50 29 50Z', '#FFF3DC', 4.6)
+  + seam('M25 72Q25 66 32 66H50Q57 66 57 72', '#FFFFFF', 2.4) + star(41, 80, 6.5, -8)
+/** 攤開的書。 */
+const book = shape('M7 34Q7 27 14 27H86Q93 27 93 34V78Q93 85 86 85H60Q56 90 50 90Q44 90 40 85H14Q7 85 7 78Z', COVER, 4.6)
+  + shape('M68 74V95L74.500 89.500L81 95V72Z', BLANKET, 4.2)
+  + seam('M15 80H40M60 80H63M86 80H87', '#FFFFFF', 2.4)
+  + shape('M50 28Q36 15 15 19V71Q36 67 50 80Z', '#FFF8EA', 4.6) + shape('M50 28Q64 15 85 19V71Q64 67 50 80Z', '#FFF8EA', 4.6)
+  + seam('M23 33Q34 33 42 39M23 45Q34 45 42 51M23 57Q34 57 42 63', '#C9A98A', 2.8) + star(68, 43, 9, 8)
+
+const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/shell/components/settings/art')
+const ARTS = {
+  moon: svg(`<g transform="translate(0 120)">${dots}${moon}${hung(176, 62, 10, 10)}${hung(222, 40, 8, -12)}${hung(262, 76, 11, 8)}${back}${bunny}${z(214, 88, 1)}${z(232, 70, 0.75)}${front}${seam('M84 226Q98 216 116 221M134 223Q150 215 168 222M184 212Q204 204 224 214M238 218Q254 211 272 217', '#8FB4D2', 2)}</g>`, 300, 360),
+  prompts: svg(at(3, 3, cut(quill), 0, 0.94)),
+  worldbook: svg(at(3, 1, cut(book), 0, 0.94)),
+}
+for (const [name, text] of Object.entries(ARTS)) {
+  fs.writeFileSync(path.join(DIR, `${name}.svg`), text)
+  console.log(`${name}.svg`, (text.length / 1024).toFixed(1), 'KB')
+}

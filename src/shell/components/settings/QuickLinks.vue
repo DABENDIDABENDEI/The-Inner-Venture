@@ -28,10 +28,9 @@ const shortcuts = computed(() => (['prompts', 'worldbook'] as const)
     border: 1px solid var(--settings-border); box-shadow: var(--settings-shadow); color: var(--settings-text);
     font-size: 16px; font-weight: 600; text-decoration: none;
   }
-  .prompts { --wash: var(--wash-prompts); }
-  .worldbook { --wash: var(--wash-worldbook); }
-  .art { flex: none; width: clamp(34px, 13cqi, 66px); aspect-ratio: 1; background: url('./art/shortcuts.webp') left / 200% no-repeat; }
-  .worldbook .art { background-position: right; }
+  .prompts { --wash: var(--wash-prompts); --art: url('./art/prompts.svg'); }
+  .worldbook { --wash: var(--wash-worldbook); --art: url('./art/worldbook.svg'); }
+  .art { flex: none; width: clamp(34px, 13cqi, 66px); aspect-ratio: 1; background: var(--art) center / contain no-repeat; }
   svg { margin-left: auto; color: var(--settings-muted); flex: none; }
   @media (hover: hover) { a:hover { border-color: var(--settings-primary); } }
   @container (max-width: 380px) {
