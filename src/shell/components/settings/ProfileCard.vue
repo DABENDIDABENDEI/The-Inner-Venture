@@ -44,13 +44,15 @@ const current = computed({
 <style scoped>
 @layer components {
   .profile {
-    display: flex; flex-direction: column; justify-content: center; align-items: start;
+    position: relative; display: flex; flex-direction: column; justify-content: center; align-items: start;
     min-height: clamp(160px, 44cqi, 226px); padding: clamp(16px, 5cqi, 28px);
     color: var(--banner-ink); text-shadow: 0 1px 4px var(--banner-shade); border-radius: var(--radius-card);
     box-shadow: var(--settings-shadow); border: 1px solid var(--settings-border);
-    background: var(--banner-veil), url('./art/moon.webp') 64% center / cover;
+    background: url('./art/moon.svg') right bottom / 54% auto no-repeat var(--banner-sky);
   }
-  .edit { display: grid; width: 56%; grid-template-columns: minmax(0, 1fr); color: inherit; text-decoration: none; gap: 2px; }
+  /* 縫線。 */
+  .profile::after { content: ''; position: absolute; inset: 7px; border: 2px dashed var(--banner-stitch); border-radius: calc(var(--radius-card) - 7px); pointer-events: none; }
+  .edit { display: grid; width: 53%; grid-template-columns: minmax(0, 1fr); color: inherit; text-decoration: none; gap: 2px; }
   .label, .meta, h2 span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .label, .meta { font-size: 13px; }
   h2 { display: flex; align-items: center; gap: 8px; font-size: clamp(22px, 6cqi, 30px); line-height: 1.4; font-weight: 600; }
@@ -68,7 +70,7 @@ const current = computed({
     .edit:hover h2 { text-decoration: underline; }
   }
   @container (max-width: 355px) {
-    .profile { padding: 14px; background-position: center, 57% center; }
+    .profile { padding: 18px; }
     p { max-width: 58%; }
     .cta { padding: 0 11px; font-size: 13px; }
   }

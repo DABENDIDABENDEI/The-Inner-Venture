@@ -91,6 +91,8 @@ App 自己的樣式全部放在 CSS layer 裡：
 
 夢核、秀氣版、蠟筆小人、墨與色塊、樓下小屋的圖是 `scripts/art/<套組>.mjs` 畫的，不要直接改 SVG：改腳本再跑 `node scripts/art/<套組>.mjs`，會重寫 `src/shell/packs/art/` 裡同名的資料夾。共用的筆觸、亂數和存檔在 `scripts/art/lib.mjs`。每張圖的亂數由檔名決定，只改一張不會動到別張。
 
+設定頁最上面那張卡的插圖是 `node scripts/art/banner.mjs` 畫的，會重寫 `src/shell/components/settings/art/moon.svg`。圖沒有底色，天空、縫線和按鈕字的顏色是 `settings/tokens.css` 的 `--banner-*`。
+
 - `art/<套組>/`：App 圖示和可以自由換上去的小圖，100×100，在 48px 大小也要看得出是什麼。
 - `art/<套組>-decor/`：組件外的裝飾，`mascot` 是時鐘旁邊的圖。
 - `art/<套組>-faces/`：還沒放圖時的頭像和音樂封面，會嵌進樣式檔，每張小於 4 KB。

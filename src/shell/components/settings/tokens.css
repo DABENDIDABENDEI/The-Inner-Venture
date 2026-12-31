@@ -25,9 +25,11 @@
     --settings-switch-on: #7964c9;
     --settings-knob: #fff;
     --banner-ink: #fff;
-    --banner-shade: #37367e;
-    --banner-veil: linear-gradient(90deg, #38367da8, #43397f66 41%, transparent 62%);
-    --wash-prompts: #d3aff74d;
+    /* 最上面那張卡：天空、按鈕上的字、縫線。 */
+    --banner-sky: #2b5c86;
+    --banner-shade: #1c4163;
+    --banner-stitch: #ffffff80;
+    --wash-prompts: #ffd98a59;
     --wash-worldbook: #90c9ff55;
   }
   [data-theme='dark'] :is([data-screen^='settings'], .view:has(> [data-screen^='settings']) ~ .overlay-layer) {
