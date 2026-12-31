@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 拆開那一下往外散的光點。放在場景正中間，不擋點擊；系統設定減少動態時不顯示。
 withDefaults(defineProps<{ n?: number }>(), { n: 18 })
-const COLORS = ['--packet-gold', '--stick-rose', '--stick-lilac', '--stick-sky']
+const COLORS = ['--stick-gold', '--stick-rose', '--stick-lilac', '--stick-sky']
 const at = (i: number, n: number): Record<string, string> => ({ '--turn': `${(360 / n) * i + (i % 3) * 7}deg`, '--far': `${120 + (i % 4) * 34}px`, '--wait': `${(i % 5) * 34}ms`, '--c': `var(${COLORS[i % COLORS.length]})` })
 </script>
 

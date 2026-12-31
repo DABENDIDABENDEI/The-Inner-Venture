@@ -8,7 +8,10 @@ import { penOf } from '@/core/paper'
 import { GiftArt, Icon, PaperSheet, SegPick, TextField } from '@/ui'
 import type { Sender } from '../composables/useSend'
 import AmountField from './AmountField.vue'
+import WrapArt from './art/WrapArt.vue'
 import PeopleRow from './PeopleRow.vue'
+import WrapPatch from './WrapPatch.vue'
+import WrapPick from './WrapPick.vue'
 
 const props = defineProps<{ sender: Sender; people: TalkPerson[]; group: boolean }>()
 const { t } = useI18n()
@@ -26,12 +29,13 @@ const toName = computed(() => props.people.find((p) => p.id === s.to.value)?.nam
     </button>
   </div>
   <div v-else class="one">
-    <div class="picked">
-      <GiftArt :art="s.draft.item.art" :size="104" />
-      <span v-if="!s.draft.item.own"><b>{{ s.draft.item.name }}</b><small>{{ t('wallet.money', { n: s.draft.amount }) }}</small></span>
+    <WrapPatch class="picked" :wrap="s.draft.wrap" tint="gift" :gap="6">
+      <span class="pair"><WrapArt v-if="s.draft.way === 'give'" kind="gift" :wrap="s.draft.wrap" :size="82" /><GiftArt :art="s.draft.item.art" :size="s.draft.way === 'give' ? 62 : 92" /></span>
+      <span v-if="!s.draft.item.own" class="what"><b>{{ s.draft.item.name }}</b><small>{{ t('wallet.money', { n: s.draft.amount }) }}</small></span>
       <TextField v-else v-model="s.draft.item.name" class="name" :label="t('wallet.send.itemName')" :placeholder="t('wallet.send.itemHint')" />
       <button type="button" class="again" data-act="again" @click="s.back()">{{ t('wallet.send.change') }}</button>
-    </div>
+    </WrapPatch>
+    <WrapPick v-if="s.draft.way === 'give'" v-model="s.draft.wrap" kind="gift" />
     <AmountField v-if="s.draft.item.own" v-model="s.draft.amount" :label="t('wallet.send.price')" />
     <SegPick v-model="s.draft.way" block :label="t('wallet.send.title')" :options="[{ v: 'give', label: t('wallet.send.give') }, { v: 'ask', label: t('wallet.send.ask') }]" />
     <PeopleRow v-if="group" v-model="who" :people="people" />
@@ -48,12 +52,15 @@ const toName = computed(() => props.people.find((p) => p.id === s.to.value)?.nam
   small { font-size: 11.500px; color: var(--text-soft); font-variant-numeric: tabular-nums; }
   .own { width: 68px; height: 68px; display: grid; place-items: center; border: 1.500px dashed var(--ghost-border); border-radius: 20px; }
   .one { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 2px 0 10px; }
-  .picked { display: flex; align-items: center; gap: 14px; }
-  .picked > span { flex: 1; min-width: 0; display: grid; gap: 3px; }
-  .picked b { font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
-  .picked small { font-size: 13.500px; }
-  .name { flex: 1; min-width: 0; }
-  .again { min-height: 44px; align-self: flex-start; flex: none; font-size: 12.500px; color: var(--text-soft); }
+  .picked { min-height: 118px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-inline: 3px 6px; padding: 14px 16px 14px 14px; font-family: var(--font-round); font-weight: 700; }
+  .pair { position: relative; width: 104px; min-height: 90px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .pair > img:last-child:not(:first-child) { position: absolute; right: -8px; bottom: -4px; }
+  .pair > svg { margin-inline-end: 20px; }
+  .what { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  .picked b { font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+  .picked small { font-size: 14px; color: var(--w-soft); }
+  .name { flex: 1; min-width: 118px; }
+  .again { min-height: 44px; flex: none; margin-inline-start: auto; font-size: 13px; color: var(--w-soft); }
   .card { margin-top: 6px; padding: 24px 20px 14px; }
   textarea { width: 100%; padding: 0; border: 0; background: none; outline: none; resize: none; font: inherit; line-height: inherit; color: inherit; }
   textarea::placeholder { color: inherit; opacity: 0.5; }

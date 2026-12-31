@@ -1,7 +1,7 @@
 /* 細線色塊：米白紙、低彩度色塊、細黑線和小葉子。 */
 @layer tokens {
   /* 錢包上面那張卡。 */
-  [data-look='blob'] { --purse-1: #7E4334; --purse-2: #B5674E; --purse-3: #E0A283; }
+  [data-look='blob'] { --purse: #A3553E; --purse-ink: #FFFFFF; }
   [data-look='blob'],
   [data-look='blob'] [data-screen][data-feature] {
     --pack-paper: #FAF6F1;
@@ -25,6 +25,7 @@
     --track: rgb(61 56 53 / 26%);
     --bubble-border: transparent;
     --bubble-glow: none;
+    --composer-border: var(--field-border);
     --play-glow: none;
     --dot-glow: none;
     --radius-card: 40px 34px 44px 32px;

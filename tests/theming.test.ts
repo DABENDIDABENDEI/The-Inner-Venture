@@ -52,4 +52,33 @@ describe('樣式規則', () => {
       })
     expect(offenders).toEqual([])
   })
+
+  it('漸層沒有紫色配粉色的', () => {
+    const offenders = files('src', ['.css', '.vue', '.ts', '.svg'])
+      .filter((f) => !f.includes('__tests__'))
+      .flatMap((f) => gradients(fs.readFileSync(f, 'utf8')).filter((g) => { const seen = hues(g); return seen.has('紫') && seen.has('粉') }).map((g) => `${f}: ${g.slice(0, 90)}`))
+    expect(offenders).toEqual([])
+    expect([...hues('linear-gradient(#A778B8, #F0A9CF)')]).toEqual(['紫', '粉'])
+  })
 })
+
+/** 檔案裡每一段漸層：CSS 的 *-gradient(…) 和 SVG 的 <linearGradient>。 */
+function gradients(source: string): string[] {
+  const css = [...source.matchAll(/(?:linear|radial|conic)-gradient\(/g)].map((m) => {
+    let end = m.index + m[0].length
+    for (let depth = 1; depth && end < source.length; end++) depth += source[end] === '(' ? 1 : source[end] === ')' ? -1 : 0
+    return source.slice(m.index, end)
+  })
+  return [...css, ...source.match(/<(linear|radial)Gradient\b[\s\S]*?<\/\1Gradient>/g) ?? []]
+}
+/** 一段漸層裡有沒有紫色、粉色；太灰的不算。 */
+function hues(gradient: string): Set<string> {
+  const hex = [...gradient.matchAll(/#([\da-f]{6})/gi)].map((m) => [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)))
+  const rgb = [...gradient.matchAll(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/g)].map((m) => m.slice(1, 4).map(Number))
+  return new Set([...hex, ...rgb].flatMap(([r, g, b]) => {
+    const max = Math.max(r, g, b), wide = max - Math.min(r, g, b)
+    if (wide < 14) return []
+    const hue = (60 * (max === r ? (g - b) / wide : max === g ? 2 + (b - r) / wide : 4 + (r - g) / wide) + 360) % 360
+    return hue >= 236 && hue < 290 ? ['紫'] : hue >= 290 || hue < 8 ? ['粉'] : []
+  }))
+}

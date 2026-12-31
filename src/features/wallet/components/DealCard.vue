@@ -1,94 +1,82 @@
 <script setup lang="ts">
-// 聊天裡的一張：紅包是信封，轉帳是單子（SlipCard），禮物是包好的盒子（你送的看得到是什麼）。點了打開。
+// 聊天裡的一張布章：左邊是包裝好的東西，右邊寫誰給的、多少、現在怎麼樣。點了打開。
 import { computed, ref } from 'vue'
 import type { ChatLinkContext, ShareCard } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { GiftArt } from '@/ui'
 import { useDeal } from '../composables/useWallet'
-import { isOpen, partsOf, taken, yuan } from '../logic/deals'
+import { yuan } from '../logic/deals'
+import { seenCents, stateOf, type State } from '../logic/state'
+import { titleOf } from '../logic/words'
+import { wrapOf } from '../logic/wraps'
+import type { DealKind } from '../types'
+import TickMarks from './art/TickMarks.vue'
+import WrapArt from './art/WrapArt.vue'
 import DealOpener from './DealOpener.vue'
-import GiftBox from './GiftBox.vue'
-import SlipCard from './SlipCard.vue'
+import StateTag from './StateTag.vue'
+import WrapPatch from './WrapPatch.vue'
 
 const props = defineProps<{ card: ShareCard; mine: boolean; context?: ChatLinkContext }>()
 const { t } = useI18n()
 const id = computed(() => props.card.view!.ref)
 const { deal, now, nameOf } = useDeal(() => id.value)
 const open = ref(false)
-const kind = computed(() => (deal.value?.ask ? 'ask' : deal.value?.kind ?? (props.card.icon === 'gift' ? 'gift' : 'red')))
-/** 拆過、領過、退回的顏色變淡。 */
-const used = computed(() => {
-  const d = deal.value
-  return !d || !isOpen(d) || (partsOf(d) > 1 && taken(d, now.value).some((x) => x.who === 'me'))
-})
-const line = computed(() => {
-  const d = deal.value
-  if (!d) return t('wallet.deal.late')
-  if (d.ask) return t(`wallet.deal.ask${d.state ? { done: 'Done', back: 'Back', late: 'Late' }[d.state] : 'Mine'}`)
-  if (d.state === 'back' || d.state === 'late') return t(`wallet.deal.${d.state}`)
-  if (d.kind === 'gift') return t(`wallet.deal.${d.state ? 'giftDone' : props.mine ? 'giftMine' : 'giftOpen'}`)
-  const rows = taken(d, now.value)
-  const got = rows.find((x) => x.who === 'me')
-  if (got) return t('wallet.deal.take', { n: yuan(got.cents) })
-  if (partsOf(d) > 1) return props.mine ? t('wallet.deal.some', { a: rows.length, b: partsOf(d) }) : t(`wallet.deal.${d.state ? 'empty' : 'open'}`)
-  return t(`wallet.deal.${d.state ? 'mineDone' : props.mine ? 'mineOpen' : 'open'}`)
-})
-const shut = computed(() => kind.value === 'gift' && !props.mine && deal.value?.state !== 'done')
+const kind = computed<DealKind>(() => deal.value?.kind ?? (props.card.icon === 'gift' ? 'gift' : props.card.icon === 'swap' ? 'transfer' : 'red'))
+const state = computed<State>(() => (deal.value ? stateOf(deal.value, now.value) : { tone: 'off', key: `${kind.value}.late` }))
+const title = computed(() => (deal.value ? titleOf(deal.value, nameOf) : props.card.title))
+const cents = computed(() => (deal.value ? seenCents(deal.value, now.value) : undefined))
+/** 看得到是什麼的禮物：拆過的、你送的、你想要的。 */
+const item = computed(() => (state.value.key === 'gift.open' ? undefined : deal.value?.item))
+/** 你發的紅包，在卡片上只寫祝福語。 */
+const amount = computed(() => (kind.value === 'red' && !state.value.key.endsWith('done') ? undefined : cents.value))
 const words = computed(() => {
-  const d = deal.value
-  if (d?.item) return shut.value ? t('wallet.deal.surprise') : d.item.name
-  return (d?.note ?? props.card.note) || t('wallet.send.luckyNote')
-})
-/** 轉帳單上面那行：轉給誰、誰轉來的。 */
-const slip = computed(() => {
-  const d = deal.value
-  return d?.kind === 'transfer' ? { deal: d, title: d.from === 'me' ? t('wallet.open.transferMine', { name: nameOf(d.to) }) : t('wallet.open.transfer', { name: nameOf(d.from) }) } : undefined
+  if (item.value) return item.value.name
+  if (kind.value === 'gift') return ''
+  return (deal.value?.note ?? props.card.note) || (kind.value === 'red' ? t('wallet.send.luckyNote') : '')
 })
 </script>
 
 <template>
-  <button type="button" class="deal" data-part="deal" :data-kind="kind" :data-used="used || undefined" :data-state="deal?.state ?? 'open'" @click.stop="open = true">
-    <SlipCard v-if="slip" v-bind="slip" />
-    <template v-else>
-      <span class="face">
-        <span v-if="kind === 'red'" class="seal" aria-hidden="true"><i>{{ t('wallet.open.tap') }}</i></span>
-        <GiftBox v-else-if="shut" :id="id" class="wrapped" :size="66" />
-        <GiftArt v-else-if="deal?.item" :art="deal.item.art" :size="62" />
-        <span class="text">
-          <small v-if="kind === 'ask'">{{ t('wallet.deal.wants') }}</small>
-          <b>{{ words }}</b>
-          <span class="line">{{ line }}</span>
-        </span>
+  <button type="button" class="deal" data-part="deal" :data-kind="deal?.ask ? 'ask' : kind" :data-state="deal?.state ?? 'open'" :data-tone="state.tone" @click.stop="open = true">
+    <WrapPatch as="span" class="card" :wrap="wrapOf(deal)" :tint="kind" :tab="mine ? 'right' : 'left'">
+      <span class="pic">
+        <TickMarks v-if="state.tone === 'act' || state.tone === 'wait'" class="ticks" up />
+        <GiftArt v-if="item" :art="item.art" :size="74" /><WrapArt v-else :kind="kind" :wrap="wrapOf(deal)" :size="82" :open="kind === 'red' && state.tone === 'ok'" class="art" />
       </span>
-      <span class="foot">{{ kind === 'ask' ? t('wallet.money', { n: yuan(deal!.cents) }) : t(`wallet.thing.${kind}Plain`) }}</span>
-    </template>
+      <span class="text">
+        <b>{{ title }}</b>
+        <span v-if="amount !== undefined" class="money" :data-long="amount > 999_999 || undefined">{{ yuan(amount) }}<small>{{ t('wallet.unit') }}</small></span>
+        <span v-if="words" class="words">{{ words }}</span>
+        <StateTag :state="state" />
+      </span>
+    </WrapPatch>
   </button>
   <DealOpener v-if="open" :id="id" v-model:open="open" in-chat />
 </template>
 
 <style scoped>
 @layer features {
-  .deal { --a: var(--packet-top); --b: var(--packet-body); --ink: var(--packet-ink); --ink-soft: var(--packet-ink-soft); position: relative; isolation: isolate; width: 238px; max-width: 100%; display: block; overflow: hidden; border-radius: 16px; background: linear-gradient(160deg, var(--a), var(--b)); color: var(--ink); text-align: start; text-shadow: none; box-shadow: 0 8px 18px -8px rgb(var(--packet-shade-rgb) / 0.45); }
+  .deal { container-type: inline-size; width: 268px; max-width: 100%; display: block; padding: 5px 10px 9px; background: none; text-align: start; }
   .deal:active { scale: 0.985; }
-  /* 單子自己有紙的顏色和缺口。 */
-  [data-kind='transfer'] { container-type: inline-size; width: 258px; overflow: visible; background: none; box-shadow: none; filter: drop-shadow(0 1px 1px rgb(var(--slip-shade-rgb) / 0.22)) drop-shadow(0 5px 12px rgb(var(--slip-shade-rgb) / 0.16)); }
-  [data-kind='gift'], [data-kind='ask'] { --a: var(--packet-paper); --b: var(--packet-paper); --ink: var(--packet-paper-ink); --ink-soft: var(--packet-paper-soft); }
-  /* 信封的封口。 */
-  [data-kind='red']::before { content: ''; position: absolute; z-index: -1; inset: -64px -14% auto; height: 118px; border-radius: 50%; background: linear-gradient(transparent 40%, rgb(var(--packet-foil-rgb) / 0.2)); box-shadow: 0 1px 0 rgb(var(--packet-foil-rgb) / 0.4); }
-  .face { min-height: 78px; display: flex; align-items: center; gap: 12px; padding: 13px 14px 12px; }
-  .seal { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 34% 28%, var(--packet-paper), var(--packet-gold) 45%, var(--packet-gold-deep)); color: var(--packet-gold-ink); box-shadow: 0 2px 5px rgb(var(--packet-shade-rgb) / 0.4); }
-  .seal i { font: 600 18px/1 var(--hand-neat); }
-  .text { flex: 1; min-width: 0; display: grid; gap: 3px; }
-  b { font-size: 15.5px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  small, .line { font-size: 12px; line-height: 1.4; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .foot { display: block; padding: 6px 14px 7px; border-top: 1px solid rgb(var(--packet-foil-rgb) / 0.34); font-size: 11.5px; color: var(--ink-soft); }
-  .wrapped { margin: -4px 0 0 -2px; }
-  /* 領過的像舊紅包，顏色褪掉，字換成深色。 */
-  [data-used][data-kind='red'] { --a: var(--packet-old-top); --b: var(--packet-old-body); --ink: var(--packet-old-ink); --ink-soft: var(--packet-old-ink); box-shadow: none; }
-  [data-used] .seal { filter: saturate(0.55); }
+  .card { min-height: 116px; display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; padding: 14px 13px 14px 11px; font-family: var(--font-round); font-weight: 700; }
+  .pic { position: relative; display: grid; place-items: center; padding-top: 6px; }
+  .ticks { position: absolute; z-index: 1; left: -1px; top: -9px; width: 26px; height: 22px; rotate: -14deg; }
+  .text { min-width: 0; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; margin-inline-start: 7px; padding-inline-start: 10px; border-inline-start: 1.500px solid color-mix(in srgb, var(--w-soft) 34%, transparent); }
+  b, .words { max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  b { font-size: 15.500px; line-height: 1.32; }
+  .words { font-size: 13.500px; line-height: 1.4; color: var(--w-soft); }
+  .money { font-size: 23px; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .money[data-long] { font-size: 19px; }
+  .money small { margin-inline-start: 3px; font-size: 14px; }
+  @container (max-width: 246px) {
+    .card { grid-template-columns: 66px minmax(0, 1fr); padding-inline: 9px 10px; }
+    .art { max-width: 66px; }
+    b { font-size: 14.500px; }
+    .money { font-size: 19px; }
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .deal[data-state='open'] .wrapped { animation: nudge 3.600s ease-in-out infinite; transform-origin: 50% 90%; }
-    @keyframes nudge { 0%, 76%, 100% { rotate: 0deg; } 81% { rotate: -5deg; } 87% { rotate: 5deg; } 93% { rotate: -3deg; } }
+    .deal[data-tone='act'] .art { animation: nudge 3.600s ease-in-out infinite; transform-origin: 50% 90%; }
+    @keyframes nudge { 0%, 76%, 100% { rotate: 0deg; } 81% { rotate: -6deg; } 87% { rotate: 6deg; } 93% { rotate: -3deg; } }
   }
 }
 </style>

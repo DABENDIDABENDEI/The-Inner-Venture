@@ -1,7 +1,7 @@
 /* 秀氣版：奶油色的紙、細細的線和蝴蝶結。 */
 @layer tokens {
   /* 錢包上面那張卡。 */
-  [data-look='dainty'] { --purse-1: #8B4356; --purse-2: #BB7485; --purse-3: #EBC2BD; }
+  [data-look='dainty'] { --purse: #E7B7B4; --purse-ink: #4A2329; }
   [data-look='dainty'],
   [data-look='dainty'] [data-screen][data-feature] {
     --pack-paper: #FBF4ED;

@@ -9,6 +9,7 @@ import type { Face } from '../composables/useWallet'
 import MoneyPaper from './MoneyPaper.vue'
 import PeopleRow from './PeopleRow.vue'
 import QuickAmounts from './QuickAmounts.vue'
+import WrapPick from './WrapPick.vue'
 
 const props = defineProps<{ sender: Sender; people: TalkPerson[]; group: boolean; me: Face }>()
 const { t } = useI18n()
@@ -23,9 +24,10 @@ const QUICK = { red: ['5.20', '13.14', '52', '66', '520'], transfer: ['50', '100
   <div class="money">
     <PeopleRow v-if="group" v-model="who" :people="people" :all="red" />
     <div class="write">
-      <MoneyPaper v-model:amount="s.draft.amount" v-model:note="s.draft.note" :red="red" :label="t(s.all.value ? 'wallet.send.total' : 'wallet.send.amount')" :from="me" :to="people.find((p) => p.id === s.to.value)" />
+      <MoneyPaper v-model:amount="s.draft.amount" v-model:note="s.draft.note" :red="red" :wrap="s.draft.wrap" :label="t(s.all.value ? 'wallet.send.total' : 'wallet.send.amount')" :from="me" :to="people.find((p) => p.id === s.to.value)" />
       <QuickAmounts v-model="s.draft.amount" :amounts="QUICK[red ? 'red' : 'transfer']" />
     </div>
+    <WrapPick v-model="s.draft.wrap" :kind="red ? 'red' : 'transfer'" />
     <template v-if="s.all.value">
       <RangeField v-if="people.length > 1" v-model="parts" :label="t('wallet.send.each')" :min="1" :max="people.length" :unit="t('wallet.send.piece')" />
       <SegPick v-model="s.draft.split" block :label="t('wallet.send.way')" :options="[{ v: 'luck', label: t('wallet.send.luck') }, { v: 'even', label: t('wallet.send.even') }]" />
@@ -36,6 +38,6 @@ const QUICK = { red: ['5.20', '13.14', '52', '66', '520'], transfer: ['50', '100
 <style scoped>
 @layer features {
   .money { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .write { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .write { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 </style>

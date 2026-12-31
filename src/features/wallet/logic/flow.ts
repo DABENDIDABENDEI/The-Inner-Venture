@@ -4,9 +4,10 @@ import { isUsable, loadRepo, type ChatLinkContext, type ShareCard } from '@/core
 import { i18n } from '@/core/i18n'
 import { callMe, listCharacters, meFor } from '@/core/identity'
 import type { WalletRepo } from '../data/repo'
-import { ALL, type Deal, type Item, type NewBill, type NewDeal, type Take } from '../types'
+import { ALL, type Deal, type Item, type NewBill, type NewDeal, type Take, type Wrap } from '../types'
 import { canTake, hidden, isOpen, LATE, leftIn, ownerOf, partsOf, payerOf, shuffle, split } from './deals'
 import { cardFor, thing } from './words'
+import { usualOf } from './wraps'
 
 export const walletRepo = (): Promise<WalletRepo> => loadRepo<WalletRepo>('wallet')
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`wallet.${key}`, args)
@@ -23,7 +24,7 @@ async function topUp(who: string, cents: number): Promise<void> {
   await repo.log({ who, kind: 'bank', cents: Math.ceil((cents - now) / 50_000) * 50_000 })
 }
 
-export interface Out { kind: Deal['kind']; to: string; cents: number; note: string; item?: Item; ask?: boolean; parts?: number; even?: boolean }
+export interface Out { kind: Deal['kind']; to: string; cents: number; note: string; item?: Item; wrap?: Wrap; ask?: boolean; parts?: number; even?: boolean }
 const PACE = 600
 /** 群裡搶紅包：一位接一位，隔不到一秒。 */
 const grab = (who: string[], cuts: number[], now: number): Take[] => who.slice(0, cuts.length).map((id, i) => ({ who: id, cents: cuts[i], at: now + PACE * (i + 1) + Math.round(Math.random() * 500) }))
@@ -35,7 +36,7 @@ async function toGroup(chatId: string, from: string, out: Out, members: string[]
   const others = shuffle(members.filter((id) => id !== from))
   const parts = Math.min(from === 'me' ? Math.min(out.parts ?? others.length, others.length) : others.length + 1, out.cents)
   const takes = grab(others, split(out.cents, parts, out.even).slice(0, from === 'me' ? parts : others.length), Date.now())
-  const deal: NewDeal = { kind: 'red', from, to: ALL, chatId, cents: out.cents, note: out.note, parts, takes, ...(from === 'me' ? { state: 'done' as const, endAt: takes.at(-1)?.at } : {}) }
+  const deal: NewDeal = { kind: 'red', from, to: ALL, chatId, cents: out.cents, note: out.note, wrap: out.wrap, parts, takes, ...(from === 'me' ? { state: 'done' as const, endAt: takes.at(-1)?.at } : {}) }
   await topUp(from, out.cents)
   const made = await (await walletRepo()).open(deal, [bill(deal, from, -out.cents), ...takes.map((x) => ({ ...bill(deal, x.who, x.cents), other: from, at: x.at }))])
   tellGrabs(made)
@@ -49,9 +50,10 @@ export async function send(ctx: ChatLinkContext, out: Out, members: string[] = [
   const made = out.to === ALL ? await toGroup(ctx.chatId, 'me', out, members) : await (await walletRepo()).open(deal, out.ask ? [] : [bill(deal, 'me', -out.cents)])
   return cardFor(made, ctx.userName, toName)
 }
-/** 角色發出來。dueAt：禮物晚一點才送到，先不放卡片。 */
-export async function hisSend(ctx: ChatLinkContext, out: Omit<Out, 'to'> & { dueAt?: number }, members?: string[]): Promise<Deal> {
+/** 角色發出來。沒挑包裝就用他平常的那款。dueAt：禮物晚一點才送到，先不放卡片。 */
+export async function hisSend(ctx: ChatLinkContext, said: Omit<Out, 'to'> & { dueAt?: number }, members?: string[]): Promise<Deal> {
   const from = ctx.characterId!
+  const out = { ...said, wrap: said.wrap ?? usualOf(from) }
   if (members && out.kind === 'red') return toGroup(ctx.chatId, from, { ...out, to: ALL }, members)
   const deal: NewDeal = { ...out, from, to: 'me', chatId: ctx.chatId }
   await topUp(from, out.cents)

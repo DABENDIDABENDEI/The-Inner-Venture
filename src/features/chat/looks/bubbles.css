@@ -14,7 +14,7 @@
     --skin-text: #FFFFFF; border-color: rgb(255 255 255 / 58%); border-radius: 18px;
     background: linear-gradient(140deg, rgb(112 134 190 / 88%), rgb(84 98 158 / 84%)); box-shadow: inset 0 1px 6px rgb(255 255 255 / 30%), 0 2px 8px rgb(40 50 110 / 18%);
   }
-  [data-bubble='glass'][data-side='me'] [data-part='bubble'] { background: linear-gradient(140deg, rgb(158 108 158 / 90%), rgb(122 94 160 / 86%)); }
+  [data-bubble='glass'][data-side='me'] [data-part='bubble'] { background: linear-gradient(140deg, rgb(62 124 124 / 90%), rgb(48 98 108 / 88%)); }
 
   [data-bubble='sky'] [data-part='bubble'] { --skin-text: #FFFFFF; background: #1070D6; border-radius: 16px; }
 

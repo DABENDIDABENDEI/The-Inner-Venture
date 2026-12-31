@@ -3,7 +3,7 @@
   /* 自己的圖還沒讀好時先是素色，換畫面才不會透出上一頁。 */
   [data-part='chat-backdrop'] { background: var(--room-bg, var(--pack-paper, var(--panel-bg))) center / cover no-repeat; }
   [data-part='chat-backdrop'][data-state='wallpaper'] { background: none; }
-  [data-part='chat-backdrop'][data-state='dusk'] { background: linear-gradient(180deg, #F8DCE4 0%, #E9D6F1 45%, #CBD6F5 100%); }
+  [data-part='chat-backdrop'][data-state='dusk'] { background: linear-gradient(180deg, #CFE3F2 0%, #F8E9D2 52%, #FBD0AE 100%); }
   [data-part='chat-backdrop'][data-state='mint'] { background: radial-gradient(#FFFFFF 1.5px, transparent 2px) 0 0 / 22px 22px, linear-gradient(180deg, #DDF1E6, #CFE6EC); }
   [data-part='chat-backdrop'][data-state='night'] { background: radial-gradient(circle at 78% 12%, #5A5CA8 0, transparent 42%), linear-gradient(180deg, #1B1E45 0%, #2F2C5E 60%, #4A3C6E 100%); }
   /* 夜間把亮的背景壓暗，晚上看才不刺眼。 */

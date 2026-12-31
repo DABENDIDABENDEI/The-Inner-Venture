@@ -6,7 +6,7 @@
 }
 @layer tokens {
   /* 錢包上面那張卡。 */
-  [data-look='ink'] { --purse-1: #1D1B16; --purse-2: #40382A; --purse-3: #C9A544; }
+  [data-look='ink'] { --purse: #2B2824; --purse-ink: #FFFFFF; --purse-seam: #E3BC4E; }
   [data-look='ink'],
   [data-look='ink'] [data-screen][data-feature] {
     --pack-paper: #FDFCF9;

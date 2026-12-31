@@ -4,9 +4,10 @@ import { computed } from 'vue'
 import { featureRoute, type WidgetSize } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { GiftArt, GlassCard, Icon } from '@/ui'
-import GiftBox from '../components/GiftBox.vue'
+import WrapArt from '../components/art/WrapArt.vue'
 import { useWallet } from '../composables/useWallet'
 import { isGiftOf, payerOf, waitingFor, yuan } from '../logic/deals'
+import { wrapOf } from '../logic/wraps'
 
 const props = defineProps<{ size?: WidgetSize }>()
 const { t } = useI18n()
@@ -27,10 +28,9 @@ const to = computed(() => featureRoute('wallet', 'home', first.value ? { deal: f
 <template>
   <GlassCard class="w" :data-size="size" pad="0">
     <div class="in">
-      <RouterLink v-if="wide" class="purse" :to="featureRoute('wallet', 'home')"><small>{{ t('wallet.home.balance') }}</small><b>{{ yuan(cents) }}</b><span class="mini"><GiftArt v-for="d in gifts.slice(0, 4)" :key="d.id" :art="d.item!.art" :size="34" /></span></RouterLink>
+      <RouterLink v-if="wide" class="purse" :to="featureRoute('wallet', 'home')"><small>{{ t('wallet.home.balance') }}</small><b>{{ yuan(cents) }}</b><span v-if="gifts.length" class="mini"><GiftArt v-for="d in gifts.slice(0, 4)" :key="d.id" :art="d.item!.art" :size="34" /></span></RouterLink>
       <RouterLink class="gift" :to="to">
-        <GiftBox v-if="first?.item" :id="first.id" :size="84" class="new" />
-        <span v-else-if="first" class="seal new" aria-hidden="true">{{ t('wallet.open.tap') }}</span>
+        <WrapArt v-if="first" :kind="first.kind" :wrap="wrapOf(first)" :size="86" class="new" />
         <GiftArt v-else-if="last" :art="last.item!.art" :size="84" />
         <Icon v-else name="gift" :size="42" />
         <span class="text"><b>{{ title }}</b><small>{{ line }}</small></span>
@@ -49,10 +49,9 @@ const to = computed(() => featureRoute('wallet', 'home', first.value ? { deal: f
   .text > *, .purse > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .text b { font-size: 13.500px; font-weight: 500; }
   small { font-size: 11.500px; color: var(--text-soft); }
-  .seal { width: 60px; height: 80px; display: grid; place-items: center; border-radius: 11px; background: radial-gradient(circle at 50% 46%, var(--packet-gold) 0 17px, transparent 18px), linear-gradient(var(--packet-top), var(--packet-body)); color: var(--packet-gold-ink); font: 600 18px/1 var(--hand-neat); text-shadow: none; }
   .purse { flex: 1.150; min-width: 0; display: grid; align-content: center; gap: 4px; padding: 16px 8px 14px 20px; }
   .purse b { font-size: clamp(22px, 7.400vw, 30px); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.2; }
-  .mini { display: flex; gap: 2px; margin-top: 8px; min-height: 34px; }
+  .mini { display: flex; gap: 2px; margin-top: 8px; }
   @media (prefers-reduced-motion: no-preference) {
     .new { animation: nudge 4.200s ease-in-out infinite; transform-origin: 50% 90%; }
     @keyframes nudge { 0%, 78%, 100% { rotate: 0deg; } 83% { rotate: -6deg; } 89% { rotate: 6deg; } 95% { rotate: -3deg; } }

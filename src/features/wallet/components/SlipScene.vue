@@ -1,120 +1,108 @@
 <script setup lang="ts">
-// 打開一張轉帳單：誰轉給誰、多少、附言。按「收款」，印章蓋下來。請人代付的也是一張單子，中間換成那樣東西。
+// 打開一張轉帳單。按「收款」，錢包的扣子打開、硬幣掉進去、再扣回去。請人代付的也是一張單子，中間換成那樣東西。
 import { computed, ref } from 'vue'
 import { formatDateTime, useI18n } from '@/core/i18n'
 import { platform } from '@/core/platform'
-import { GiftArt, GlassButton } from '@/ui'
+import { GiftArt } from '@/ui'
 import type { Face } from '../composables/useWallet'
 import { canTake, yuan } from '../logic/deals'
 import { answer } from '../logic/flow'
 import { slipNo } from '../logic/slip'
+import { stateOf } from '../logic/state'
+import { titleOf } from '../logic/words'
+import { wrapOf } from '../logic/wraps'
 import type { Deal } from '../types'
+import TickMarks from './art/TickMarks.vue'
+import PurseFrame from './PurseFrame.vue'
 import SceneLayer from './SceneLayer.vue'
 import SlipRoute from './SlipRoute.vue'
-import SlipStamp from './SlipStamp.vue'
-import SlipWaves from './SlipWaves.vue'
 import SparkBurst from './SparkBurst.vue'
+import StateTag from './StateTag.vue'
+import StitchButton from './StitchButton.vue'
 
 const open = defineModel<boolean>('open', { required: true })
-const props = defineProps<{ deal: Deal; faceOf: (id: string) => Face }>()
+const props = defineProps<{ deal: Deal; faceOf: (id: string) => Face; now?: number; inChat?: boolean }>()
 const { t } = useI18n()
-/** 印章落到紙上要多久（毫秒），和 SlipStamp 的動畫一樣。 */
-const FALL = 280
+/** 扣子打開、硬幣落下要多久（毫秒）。 */
+const DROP = 640
 const can = computed(() => canTake(props.deal, 'me'))
-/** 剛按的：蓋章要有動畫。 */
-const pressed = ref<'yes' | 'no'>()
-/** 收款章落到紙上了。 */
-const hit = ref(false)
-const from = computed(() => props.faceOf(props.deal.from))
-const to = computed(() => props.faceOf(props.deal.to))
-const title = computed(() => (props.deal.ask ? t('wallet.open.wantsFrom', { name: to.value.name }) : props.deal.from === 'me' ? t('wallet.open.transferMine', { name: to.value.name }) : t('wallet.open.transfer', { name: from.value.name })))
+/** put：扣子開著；shut：剛扣回去。 */
+const step = ref<'put' | 'shut'>()
+const busy = ref(false)
+const before = stateOf(props.deal)
+const state = computed(() => (step.value === 'put' ? before : stateOf(props.deal)))
+const label = computed(() => titleOf(props.deal, (id) => props.faceOf(id).name))
 const rows = computed(() => {
   const d = props.deal
   const at = (n: number): string => formatDateTime(new Date(n))
-  return [
-    { k: t('wallet.slip.no', { n: '' }).trim(), v: slipNo(d) }, { k: t('wallet.slip.at'), v: at(d.at) },
-    ...(d.state && d.endAt ? [{ k: t(`wallet.slip.end.${d.state}`), v: at(d.endAt) }] : []),
-  ]
+  const done = step.value === 'put' ? undefined : d.state
+  return [{ k: t('wallet.slip.no'), v: slipNo(d) }, { k: t(d.ask ? 'wallet.slip.sent' : 'wallet.slip.at'), v: at(d.at) }, { k: t(`wallet.slip.${d.ask ? 'paid' : 'end'}.${done ?? 'open'}`), v: done && d.endAt ? at(d.endAt) : '—' }]
 })
-const tail = computed(() => (props.deal.state === 'done' && props.deal.to === 'me' ? t('wallet.open.inWallet') : ''))
+const tail = computed(() => (props.deal.state === 'done' && props.deal.to === 'me' && step.value !== 'put' ? t('wallet.open.inWallet') : ''))
 async function choose(yes: boolean): Promise<void> {
-  if (pressed.value) return
-  pressed.value = yes ? 'yes' : 'no'
-  await answer(props.deal.id, yes)
-  setTimeout(() => { platform.vibrate(20); hit.value = yes }, FALL)
+  if (busy.value) return
+  busy.value = true
+  if (!yes) { await answer(props.deal.id, false); return }
+  step.value = 'put'
+  await Promise.all([answer(props.deal.id, true), new Promise((ok) => { setTimeout(ok, DROP) })])
+  step.value = 'shut'
+  platform.vibrate(20)
 }
 </script>
 
 <template>
-  <SceneLayer v-model:open="open" :label="title">
-    <div class="page"><div class="hold"><div class="slip" :data-pressed="(pressed && deal.state) || undefined">
-                        <header><SlipWaves class="lace" /><b>{{ title }}</b></header>
-                        <div class="main">
-                          <SlipWaves class="waves" />
-                          <div v-if="deal.item" class="item"><GiftArt :art="deal.item.art" :size="104" /><b>{{ deal.item.name }}</b></div>
-                          <SlipRoute v-else :from="from" :to="to" :state="deal.state" />
-                          <p class="money"><span>{{ yuan(deal.cents) }}</span><small>{{ t('wallet.unit') }}</small></p>
-                          <p v-if="deal.note" class="note">{{ deal.note }}</p>
-                        </div>
-                        <div class="stub">
-                          <dl><template v-for="r in rows" :key="r.k"><dt>{{ r.k }}</dt><dd>{{ r.v }}</dd></template></dl>
-                          <SlipStamp class="mark" :deal="deal" :size="78" :fresh="!!pressed" />
-                        </div>
-                      </div><SparkBurst v-if="hit" class="spark" :n="22" /></div>
-      <div class="end">
-        <div v-if="can && !pressed" class="two">
-          <GlassButton variant="ghost" size="lg" block class="refund" data-act="refund" @click="choose(false)">{{ t('wallet.open.refund') }}</GlassButton>
-          <GlassButton size="lg" block class="collect" data-act="collect" @click="choose(true)">{{ t('wallet.open.collect') }}</GlassButton>
+  <SceneLayer v-model:open="open" :label="label">
+    <div class="hold" data-part="slip">
+      <PurseFrame :wrap="wrapOf(deal)" :tint="deal.kind" :open="step === 'put'" class="purse" :data-step="step">
+        <h2><TickMarks /><span>{{ t(deal.ask ? 'wallet.slip.ask' : 'wallet.slip.title') }}</span><TickMarks side="right" /></h2>
+        <StateTag :key="state.key" :state="state" big class="tag" :data-fresh="step === 'shut' || undefined" />
+        <div v-if="deal.item" class="item"><GiftArt :art="deal.item.art" :size="96" /><b>{{ deal.item.name }}</b></div>
+        <SlipRoute v-else class="who" :from="faceOf(deal.from)" :to="faceOf(deal.to)" />
+        <p class="money" :data-long="deal.cents > 999_999 || undefined"><span>{{ yuan(deal.cents) }}</span><small>{{ t('wallet.unit') }}</small></p>
+        <p v-if="deal.note" class="note"><TickMarks two /><span>{{ deal.note }}</span><TickMarks two side="right" /></p>
+        <dl><template v-for="r in rows" :key="r.k"><dt>{{ r.k }}</dt><dd>{{ r.v }}</dd></template></dl>
+        <div v-if="can && !step" class="two">
+          <StitchButton data-act="refund" @click="choose(false)">{{ t('wallet.open.refund') }}</StitchButton>
+          <StitchButton fill data-act="collect" @click="choose(true)">{{ t('wallet.open.collect') }}</StitchButton>
         </div>
-        <p v-else-if="tail" class="tail">{{ tail }}</p>
-      </div></div>
+        <p v-else-if="tail || step" class="tail">{{ tail }}</p>
+      </PurseFrame>
+      <SparkBurst v-if="step === 'shut'" class="spark" :n="22" />
+    </div>
   </SceneLayer>
 </template>
 
 <style scoped>
 @layer features {
-  .page { width: 100%; display: grid; justify-items: center; }
-  .hold { position: relative; width: min(100%, 326px); }
-  .spark { top: auto; bottom: 56px; left: calc(100% - 61px); }
-  .slip { --stub: 112px; border-radius: 22px; background: var(--slip-paper); color: var(--slip-text); filter: drop-shadow(0 26px 34px rgb(var(--slip-shade-rgb) / 0.5)); mask: radial-gradient(circle 11px at 0 calc(100% - var(--stub)), transparent 97%, black), radial-gradient(circle 11px at 100% calc(100% - var(--stub)), transparent 97%, black); mask-composite: intersect; overflow: hidden; }
-  header { position: relative; isolation: isolate; height: 58px; display: grid; place-items: center; overflow: hidden; padding: 0 20px; background: linear-gradient(120deg, var(--slip-top), var(--slip-body)); color: var(--slip-ink); }
-  header b { max-width: 100%; font-size: 15.500px; font-weight: 500; letter-spacing: 0.06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lace { position: absolute; z-index: -1; right: -40px; top: -60px; width: 190px; height: 190px; opacity: 0.4; }
-  .main { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); padding: 24px 22px 20px; text-align: center; overflow: hidden; }
-  .waves { position: absolute; z-index: -1; top: 50%; left: 50%; width: 330px; height: 330px; translate: -50% -38%; color: var(--slip-top); opacity: 0.25; }
-  .item { display: grid; justify-items: center; gap: 4px; }
-  .item b { font-size: 16px; font-weight: 500; }
-  .money { margin-top: 16px; font-variant-numeric: tabular-nums; }
-  .money span { font-size: 50px; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
-  .money small { margin-inline-start: 6px; font-size: 15px; color: var(--slip-soft); }
-  .note { justify-self: center; max-width: 100%; margin-top: 12px; padding: 0 14px 5px; border-bottom: 1px solid rgb(var(--slip-line-rgb) / 0.4); font: 400 19px/1.5 var(--hand-neat); overflow-wrap: anywhere; }
-  .stub { position: relative; height: var(--stub); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 12px; padding: 0 6px; border-top: 2px dashed rgb(var(--slip-line-rgb) / 0.35); }
-  dl { min-width: 0; margin: 0; display: grid; gap: 1px; font-size: 11.500px; line-height: 1.45; }
-  dt { color: var(--slip-soft); }
-  dt:not(:first-child) { margin-top: 3px; }
-  dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  dl:has(dt:nth-of-type(3)) { grid-template-columns: auto auto; column-gap: 6px; row-gap: 5px; }
-  dl:has(dt:nth-of-type(3)) dt { margin: 0; }
-  /* 收款後按鈕換成一行字，高度不變，單子才不會跳。 */
-  .end { width: min(100%, 326px); min-height: 52px; margin-top: 24px; text-align: center; }
-  .two { display: grid; grid-template-columns: 1fr 1.600fr; gap: 10px; }
-  .refund { background: rgb(var(--purse-shine-rgb) / 0.12); border-color: rgb(var(--purse-shine-rgb) / 0.4); color: var(--scene-ink); }
-  .collect { background: linear-gradient(160deg, var(--slip-top), var(--slip-body)); color: var(--slip-ink); }
-  .tail { padding-top: 6px; font-size: 14px; color: var(--scene-ink-soft); }
-  @media (max-height: 640px) {
-    .main { padding-block: 16px 14px; }
-    .money { margin-top: 8px; }
-    .stub { height: 100px; }
-    .slip { --stub: 100px; }
-    .end { margin-top: 14px; }
-  }
+  .hold { position: relative; width: min(100%, 330px); font-family: var(--font-round); font-weight: 700; }
+  .spark { top: 34px; }
+  .purse { text-align: center; }
+  h2 { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 25px; font-weight: 700; line-height: 1.3; letter-spacing: 0.06em; }
+  .tag { margin-top: 5px; }
+  .who { margin-top: 13px; }
+  .item { display: grid; justify-items: center; gap: 2px; margin-top: 8px; }
+  .item b { font-size: 17px; overflow-wrap: anywhere; }
+  .money { margin-top: 8px; color: var(--tint-act); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .money span { font-size: 50px; line-height: 1.15; }
+  .money[data-long] span { font-size: 42px; }
+  .money small { margin-inline-start: 6px; font-size: 24px; color: var(--w-text); }
+  .note { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 3px; font-size: 16px; line-height: 1.45; }
+  .note span { min-width: 0; overflow-wrap: anywhere; }
+  .note svg { width: 19px; height: 19px; }
+  dl { margin: 13px 0 0; padding-top: 11px; border-top: 2px dashed var(--tint); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; font-size: 13px; line-height: 1.4; text-align: start; }
+  dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+  dt { color: var(--w-soft); }
+  /* 收款後按鈕換成一行字，高度不變，錢包才不會跳。 */
+  .two { display: grid; grid-template-columns: 1fr 1.150fr; gap: 10px; margin: 15px -4px 0; }
+  .tail { min-height: 50px; display: grid; place-items: center; margin-top: 15px; font-size: 15px; }
+  @media (max-height: 640px) { .money span { font-size: 40px; } dl { margin-top: 8px; padding-top: 8px; } .two, .tail { margin-top: 10px; } }
   @media (prefers-reduced-motion: no-preference) {
-    .hold { animation: rise 420ms cubic-bezier(0.2, 1.2, 0.4, 1); }
-    .slip[data-pressed] { animation: jolt 260ms 270ms ease-out; }
-    .tail { animation: fade 400ms 500ms backwards; }
+    .purse { animation: rise 440ms cubic-bezier(0.2, 1.2, 0.4, 1); }
+    .purse[data-step='shut'] { animation: snap 320ms ease-out; }
+    .tag[data-fresh] { animation: pop 420ms cubic-bezier(0.2, 1.8, 0.4, 1); }
     @keyframes rise { from { translate: 0 70px; rotate: -3deg; opacity: 0; } }
-    @keyframes jolt { 0% { translate: 0 0; } 25% { translate: 0 6px; rotate: 0.6deg; } 60% { translate: 0 -2px; rotate: -0.3deg; } 100% { translate: 0 0; } }
-    @keyframes fade { from { opacity: 0; } }
+    @keyframes snap { 0% { scale: 1; } 30% { scale: 1.030 0.970; } 65% { scale: 0.990 1.010; } }
+    @keyframes pop { from { scale: 0.4; opacity: 0; } }
   }
 }
 </style>

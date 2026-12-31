@@ -5,10 +5,11 @@ import { giftArtOf, giftPrice } from '@/core/gifts'
 import { listCharacters } from '@/core/identity'
 import { readWhen } from '@/core/talk'
 import { wording } from '@/core/wording'
-import { ALL, type Deal } from '../types'
+import { ALL, type Deal, type Wrap } from '../types'
 import { DAY, hidden, isOpen, readCents, waitingFor, yuan } from './deals'
 import { decide, hisSend, walletRepo } from './flow'
 import { cardFor, dealLine, groupLine, thing } from './words'
+import { readWrap } from './wraps'
 
 const RECENT = 8
 /** 一樣的東西這麼久以內不重複送。 */
@@ -17,27 +18,33 @@ const AGAIN = 3 * DAY
 export const dropped = new Set<string>()
 const live = async (): Promise<Deal[]> => (await (await walletRepo()).deals()).filter((d) => !d.sample && !(dropped.has(d.id) && isOpen(d)))
 const pieces = (text: string): string[] => text.split(/[｜|\n]/).map((x) => x.trim()).filter(Boolean)
+/** 把「星空款」那一段拿出來，剩下的照原本的順序。 */
+function unwrap(text: string): { rest: string[]; wrap?: Wrap } {
+  const all = pieces(text)
+  const at = all.findIndex((x, i) => i > 0 && readWrap(x))
+  return at < 0 ? { rest: all } : { rest: all.filter((_, i) => i !== at), wrap: readWrap(all[at]) }
+}
 const bare = (s: string): string => s.replace(/^[《「『“"]+|[》」』”"]+$/g, '').trim()
 
-export interface PaySaid { kind: 'red' | 'transfer'; cents: number; note: string }
-/** 「红包｜5.20｜祝福语」。順序寫錯、少寫種類也看得懂；沒有金額就不算。 */
+export interface PaySaid { kind: 'red' | 'transfer'; cents: number; note: string; wrap?: Wrap }
+/** 「红包｜5.20｜祝福语｜星空款」。順序寫錯、少寫種類也看得懂；沒有金額就不算。 */
 export function readPay(text: string): PaySaid | undefined {
-  const all = pieces(text)
+  const { rest: all, wrap } = unwrap(text)
   const at = all.findIndex((x) => /^[^\d]{0,6}\d[\d,.，]*\s*(元|块|塊|RMB|CNY)?\s*$/i.test(x))
   const money = all[at] ?? all.find((x) => /\d/.test(x))
   const cents = money && readCents(money)
   if (!cents) return
   const note = all.filter((x) => x !== money && !/^(发|發)?(红包|紅包|转账|转帐|轉帳|轉賬)$/.test(x)).map(bare).join(' ').slice(0, 60)
-  return { kind: /转账|转帐|轉帳|轉賬/.test(all[0]) ? 'transfer' : 'red', cents, note }
+  return { kind: /转账|转帐|轉帳|轉賬/.test(all[0]) ? 'transfer' : 'red', cents, note, ...(wrap ? { wrap } : {}) }
 }
-/** 「名称｜小卡上的话｜送达时间」。時間可以不寫。 */
-export function readGift(text: string, now = Date.now()): { name: string; note: string; dueAt?: number } | undefined {
-  const [first, ...rest] = pieces(text)
+/** 「名称｜小卡上的话｜送达时间｜星空款」。後面兩樣可以不寫。 */
+export function readGift(text: string, now = Date.now()): { name: string; note: string; dueAt?: number; wrap?: Wrap } | undefined {
+  const { rest: [first, ...rest], wrap } = unwrap(text)
   const name = bare(first ?? '').slice(0, 20)
   if (!name) return
   const last = rest.at(-1)
   const dueAt = rest.length > 1 || (last && last.length < 18) ? readWhen(last ?? '', now) : undefined
-  return { name, note: (dueAt ? rest.slice(0, -1) : rest).map(bare).join('\n').slice(0, 160), ...(dueAt ? { dueAt } : {}) }
+  return { name, note: (dueAt ? rest.slice(0, -1) : rest).map(bare).join('\n').slice(0, 160), ...(dueAt ? { dueAt } : {}), ...(wrap ? { wrap } : {}) }
 }
 
 async function membersOf({ chatId }: ChatLinkContext): Promise<{ id: string; name: string; nick?: string }[] | undefined> {
@@ -75,8 +82,8 @@ async function gift(text: string, ctx: ChatLinkContext): Promise<false> {
   const now = Date.now()
   if ((await live()).some((d) => d.from === ctx.characterId && d.item?.name === said.name && now - d.at < AGAIN)) return false
   const art = giftArtOf(said.name)
-  const { name, note, dueAt } = said
-  const made = await hisSend(ctx, { kind: 'gift', cents: Math.round(giftPrice(art) * 100), note, item: { name, art }, ...(dueAt ? { dueAt } : {}) })
+  const { name, note, dueAt, wrap } = said
+  const made = await hisSend(ctx, { kind: 'gift', cents: Math.round(giftPrice(art) * 100), note, item: { name, art }, wrap, ...(dueAt ? { dueAt } : {}) })
   // 訂好以後才送到的不顯示，到的時候才知道。
   if (!dueAt) ctx.post?.({ share: cardFor(made, ctx.userName) })
   return false

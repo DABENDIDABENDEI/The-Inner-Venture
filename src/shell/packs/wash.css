@@ -1,7 +1,7 @@
 /* 墨與色塊：米色的紙上，毛筆畫的線壓在一塊平塗的顏色上。 */
 @layer tokens {
   /* 錢包上面那張卡。 */
-  [data-look='wash'] { --purse-1: #742C22; --purse-2: #A5473A; --purse-3: #DB9F84; }
+  [data-look='wash'] { --purse: #A5473A; --purse-ink: #FFFFFF; }
   [data-look='wash'],
   [data-look='wash'] [data-screen][data-feature] {
     --pack-paper: #F7F1E4;
@@ -23,7 +23,7 @@
     --pill-text: #FFFBF2;
     --pill-glow: none;
     --track: rgb(35 32 31 / 24%);
-    --bubble-border: transparent;
+    --bubble-border: rgb(var(--ink-rgb) / 16%);
     --bubble-glow: none;
     --play-glow: none;
     --dot-glow: none;
@@ -97,7 +97,7 @@
     --track: rgb(246 239 226 / 30%);
     --glass-bg: #2C2928;
     --glass-border: rgb(246 239 226 / 20%);
-    --bubble-border: transparent;
+    --bubble-border: rgb(var(--ink-rgb) / 16%);
     --art-plate: #F7F1E4;
     /* 內頁用的顏色。 */
     --glass-solid: #2B2827;

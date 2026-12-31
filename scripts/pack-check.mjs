@@ -222,7 +222,7 @@ async function solid(pack, dark) {
       return backgroundImage === 'none' && alpha ? Number(alpha[1] ?? alpha[2]) < 0.9 : false
     })
   }
-  const bad = []
+  const bad = (await apart(page, pack)).map((x) => `${x}（${dark ? '夜間' : '白天'}）`)
   await visit(page, '/app/worldbook/book?id=b1', 'worldbook-book')
   await page.locator('.end button').first().click()
   if (await clear()) bad.push(`${pack} 一般頁的面板是透明的`)
@@ -234,6 +234,26 @@ async function solid(pack, dark) {
   if (await clear()) bad.push(`${pack} 設定頁的面板是透明的`)
   await page.context().close()
   return bad
+}
+/** 對方的氣泡和輸入框，跟底下的顏色要分得出來（底色不同，或有一圈邊）。 */
+async function apart(page, pack) {
+  await visit(page, '/app/sms/home', 'sms-home')
+  await page.locator('[data-screen=sms-home] .row').first().click()
+  await page.locator('[data-screen=sms-thread] .composer').waitFor()
+  await page.waitForTimeout(400)
+  const faint = await page.evaluate(() => {
+    const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    const mix = (list) => { pen.clearRect(0, 0, 1, 1); for (const c of list) { pen.fillStyle = c; pen.fillRect(0, 0, 1, 1) } return [...pen.getImageData(0, 0, 1, 1).data] }
+    const light = (c) => c.slice(0, 3).map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)).reduce((n, x, i) => n + x * [0.2126, 0.7152, 0.0722][i], 0.05)
+    const ratio = (a, b) => Math.max(light(a) / light(b), light(b) / light(a))
+    const paint = (el) => { const c = getComputedStyle(el); return [c.backgroundColor, ...(c.backgroundImage.match(/rgba?\([^)]*\)/) ?? [])] }
+    return ['.wrap.char .bubble', '.composer'].filter((at) => {
+      const el = document.querySelector(`[data-screen=sms-thread] ${at}`), under = []
+      for (let x = el.parentElement; x && mix(under)[3] < 255; x = x.parentElement) under.unshift(...paint(x))
+      return Math.max(ratio(mix([...under, ...paint(el)]), mix(under)), ratio(mix([...under, getComputedStyle(el).borderTopColor]), mix(under))) < 1.12
+    })
+  })
+  return faint.map((x) => `${pack} 短信的 ${x} 看不出來`)
 }
 /** 應用商城：點開一套，選地方再使用；夢核的底是漸層，手機瀏覽器上下兩條要是單色。 */
 async function shop(width, height) {

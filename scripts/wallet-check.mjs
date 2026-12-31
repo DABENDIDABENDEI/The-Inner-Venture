@@ -29,19 +29,22 @@ async function sheet(name) {
   await find('[data-part=send]').waitFor()
   await tab(name)
 }
-const send = async () => { await find('[data-act=send]').click(); await find('[data-part=send]').waitFor({ state: 'detached' }) }
+const send = async () => { await find('[data-act=send]').click(); await find('[data-part=send]').waitFor({ state: 'detached' }); await find('[data-source="wallet/send"]').waitFor({ state: 'detached' }) }
 
 /** 紅包：你發的他收下，收下那行在他說話之前；他發的要拆開才看得到多少，拆了他會接著說話。 */
 async function red() {
   await go('chat/room?id=him'); await setApi(); await find('form textarea').waitFor()
   assert.equal(await balance(), 100_000)
-  await sheet('红包'); await button('5.20').click()
-  answer.text = () => '突然发红包干嘛？<take>收下</take>\n<pay>红包｜13.14｜换你的</pay>'
+  await sheet('红包'); await find('[data-pick=stamp]').click(); await button('5.20').click()
+  answer.text = () => '突然发红包干嘛？<take>收下</take>\n<pay>红包｜13.14｜换你的｜星空款</pay>'
   await send(); await said('突然发红包干嘛？'); await event('他收下了你的红包')
   const order = await find('.log').innerText()
   assert.ok(order.indexOf('他收下了你的红包') < order.indexOf('突然发红包干嘛'), '收下要在他說話之前')
   assert.ok(systemOf(sent.at(-1)).includes('5.20'), '他要看得到你發了多少')
+  assert.ok(systemOf(sent.at(-1)).includes('邮票款'), '他要看得到你用了哪款包裝')
   assert.equal(await balance(), 99_480)
+  await deal('red').first().and(find('[data-state=done]')).locator('[data-wrap=stamp]').first().waitFor()
+  await deal('red').last().locator('[data-wrap=night]').first().waitFor()
   assert.equal(await page.getByText('13.14').count(), 0, '拆開以前看得到金額')
   await deal('red').last().click()
   answer.text = () => '收到了就好。'
@@ -50,19 +53,20 @@ async function red() {
   await shut(); await event('你收下了他的红包'); await said('收到了就好。')
   assert.equal(await balance(), 100_794)
 }
-/** 轉帳：寫在單子上；退回錢會回來；收款時蓋章，關掉再打開還在。 */
+/** 轉帳：寫在單子上；退回錢會回來；收款時扣子扣回去，關掉再打開還在。 */
 async function transfer() {
   await sheet('转账')
+  assert.equal(await find('[data-pick=stamp]').getAttribute('aria-checked'), 'true', '要記得上次選的包裝')
   await page.getByLabel('金额').fill('2oo0.555'); assert.equal(await page.getByLabel('金额').inputValue(), '2')
   await page.getByLabel('金额').fill('200'); await page.getByLabel('备注').fill('晚饭钱')
   answer.text = () => '不用，我请你。<take>退回</take>\n<pay>转账｜500｜给你买奶茶</pay>'
   await send(); await event('他退回了你的转账')
   await deal('transfer').first().getByText('已退回').waitFor()
   assert.equal(await balance(), 100_794)
-  await deal('transfer').last().getByText('收款').waitFor(); await deal('transfer').last().click()
+  await deal('transfer').last().getByText('待收款').waitFor(); await deal('transfer').last().click()
   answer.text = () => '拿着。'
-  await find('[data-act=collect]').click()
-  await find('[data-part=scene] [data-part=stamp][data-state=done]').waitFor()
+  await find('[data-act=collect]').click(); await page.clock.runFor(1500)
+  await find('[data-part=scene] [data-part=deal-state][data-tone=ok]').waitFor()
   await find('[data-part=scene]').getByText('已存入钱包').waitFor()
   await shut(); await said('拿着。')
   await deal('transfer').last().getByText('已收款').waitFor()
@@ -111,7 +115,7 @@ async function surprise() {
   await later(2 * HOUR); assert.equal(await deal('gift').count(), n)
   await later(HOUR + 60_000); await until(async () => await deal('gift').count() === n + 1)
   assert.equal(await page.getByText('星星瓶').count(), 0, '拆開以前看得到是什麼')
-  await go('wallet/home'); await page.getByText('待拆开').first().waitFor()
+  await go('wallet/home'); await find('[data-part=waiting]').getByText('点击拆开').first().waitFor()
 }
 /** 錢包：帳單、禮物架；專注、計劃會進帳；角色手機裡同時有一筆。 */
 async function wallet() {

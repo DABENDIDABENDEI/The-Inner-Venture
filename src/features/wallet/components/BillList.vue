@@ -21,7 +21,7 @@ const sub = (b: Bill): string => [b.kind === 'gift' ? t('wallet.bill.giftTo', { 
   <section v-for="m in months" :key="m.key" class="month">
     <header><b>{{ m.title }}</b><span>{{ t('wallet.home.month', { spent: yuan(Math.max(0, m.spent)), got: yuan(m.got) }) }}</span></header>
     <component :is="b.deal ? 'button' : 'div'" v-for="b in m.rows" :key="b.id" :type="b.deal ? 'button' : undefined" class="row" data-part="bill" :data-kind="b.kind" @click="b.deal && emit('open', b.deal)">
-      <span class="pic"><GiftArt v-if="b.art" :art="b.art" :size="38" /><Icon v-else :name="BILL_ICON[b.kind] as IconName" :size="21" /></span>
+      <span class="pic" :data-wrap="b.kind === 'red' || b.kind === 'transfer' ? 'cloth' : undefined" :data-tint="b.kind === 'red' || b.kind === 'transfer' ? b.kind : undefined"><GiftArt v-if="b.art" :art="b.art" :size="38" /><Icon v-else :name="BILL_ICON[b.kind] as IconName" :size="21" /></span>
       <span class="text"><b>{{ billTitle(b, nameOf(b.other ?? '')) }}</b><small>{{ sub(b) }}</small></span>
       <span class="n" :data-in="b.cents > 0 || undefined">{{ b.cents > 0 ? '+' : '−' }}{{ yuan(b.cents) }}</span>
     </component>
@@ -36,8 +36,9 @@ const sub = (b: Bill): string => [b.kind === 'gift' ? t('wallet.bill.giftTo', { 
   .row { width: 100%; min-height: 62px; display: flex; align-items: center; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--hairline); text-align: start; }
   button.row:active { opacity: 0.7; }
   .pic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 14px; background: var(--ghost-bg); }
-  [data-kind='red'] .pic { background: linear-gradient(160deg, var(--packet-top), var(--packet-body)); color: var(--packet-gold); }
-  [data-kind='transfer'] .pic { background: linear-gradient(160deg, var(--slip-top), var(--slip-body)); color: var(--slip-ink); }
+  /* 紅包和轉帳是一小塊縫線的布。 */
+  .pic[data-tint] { position: relative; border: 2px solid var(--w-line); background: var(--w-weave), var(--tint); color: var(--w-on); }
+  .pic[data-tint]::after { content: ''; position: absolute; inset: 2px; border: 1.500px dashed var(--w-thread); border-radius: 10px; opacity: 0.9; }
   .text { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .text b { font-size: 14.500px; font-weight: 400; }

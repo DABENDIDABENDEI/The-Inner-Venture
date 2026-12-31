@@ -6,12 +6,13 @@ import { giftArtOf, giftPrice, type GiftArt } from '@/core/gifts'
 import { showToast } from '@/ui'
 import { readCents, yuan } from '../logic/deals'
 import { send, type Out } from '../logic/flow'
-import { ALL, type DealKind } from '../types'
+import { keepWrap, lastWrap } from '../logic/wraps'
+import { ALL, type DealKind, type Wrap } from '../types'
 
 /** 單筆最多（分）。 */
 export const MOST = 9_999_999
-export interface Draft { amount: string; note: string; to: string; parts: number; split: 'luck' | 'even'; item?: { name: string; art: GiftArt; own?: boolean }; way: 'give' | 'ask' }
-const blank = (): Draft => ({ amount: '', note: '', to: '', parts: 0, split: 'luck', way: 'give' })
+export interface Draft { amount: string; note: string; to: string; parts: number; split: 'luck' | 'even'; item?: { name: string; art: GiftArt; own?: boolean }; way: 'give' | 'ask'; wrap: Wrap }
+const blank = (): Draft => ({ amount: '', note: '', to: '', parts: 0, split: 'luck', way: 'give', wrap: lastWrap() })
 
 export function useSend(props: { context: ChatLinkContext; people: TalkPerson[]; group: boolean }, cents: Ref<number>) {
   const { t } = useI18n()
@@ -51,9 +52,11 @@ export function useSend(props: { context: ChatLinkContext; people: TalkPerson[];
     busy.value = true
     const out: Out = {
       kind: kind.value, to: to.value, cents: money.value!, note: draft.note.trim(),
+      ...(asking.value ? {} : { wrap: draft.wrap }),
       ...(kind.value === 'gift' ? { item: { name: draft.item!.name.trim(), art: draft.item!.art } } : {}), ...(asking.value ? { ask: true } : {}),
       ...(all.value ? { parts: parts.value, even: draft.split === 'even' } : {}),
     }
+    keepWrap(draft.wrap)
     try {
       const card = await send(props.context, out, props.people.map((p) => p.id), props.group && out.to !== ALL ? props.people.find((p) => p.id === out.to)?.name : undefined)
       reset()

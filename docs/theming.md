@@ -60,12 +60,18 @@ App 自己的樣式全部放在 CSS layer 裡：
 | `--his-*`（`core/theme/tokens-his.css`） | 角色手機：天空、遠近的景、強調色、紙和氣泡。加上 `data-tone="dusk\|mist\|moss\|sand\|rose\|ink"` 就換一種配色 |
 | `--font-serif`、`--weight-thin`、`--weight-light`、`--weight-regular` | 字型 |
 | `--sheet-*`、`--ink-*`、`--tape-*`、`--stick-*`、`--book-*`、`--envelope-*`、`--wax-rgb` | 日記和信件的紙、墨水、紙膠帶、貼紙、封面、信封（`core/theme/tokens-sheet.css`）。紙是真的顏色，不跟著深淺色變 |
-| `--packet-*`、`--slip-*`、`--box-*`、`--scene-*` | 紅包、轉帳單、禮物盒、拆開時的全螢幕底（`core/theme/tokens-packet.css`）。東西本身的顏色，不跟著深淺色變；禮物盒加 `data-wrap="rose\|lilac\|sky\|mint"` 換包裝紙 |
-| `--purse-1`～`--purse-3` | 錢包上面那張餘額卡的漸層，每個套組在自己的 css 換成自己的顏色 |
+| `--w-*`、`--tint*`、`--scene-*`（`core/theme/tokens-packet.css`） | 紅包、轉帳、禮物的包裝，和拆開時的全螢幕底。東西本身的顏色，不跟著深淺色和套組變。外層加 `data-wrap="cloth\|star\|stamp\|comic\|night"` 換一款，加 `data-tint="red\|transfer\|gift"` 換成那一種的主色 |
+| `--font-round` | 布章和標籤的粗圓體：中文是昭源環方，數字和英文是 Fredoka。用到的畫面呼叫 `core/paper` 的 `loadRound()` 才會下載 |
+| `--purse`、`--purse-ink`、`--purse-seam` | 錢包上面那張餘額卡的布料、字、縫線，每個套組在自己的 css 換成自己的顏色 |
+| `--bubble-border`、`--composer-border` | 氣泡和輸入框的邊。氣泡和 `--pack-paper` 太接近的套組一定要有邊，否則對方說的話看起來只有字 |
 | `--hand-neat`、`--hand-round`、`--hand-loose` | 三種筆跡的字型 |
 | `--ui-zoom` | 介面大小。設定裡選「小／中／大」時 `<html data-size>` 會是 `small`／`medium`／`large`，整個畫面（含彈窗、鎖屏）依這個比例縮放 |
 
 「玻璃」套組的主畫面是平面底色加發光外框：`[data-look='glass']` 會把 `--glass-*`、`--icon-*` 換成 `--row-bg` 底色，只留外框的光，裡面不發光。要改主畫面的卡片，請寫在 `[data-screen='home']` 上，寫在 `:root` 只會影響其他地方。面板裡的主畫面預覽加 `:data-look="deskPack"` 就會套同一組值。
+
+漸層不要用紫色配粉色（`tests/theming.test.ts` 會檢查）。
+
+有對話氣泡的頁面，底用 `--pack-paper`，不要用 `--read-bg`：那是卡片色，有些套組和對方的氣泡同色。
 
 共用色號只寫 R G B 三個數字，要半透明就在用的地方加：`rgb(var(--ink-rgb) / 0.2)`。改一個色號，所有深淺會一起變。
 
@@ -172,3 +178,10 @@ CSS 寫壞、看不到按鈕時：**長按螢幕左下角 3 秒**，會切換安
 
 - 整頁的進階 CSS（`sanitizeSheet`）：拿掉 `@import` 和 `</style>`，其他照原樣，寫壞了靠安全模式救回來。
 - 單一圖示或組件的 CSS（`sanitizeDecls`）：另外拿掉 `url(` 和 `expression(`，只留宣告。
+
+## 加一款紅包和禮物的包裝
+
+1. `features/wallet/types.ts` 的 `WRAPS` 加一個名稱，語言檔 `wallet.wrap` 加顯示的名字。
+2. `core/theme/tokens-packet.css` 加一段 `[data-wrap='名稱']`：外框、紙、縫線（`--w-edge-dash` 決定是虛線、圓點還是實線）、三種東西的主色和按鈕色。沒寫的用共用的那一段。按鈕上的字和金額對底色的對比要有 4.5 以上。
+3. `features/wallet/components/art/`：`shapes.ts` 加小紅包（`POUCH`）和大紅包（`BIG`）的形狀；`SealArt`、`MoneyArt`、`PageTop`、`ClaspArt`、`GiftBox`、`ClothFill` 各補一段。少了哪一個，型別檢查會提醒 `shapes.ts` 和 `ClothFill`，其他的會用預設那段。
+4. `features/wallet/logic/wraps.ts` 的 `WORDS` 加角色會怎麼寫這個名字，再把它加進三段提示詞（`payGuide`、`payGroup`、`giftGuide`）。

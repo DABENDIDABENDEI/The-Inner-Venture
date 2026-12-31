@@ -1,7 +1,7 @@
 /* 毛絨夾：抹茶底，小動物變成資料夾、泡泡和信封。圖示底板的顏色在 tile.css。 */
 @layer tokens {
   /* 錢包上面那張卡。 */
-  [data-look='plush'] { --purse-1: #96455E; --purse-2: #C97A8C; --purse-3: #F2C3AC; }
+  [data-look='plush'] { --purse: #9BD6A6; --purse-ink: #1D3D28; }
   [data-look='plush'],
   [data-look='plush'] [data-screen][data-feature] {
     --pack-paper: #F3F6EA;
@@ -23,8 +23,9 @@
     --pill-text: #10301B;
     --pill-glow: none;
     --track: rgb(61 82 68 / 24%);
-    --bubble-border: transparent;
+    --bubble-border: rgb(var(--ink-rgb) / 16%);
     --bubble-glow: none;
+    --composer-border: var(--field-border);
     --play-glow: none;
     --dot-glow: none;
     --radius-card: 30px;

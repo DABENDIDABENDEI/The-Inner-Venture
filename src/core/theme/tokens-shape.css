@@ -58,9 +58,9 @@
     --digits: rgb(var(--line-rgb) / 24%);
     /* 番茄鐘的倒數弧、空間的封面。 */
     --ring-glow: var(--wallpaper-glow-2);
-    --arc-from: #FFE3EE;
+    --arc-from: #FFE9C4;
     --arc-to: #A8C0FF;
-    --space-cover: linear-gradient(160deg, rgb(190 184 240 / 62%), rgb(150 172 236 / 28%));
+    --space-cover: linear-gradient(160deg, rgb(168 210 236 / 62%), rgb(150 172 236 / 28%));
     /* 寫 CSS 的輸入框。 */
     --code-bg: rgb(6 10 32 / 55%);
     --code-text: #E8F1F2;
@@ -71,7 +71,7 @@
     --blocked-rgb: 242 230 160;
     /* 桌布壓暗用的顏色。 */
     --wallpaper-dim: #050818;
-    --swatch-mine: linear-gradient(180deg, #8A7DB4 0%, #C9A7D6 60%, #F3C9D4 100%);
+    --swatch-mine: linear-gradient(180deg, #7FA8D8 0%, #A8D4DE 60%, #FBE7C0 100%);
 
     --font-latin: 'Jost';
     --font-serif: 'Cormorant Garamond', 'Songti SC', serif;

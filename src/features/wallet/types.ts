@@ -2,6 +2,9 @@ import type { GiftArt } from '@/core/gifts'
 
 export const KINDS = ['red', 'transfer', 'gift'] as const
 export type DealKind = (typeof KINDS)[number]
+/** 包裝。換了封口、圖案、邊緣和配色，三種東西共用；加一款見 docs/theming.md。 */
+export const WRAPS = ['cloth', 'star', 'stamp', 'comic', 'night'] as const
+export type Wrap = (typeof WRAPS)[number]
 /** 群紅包發給所有人時，to 寫這個。 */
 export const ALL = 'all'
 export interface Item { name: string; art: GiftArt }
@@ -22,6 +25,7 @@ export interface Deal {
   /** 祝福語、備註，或禮物小卡上的話。 */
   note: string
   item?: Item
+  wrap?: Wrap
   /** from 想要這個，請 to 付錢。 */
   ask?: boolean
   /** 群紅包分成幾份。 */

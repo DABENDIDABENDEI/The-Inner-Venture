@@ -77,6 +77,8 @@ async function wipe(): Promise<void> { if (await clear()) await back() }
 <style scoped>
 @layer features {
   .thread { max-width: 760px; margin-inline: auto; }
+  /* 氣泡是卡片色，底要用套組的紙色；用 --read-bg 的話有些套組兩個同色，對方的氣泡會看不見。 */
+  @container phone (max-width: 699px) { .thread { background: var(--pack-paper, var(--read-bg)); } }
   .log {
     height: 100%; padding: 8px var(--edge) 16px; display: flex; flex-direction: column; gap: 10px;
     overflow-y: auto; overscroll-behavior-y: contain; overflow-anchor: none; scrollbar-width: none;

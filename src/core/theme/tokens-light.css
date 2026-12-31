@@ -4,9 +4,9 @@
     /* 整頁最底下，和瀏覽器上下兩條的顏色；套組換掉時由 usePageColor 跟著改。 */
     --page-bg: #FFFFFF;
     --page-color: #4C7DB2;
-    --wallpaper: linear-gradient(180deg, #4C7DB2 0%, #5A8CB0 34%, #6596B2 56%, #8790B8 70%, #A889B0 84%, #B48BA8 100%);
+    --wallpaper: linear-gradient(180deg, #4C7DB2 0%, #5A8CB0 34%, #6596B2 56%, #6A99AB 72%, #739C9D 86%, #829E90 100%);
     --wallpaper-image: none;
-    --wallpaper-glow-1: rgba(243, 201, 212, 0.32);
+    --wallpaper-glow-1: rgba(248, 226, 192, 0.3);
     --wallpaper-glow-2: rgba(168, 224, 236, 0.4);
     --wallpaper-glow-3: rgba(205, 239, 245, 0.38);
     --wallpaper-beam: rgba(255, 255, 255, 0.55);

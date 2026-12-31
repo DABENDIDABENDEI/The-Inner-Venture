@@ -16,3 +16,14 @@ export function loadHand(hand: Hand): void {
     console.warn('[paper] font failed', err)
   })
 }
+
+let round = false
+/** 布章和標籤用的粗圓體：中文是昭源環方，數字和英文是 Fredoka。變數是 --font-round。 */
+export function loadRound(): void {
+  if (round) return
+  round = true
+  Promise.all([import('@fontsource/chiron-goround-tc/700.css'), import('@fontsource/fredoka/latin-600.css')]).catch((err) => {
+    round = false
+    console.warn('[paper] font failed', err)
+  })
+}

@@ -10,9 +10,11 @@ import { canTake, luckiest, readCents, split, waitingFor } from '../logic/deals'
 import { earn, MOST } from '../logic/earn'
 import { answer, check, hisSend, send, take, walletRepo } from '../logic/flow'
 import { cleanAmount } from '../logic/amount'
-import { slipNo, stampOf } from '../logic/slip'
+import { slipNo } from '../logic/slip'
+import { seenCents, stateOf } from '../logic/state'
 import { VIEW } from '../logic/words'
-import { ALL, type Deal } from '../types'
+import { readWrap, usualOf, wrapOf } from '../logic/wraps'
+import { ALL, WRAPS, type Deal } from '../types'
 
 const db = vi.hoisted(() => ({ tables: new Map<string, unknown[]>(), api: { value: true }, contact: undefined as unknown }))
 vi.mock('@/core/ai', async (real) => ({ ...(await real<typeof import('@/core/ai')>()), aiReady: db.api }))
@@ -76,11 +78,10 @@ describe('分紅包和金額', () => {
     expect(luckiest(d, 9)).toBe('c3')
     expect(luckiest({ ...d, takes: d.takes.map((x) => ({ ...x, cents: 5 })) }, 9)).toBeUndefined()
   })
-  it('轉帳單的單號每次都一樣，印章照狀態寫', () => {
+  it('轉帳單的單號每次都一樣', () => {
     const d = { id: 'abc', at: new Date(2027, 1, 3).getTime() }
     expect(slipNo(d)).toMatch(/^20270203 \d{4}$/)
     expect(slipNo(d)).toBe(slipNo({ ...d }))
-    expect([stampOf({}), stampOf({ state: 'done' }), stampOf({ state: 'back', ask: true })]).toEqual(['wallet.slip.stamp.open', 'wallet.slip.stamp.done', 'wallet.slip.ask.back'])
   })
 })
 
@@ -96,6 +97,51 @@ describe('讀角色寫的', () => {
     expect(readGift('《围巾》｜天冷了', now)).toEqual({ name: '围巾', note: '天冷了' })
     expect(readGift('蛋糕｜生日快乐｜3小时后', now)).toEqual({ name: '蛋糕', note: '生日快乐', dueAt: now + 3 * HOUR })
     expect(readGift('  ')).toBeUndefined()
+  })
+})
+
+describe('包裝', () => {
+  it('寫在哪一段都讀得到，祝福語和小卡裡的字不會被當成包裝', () => {
+    expect(readPay('红包｜5.20｜早安｜星空款')).toEqual({ kind: 'red', cents: 520, note: '早安', wrap: 'night' })
+    expect(readPay('转账｜漫画款｜50')).toEqual({ kind: 'transfer', cents: 5000, note: '', wrap: 'comic' })
+    expect(readPay('红包｜5.20｜今晚的星空很美')).toEqual({ kind: 'red', cents: 520, note: '今晚的星空很美' })
+    const now = new Date(2027, 0, 5, 10).getTime()
+    expect(readGift('星空灯｜送你星星｜3小时后｜包装：邮票', now)).toEqual({ name: '星空灯', note: '送你星星', dueAt: now + 3 * HOUR, wrap: 'stamp' })
+    expect(readGift('漫画款｜给你', now)).toEqual({ name: '漫画款', note: '给你' })
+    expect(['布偶款', '布偶款包装', '用星星款包装', '郵票款', '经典款', '星空'].map(readWrap)).toEqual(['cloth', 'cloth', 'star', 'stamp', undefined, undefined])
+  })
+  it('以前沒有包裝的用第一款；角色沒挑就用他固定的那款，挑了就照他的', async () => {
+    expect([wrapOf({}), wrapOf(undefined), wrapOf({ wrap: 'gone' as never })]).toEqual(['cloth', 'cloth', 'cloth'])
+    expect(new Set(Array.from({ length: 60 }, (_, i) => usualOf(`c${i}`))).size).toBe(WRAPS.length)
+    const other = WRAPS.find((x) => x !== usualOf('c2'))!
+    expect((await hisSend(ME, { kind: 'red', cents: 100, note: '' })).wrap).toBe(usualOf('c2'))
+    expect((await hisSend(ME, { kind: 'red', cents: 100, note: '', wrap: other })).wrap).toBe(other)
+  })
+  it('你用的包裝他看得到', async () => {
+    const card = await send(ME, { kind: 'red', to: 'c2', cents: 520, note: '早安', wrap: 'stamp' })
+    expect(card.text).toContain('用了邮票款包装')
+    expect(await chat.knows![0].build(ME)).toContain('用了邮票款包装')
+  })
+})
+describe('標籤和看得到的金額', () => {
+  const red = { id: 'd', kind: 'red', from: 'c2', to: 'me', chatId: 'x', cents: 100, note: '', takes: [], at: 0 } as Deal
+  it('別人給你的紅包拆開前不寫金額', () => {
+    expect([stateOf(red).key, seenCents(red)]).toEqual(['red.open', undefined])
+    const got: Deal = { ...red, state: 'done', takes: [{ who: 'me', cents: 100, at: 1 }] }
+    expect([stateOf(got), seenCents(got)]).toEqual([{ tone: 'ok', key: 'red.done' }, 100])
+    expect(stateOf({ ...red, from: 'me', to: 'c2' }).key).toBe('red.wait')
+    expect(stateOf({ ...red, state: 'late' })).toEqual({ tone: 'off', key: 'red.late' })
+  })
+  it('群紅包寫領了幾個，領完、沒搶到、搶到各不一樣', () => {
+    const g: Deal = { ...red, from: 'me', to: ALL, parts: 2, state: 'done', takes: [{ who: 'c2', cents: 30, at: 1 }, { who: 'c3', cents: 70, at: 9 }] }
+    expect(stateOf(g, 5)).toEqual({ tone: 'wait', key: 'red.some', args: { a: 1, b: 2 } })
+    expect(stateOf(g, 10).key).toBe('red.empty')
+    expect(stateOf({ ...g, from: 'c4' }, 10)).toEqual({ tone: 'off', key: 'red.empty' })
+    expect(stateOf({ ...g, from: 'c4', takes: [{ who: 'me', cents: 30, at: 1 }, g.takes[1]] }, 5).key).toBe('red.done')
+  })
+  it('轉帳和請人付錢一直看得到多少', () => {
+    expect([seenCents({ ...red, kind: 'transfer' }), seenCents({ ...red, kind: 'gift', ask: true }), seenCents({ ...red, kind: 'gift' })]).toEqual([100, 100, undefined])
+    expect(stateOf({ ...red, kind: 'gift', from: 'me', to: 'c2', ask: true, state: 'back' })).toEqual({ tone: 'off', key: 'ask.back' })
   })
 })
 

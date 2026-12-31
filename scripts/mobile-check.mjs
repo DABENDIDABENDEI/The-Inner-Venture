@@ -136,6 +136,8 @@ async function sweep(route) {
   for (const [width, height] of sizes) {
     await resize(width, height)
     if (route === '/') await checkDesktop(width, height)
+    // 剛開的開發伺服器會自己重新整理一次，等畫面回來再量。
+    await page.waitForSelector('[data-screen]')
     const errors = await page.evaluate(inspect)
     if (errors.length) failures.push({ route, width, errors })
   }

@@ -1,25 +1,69 @@
-/* 紅包、轉帳單、禮物盒：東西本身的顏色，不跟著深淺色和套組變。想換紅包封面就改這幾個。 */
+/*
+ * 紅包、轉帳、禮物的包裝：東西本身的顏色，不跟著深淺色和套組變。一款一組（data-wrap），紅包、轉帳、禮物各一個主色（data-tint）。
+ * line 粗外框、halo 貼紙白邊、cast 影子的顏色、drop 整個影子、r 圓角、paper 卡片、stitch 紙上的縫線、thread 布上的縫線、edge-* 縫線怎麼畫、
+ * weave 布上的花紋、seal 封口、act 按鈕和金額（字要看得清楚）、act-ink 按鈕上的字、ear 內頁上面露出來的東西。
+ */
 @layer tokens {
   :root {
-    --packet-top: #F0604F; --packet-body: #DE4438; --packet-deep: #B7302A;
-    --packet-gold: #F8CF7B; --packet-gold-deep: #DB9C3B; --packet-gold-ink: #7A4210;
-    --packet-ink: #FFF4E3; --packet-ink-soft: rgb(255 244 227 / 0.78); --packet-foil-rgb: 255 220 150;
-    --packet-shade-rgb: 92 18 14;
-    /* 領過的。 */
-    --packet-old-top: #F9DDD6; --packet-old-body: #F4CDC4; --packet-old-ink: #8C3A2E;
-    /* 拆開以後裡面的紙。 */
-    --packet-paper: #FFFBF4; --packet-paper-ink: #3A2A24; --packet-paper-soft: #7E6A60; --packet-money: #C24332;
-    /* 轉帳單：紙、上面的字和線、收款章、作廢章；top、body、ink 是有顏色的那一塊。 */
-    --slip-paper: #F1F8F2; --slip-text: #1D4239; --slip-soft: #55756B; --slip-line-rgb: 53 120 104; --slip-shade-rgb: 16 48 40; --slip-stamp: #C23B2E; --slip-void: #6B7370;
-    --slip-top: #4C9E8C; --slip-body: #2C7463; --slip-ink: #F2FFFA;
-    /* 禮物盒：四種包裝紙，緞帶共用一組對比色。 */
-    --box-line: #5A4650; --box-light: rgb(255 255 255 / 0.45); --box-glow-rgb: 255 236 190;
-    --scene-shade: rgb(26 18 34 / 0.78); --scene-ink: #FFFFFF; --scene-ink-soft: rgb(255 255 255 / 0.82);
-    /* 錢包 App 上面那張卡。 */
-    --purse-1: #6B5BA8; --purse-2: #A778B8; --purse-3: #F0A9A6; --purse-ink: #FFFFFF; --purse-ink-soft: rgb(255 255 255 / 0.86); --purse-shine-rgb: 255 255 255;
+    --font-round: 'Fredoka', 'Chiron GoRound TC', 'Yuanti SC', 'Yuanti TC', var(--font-cjk);
+    --scene-shade: rgb(26 18 34 / 0.78); --scene-ink: #FFFFFF; --scene-line: rgb(255 255 255 / 0.4); --scene-fill: rgb(255 255 255 / 0.12);
+    /* 錢包 App 上面那張卡，每個套組換成自己的顏色。 */
+    --purse: #53C7AD; --purse-ink: #17352F; --purse-seam: #FFFFFF; --purse-shine-rgb: 255 255 255;
   }
-  [data-wrap='rose'] { --box-body: #FFB3BF; --box-lid: #FF9DB1; --box-band: #FFFDFB; --box-bow: #F2657C; }
-  [data-wrap='lilac'] { --box-body: #D6C9FF; --box-lid: #C2B0FA; --box-band: #FFF3C4; --box-bow: #FFD75E; }
-  [data-wrap='sky'] { --box-body: #BCDDF6; --box-lid: #9ECBF0; --box-band: #FFFDFB; --box-bow: #FF9DB1; }
-  [data-wrap='mint'] { --box-body: #C6E8D2; --box-lid: #A8D9BA; --box-band: #FFFDFB; --box-bow: #F2657C; }
+  [data-wrap] {
+    --w-line: #2B1830; --w-rim: 2.5px; --w-halo: #FFFFFF; --w-cast: rgb(176 148 222 / 0.62); --w-drop: 3px 5px 0 2px var(--w-cast); --w-r: 20px;
+    --w-text: #2B1830; --w-soft: #6A5470; --w-ok: #2A7E38; --w-off: #75677A; --w-act-ink: #FFFFFF; --w-on: #FFFFFF;
+    --w-edge-size: 2; --w-edge-dash: 8 6; --w-edge-cap: round; --w-edge-two: transparent; --w-mark: #FFCB2E; --w-mark-two: #FF7D95;
+  }
+  /* 布偶：縫線、花朵鈕扣、熊耳內頁、口金包。 */
+  [data-wrap='cloth'] {
+    --w-paper: #FFFCF6; --w-stitch: #CDA999; --w-thread: #FFF3E2; --w-ear: #C78F62;
+    --w-red: #E83150; --w-red-deep: #BE1E3D; --w-red-page: #FFF0DD; --w-red-act: #CC2140;
+    --w-slip: #53C7AD; --w-slip-deep: #36A58D; --w-slip-page: #EAF9F4; --w-slip-act: #1D43C9;
+    --w-gift: #B498EE; --w-gift-deep: #9478D8; --w-gift-page: #F5F0FF; --w-gift-act: #CC2140; --w-bow: #FF6F70; --w-bow-deep: #DB4B56;
+    --w-seal: #FFCB2E; --w-seal-deep: #EBA91A; --w-seal-dot: #FFFCF6;
+    --w-weave: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.09) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(70 20 50 / 0.06) 0 1px, transparent 1px 3px);
+  }
+  /* 星星：圓點布、雙線邊、星星扣、對折錢包。 */
+  [data-wrap='star'] {
+    --w-paper: #FFFDF4; --w-stitch: #FFC93C; --w-thread: #FFF0A8; --w-ear: #FFD84D; --w-edge-dash: none; --w-cast: rgb(255 186 92 / 0.66); --w-r: 18px;
+    --w-red: #FF6257; --w-red-deep: #D63F38; --w-red-page: #FFF6D6; --w-red-act: #CF2E28;
+    --w-slip: #4487EE; --w-slip-deep: #2C66C6; --w-slip-page: #EAF2FF; --w-slip-act: #1F58BE;
+    --w-gift: #FFCC43; --w-gift-deep: #EFAA17; --w-gift-page: #FFF8DF; --w-gift-act: #1F58BE; --w-bow: #5B97F2; --w-bow-deep: #3570D0;
+    --w-seal: #FFDB55; --w-seal-deep: #F2B422; --w-seal-dot: #FFFDF4;
+    --w-weave: radial-gradient(circle, rgb(255 255 255 / 0.3) 0 2.2px, transparent 2.8px) 3px 3px / 18px 18px;
+  }
+  /* 郵票：航空信封的紅藍邊、翅膀愛心、紙飛機、牛皮紙包裹。 */
+  [data-wrap='stamp'] {
+    --w-line: #3A2A26; --w-text: #3A2A26; --w-soft: #6F5C52; --w-halo: #FFFDF6; --w-cast: rgb(96 66 34 / 0.34); --w-drop: 0 6px 14px 1px var(--w-cast); --w-r: 5px;
+    --w-paper: #FBF4E4; --w-stitch: #D9554A; --w-thread: #FFF3DF; --w-ear: #FFFFFF; --w-edge-size: 4; --w-edge-dash: 11 23; --w-edge-cap: butt; --w-edge-two: #4A93BF;
+    --w-red: #DD564A; --w-red-deep: #B53A31; --w-red-page: #FFF9EC; --w-red-act: #B5362D;
+    --w-slip: #74BCE2; --w-slip-deep: #4793C0; --w-slip-page: #EFF8FC; --w-slip-act: #1C5F8D;
+    --w-gift: #D2A571; --w-gift-deep: #B58650; --w-gift-page: #FBF4E4; --w-gift-act: #83521F; --w-bow: #FFF7E8; --w-bow-deep: #DD564A;
+    --w-seal: #FF8BA5; --w-seal-deep: #EC6484; --w-seal-dot: #FFFFFF; --w-mark: #74BCE2; --w-mark-two: #DD564A;
+    --w-weave: repeating-linear-gradient(115deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 9px);
+  }
+  /* 漫畫：粗黑線、網點、硬影子、閃電、爆炸框。 */
+  [data-wrap='comic'] {
+    --w-line: #141014; --w-text: #141014; --w-soft: #57505A; --w-rim: 3px; --w-cast: rgb(20 16 20 / 0.9); --w-drop: 5px 6px 0 1px var(--w-cast); --w-r: 6px;
+    --w-paper: #FFFFFF; --w-stitch: transparent; --w-thread: transparent; --w-ear: #FFE11A;
+    --w-red: #FF3B4C; --w-red-deep: #CC1228; --w-red-page: #FFFAD2; --w-red-act: #CC1228;
+    --w-slip: #22BCEA; --w-slip-deep: #0D8FB9; --w-slip-page: #E8F9FF; --w-slip-act: #0A6A8E;
+    --w-gift: #FF77B6; --w-gift-deep: #E04A92; --w-gift-page: #FFF0F7; --w-gift-act: #B01C62; --w-bow: #FFE11A; --w-bow-deep: #EDB800;
+    --w-seal: #FFE11A; --w-seal-deep: #F2B500; --w-seal-dot: #FFFFFF; --w-mark: #FF3B4C; --w-mark-two: #22BCEA;
+    --w-weave: radial-gradient(circle, rgb(20 16 20 / 0.16) 0 1.7px, transparent 2.1px) 0 0 / 8px 8px;
+  }
+  /* 星空：深藍卡片、金色小點連成的邊、月牙、流星。 */
+  [data-wrap='night'] {
+    --w-line: #141742; --w-text: #FFF4D9; --w-soft: #CFCBEE; --w-halo: #FFF2C9; --w-cast: rgb(38 38 104 / 0.5); --w-drop: 0 7px 16px 1px var(--w-cast); --w-r: 18px; --w-ok: #A5E8B0; --w-off: #CFCBEE;
+    --w-paper: #282D66; --w-stitch: #FFD978; --w-thread: #FFE7A6; --w-ear: #FFD978; --w-edge-size: 2.6; --w-edge-dash: 0.1 9; --w-act-ink: #2A2354;
+    --w-red: #C43D61; --w-red-deep: #942544; --w-red-page: #2F3576; --w-red-act: #FFD978;
+    --w-slip: #4A6FD0; --w-slip-deep: #304FA0; --w-slip-page: #2A306C; --w-slip-act: #FFD978;
+    --w-gift: #7A66D2; --w-gift-deep: #5A48AA; --w-gift-page: #2F3576; --w-gift-act: #FFD978; --w-bow: #FFD978; --w-bow-deep: #E3AE45;
+    --w-seal: #FFD978; --w-seal-deep: #E9B650; --w-seal-dot: #FFF4D9; --w-mark: #FFD978; --w-mark-two: #A9B8FF;
+    --w-weave: radial-gradient(circle, rgb(255 244 217 / 0.75) 0 1.1px, transparent 1.6px) 6px 9px / 46px 38px, radial-gradient(circle, rgb(255 244 217 / 0.5) 0 0.9px, transparent 1.4px) 29px 28px / 46px 38px;
+  }
+  [data-tint='red'] { --tint: var(--w-red); --tint-deep: var(--w-red-deep); --tint-page: var(--w-red-page); --tint-act: var(--w-red-act); }
+  [data-tint='transfer'] { --tint: var(--w-slip); --tint-deep: var(--w-slip-deep); --tint-page: var(--w-slip-page); --tint-act: var(--w-slip-act); }
+  [data-tint='gift'] { --tint: var(--w-gift); --tint-deep: var(--w-gift-deep); --tint-page: var(--w-gift-page); --tint-act: var(--w-gift-act); }
 }

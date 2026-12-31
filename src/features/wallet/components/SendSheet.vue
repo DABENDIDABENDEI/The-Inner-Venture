@@ -3,13 +3,14 @@
 import { computed, ref, watch } from 'vue'
 import type { ChatLinkContext, ShareCard, TalkPerson } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { BottomSheet, GlassButton, SegmentTabs } from '@/ui'
+import { BottomSheet, SegmentTabs } from '@/ui'
 import { useSend } from '../composables/useSend'
 import { useWallet } from '../composables/useWallet'
 import { yuan } from '../logic/deals'
 import type { DealKind } from '../types'
 import SendGift from './SendGift.vue'
 import SendMoney from './SendMoney.vue'
+import StitchButton from './StitchButton.vue'
 import TopUpSheet from './TopUpSheet.vue'
 
 const open = defineModel<boolean>('open', { required: true })
@@ -48,9 +49,9 @@ async function go(): Promise<void> {
       <SendMoney v-else :sender="sender" :people="people" :group="group" :me="faceOf('me')" />
     </div>
     <template v-if="!choosing" #actions>
-      <div class="end">
+      <div class="end" :data-wrap="asking ? 'cloth' : draft.wrap" :data-tint="kind">
         <button type="button" class="left" data-act="top-up" @click="topping = true">{{ t('wallet.send.balance', { n: yuan(cents) }) }}</button>
-        <GlassButton size="lg" class="go" :data-skin="short ? undefined : kind" data-act="send" :disabled="busy || !!problem" @click="go">{{ problem && problem !== 'empty' ? problem : action }}</GlassButton>
+        <StitchButton fill class="go" data-act="send" :disabled="busy || !!problem" @click="go">{{ problem && problem !== 'empty' ? problem : action }}</StitchButton>
       </div>
     </template>
   </BottomSheet>
@@ -63,8 +64,5 @@ async function go(): Promise<void> {
   .end { display: flex; align-items: center; gap: 12px; }
   .left { min-height: 44px; font-size: 12.500px; color: var(--text-soft); text-align: start; font-variant-numeric: tabular-nums; }
   .go { flex: 1; min-width: 0; }
-  .go[data-skin='red'] { background: linear-gradient(160deg, var(--packet-top), var(--packet-body)); color: var(--packet-ink); }
-  .go[data-skin='transfer'] { background: linear-gradient(160deg, var(--slip-top), var(--slip-body)); color: var(--slip-ink); }
-  .go:disabled { opacity: 0.45; }
 }
 </style>

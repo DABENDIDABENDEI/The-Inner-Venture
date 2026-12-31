@@ -4,6 +4,7 @@ import { on } from '@/core/events'
 import { useRepoQuery } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { callMe, listCharacters, meFor, type CharacterSummary } from '@/core/identity'
+import { loadRound } from '@/core/paper'
 import type { WalletRepo } from '../data/repo'
 import { ALL, type Bill, type Deal } from '../types'
 
@@ -24,6 +25,7 @@ function usePeople(get: () => People | undefined) {
 }
 
 export function useWallet() {
+  loadRound()
   const query = useRepoQuery('wallet', async (r: WalletRepo) => {
     const [deals, bills, cents, people] = await Promise.all([r.deals(), r.bills('me'), r.balance('me'), readPeople()])
     return { deals, bills, cents: cents ?? 0, people }
@@ -37,6 +39,7 @@ export function useWallet() {
 
 /** 某一筆往來。now 會在群紅包陸續被領的時候一直更新。 */
 export function useDeal(id: () => string) {
+  loadRound()
   const query = useRepoQuery('wallet', async (r: WalletRepo) => ({ deal: id() ? await r.deal(id()) : undefined, people: await readPeople() }))
   onUnmounted(on('wallet:changed', () => { void query.refresh() }))
   watch(id, () => { void query.refresh() })

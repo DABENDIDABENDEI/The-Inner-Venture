@@ -1,35 +1,27 @@
 <script setup lang="ts">
-// 誰轉給誰：兩個頭像，中間一條線和一枚走過去的硬幣。收了就停在對方那邊，退回就回到自己這邊。
+// 誰轉給誰：兩個頭像，中間一個箭頭。
 import { AvatarBlob } from '@/ui'
 import type { Face } from '../composables/useWallet'
 
-defineProps<{ from: Face; to: Face; size?: number; state?: 'open' | 'done' | 'back' | 'late' }>()
+withDefaults(defineProps<{ from: Face; to: Face; size?: number }>(), { size: 64 })
 </script>
 
 <template>
-  <div class="route" :data-state="state ?? 'open'">
-    <span class="who"><AvatarBlob :seed="from.seed" :asset-id="from.avatarId" :size="size ?? 46" shape="round" /><span>{{ from.name }}</span></span>
-    <span class="way" aria-hidden="true"><i /></span>
-    <span class="who"><AvatarBlob :seed="to.seed" :asset-id="to.avatarId" :size="size ?? 46" shape="round" /><span>{{ to.name }}</span></span>
+  <div class="route">
+    <span class="side"><AvatarBlob class="face" :seed="from.seed" :asset-id="from.avatarId" :size="size" shape="round" /><span>{{ from.name }}</span></span>
+    <svg viewBox="0 0 80 50" aria-hidden="true" :style="{ height: `${size}px` }"><path d="M8 19h36V9q0-5 4-2l25 16q3 2 0 4L48 43q-4 3-4-2V31H8q-4 0-4-4v-4q0-4 4-4z" /></svg>
+    <span class="side"><AvatarBlob class="face" :seed="to.seed" :asset-id="to.avatarId" :size="size" shape="round" /><span>{{ to.name }}</span></span>
   </div>
 </template>
 
 <style scoped>
 @layer features {
-  .route { display: grid; grid-template-columns: 76px minmax(0, 1fr) 76px; align-items: start; }
-  .who { min-width: 0; display: grid; justify-items: center; gap: 5px; font-size: 12.500px; line-height: 1.35; color: var(--slip-soft); }
-  .who > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .way { position: relative; height: 46px; display: grid; align-items: center; }
-  .way::before { content: ''; border-top: 2px dashed rgb(var(--slip-line-rgb) / 0.4); }
-  .way::after { content: ''; position: absolute; right: 1px; top: 50%; width: 8px; height: 8px; border: solid rgb(var(--slip-line-rgb) / 0.7); border-width: 2px 2px 0 0; translate: 0 -50%; rotate: 45deg; }
-  i { position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, var(--packet-paper), var(--packet-gold) 45%, var(--packet-gold-deep)); box-shadow: 0 2px 5px rgb(var(--slip-line-rgb) / 0.4), inset 0 0 0 2px rgb(var(--packet-foil-rgb) / 0.7); }
-  [data-state='done'] i { left: calc(100% - 18px); }
-  [data-state='back'] i, [data-state='late'] i { left: 18px; }
-  [data-state='back'] .way::after, [data-state='late'] .way::after { right: auto; left: 1px; rotate: -135deg; }
-  @media (prefers-reduced-motion: no-preference) {
-    i { transition: left 700ms 420ms cubic-bezier(0.5, 0, 0.2, 1); }
-    [data-state='open'] i { animation: go 2.600s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
-    @keyframes go { 0% { left: 8%; opacity: 0; scale: 0.6; } 18% { opacity: 1; scale: 1; } 72% { opacity: 1; scale: 1; } 90%, 100% { left: 90%; opacity: 0; scale: 0.6; } }
-  }
+  .route { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr); align-items: start; justify-items: center; }
+  .side { width: 100%; min-width: 0; display: grid; justify-items: center; gap: 6px; font-size: 14.500px; line-height: 1.3; }
+  .face { border: 0; box-shadow: 0 0 0 2.500px var(--w-line); }
+  .side > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  svg { width: 54px; overflow: visible; }
+  path { fill: color-mix(in srgb, var(--tint-act) 82%, var(--w-halo)); stroke: var(--w-line); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+  @media (prefers-reduced-motion: no-preference) { path { animation: go 2.200s ease-in-out infinite; } @keyframes go { 50% { translate: 4px 0; } } }
 }
 </style>
