@@ -695,7 +695,7 @@ async function agenda() {
   await find('[data-part=day-weather]').getByText('小雨 13–21°').waitFor()
   await page.getByRole('button', { name: '新增计划' }).first().click()
   await page.getByLabel('名称').fill('看牙医')
-  await page.getByLabel('时间').fill('09:30')
+  await page.getByLabel('开始时间（选填）').fill('09:30')
   await page.getByRole('button', { name: '保存', exact: true }).click()
   await page.getByRole('button', { name: '编辑：看牙医' }).click()
   await page.getByLabel('名称').fill('看牙医复诊')

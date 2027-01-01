@@ -13,18 +13,22 @@ import { scoreOf, WORD_IDS } from '../logic/round'
 const { t } = useI18n()
 const { data, loading, error, reload } = useRepoQuery('games', async (r: GamesRepo) => ({ rounds: await r.rounds(), matches: await r.matches() }))
 const record = (s: { win: number; lose: number; draw?: number }): string => (s.win + s.lose + (s.draw ?? 0) ? t(s.draw === undefined ? 'games.recordShort' : 'games.record', { ...s }) : t('games.fresh'))
+/** 還沒玩完的不只一局時，寫有幾個存檔。 */
+const live = (text: string, n: number): string => (n > 1 ? `${text} · ${t('games.saves.count', { n })}` : text)
 const boards = computed(() => BOARD_IDS.map((id) => {
   const all = data.value?.matches ?? []
-  const open = all.find((m) => m.game === id && !m.end)
-  return { id, to: featureRoute('games', 'board', { game: id }), live: !!open, meta: open ? `${open.name} · ${t(isMyTurn(open) ? 'games.yourTurn' : 'games.theirTurn')}` : record(tally(all, (m) => m.game === id)) }
+  const saves = all.filter((m) => m.game === id && !m.end)
+  const [open] = saves
+  return { id, to: featureRoute('games', 'board', { game: id }), live: !!open, meta: open ? live(`${open.name} · ${t(isMyTurn(open) ? 'games.yourTurn' : 'games.theirTurn')}`, saves.length) : record(tally(all, (m) => m.game === id)) }
 }))
 const words = computed(() => WORD_IDS.map((id) => {
   const all = data.value?.rounds ?? []
-  const open = all.find((r) => r.game === id && !r.end)
+  const saves = all.filter((r) => r.game === id && !r.end)
+  const [open] = saves
   const s = scoreOf(all, id)
   const n = id === 'guess' ? s.win : s.answered
   const past = id === 'guess' || id === 'truth' ? (n ? t(`games.tally.${id}`, { n }) : t('games.fresh')) : record(s)
-  return { id, to: featureRoute('games', id), live: !!open, meta: open ? t('games.tally.live', { name: open.name }) : past }
+  return { id, to: featureRoute('games', id), live: !!open, meta: open ? live(t('games.tally.live', { name: open.name }), saves.length) : past }
 }))
 const groups = computed(() => [{ id: 'board', games: boards.value }, { id: 'other', games: words.value }])
 </script>

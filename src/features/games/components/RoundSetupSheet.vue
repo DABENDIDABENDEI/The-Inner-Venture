@@ -57,7 +57,7 @@ function start(): void {
       </template>
       <p v-if="!aiReady" class="hint">{{ t(playable ? 'games.setup.noApiRound' : 'games.round.noApi') }} <RouterLink to="/settings/api">{{ t('games.setup.toApi') }}</RouterLink></p>
       <p v-else-if="!him" class="hint">{{ t('games.round.noCard') }} <RouterLink v-if="isUsable('character')" :to="featureRoute('character', 'edit')">{{ t('games.round.addCard') }}</RouterLink></p>
-      <p v-if="replacing" class="hint warn">{{ t('games.setup.replace') }}</p>
+      <p v-if="replacing" class="hint">{{ t('games.setup.replace') }}</p>
       <GlassButton block size="lg" data-act="start" :disabled="!playable" @click="start">{{ t('games.setup.start') }}</GlassButton>
     </div>
   </BottomSheet>
@@ -77,6 +77,5 @@ function start(): void {
   .label { font-size: 14px; }
   .hint { font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
   .hint a { color: inherit; }
-  .warn { color: var(--danger); }
 }
 </style>

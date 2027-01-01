@@ -10,6 +10,7 @@ import { answerOf, lastChoice, roundFor } from '../logic/round'
 import type { RoundSetup, WordId } from '../types'
 import RivalBar from './RivalBar.vue'
 import RoundSetupSheet from './RoundSetupSheet.vue'
+import SavesSheet from './SavesSheet.vue'
 import TalkLog from './TalkLog.vue'
 
 const props = defineProps<{ game: WordId; tools: RoundTools; note: string; /** 顯示對方正在輸入 */ typing: boolean }>()
@@ -17,6 +18,7 @@ const emit = defineEmits<{ start: [setup: RoundSetup] }>()
 const { t } = useI18n()
 const { round, rival, loading, error, reload } = props.tools
 const setup = ref(false)
+const saves = ref(false)
 /** 答案；對方沒猜出你想的東西時，程式也不知道答案。 */
 const outcome = computed(() => {
   const r = round.value
@@ -36,7 +38,10 @@ useVisit({
 <template>
   <AppScreen :screen="`games-${game}`" feature="games" :title="t(`games.list.${game}.name`)" :help="`games.rules.${game}`" :scroll="false" back-to="/app/games/home">
     <template #end>
-      <GlassButton variant="round" :aria-label="t('games.round.new')" data-act="new" @click="setup = true"><Icon name="refresh" /></GlassButton>
+      <div class="ends">
+        <GlassButton variant="round" :aria-label="t('games.saves.title')" data-act="saves" @click="saves = true"><Icon name="archive" /></GlassButton>
+        <GlassButton variant="round" :aria-label="t('games.round.new')" data-act="new" @click="setup = true"><Icon name="refresh" /></GlassButton>
+      </div>
     </template>
     <AsyncBlock :loading="loading" :error="error" @retry="reload">
       <div class="play" :data-game="game">
@@ -55,12 +60,14 @@ useVisit({
       </div>
     </AsyncBlock>
     <template v-if="round && !round.end" #bottom><slot name="bottom" /></template>
-    <RoundSetupSheet v-model:open="setup" :game="game" :replacing="!!round && !round.end && round.used > 0 && game !== 'truth'" @start="emit('start', $event)" />
+    <SavesSheet v-model:open="saves" :game="game" :current="round?.id" @pick="tools.pick" @fresh="setup = true" />
+    <RoundSetupSheet v-model:open="setup" :game="game" :replacing="!!round && !round.end && round.used > 0" @start="emit('start', $event)" />
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
+  .ends { display: flex; gap: 8px; }
   .play { height: 100%; display: flex; flex-direction: column; gap: 8px; }
   .log { flex: 1 1 40px; }
   .table { flex: none; min-height: 0; }

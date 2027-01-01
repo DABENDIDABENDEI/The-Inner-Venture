@@ -79,9 +79,15 @@ export function useRound(game: WordId) {
     stop()
     round.value = await (await repo()).open(setup)
   }
+  /** 換成別的存檔。 */
+  async function pick(id: string): Promise<void> {
+    stop()
+    await (await repo()).pick(id)
+    round.value = await (await repo()).roundOf(game)
+  }
   const rival = computed(() => cards.value.find((c) => c.id === round.value?.characterId))
   onMounted(load)
   onUnmounted(stop)
-  return { round, rival, loading, error, reload: load, busy, change, talk, ask, finish, begin }
+  return { round, rival, loading, error, reload: load, busy, change, talk, ask, finish, begin, pick }
 }
 export type RoundTools = ReturnType<typeof useRound>

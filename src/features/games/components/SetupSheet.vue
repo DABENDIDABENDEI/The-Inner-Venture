@@ -49,7 +49,7 @@ function start(): void {
         <ToggleSwitch v-model="form.speak" :label="t('games.setup.speak')" />
       </div>
       <p v-else class="hint">{{ t('games.setup.noApi') }} <RouterLink to="/settings/api">{{ t('games.setup.toApi') }}</RouterLink></p>
-      <p v-if="replacing" class="hint warn">{{ t('games.setup.replace') }}</p>
+      <p v-if="replacing" class="hint">{{ t('games.setup.replace') }}</p>
       <GlassButton block size="lg" data-act="start" @click="start">{{ t('games.setup.start') }}</GlassButton>
     </div>
   </BottomSheet>
@@ -70,6 +70,5 @@ function start(): void {
   .speak { display: flex; align-items: center; gap: 14px; }
   .hint { font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
   .hint a { color: inherit; }
-  .warn { color: var(--danger); }
 }
 </style>
