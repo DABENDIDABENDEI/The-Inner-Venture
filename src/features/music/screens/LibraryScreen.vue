@@ -9,6 +9,7 @@ import LibraryProfile from '../components/LibraryProfile.vue'
 import LibraryTabs from '../components/LibraryTabs.vue'
 import CollectionRow from '../components/CollectionRow.vue'
 import ImportSheet from '../components/ImportSheet.vue'
+import LoginCard from '../components/LoginCard.vue'
 import LoginSheet from '../components/LoginSheet.vue'
 import NameSheet from '../components/NameSheet.vue'
 import TrackRow from '../components/TrackRow.vue'
@@ -65,6 +66,7 @@ async function clearHeard(): Promise<void> {
     <AsyncBlock :loading="loading && !data" :error="error" @retry="reload">
       <div v-if="data" class="col">
         <LibraryProfile :profile="data.profile" :clock="clock" />
+        <LoginCard v-if="!login || !usesServer" @open="signing = true" />
         <LibraryTabs v-model="tab" />
         <section class="panel" role="tabpanel" :aria-label="t(`music.library.tabs.${tab}`)" data-part="panel">
           <template v-if="tab === 'favs'">
@@ -75,7 +77,6 @@ async function clearHeard(): Promise<void> {
             <div class="acts">
               <button type="button" class="new" data-act="import" @click="importing = true"><Icon name="link" :size="16" />{{ t('music.library.import') }}</button>
               <button v-if="login && usesServer" type="button" class="new" data-act="sync" :disabled="syncing" @click="sync()"><Icon name="refresh" :size="16" />{{ t(syncing ? 'music.library.syncing' : 'music.library.sync') }}</button>
-              <button v-else type="button" class="new" data-act="login" @click="signing = true"><Icon name="user" :size="16" />{{ t('music.library.account') }}</button>
             </div>
             <EmptyState v-if="!groups.length" :text="t(syncing ? 'music.library.syncing' : 'music.library.noLists')" />
             <template v-for="g in groups" :key="g.role">

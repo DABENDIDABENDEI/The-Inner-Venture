@@ -11,8 +11,11 @@ import ArtistCard from '../components/ArtistCard.vue'
 import SongRow from '../components/SongRow.vue'
 import CollectionRow from '../components/CollectionRow.vue'
 import LoadError from '../components/LoadError.vue'
+import LoginCard from '../components/LoginCard.vue'
+import LoginSheet from '../components/LoginSheet.vue'
 import MiniPlayer from '../components/MiniPlayer.vue'
 import TrackMenuSheets from '../components/TrackMenuSheets.vue'
+import { useAccount } from '../composables/useAccount'
 import { useMyFace } from '../composables/useMyFace'
 import { useFaves } from '../composables/useFaves'
 import { useMusicSearch } from '../composables/useMusicSearch'
@@ -31,6 +34,8 @@ const menu = useTrackMenu()
 const { isFaved, toggleFave } = useFaves()
 const { data: profile } = useRepoQuery('music', (r: MusicRepo) => r.profile())
 const face = useMyFace(() => profile.value)
+const { login, usesServer, sync } = useAccount()
+const signing = ref(false)
 const body = ref<HTMLElement>()
 useKeepScroll(body)
 
@@ -63,6 +68,7 @@ const playAll = (list: Track[]): void => { if (list.length) void play(list, list
         </template>
         <div class="h3">{{ t('music.charts') }}</div>
         <div class="charts"><RouterLink v-for="c in CHARTS" :key="c.id" class="chart" :data-chart="c.name" :to="open(c.id)"><Icon name="music" :size="18" />{{ t(`music.chart.${c.name}`) }}</RouterLink></div>
+        <LoginCard v-if="!login || !usesServer" @open="signing = true" />
       </template>
       <LoadError v-else-if="error" :error="error" @retry="run" />
       <AsyncBlock v-else :loading="loading && !result">
@@ -92,6 +98,7 @@ const playAll = (list: Track[]): void => { if (list.length) void play(list, list
     </main>
     <MiniPlayer class="mini" />
     <TrackMenuSheets :actions="menu" />
+    <LoginSheet v-model:open="signing" @done="sync(true)" />
   </div>
 </template>
 

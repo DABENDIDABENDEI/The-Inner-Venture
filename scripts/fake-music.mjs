@@ -107,6 +107,9 @@ export async function fakeMusic(page) {
     const [body, cookies = []] = netease(state, pathname, openSealed(init.body), init.headers.Cookie ?? '')
     return new Response(JSON.stringify(body), { headers: cookies.map((x) => ['set-cookie', x]) })
   }
+  // 剛建立、還沒貼程式碼的 Worker；和打錯網址、連不上的。
+  await page.route('https://hello.test/**', (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, body: 'Hello World!' }))
+  await page.route('https://nobody.test/**', (route) => route.abort())
   await page.route(`${SERVER}/**`, async (route) => {
     const asked = route.request()
     state.asked.push({ path: new URL(asked.url()).pathname, url: asked.url() })

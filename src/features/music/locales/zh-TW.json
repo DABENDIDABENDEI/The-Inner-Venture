@@ -91,7 +91,8 @@
     "noHeard": "暫無播放記錄",
     "clearHeard": "清除播放記錄",
     "clearHeardAsk": "清除播放記錄？",
-    "noLists": "暫無歌單"
+    "noLists": "暫無歌單",
+    "accountHint": "讀取我喜歡的音樂和歌單"
   },
   "collection": {
     "title": "歌曲列表",
@@ -162,7 +163,7 @@
     "public": "公開音源",
     "publicHint": "無需設定。可搜尋歌曲、匯入歌單，音質為標準，不支援登入。由 GD 音樂台（music.gdstudio.xyz）提供，非官方服務，響應較慢，每 5 分鐘限 50 次請求。",
     "server": "自己的伺服器",
-    "serverHint": "支援登入、搜尋歌單與專輯。支援 NeteaseCloudMusicApi，也可按下方步驟免費搭建。",
+    "serverHint": "支援登入、搜尋歌單與專輯。可免費搭建，也支援 NeteaseCloudMusicApi。",
     "address": "伺服器地址",
     "test": "測試連線",
     "testing": "正在測試…",
@@ -179,27 +180,32 @@
   },
   "guide": {
     "title": "搭建伺服器",
-    "intro": "使用免費的 Cloudflare Workers，約需 5 分鐘。",
-    "step1": "註冊並登入 Cloudflare（dash.cloudflare.com）。",
-    "step2": "進入「Workers 和 Pages」，點擊「建立」，選擇「建立 Worker」，直接點擊「部署」。",
-    "step3": "點擊「編輯程式碼」，刪除原有內容，貼上下方程式碼，再次點擊「部署」。",
-    "step4": "複製 Worker 的網址（以 workers.dev 結尾），貼上到「伺服器地址」。",
+    "intro": "使用免費的 Cloudflare Workers，約需 5 分鐘，建議在電腦上操作。已有伺服器時，直接填寫第 4 步。",
+    "open": "開啟 Cloudflare",
+    "step1": "註冊並登入，無需付費。",
+    "create": "建立 Worker",
+    "step2": "進入「Workers 和 Pages」，點擊「建立」→「建立 Worker」→「部署」。",
+    "code": "貼上程式碼",
+    "step3": "點擊「編輯程式碼」，刪除原有內容，貼上複製的程式碼，再次點擊「部署」。",
+    "fill": "填寫伺服器地址",
+    "step4": "複製 Worker 頁面上以 workers.dev 結尾的網址，貼上到下方。",
+    "example": "https://名稱.帳號.workers.dev",
+    "paste": "貼上",
+    "connect": "連線",
     "copy": "複製程式碼",
     "copied": "已複製程式碼",
-    "open": "開啟 Cloudflare",
-    "note": "伺服器只轉發請求，不儲存登入資訊。請勿使用陌生人提供的伺服器地址，對方可以看到你的登入資訊。部分地區無法訪問 workers.dev，需要綁定自己的域名。"
+    "note": "伺服器只轉發請求，不儲存登入資訊。請勿使用陌生人提供的地址，對方可以看到你的登入資訊。部分地區無法訪問 workers.dev，需要綁定自己的域名。"
   },
   "login": {
     "title": "登入網易雲音樂",
-    "needServer": "登入需要自己的伺服器。請先在「音樂設定」中將來源改為「自己的伺服器」並填寫地址。",
-    "goSettings": "前往設定",
+    "needServer": "網易雲音樂不支援網頁直接登入，需要先設定一個自己的伺服器，只需設定一次。連線後會顯示登入 QR Code。不登入也可以在「歌單」中通過連結匯入公開的歌單。",
     "qr": "掃碼",
     "phone": "手機號",
     "cookie": "Cookie",
     "qrAlt": "登入 QR Code",
     "qrMaking": "正在生成 QR Code…",
     "waiting": "使用網易雲音樂 App 掃描 QR Code",
-    "samePhone": "在同一部手機上使用時，可改用「手機號」登入；或儲存 QR Code，再從 App 掃一掃的相簿中選擇。",
+    "samePhone": "在同一部手機上登入：點擊「儲存 QR Code」存到相簿，開啟網易雲音樂 App，在左上角選單中選擇「掃一掃」，從相簿選擇 QR Code 並確認。也可以改用「手機號」登入。",
     "scanned": "已掃描，請在手機上確認登入",
     "expired": "QR Code 已過期",
     "again": "重新生成",
@@ -216,7 +222,8 @@
     "codeLabel": "短信驗證碼",
     "send": "取得驗證碼",
     "resend": "{n} 秒後重新取得",
-    "sent": "驗證碼已傳送"
+    "sent": "驗證碼已傳送",
+    "site": "登入資訊會經過本站的伺服器轉發，不會儲存。"
   },
   "error": {
     "offline": "網路未連線",
@@ -274,8 +281,8 @@
     "faq": {
       "login": {
         "q": "怎樣登入網易雲音樂？",
-        "k": "登陸 帳號 掃碼 QR Code 我喜歡的音樂 同步 伺服器",
-        "a": "開啟「我的音樂」，點擊右上角進入「音樂設定」。登入需要自己的伺服器：點擊「搭建伺服器」，按步驟操作，約 5 分鐘，免費。填寫地址後點擊「登入」，可選擇掃碼、手機號或 Cookie。登入後，歌單會出現在「歌單」中。"
+        "k": "登陸 帳號 掃碼 QR Code 我喜歡的音樂 同步 伺服器 填寫 地址",
+        "a": "開啟「我的音樂」，點擊「登入網易雲音樂」。首次登入需要設定自己的伺服器，按頁面上的 4 個步驟操作，約 5 分鐘，免費。連線成功後會顯示 QR Code，使用網易雲音樂 App 掃描即可，也可選擇手機號或 Cookie。登入後，歌單會出現在「歌單」中。"
       },
       "import": {
         "q": "不登入可以使用自己的歌單嗎？",
@@ -300,6 +307,11 @@
       "together": {
         "q": "一起聽有什麼用？",
         "a": "在播放頁點擊「一起聽」並選擇角色後，會累計一起聽的時長，角色在聊天中也會知道你們正在聽的歌曲。點擊「結束一起聽」停止計時。在聊天室中也可以互相邀請一起聽；一起聽滿 5 分鐘，結束后角色可能會在聊天中發來訊息。"
+      },
+      "server": {
+        "q": "伺服器地址填什麼？",
+        "k": "workers.dev Cloudflare Worker 連線 失敗 無法連線",
+        "a": "填寫 Cloudflare 中 Worker 的網址，以 workers.dev 結尾，例如 https://名稱.帳號.workers.dev。在 Cloudflare 開啟建立的 Worker，頁面上方會顯示這個網址。瀏覽器位址列中 dash.cloudflare.com 開頭的是後臺網址，不能使用。"
       }
     }
   },
@@ -332,5 +344,11 @@
   },
   "after": "你和{user}剛剛一起聽了 {minutes} 分鐘的歌，最後聽的是{song}。現在結束了，回到聊天裡自然地說兩句，可以說說哪首歌讓你想到什麼",
   "afterLabel": "一起聽結束後主動發訊息",
-  "emptyList": "此列表暫無歌曲"
+  "emptyList": "此列表暫無歌曲",
+  "server": {
+    "dashboard": "這是 Cloudflare 後臺的網址，請複製以 workers.dev 結尾的網址",
+    "noCode": "已連線到 Worker，但其中沒有音樂程式碼，請完成第 3 步後再試",
+    "noReply": "無法連線。請檢查網址是否完整，並確認已點擊「部署」",
+    "cantPaste": "無法讀取剪貼簿，請長按輸入框貼上"
+  }
 }

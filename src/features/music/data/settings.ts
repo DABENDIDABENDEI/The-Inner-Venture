@@ -2,9 +2,11 @@
 import { computed, ref } from 'vue'
 import { newId, readSetting, writeSetting } from '@/core/storage'
 import type { Login, MusicSettings } from '../types'
+import { SITE_SERVER } from './siteServer'
 
-const DEFAULTS: MusicSettings = { source: 'public', server: '', quality: 'high' }
-const saved = ref<MusicSettings>({ ...DEFAULTS, ...readSetting<Partial<MusicSettings>>('music.settings', {}) })
+const DEFAULTS: MusicSettings = { source: SITE_SERVER ? 'server' : 'public', server: SITE_SERVER, quality: 'high' }
+const stored = readSetting<Partial<MusicSettings>>('music.settings', {})
+const saved = ref<MusicSettings>({ ...DEFAULTS, ...stored, server: stored.server || SITE_SERVER })
 const account = ref<Login | null>(readSetting<Login | null>('music.login', null))
 
 export const settings = computed<MusicSettings>({
@@ -34,6 +36,9 @@ export function cleanServer(pasted: string): string {
     return url.hostname.includes('.') || url.hostname === 'localhost' ? url.origin + url.pathname.replace(/\/+$/, '') : ''
   } catch { return '' }
 }
+
+/** 貼錯的時候說得出貼到哪裡去了：Cloudflare 後台的網址不是伺服器的網址。 */
+export const isDashboard = (pasted: string): boolean => /dash\.cloudflare\.com/i.test(pasted)
 
 /** 登入時網易雲會認「哪一台電腦」，每次都用同一個編號才不會被當成一直換裝置。 */
 export function deviceId(): string {

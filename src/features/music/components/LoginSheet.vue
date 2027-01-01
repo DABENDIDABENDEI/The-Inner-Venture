@@ -1,12 +1,13 @@
 <script setup lang="ts">
-// 登入網易雲音樂：掃碼、簡訊驗證碼，或貼上 Cookie。沒有自己的伺服器時，先說要去哪裡設定。
+// 登入網易雲音樂：掃碼、簡訊驗證碼，或貼上 Cookie。還沒有伺服器時，就在這裡一步一步架好，連上後接著顯示二維碼。
 import { computed, ref, watch } from 'vue'
-import { featureRoute } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { BottomSheet, GlassButton, SegPick, TextField } from '@/ui'
 import { useLogin } from '../composables/useLogin'
-import { usesServer } from '../data/settings'
+import { settings, usesServer } from '../data/settings'
+import { SITE_SERVER } from '../data/siteServer'
 import PhoneLogin from './PhoneLogin.vue'
+import ServerSteps from './ServerSteps.vue'
 
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ done: [] }>()
@@ -27,7 +28,10 @@ const stopped = computed(() => state.value === 'expired' || state.value === 'fai
 
 <template>
   <BottomSheet v-model:open="open" :title="t('music.login.title')">
-    <div v-if="!usesServer" class="box"><p class="hint">{{ t('music.login.needServer') }}</p></div>
+    <div v-if="!usesServer" class="box">
+      <p class="hint">{{ t('music.login.needServer') }}</p>
+      <ServerSteps />
+    </div>
     <div v-else class="box">
       <SegPick v-model="way" block :options="ways" :label="t('music.login.title')" />
       <template v-if="way === 'qr'">
@@ -37,8 +41,8 @@ const stopped = computed(() => state.value === 'expired' || state.value === 'fai
         </div>
         <p class="state" role="status" :class="{ bad: error }">{{ message }}</p>
         <template v-if="state === 'waiting'">
-          <p class="hint">{{ t('music.login.samePhone') }}</p>
           <GlassButton variant="ghost" block @click="saveQr">{{ t('music.login.saveQr') }}</GlassButton>
+          <p class="hint">{{ t('music.login.samePhone') }}</p>
         </template>
       </template>
       <PhoneLogin v-else-if="way === 'phone'" :busy="busy" :run="run" />
@@ -47,10 +51,9 @@ const stopped = computed(() => state.value === 'expired' || state.value === 'fai
         <p class="hint">{{ t('music.login.cookieHint') }}</p>
       </form>
       <p v-if="error && way !== 'qr'" class="bad" role="alert">{{ error }}</p>
-      <p class="hint note">{{ t('music.login.note') }}</p>
+      <p class="hint note">{{ t('music.login.note') }}<template v-if="SITE_SERVER && settings.server === SITE_SERVER">{{ t('music.login.site') }}</template></p>
     </div>
-    <template v-if="!usesServer" #actions><RouterLink class="go" :to="featureRoute('music', 'source')" @click="open = false">{{ t('music.login.goSettings') }}</RouterLink></template>
-    <template v-else-if="way !== 'qr'" #actions><GlassButton block type="submit" form="music-login" :disabled="busy || (way === 'cookie' && !cookie.trim())">{{ t(busy ? 'music.login.checking' : 'music.login.cookieGo') }}</GlassButton></template>
+    <template v-if="usesServer && way !== 'qr'" #actions><GlassButton block type="submit" form="music-login" :disabled="busy || (way === 'cookie' && !cookie.trim())">{{ t(busy ? 'music.login.checking' : 'music.login.cookieGo') }}</GlassButton></template>
   </BottomSheet>
 </template>
 
@@ -65,6 +68,5 @@ const stopped = computed(() => state.value === 'expired' || state.value === 'fai
   .hint { font-size: 12.5px; line-height: 1.65; color: var(--text-soft); }
   .note { padding-top: 10px; border-top: 1px solid var(--hairline); }
   .bad { font-size: 13px; line-height: 1.6; color: var(--danger); }
-  .go { width: 100%; min-height: 44px; border-radius: 22px; display: grid; place-items: center; background: var(--pill-bg); color: var(--pill-text); text-shadow: none; text-decoration: none; font-size: 14px; }
 }
 </style>

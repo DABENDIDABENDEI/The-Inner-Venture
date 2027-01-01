@@ -19,8 +19,12 @@
 
 1. 註冊並登入 [Cloudflare](https://dash.cloudflare.com)。
 2. 「Workers 和 Pages」→「建立」→「建立 Worker」→「部署」。
-3. 「編輯代碼」→ 刪掉原本的內容 → 貼上 `server/music-worker.js` 全部 →「部署」。App 裡「搭建伺服器」也能直接複製這份程式碼。
-4. 把網址（`https://….workers.dev`）貼到「音樂設置」的「伺服器地址」，按「測試連接」。
+3. 「編輯代碼」→ 刪掉原本的內容 → 貼上 `server/music-worker.js` 全部 →「部署」。App 裡也能直接複製這份程式碼。
+4. 把網址（`https://….workers.dev`）貼到「伺服器地址」，按「連接」。
+
+App 裡點「登錄網易雲音樂」就會帶著做這四步（`components/ServerSteps.vue`），連上後接著顯示二維碼；貼成 Cloudflare 後台的網址、還沒貼程式碼、還沒部署都會說出是哪一種（`composables/useServer.ts`）。
+
+**讓所有人都不用自己架**：網站的主人架好一個，把網址填到 `src/features/music/data/siteServer.ts` 的 `SITE_SERVER`，部署後打開網站的人點「登錄」就直接看到二維碼。這樣每個人的登入資訊都會經過這個伺服器（程式不保存、不記錄），只適合彼此信任的人；同時把 Worker 裡的 `ALLOW_ORIGIN` 改成網站的網址，別的網站才不能借用。已經選過自己的伺服器或公開音源的人不受影響，登入時才會用到。
 
 - 只想給自己的網站用時，把檔案最上面的 `ALLOW_ORIGIN` 改成網站的網址。
 - 有些地區連不到 `workers.dev`，要在 Cloudflare 綁自己的網域。

@@ -7,40 +7,22 @@ import CoverTile from '../components/CoverTile.vue'
 import GuideSheet from '../components/GuideSheet.vue'
 import LoginSheet from '../components/LoginSheet.vue'
 import { useAccount } from '../composables/useAccount'
-import { askServer } from '../data/sources'
-import { cleanServer, settings } from '../data/settings'
+import { useServer } from '../composables/useServer'
+import { settings } from '../data/settings'
 import { seedOf } from '../logic/covers'
 import type { MusicSettings, Quality } from '../types'
 
 const { t } = useI18n()
-const { login, sync, leave, reason } = useAccount()
+const { login, sync, leave } = useAccount()
+const { address, testing, result, connect } = useServer()
 const signing = ref(false)
 const leaving = ref(false)
 const guide = ref(false)
-const testing = ref(false)
-const address = ref(settings.value.server)
-const result = ref<{ ok: boolean; text: string }>()
 const SOURCES = ['public', 'server'] as const
 const qualities = computed(() => (['standard', 'high', 'lossless'] as const).map((v) => ({ v, label: t(`music.source.q.${v}`) })))
 const set = (change: Partial<MusicSettings>): void => { settings.value = { ...settings.value, ...change } }
 const quality = computed<Quality>({ get: () => settings.value.quality, set: (v) => set({ quality: v }) })
 
-async function test(): Promise<void> {
-  const server = cleanServer(address.value)
-  if (!server) {
-    result.value = { ok: false, text: t('music.source.badAddress') }
-    return
-  }
-  address.value = server
-  set({ server })
-  testing.value = true
-  result.value = undefined
-  try {
-    // 真的問一首歌，才知道伺服器連不連得到網易雲。
-    await askServer('/song/detail', { ids: '186016' })
-    result.value = { ok: true, text: t('music.source.ok') }
-  } catch (err) { result.value = { ok: false, text: reason(err) } } finally { testing.value = false }
-}
 async function quit(): Promise<void> {
   try { await leave() } catch (err) {
     console.warn('[music] sign out failed', err)
@@ -74,8 +56,8 @@ async function quit(): Promise<void> {
             <Icon v-if="settings.source === x" name="check" :size="18" />
           </button>
         </div>
-        <form v-if="settings.source === 'server'" class="card server" @submit.prevent="test">
-          <TextField v-model="address" keyboard="url" :label="t('music.source.address')" placeholder="https://" />
+        <form v-if="settings.source === 'server'" class="card server" @submit.prevent="connect">
+          <TextField v-model="address" keyboard="url" :label="t('music.source.address')" :placeholder="t('music.guide.example')" />
           <p v-if="result" class="note" :class="{ bad: !result.ok }" role="status">{{ result.text }}</p>
           <div class="acts">
             <GlassButton type="submit" data-act="test" :disabled="testing || !address.trim()">{{ t(testing ? 'music.source.testing' : 'music.source.test') }}</GlassButton>
@@ -92,7 +74,7 @@ async function quit(): Promise<void> {
       </section>
     </div>
     <LoginSheet v-model:open="signing" @done="sync(true)" />
-    <GuideSheet v-model:open="guide" />
+    <GuideSheet v-model:open="guide" @done="address = settings.server" />
     <ModalDialog v-model:open="leaving" :title="t('music.source.logoutAsk')" :message="t('music.source.logoutHint')" :confirm-text="t('music.source.logout')" @confirm="quit" />
   </AppScreen>
 </template>
