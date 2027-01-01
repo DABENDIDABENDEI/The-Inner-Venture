@@ -38,7 +38,7 @@ async function movePlan(repo: CalendarRepo, old: Task, date = old.date, time = o
   } else await repo.saveTask('me', { ...draftOf(old), time, end, ...(old.repeat ? {} : { date }) })
   return t('links.did.change', { name: nameOf({ name: old.name, date, time, end }) })
 }
-async function editPlan(repo: CalendarRepo, edit: Exclude<PlanEdit, { kind: 'add' }>): Promise<string | undefined> {
+async function editPlan(repo: CalendarRepo, edit: Exclude<PlanEdit, { kind: 'add' }>, by: string): Promise<string | undefined> {
   const day = edit.kind === 'move' ? edit.from : edit.date
   const plans = day ? (await repo.getDayPlan('me', day)).tasks : await repo.upcoming(toKey(toNum(todayKey()) - BEFORE), AFTER)
   const old = findPlan(plans, edit.name)
@@ -46,14 +46,14 @@ async function editPlan(repo: CalendarRepo, edit: Exclude<PlanEdit, { kind: 'add
   if (edit.kind === 'move') return movePlan(repo, old, edit.date, edit.time, edit.end)
   if (edit.kind === 'done' && old.done) return undefined
   // 重複的計劃，有寫日期只取消那一天。
-  if (edit.kind === 'done') await repo.toggleTask(old.id, old.date)
+  if (edit.kind === 'done') await repo.toggleTask(old.id, old.date, by)
   else await repo.removeTask(old.id, edit.date)
   return t(`links.did.${edit.kind}`, { name: nameOf(old) })
 }
 export async function editPlans(repo: CalendarRepo, text: string, by: string): Promise<string[]> {
   const did: string[] = []
   for (const edit of readPlanEdits(text, todayKey())) {
-    const what = edit.kind === 'add' ? await addPlan(repo, edit.plan, by) : await editPlan(repo, edit)
+    const what = edit.kind === 'add' ? await addPlan(repo, edit.plan, by) : await editPlan(repo, edit, by)
     if (what) did.push(what)
   }
   return did

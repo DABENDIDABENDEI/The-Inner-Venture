@@ -1,21 +1,29 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+// 某一天的計劃：上面是日期、天氣、心情和進度，下面兩個疊起來的資料夾是未完成和已完成。完成的計劃下面有角色的留言。
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, AsyncBlock, GlassCard, SegmentTabs, ThemeFlipButton, EmptyState, GlassButton, Icon } from '@/ui'
-import DayWeather from '../components/DayWeather.vue'
-import MoodPicker from '../components/MoodPicker.vue'
-import NoteCard from '../components/NoteCard.vue'
+import { AppScreen, AsyncBlock, ChoiceSheet, EmptyState, FloatButton, GlassButton, Icon, MenuSheet, ThemeFlipButton, type MenuItem } from '@/ui'
+import DayHead from '../components/DayHead.vue'
+import DayScene from '../components/DayScene.vue'
+import NoteSheet from '../components/NoteSheet.vue'
+import PlanFolder from '../components/PlanFolder.vue'
+import RemarkSheet from '../components/RemarkSheet.vue'
 import TaskRow from '../components/TaskRow.vue'
 import TaskSheet from '../components/TaskSheet.vue'
 import { useDayPlan } from '../composables/useDayPlan'
-import { todayKey, toNum } from '../logic/dates'
-import { festivalsAt } from '../logic/festivals'
-import { lunarText } from '../logic/lunar'
-import type { Task } from '../types'
+import { useFlight } from '../composables/useFlight'
+import { CHEER_MANY, cheerMany, setCheerMany, writersOf } from '../logic/cheer'
+import { todayKey } from '../logic/dates'
+import type { Remark, Task } from '../types'
 
 const { t } = useI18n()
-const { plan, loading, error, reload, tab, done, todo, rows, setMood, setNote, toggle, save, remove, date, own, ymd } = useDayPlan()
+const router = useRouter()
+const root = ref<HTMLElement>()
+const show = useFlight(root)
+const { plan, loading, error, reload, done, todo, setMood, setNote, toggle, save, remove, date, own } = useDayPlan(show)
+const isToday = date === todayKey()
 const editing = ref(false)
 const picked = ref<Task>()
 function edit(task?: Task): void {
@@ -23,66 +31,87 @@ function edit(task?: Task): void {
   editing.value = true
 }
 /** 今天自己的計劃，可以直接開始專注。 */
-const canFocus = own && date === todayKey() && isUsable('pomodoro')
-const total = computed(() => done.value.length + todo.value.length)
-const percent = computed(() => (total.value ? Math.round((done.value.length / total.value) * 100) : 0))
-const weekday = new Intl.DateTimeFormat('en', { weekday: 'long' }).format(new Date(ymd.y, ymd.m - 1, ymd.d)).toLowerCase()
-const special = computed(() => [lunarText(toNum(date)), ...festivalsAt(date).map((f) => t(`calendar.festivals.${f}`))].filter(Boolean).join(' · '))
-const tabs = computed(() => [
-  { id: 'todo', label: t('calendar.day.todo'), count: todo.value.length },
-  { id: 'done', label: t('calendar.day.done') },
+const focusOf = (k: Task) => (own && isToday && isUsable('pomodoro') ? featureRoute('pomodoro', 'home', { plan: k.id }) : undefined)
+const noting = ref(false)
+/** 全部完成幾次了，時鐘會跟著轉一圈。 */
+const turns = ref(0)
+watch(() => plan.value && !todo.value.length && !!done.value.length, (all, before) => { if (all && before === false) turns.value += 1 })
+
+/** 打開哪一件的留言。從橫幅進來時網址上有。 */
+const talking = ref(String(useRoute().query.talk ?? ''))
+const talkOf = (id: string): Remark[] => plan.value?.remarks.filter((r) => r.planId === id) ?? []
+const talked = computed(() => done.value.find((k) => k.id === talking.value))
+const talkOpen = computed({ get: () => !!talked.value, set: (on) => { if (!on) talking.value = '' } })
+
+const menu = ref(false)
+const choosing = ref(false)
+const many = ref(String(cheerMany()))
+const cheer = computed({ get: () => many.value, set: (v) => { many.value = v; setCheerMany(Number(v)) } })
+const cheers = computed(() => CHEER_MANY.map((n) => ({ id: String(n), label: t(`calendar.remark.many.${n}`) })))
+const actions = computed<MenuItem[]>(() => [
+  ...(own ? [{ id: 'note', icon: 'edit' as const, label: t('calendar.note.title') }, { id: 'cheer', icon: 'chat' as const, label: t('calendar.remark.setting'), note: t(`calendar.remark.many.${many.value}`) }] : []),
+  { id: 'month', icon: 'calendar', label: t('calendar.day.month') },
 ])
+function run(id: string): void {
+  if (id === 'note') noting.value = true
+  else if (id === 'cheer') choosing.value = true
+  else void router.push(featureRoute('calendar'))
+}
 </script>
 
 <template>
-  <AppScreen screen="calendar-day" feature="calendar" :title="t('calendar.day.title')">
+  <AppScreen screen="calendar-day" class="plan-day" feature="calendar" data-toasts="low" :title="t(isToday ? 'calendar.day.titleToday' : 'calendar.day.title')">
     <template #end>
       <div class="actions">
-        <GlassButton variant="round" :aria-label="t('calendar.day.add')" @click="edit()"><Icon name="plus" /></GlassButton>
         <ThemeFlipButton />
+        <GlassButton variant="round" :aria-label="t('common.more')" @click="menu = true"><Icon name="more" /></GlassButton>
       </div>
     </template>
+    <template #top><DayScene :date="date" :live="isToday" :turns="turns" /></template>
     <AsyncBlock :loading="loading && !plan" :error="error" @retry="reload">
-      <div v-if="plan" class="stack">
-        <div class="date-row">
-          <div>
-            <div class="date">{{ ymd.y }} / {{ ymd.m }} / {{ ymd.d }}</div>
-            <div v-if="special" class="sum">{{ special }}</div>
-            <div class="sum">{{ t('calendar.day.summary', { done: done.length, todo: todo.length }) }}</div>
-          </div>
-          <span class="serif wd">{{ weekday }}</span>
-        </div>
-        <GlassCard :aria-label="t('calendar.day.mood')" pad="14px 14px 12px">
-          <MoodPicker :day="ymd.d" :mood="plan.mood" @pick="setMood"><DayWeather :date="date" :wanted="own" /></MoodPicker>
-        </GlassCard>
-        <NoteCard :note="plan.note" :editable="own" @save="setNote" />
-        <div class="progress" role="img" :aria-label="t('calendar.day.progress', { done: done.length, total })">
-          <div class="track"><div class="fill" :style="{ width: `${percent}%` }" /></div>
-          <span>{{ percent }}%</span>
-        </div>
-        <SegmentTabs v-model="tab" :items="tabs" :label="t('calendar.day.tabs')" />
-        <div class="list">
-          <TaskRow v-for="k in rows" :key="k.id" :task="k" :focus-to="canFocus ? featureRoute('pomodoro', 'home', { plan: k.id }) : undefined" @toggle="toggle(k.id)" @edit="edit(k)" />
-          <EmptyState v-if="!rows.length" :text="t(tab === 'done' ? 'calendar.day.noneDone' : 'calendar.day.empty')"><GlassButton v-if="tab === 'todo'" class="gap" variant="ghost" @click="edit()">{{ t('calendar.day.add') }}</GlassButton></EmptyState>
-        </div>
+      <div v-if="plan" ref="root" class="stack">
+        <DayHead :date="date" :own="own" :done="done.length" :todo="todo.length" :mood="plan.mood" :note="plan.note" @mood="setMood" @write="noting = true" />
+        <PlanFolder id="todo" class="first" :show="show" :count="todo.length">
+          <TaskRow v-for="k in todo" :key="k.id" :task="k" :focus-to="focusOf(k)" @toggle="toggle(k.id)" @edit="edit(k)" />
+          <EmptyState v-if="!todo.length" :text="t(done.length ? 'calendar.day.allDone' : 'calendar.day.empty')" />
+        </PlanFolder>
+        <PlanFolder id="done" class="last" :show="show" :count="done.length">
+          <TaskRow v-for="k in done" :key="k.id" :task="k" :talk="own ? talkOf(k.id) : undefined" :writer="writersOf({ id: k.id, date })[0]" @toggle="toggle(k.id)" @edit="edit(k)" @talk="talking = k.id" />
+          <EmptyState v-if="!done.length" :text="t('calendar.day.noneDone')" />
+        </PlanFolder>
       </div>
     </AsyncBlock>
+    <template #bottom><FloatButton class="add" icon="plus" shy :label="t('calendar.day.add')" data-act="add" @click="edit()" /></template>
     <TaskSheet v-model:open="editing" :task="picked" :date="date" @save="save" @remove="remove" />
+    <NoteSheet v-model:open="noting" :note="plan?.note" @save="setNote" />
+    <RemarkSheet v-model:open="talkOpen" :task="talked" :date="date" :talk="talkOf(talking)" />
+    <MenuSheet v-model:open="menu" :title="t('calendar.day.title')" :items="actions" @pick="run" />
+    <ChoiceSheet v-model:open="choosing" v-model="cheer" :title="t('calendar.remark.setting')" :options="cheers" :hint="t('calendar.remark.settingHint')" />
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
+  /* 內容一路到螢幕底下，留白放在最後（加號按鈕的位置）。資料夾只到內容的高度，下面看得到時鐘或桌布照片。 */
+  .plan-day { z-index: 0; --foot: 0px; }
   .actions { display: flex; align-items: center; gap: 8px; }
-  .stack { display: flex; flex-direction: column; gap: 14px; padding-bottom: var(--space-4); }
-  .date-row { display: flex; align-items: flex-end; justify-content: space-between; }
-  .date { font-size: 22px; font-weight: var(--weight-light); letter-spacing: 1px; }
-  .sum { font-size: 12px; opacity: 0.85; }
-  .wd { font-size: 20px; opacity: 0.9; }
-  .progress { display: flex; align-items: center; gap: 10px; font-size: 11px; }
-  .track { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
-  .fill { height: 100%; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-  .gap { margin-top: 12px; }
-  .list { display: flex; flex-direction: column; gap: var(--space-3); }
+  .stack { position: relative; min-height: 100%; padding-bottom: calc(92px + var(--safe-bottom)); display: flex; flex-direction: column; }
+  .first { flex: none; margin-top: 14px; }
+  .add { --float-right: max(28px, calc(50% - 340px)); --float-bottom: calc(28px + var(--safe-bottom)); }
+  /* 進場：日期、兩個資料夾依序滑上來。 */
+  @media (prefers-reduced-motion: no-preference) {
+    .stack > :deep(:not(.ghost)) { animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+    .stack > .first { animation-delay: 0.08s; }
+    .stack > .last { animation-delay: 0.16s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+  }
+  /* 電腦寬度分成左右兩欄：左邊日期和鐘，右邊兩個資料夾。 */
+  @container phone (min-width: 1000px) {
+    .stack { display: grid; grid-template: auto 1fr / 380px minmax(0, 1fr); column-gap: 48px; padding-bottom: 16px; }
+    .stack > :first-child { grid-row: 1 / -1; position: sticky; top: 0; align-self: start; }
+    .first, .last { grid-column: 2; }
+    .first { margin-top: 0; }
+    .add { --float-right: max(28px, calc(50% - 520px)); }
+  }
 }
 </style>

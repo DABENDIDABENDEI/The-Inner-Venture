@@ -16,3 +16,8 @@ export const nextDay = ({ time, end }: Hours): boolean => !!time && !!end && end
 export const lengthOf = ({ time, end }: Hours): number => (time && end ? (toMinutes(end) - toMinutes(time) + DAY) % DAY : 0)
 /** 換了開始時間，一樣長。 */
 export const shifted = (old: Hours, time?: string): string | undefined => (time && old.time && old.end ? toTime(toMinutes(time) + lengthOf(old)) : time ? old.end : undefined)
+/** 畫面上短短的寫法：3h、1h30m、45m。 */
+export function shortLength(minutes: number): string {
+  const [h, m] = [Math.floor(minutes / 60), minutes % 60]
+  return `${h ? `${h}h` : ''}${m ? `${m}m` : ''}`
+}

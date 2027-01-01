@@ -7,7 +7,7 @@ import LockScreen from './components/LockScreen.vue'
 import RouteBar from './components/RouteBar.vue'
 import HomeHost from './screens/HomeHost.vue'
 import PackFilters from './packs/PackFilters.vue'
-import { packAt } from './customize/store'
+import { packAt, photoAt, showsPhoto } from './customize/store'
 import { locked } from './composables/useLock'
 import { CallHost, ToastHost, callCard, showToast } from '@/ui'
 import { useI18n } from '@/core/i18n'
@@ -27,6 +27,8 @@ const { t } = useI18n()
 const frame = ref<InstanceType<typeof PhoneFrame>>()
 const place = usePlace()
 const pack = computed(() => packAt(place.value))
+/** 這裡後面是桌布照片；畫面可以少畫一點自己的背景。 */
+const photo = computed(() => (showsPhoto(place.value) && photoAt(place.value) ? true : undefined))
 usePageColor(computed(() => frame.value?.$el as HTMLElement | undefined), pack)
 const route = useRoute()
 const router = useRouter()
@@ -44,7 +46,7 @@ useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studi
 </script>
 
 <template>
-  <PhoneFrame ref="frame" :data-look="pack === 'glass' ? undefined : pack">
+  <PhoneFrame ref="frame" :data-look="pack === 'glass' ? undefined : pack" :data-photo="photo">
     <PackFilters />
     <WallpaperLayer :place="place" />
     <div class="view" :inert="covered || undefined">

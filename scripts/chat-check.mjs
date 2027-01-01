@@ -646,8 +646,10 @@ async function kept() {
   const now = new Date()
   const date = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
   await go(`calendar/day?date=${date}`)
+  // 今天還沒選，臉直接攤開；選好會收起來，旁邊換成那張臉。
   await page.getByRole('radio', { name: '生气' }).click()
-  await find('[role=radio][aria-checked=true][aria-label="生气"]').waitFor()
+  await find('[data-part=day-mood]').getByText('生气').waitFor()
+  await find('[data-part=day-mood][aria-expanded=false]').waitFor()
   await go('notes/home')
   await go('notes/edit')
   await page.getByLabel('标题').fill('留下来的随笔')

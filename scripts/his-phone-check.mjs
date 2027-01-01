@@ -156,14 +156,16 @@ async function pretend() {
 /** 你們都在的群聊：他手機裡看得到真的內容；用他的手機說一句，會真的出現在群裡，其他成員馬上接話。 */
 async function group() {
   await go('chat/room?id=club')
-  answer.text = '他：我还停在第三章。'
+  // 範例資料裡沒有的句子，才等得到真的回覆。
+  answer.text = '他：我刚看到第五章。'
   await say('你们看到哪了')
-  await until('我还停在第三章。')
+  await until('我刚看到第五章。')
+  await find('[data-role=stop]').waitFor({ state: 'detached' })
   await visit('c2')
-  await find('.notices, [data-part=his-screen]').first().getByText('他：我还停在第三章。').waitFor()
+  await find('.notices, [data-part=his-screen]').first().getByText('他：我刚看到第五章。').waitFor()
   await unlock('0412')
   await enter('chats')
-  assert.match(await find('[data-chat=club]').innerText(), /读书会\s*他：我还停在第三章。/)
+  assert.match(await find('[data-chat=club]').innerText(), /读书会\s*他：我刚看到第五章。/)
   await find('[data-chat=club]').click()
   await find('.line[data-from=them] .by').getByText('他', { exact: true }).first().waitFor()
   assert.equal(await find('.line[data-from=him]').first().innerText(), '这周那本我一个晚上就看完了')

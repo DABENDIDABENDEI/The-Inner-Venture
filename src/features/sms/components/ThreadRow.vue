@@ -38,14 +38,15 @@ const preview = computed(() => (props.thread.held > 1 ? t('sms.held', { n: props
 <style scoped>
 @layer features {
   .row {
-    margin-top: 10px; min-height: 72px; padding: 0 var(--card-inset); border-radius: 18px; display: flex; align-items: center; gap: 8px;
-    background: var(--row-bg); border: 1px solid var(--row-border);
+    min-height: 72px; padding: 0 var(--card-inset); display: flex; align-items: center; gap: 8px;
   }
-  .row[data-state='unread'] { background: var(--unread-bg); border-color: rgb(var(--rose-soft-rgb) / 0.45); box-shadow: inset 3px 0 0 var(--badge-bg), 0 0 14px rgb(var(--rose-rgb) / 0.18); }
-  .row[data-state='blocked'] { background: rgb(var(--lemon-rgb) / 0.04); border: 1px dashed rgb(var(--lemon-rgb) / 0.3); }
+  .row + .row { border-top: 1px solid var(--row-border); }
+  .row[data-state='unread'] { background: var(--unread-bg); }
+  .row[data-state='unread'] .name { font-weight: 600; }
+  .row[data-state='blocked'] { background: rgb(var(--lemon-rgb) / 0.04); }
   .hit { flex: 1; min-width: 0; min-height: 64px; display: flex; align-items: center; gap: 12px; text-align: left; }
   @media (hover: hover) {
-    .row:has(.hit:hover) { border-color: var(--text); }
+    .hit:hover .name { text-decoration: underline; text-underline-offset: 3px; }
   }
   .av { position: relative; flex: none; }
   .sign { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 30%; border: 1px solid var(--glass-border); background: var(--round-btn-bg); }

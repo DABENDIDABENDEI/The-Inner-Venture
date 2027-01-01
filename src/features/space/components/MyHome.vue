@@ -38,7 +38,7 @@ const latest = computed(() => {
 
 <template>
   <ProfileHead :name="home.me.name" :cover="coverOf(home.cover)" :cover-id="home.coverId" :cover-label="t('space.swapCover')" :stats="stats" @stat="visiting = true" @cover="editing = true">
-    <template #avatar><button type="button" class="ava" data-role="me" :aria-label="t('space.switchMe', { name: home.me.name })" @click="emit('switch')"><AvatarBlob :seed="home.me.seed" :asset-id="home.me.avatarId" :size="84" shape="round" /><span class="swap"><Icon name="users" :size="13" /></span></button></template>
+    <template #avatar><button type="button" class="ava" data-role="me" :aria-label="t('common.person.now', { name: home.me.name })" @click="emit('switch')"><AvatarBlob :seed="home.me.seed" :asset-id="home.me.avatarId" :size="84" shape="round" /><span class="swap"><Icon name="users" :size="13" /></span></button></template>
     <template #actions><GlassButton variant="ghost" @click="editing = true"><Icon name="palette" :size="16" />{{ t('space.editHome') }}</GlassButton></template>
     <template #bio><button type="button" class="sign" @click="editing = true">{{ home.sign || t('space.signPh') }}</button></template>
   </ProfileHead>

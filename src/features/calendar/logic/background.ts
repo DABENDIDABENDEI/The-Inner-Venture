@@ -1,12 +1,14 @@
-// 打開 App 時在背後跑的：番茄鐘專注完記到當天的計劃；到時間提醒計劃和經期。
+// 打開 App 時在背後跑的：番茄鐘專注完記到當天的計劃；到時間提醒計劃和經期；完成計劃後角色來留言。
 import { emit, on } from '@/core/events'
-import { isUsable, loadRepo } from '@/core/feature'
+import { featureRoute, isUsable, loadRepo } from '@/core/feature'
 import { i18n } from '@/core/i18n'
 import { platform } from '@/core/platform'
 import { readSetting, writeSetting } from '@/core/storage'
-import { showToast } from '@/ui'
+import { showMessage, showToast } from '@/ui'
 import type { CalendarRepo } from '../data/repo'
+import type { Remark, Task } from '../types'
 import { careDate } from './care'
+import { onDone } from './cheer'
 import { shortDate, todayKey, toNum } from './dates'
 import type { Reminder } from './remind'
 
@@ -44,7 +46,15 @@ export async function check(now = Date.now()): Promise<void> {
   await careDate(due.filter((x) => now - x.at < LATE), (x) => reminderText(x, now))
 }
 
+/** 角色留言了：不在計劃頁時跳橫幅，點了打開那一件的留言。 */
+function tellRemark([first]: Remark[], plans: Task[]): void {
+  if (!first || window.location.hash.startsWith('#/app/calendar/day')) return
+  const to = featureRoute('calendar', 'day', { date: first.date, talk: first.planId })
+  showMessage({ name: first.name, seed: first.seed, avatarId: first.avatarId, to }, i18n.global.t('calendar.remark.came', { plan: plans.find((k) => k.id === first.planId)?.name ?? '', text: first.text }))
+}
+
 export default function start(): void {
+  on('calendar:task-done', ({ id, date, by }) => { if (!by && isUsable('calendar')) onDone({ id, date }, tellRemark) })
   on('pomodoro:finished', ({ task, minutes, at, plan }) => {
     if (!isUsable('calendar')) return
     repo().then((r) => r.addFocus(todayKey(new Date(at)), task || i18n.global.t('calendar.focus.name'), minutes, plan))

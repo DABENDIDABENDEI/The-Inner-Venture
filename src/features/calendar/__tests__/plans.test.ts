@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { commonSigns } from '../logic/body'
 import { toKey, toNum } from '../logic/dates'
 import { festivalsAt } from '../logic/festivals'
-import { hoursOf, lengthOf, nextDay, shifted } from '../logic/hours'
+import { hoursOf, lengthOf, nextDay, shifted, shortLength } from '../logic/hours'
 import { lunarOf } from '../logic/lunar'
 import { readPlanEdits } from '../logic/planEdits'
 import { dueTasks, duePeriod } from '../logic/remind'
@@ -57,6 +57,7 @@ describe('重複', () => {
 describe('幾點到幾點', () => {
   it('沒有結束時間就只寫開始；跨過半夜是隔天；換開始時間時一樣長', () => {
     expect([hoursOf({}), hoursOf({ time: '19:30' }), hoursOf({ time: '19:30', end: '21:00' })]).toEqual(['', '19:30', '19:30–21:00'])
+    expect([180, 90, 45, 0].map(shortLength)).toEqual(['3h', '1h30m', '45m', ''])
     expect([lengthOf({ time: '23:00', end: '01:30' }), nextDay({ time: '23:00', end: '01:30' }), lengthOf({ time: '09:00' })]).toEqual([150, true, 0])
     expect([shifted({ time: '19:30', end: '21:00' }, '23:00'), shifted({ time: '19:30' }, '20:00'), shifted({ time: '19:30', end: '21:00' })]).toEqual(['00:30', undefined, undefined])
   })

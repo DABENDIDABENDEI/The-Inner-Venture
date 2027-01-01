@@ -35,8 +35,8 @@ async function news() {
 /** 選人、傳短信、收到回覆：帶著人設和聊天記錄，沒有聊天才有的操作。 */
 async function reply() {
   await go('sms/home')
-  await page.getByRole('button', { name: '写新短信' }).click()
-  await find('[aria-modal=true]').getByText('他', { exact: true }).click()
+  await page.getByRole('button', { name: '写新短信', exact: true }).click()
+  await find('[aria-modal=true] [data-person=c1]').click()
   answer.text = '他：刚下班。\n你呢'
   await say('在干嘛')
   await until('刚下班。')
@@ -49,6 +49,29 @@ async function reply() {
   assert.equal(sent.at(-1).messages.filter((m) => m.role === 'user').at(-1).content, '在干嘛')
   await page.reload()
   await until('你呢')
+}
+/** 點頭像換身分：首頁、收件人抽屜和送給角色的都跟著換，聊天的不變；也能恢復。 */
+async function persona() {
+  await go('sms/home')
+  const me = find('[data-screen=sms-home] [data-role=me]')
+  await me.click()
+  await page.getByRole('radio', { name: '画画的我' }).click()
+  await toast('短信身份已切换为「画画的我」')
+  await find('.who .name').getByText('画画的我').waitFor()
+  await page.getByRole('button', { name: '写新短信', exact: true }).click()
+  await find('[data-act=from]').getByText('画画的我').waitFor()
+  await find('[aria-modal=true] [data-person=c1]').click()
+  await say('猜我是谁')
+  await page.waitForTimeout(600)
+  assert.match(systemOf(sent.at(-1)), /画画的我/)
+  await go('chat/settings?id=him')
+  await find('[data-role=me]').first().waitFor()
+  assert.match(await find('[data-role=me]').first().innerText(), /波斯小猫猫/)
+  await go('sms/home')
+  await me.click()
+  await find('[data-act=follow]').click()
+  await find('.who .name').getByText('波斯小猫猫').waitFor()
+  await find('[aria-modal=true]').waitFor({ state: 'detached' })
 }
 /** 在對話裡拉黑：他馬上改發短信，之後最多連續三次。 */
 async function shut() {
@@ -148,4 +171,4 @@ async function gone() {
   await row('c2').waitFor()
   assert.equal(await row('c1').count(), 0)
 }
-await runSteps([ready, news, reply, shut, redo, back, number, notices, gone], 'Update notices, replies, texts after a chat block, regenerate, unblock, blocked number, app notices and card removal passed')
+await runSteps([ready, news, reply, persona, shut, redo, back, number, notices, gone], 'Update notices, replies, switching personas, texts after a chat block, regenerate, unblock, blocked number, app notices and card removal passed')

@@ -92,7 +92,8 @@
     "clearHeard": "Clear play history",
     "clearHeardAsk": "Clear play history?",
     "noLists": "No playlists yet",
-    "accountHint": "See your favorites and playlists"
+    "accountHint": "See your favorites and playlists",
+    "meHint": "Uses that persona’s avatar and name. Existing chats aren’t affected."
   },
   "collection": {
     "title": "Songs",

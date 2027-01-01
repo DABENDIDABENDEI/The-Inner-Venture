@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// 我的音樂：個人卡、收藏／歌單／最近三個分頁、底部迷你播放器。右上角是音樂設置。
+// 我的音樂：名字和唱片頭像、收藏／歌單／最近三個分頁、底部迷你播放器。右上角是音樂設置。
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from '@/core/i18n'
 import { featureRoute, loadRepo, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock, EmptyState, Icon, ModalDialog, useKept } from '@/ui'
+import { AppScreen, AsyncBlock, EmptyState, FolderBox, Icon, ModalDialog, useKept, type FolderTab } from '@/ui'
+import LibraryDisc from '../components/LibraryDisc.vue'
 import LibraryProfile from '../components/LibraryProfile.vue'
-import LibraryTabs from '../components/LibraryTabs.vue'
 import CollectionRow from '../components/CollectionRow.vue'
 import ImportSheet from '../components/ImportSheet.vue'
 import LoginCard from '../components/LoginCard.vue'
@@ -26,6 +26,11 @@ import type { LibTab, ListRole } from '../types'
 const { t } = useI18n()
 const router = useRouter()
 const tab = useKept<LibTab>('tab', 'favs')
+const tabs = computed<FolderTab[]>(() => [
+  { id: 'favs', icon: 'heart', label: t('music.library.tabs.favs') },
+  { id: 'playlists', icon: 'archive', label: t('music.library.tabs.playlists') },
+  { id: 'recent', icon: 'clock', label: t('music.library.tabs.recent') },
+])
 const pb = usePlayback()
 const menu = useTrackMenu()
 const { isFaved, toggleFave } = useFaves()
@@ -65,34 +70,36 @@ async function clearHeard(): Promise<void> {
     </template>
     <AsyncBlock :loading="loading && !data" :error="error" @retry="reload">
       <div v-if="data" class="col">
-        <LibraryProfile :profile="data.profile" :clock="clock" />
         <LoginCard v-if="!login || !usesServer" @open="signing = true" />
-        <LibraryTabs v-model="tab" />
-        <section class="panel" role="tabpanel" :aria-label="t(`music.library.tabs.${tab}`)" data-part="panel">
-          <template v-if="tab === 'favs'">
-            <CollectionRow v-for="(x, i) in mine" :key="x.id" :item="x" :index="i" :active="i === 0" :to="open(x.id)" />
-            <button type="button" class="new" data-act="new-list" @click="naming = true"><Icon name="plus" :size="16" />{{ t('music.library.new') }}</button>
-          </template>
-          <template v-else-if="tab === 'playlists'">
-            <div class="acts">
-              <button type="button" class="new" data-act="import" @click="importing = true"><Icon name="link" :size="16" />{{ t('music.library.import') }}</button>
-              <button v-if="login && usesServer" type="button" class="new" data-act="sync" :disabled="syncing" @click="sync()"><Icon name="refresh" :size="16" />{{ t(syncing ? 'music.library.syncing' : 'music.library.sync') }}</button>
-            </div>
-            <EmptyState v-if="!groups.length" :text="t(syncing ? 'music.library.syncing' : 'music.library.noLists')" />
-            <template v-for="g in groups" :key="g.role">
-              <h2 class="role">{{ t(`music.role.${g.role}`) }}</h2>
-              <CollectionRow v-for="(x, i) in g.items" :key="x.id" :item="x" :index="i" :to="open(x.id)" />
+        <FolderBox v-model="tab" class="folder" :items="tabs" :label="t('music.library.title')" icons>
+          <template #head><LibraryProfile :profile="data.profile" :clock="clock" /></template>
+          <template #corner><LibraryDisc :profile="data.profile" :spin="pb.playing.value" @switched="refresh" /></template>
+          <section class="panel" role="tabpanel" :aria-label="t(`music.library.tabs.${tab}`)" data-part="panel">
+            <template v-if="tab === 'favs'">
+              <CollectionRow v-for="(x, i) in mine" :key="x.id" :item="x" :index="i" :active="i === 0" :to="open(x.id)" />
+              <button type="button" class="new" data-act="new-list" @click="naming = true"><Icon name="plus" :size="16" />{{ t('music.library.new') }}</button>
             </template>
-          </template>
-          <template v-else>
-            <EmptyState v-if="!data.heard.length" :text="t('music.library.noHeard')" />
-            <TrackRow
-              v-for="(x, i) in data.heard" :key="x.id" :track="x" :index="i" :faved="isFaved(x)" :current="pb.track.value?.id === x.id" :playing="pb.playing.value"
-              @open="pb.playFrom(data.heard, x.id)" @fav="toggleFave(x)" @more="menu.open(x)"
-            />
-            <button v-if="data.heard.length" type="button" class="new" @click="clearing = true"><Icon name="trash" :size="16" />{{ t('music.library.clearHeard') }}</button>
-          </template>
-        </section>
+            <template v-else-if="tab === 'playlists'">
+              <div class="acts">
+                <button type="button" class="new" data-act="import" @click="importing = true"><Icon name="link" :size="16" />{{ t('music.library.import') }}</button>
+                <button v-if="login && usesServer" type="button" class="new" data-act="sync" :disabled="syncing" @click="sync()"><Icon name="refresh" :size="16" />{{ t(syncing ? 'music.library.syncing' : 'music.library.sync') }}</button>
+              </div>
+              <EmptyState v-if="!groups.length" :text="t(syncing ? 'music.library.syncing' : 'music.library.noLists')" />
+              <template v-for="g in groups" :key="g.role">
+                <h2 class="role">{{ t(`music.role.${g.role}`) }}</h2>
+                <CollectionRow v-for="(x, i) in g.items" :key="x.id" :item="x" :index="i" :to="open(x.id)" />
+              </template>
+            </template>
+            <template v-else>
+              <EmptyState v-if="!data.heard.length" :text="t('music.library.noHeard')" />
+              <TrackRow
+                v-for="(x, i) in data.heard" :key="x.id" :track="x" :index="i" :faved="isFaved(x)" :current="pb.track.value?.id === x.id" :playing="pb.playing.value"
+                @open="pb.playFrom(data.heard, x.id)" @fav="toggleFave(x)" @more="menu.open(x)"
+              />
+              <button v-if="data.heard.length" type="button" class="new" @click="clearing = true"><Icon name="trash" :size="16" />{{ t('music.library.clearHeard') }}</button>
+            </template>
+          </section>
+        </FolderBox>
       </div>
     </AsyncBlock>
     <template #bottom>
@@ -113,11 +120,8 @@ async function clearHeard(): Promise<void> {
     border: 1px solid var(--glass-border); background: var(--round-btn-bg); box-shadow: var(--soft-glow, 0 0 10px var(--hairline)); color: inherit;
   }
   .col { height: 100%; display: flex; flex-direction: column; }
-  .panel {
-    flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 14px;
-    border: 1px solid var(--glass-border); border-radius: 0 26px 26px 26px; background: var(--panel-bg);
-    box-shadow: var(--soft-glow, 0 0 10px var(--hairline)); display: flex; flex-direction: column; gap: 6px;
-  }
+  .folder { flex: 1; min-height: 0; margin-top: 4px; }
+  .panel { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 10px 14px; display: flex; flex-direction: column; gap: 6px; }
   .panel > [data-part="list-row"] { flex: none; }
   .acts { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
   .acts .new { flex: 1 1 130px; margin: 0; }
@@ -129,7 +133,7 @@ async function clearHeard(): Promise<void> {
   .mini { margin-top: var(--space-3); }
   @container phone (max-height: 680px) {
     .col { overflow-y: auto; overscroll-behavior: contain; }
-    .panel { overflow: visible; flex: none; }
+    .folder { flex: none; }
   }
 }
 </style>

@@ -113,6 +113,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 - 資料在 IndexedDB 的 `my_packs` 表（`packs/mine.ts`），圖示和桌布的圖片存在同一個資料庫，照張數計算，備份會一起帶走。
 - 使用者只選七個顏色（背景、文字、卡片、按鈕、強調色、兩種氣泡），其他變數由 `packs/palette.ts` 的 `paletteVars()` 算出來；深色沒有自己選時用 `darkOf()` 從淺色的算。變數寫進 `<style id="baby-my-packs">`，放在 `tokens` layer，沒寫到的（圓角、光暈）用 `plain.css`。在 `plain.css` 的深色那段加新變數時，`paletteVars()` 也要給，`mine.test.ts` 會檢查。
 - 拿圖示用 `iconIn(pack, key)`，不要直接用 `artOf()`：自製的圖示可能是內建的圖、線條圖示或上傳的圖片。
+- 後面是桌布照片時，手機外框有 `data-photo`。自己畫了背景的畫面（例如今日計劃的時鐘）寫 `[data-photo] .名稱 { display: none; }` 讓照片露出來。
 - 桌布照片用 `photoAt(place)`：美化包自己帶的優先，沒有才用「桌布」分頁選的。要不要顯示在聊天和其他 App 仍看「桌布」分頁的開關。
 - 找不到的編號（刪掉了，或主題碼是別人的）由 `known()` 換成純色。
 

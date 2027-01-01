@@ -7,6 +7,7 @@ import { knownTags, parseReply, runActions } from '@/core/links'
 import { askReply, contextFor, type PromptThread } from '@/core/prompt'
 import { splitBubbles } from '@/core/talk'
 import { wording } from '@/core/wording'
+import { chosenMe } from './me'
 import { SAMPLE_SHUT, sampleReply } from '../data/samples'
 import type { SmsDetail, SmsMessage } from '../types'
 
@@ -44,7 +45,8 @@ export async function write({ thread, messages }: SmsDetail, why: Why, signal: A
   }
   const chat = await latestChat(thread.id)
   // 短信本身就是這次的記錄，「近況」裡不用再說一次。
-  const contact = { ...chat?.contact, id: chat?.contact.id ?? `sms:${thread.id}`, name: thread.name, characterId: thread.id, links: { ...chat?.contact.links, 'sms/recent': false } }
+  const personaId = (await chosenMe())?.id ?? chat?.contact.personaId
+  const contact = { ...chat?.contact, personaId, id: chat?.contact.id ?? `sms:${thread.id}`, name: thread.name, characterId: thread.id, links: { ...chat?.contact.links, 'sms/recent': false } }
   const user = callMe(await meFor(contact))
   const ctx = await contextFor({ contact, messages: messages.map(asLine(user)) }, true, 'anywhere')
   const { char } = ctx.variables
@@ -52,6 +54,6 @@ export async function write({ thread, messages }: SmsDetail, why: Why, signal: A
   const raw = await askReply(ctx, { signal, also: wording(TASKS[why], { user }) })
   const texts = toTexts(raw, char)
   if (!texts.length) throw new AiError('empty')
-  const link = { chatId: contact.id, characterId: thread.id, personaId: chat?.contact.personaId, charName: char, userName: user }
+  const link = { chatId: contact.id, characterId: thread.id, personaId, charName: char, userName: user }
   return { texts, act: () => runActions(parseReply(raw, knownTags()).found, link, contact.links, 'anywhere') }
 }

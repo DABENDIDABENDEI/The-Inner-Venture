@@ -42,6 +42,22 @@ export interface Task {
   /** 在聊天裡幫你加的那位角色。 */
   by?: string
 }
+/** 完成的計劃下面的一句留言。to：回的是誰；fresh：還沒打開看過。 */
+export interface Remark {
+  id: string
+  planId: string
+  date: string
+  at: number
+  text: string
+  from: 'him' | 'me'
+  characterId?: string
+  name: string
+  seed: number
+  avatarId?: string
+  to?: string
+  fresh?: boolean
+}
+export type NewRemark = Omit<Remark, 'id' | 'at'>
 /** 沒有 id 就是新增。 */
 export type TaskDraft = Pick<Task, 'date' | 'name' | 'time' | 'end' | 'note' | 'repeat' | 'remind' | 'by'> & { id?: string }
 
@@ -72,6 +88,8 @@ export interface DayPlan {
   note?: string
   body?: Body
   tasks: Task[]
+  /** 這一天的計劃下面的留言，只有自己的日曆有。 */
+  remarks: Remark[]
 }
 
 /** on 標記、off 取消、last 設成最後一天。 */

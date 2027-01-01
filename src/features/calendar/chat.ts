@@ -39,6 +39,8 @@ async function cycleText(): Promise<string> {
 const AGO = 3
 const AHEAD = 30
 const MOST = 12
+/** 每件計劃下面的留言，帶最後幾句。 */
+const TALK = 4
 async function planState(charName: string): Promise<string> {
   const today = todayKey()
   const list = (await (await repo()).upcoming(toKey(toNum(today) - AGO), AGO + AHEAD))
@@ -75,12 +77,17 @@ export const chat: ChatExtension = {
     {
       id: 'tasks', label: 'calendar.links.tasks', short: 'calendar.links.tasksShort', icon: 'checklist', defaultOn: true,
       build: async () => {
-        const { tasks } = await (await repo()).getDayPlan('me', todayKey())
+        const { tasks, remarks } = await (await repo()).getDayPlan('me', todayKey())
         const line = tasks.map((x) => {
           const name = x.time ? `${x.time} ${x.name}` : x.name
           return x.done ? t('links.done', { name }) : name
         })
-        return line.length ? t('links.tasksText', { list: line.join('、') }) : ''
+        // 完成的計劃下面聊過什麼，他在聊天裡接得上。
+        const talk = tasks.flatMap((x) => {
+          const said = remarks.filter((r) => r.planId === x.id)
+          return x.done && said.length ? [t('links.remarks', { name: x.name, list: said.slice(-TALK).map((r) => `${r.name}：${r.text}`).join('；') })] : []
+        })
+        return line.length ? [t('links.tasksText', { list: line.join('、') }), ...talk].join('\n') : ''
       },
     },
     {

@@ -156,14 +156,25 @@
     "pickMood": "Choose mood",
     "setCity": "Set city",
     "progress": "Progress {done}/{total}",
-    "tabs": "Plans",
     "todo": "To do",
     "done": "Done",
     "empty": "No plans yet",
     "noneDone": "Nothing done yet",
     "add": "New plan",
     "markDone": "Mark as done: {name}",
-    "markTodo": "Mark as not done: {name}"
+    "markTodo": "Mark as not done: {name}",
+    "titleToday": "Today’s plans",
+    "summaryToday": "{done} done today, {todo} to do",
+    "weather": "Weather",
+    "weatherToday": "Weather",
+    "moodToday": "Mood",
+    "noMood": "Not set",
+    "pickMoodNow": "Mood: {mood}. Tap to change",
+    "month": "View calendar",
+    "allDone": "All plans done",
+    "fold": "Hide {name}",
+    "unfold": "Show {name}",
+    "folded": "{n} hidden. Tap to show"
   },
   "task": {
     "edit": "Edit plan",
@@ -187,7 +198,7 @@
   },
   "note": {
     "title": "Diary",
-    "label": "Entry",
+    "label": "Diary",
     "placeholder": "Write something"
   },
   "cycle": {
@@ -217,7 +228,7 @@
   },
   "help": {
     "intro": "Log your mood, diary, plans and period, and view characters’ calendars.",
-    "tips": "Tap the name in the top left to switch calendars\nTap a date to see its mood, diary and plans; tap “View plans” to edit\nMarking the first day of a period fills in the following days by your average; on the final day, tap “Set as last day”\nTap “Log symptoms” to record flow, cramps and symptoms\nJust tell a character in chat or messages and they can update your calendar for you",
+    "tips": "Tap the name in the top left to switch calendars\nTap a date to see its mood, diary and plans; tap “View plans” to edit\nMarking the first day of a period fills in the following days by your average; on the final day, tap “Set as last day”\nTap “Log symptoms” to record flow, cramps and symptoms\nJust tell a character in chat or messages and they can update your calendar for you\nCharacters comment when you finish a plan; tap the bubble to read and reply",
     "faq": {
       "who": {
         "q": "How do I see a character’s calendar?",
@@ -240,7 +251,7 @@
       },
       "plan": {
         "q": "How do I add a plan?",
-        "a": "Pick a date, tap “View plans”, then “+”. Start and end times are optional. For today’s plans, tap the timer to focus with Pomodoro; the time is logged to the plan."
+        "a": "Pick a date, tap “View plans”, then “+” in the bottom right. Start and end times are optional. For today’s plans, tap the timer to focus with Pomodoro; the time is logged to the plan."
       },
       "repeat": {
         "q": "How do I add birthdays and anniversaries?",
@@ -270,6 +281,16 @@
         "q": "Will characters ask me out?",
         "k": "date invite care",
         "a": "Yes. They may send an invitation in chat; tap “Accept” to add it to your calendar, and that character reminds you when it’s time. Characters close to you may also message you after you log a mood or your period starts. To stop this, set “Messages from them” to “Off” in Chat info."
+      },
+      "remark": {
+        "q": "Do characters comment on my plans?",
+        "k": "comment bubble done off",
+        "a": "Yes. When you mark a plan as done, a character close to you comments; tap the bubble to read and reply. They remember these comments in chat. Tap “Ask a character” to choose who comments. To change how many comment or turn it off, tap More in the top right, then “Comments when done”. Each character uses 1 API request each time."
+      },
+      "diary": {
+        "q": "Where do I log my mood and diary?",
+        "k": "mood diary",
+        "a": "Pick a date, tap “View plans”, choose a mood and tap “Write something”. To change the mood later, tap “Mood”."
       }
     }
   },
@@ -316,7 +337,32 @@
     "labels": {
       "mood": "Message after you log a mood",
       "period": "Message after you log a period",
-      "date": "Message when a date is coming up"
+      "date": "Message when a date is coming up",
+      "cheer": "Comment on a finished plan",
+      "cheerAll": "Comment on several finished plans",
+      "answer": "Reply to a comment on a plan"
+    }
+  },
+  "remark": {
+    "title": "Comments",
+    "open": "Comments on {name}: {n}",
+    "none": "No comments yet",
+    "write": "Add a comment",
+    "send": "Send",
+    "reply": "Reply",
+    "replyTo": "Reply to {name}",
+    "to": "To {name}:",
+    "stop": "Cancel reply",
+    "writing": "{name} is writing",
+    "invite": "Ask a character",
+    "failed": "Couldn’t get a comment. Try again.",
+    "came": "Commented on “{plan}”: {text}",
+    "setting": "Comments when done",
+    "settingHint": "Characters comment when you finish a plan. Each character uses 1 API request each time.",
+    "many": {
+      "0": "Off",
+      "1": "1 character",
+      "3": "Up to 3 characters"
     }
   }
 }

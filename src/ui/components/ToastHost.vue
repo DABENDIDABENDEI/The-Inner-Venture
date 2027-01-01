@@ -31,6 +31,8 @@ const up = (e: PointerEvent, id: number): void => { if (startY - e.clientY > 24)
 @layer components {
   .host { position: fixed; z-index: 80; left: 0; right: 0; top: calc(56px + var(--safe-top)); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
   .host:has(.banner) { top: calc(10px + var(--safe-top)); }
+  /* 上面正在顯示重要的數字時，輕提示改放下面（畫面加 data-toasts="low"）。 */
+  body:has([data-toasts='low']) .host:not(:has(.banner)) { top: auto; bottom: calc(94px + var(--safe-bottom)); }
   .toast {
     max-width: 86%; padding: 10px 18px; border-radius: 20px; font-size: 13px; line-height: 1.5;
     border: 1px solid var(--glass-border); background: var(--glass-solid); box-shadow: var(--glass-shadow);

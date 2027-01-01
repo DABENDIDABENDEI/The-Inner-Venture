@@ -8,6 +8,9 @@ export const HIS_NOTES: Record<number, string> = {
   13: '「她今天说了三次想我。我也是，只是说得比较少。」', 10: '「她没有回消息，我一直在等。」', 6: '「陪她画了三小时的画，很安静，很好。」',
 }
 
+/** 沒有設定 API 時，完成計劃後的示範留言。 */
+export const CHEERS = ['做完了？我就知道你可以。', '辛苦了，去喝口水再继续。', '今天也很厉害，晚点跟我说说。', '记下来了，这一件算你赢。', '好，那剩下的时间归我。']
+
 const now = new Date()
 const task = (id: string, day: number, name: string, time?: string, done = false): Task => ({
   id: `sample-${id}`, ownerId: SAMPLE_CHARACTER, date: dateKey(now.getFullYear(), now.getMonth() + 1, day), name, time, done, createdAt: 0,

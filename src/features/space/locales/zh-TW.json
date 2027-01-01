@@ -47,7 +47,6 @@
   "calling": "正在取得路人留言…",
   "removed": "已刪除",
   "blocked": "已封鎖",
-  "switchMe": "目前身分：{name}，點擊切換",
   "switched": "已切換為「{name}」",
   "switchHint": "切換後顯示該身分的主頁，已有對話不受影響。",
   "postAs": "以{name}的身分發布",

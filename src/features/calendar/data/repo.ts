@@ -1,7 +1,7 @@
 import type { Body } from '../logic/body'
 import type { CycleSetting, Run } from '../logic/cycle'
 import type { Reminder } from '../logic/remind'
-import type { CycleReport, DayPlan, MonthData, Mood, Owner, PeriodChange, Task, TaskDraft } from '../types'
+import type { CycleReport, DayPlan, MonthData, Mood, NewRemark, Owner, PeriodChange, Remark, Task, TaskDraft } from '../types'
 
 /** 日曆的資料介面。畫面只透過它拿資料。日期一律是 YYYY-MM-DD。 */
 export interface CalendarRepo {
@@ -18,7 +18,12 @@ export interface CalendarRepo {
   addFocus(date: string, name: string, minutes: number, id?: string): Promise<void>
   /** 重複的計劃給 date 只刪掉那一天，不給就整個刪掉。 */
   removeTask(id: string, date?: string): Promise<void>
-  toggleTask(id: string, date?: string): Promise<void>
+  /** by：角色幫你標的，寫他的名字。 */
+  toggleTask(id: string, date?: string, by?: string): Promise<void>
+  addRemarks(list: NewRemark[]): Promise<Remark[]>
+  removeRemark(id: string): Promise<void>
+  /** 打開看過這件計劃的留言了。 */
+  readRemarks(planId: string, date: string): Promise<void>
   /** 改自己的經期標記，回傳影響到的那一段。 */
   setPeriod(date: string, change: PeriodChange): Promise<Run>
   setBody(date: string, body: Body): Promise<void>

@@ -32,7 +32,8 @@
       "none": "No characters yet",
       "write": "New character",
       "me": "Switch persona",
-      "manage": "Manage personas"
+      "manage": "Manage personas",
+      "now": "Current persona: {name}. Tap to switch"
     },
     "find": {
       "hint": "Search names, bios or tags",
@@ -273,7 +274,8 @@
       "pages": "Diary pages",
       "list": "List",
       "mood": "Mood",
-      "song": "Song"
+      "song": "Song",
+      "talk": "Comments so far"
     },
     "language": "(The app is in English. Write everything the user will read in natural, everyday English: messages, notes, names, labels, titles. If the user writes to you in another language, use that language instead. The instructions are in Chinese; follow them, but don’t copy their wording. Keep tags, JSON keys, fixed command words such as 开始, 红包 or 收下, and names picked from a list exactly as given. When a length is given in Chinese characters, keep the English just as short.)"
   }

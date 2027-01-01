@@ -92,7 +92,8 @@
     "clearHeard": "清除播放記錄",
     "clearHeardAsk": "清除播放記錄？",
     "noLists": "暫無歌單",
-    "accountHint": "讀取我喜歡的音樂和歌單"
+    "accountHint": "讀取我喜歡的音樂和歌單",
+    "meHint": "切換後使用該身分的頭像和名字，已有對話不受影響。"
   },
   "collection": {
     "title": "歌曲列表",

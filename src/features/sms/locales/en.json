@@ -13,7 +13,6 @@
   "subRead": "No unread messages",
   "subBlocked": "{n} blocked number | {n} blocked numbers",
   "noteBlocked": "Messages from blocked numbers are held back and you aren’t notified.",
-  "floatUnread": "unread",
   "markAll": "Mark all as read",
   "unblock": "Unblock",
   "blockedAt": "Blocked {date}",
@@ -50,7 +49,7 @@
   },
   "help": {
     "intro": "Text with characters and get update notices.",
-    "tips": "If you block a character in chat, they’ll text you here instead\nTap “+” in the top right to text a character\nMessages from blocked numbers are held back; see them under “Blocked”",
+    "tips": "If you block a character in chat, they’ll text you here instead\nTap “+” in the bottom right to text a character\nTap your avatar in the top right to change which persona you text as\nMessages from blocked numbers are held back; see them under “Blocked”",
     "faq": {
       "when": {
         "q": "When do characters text me?",
@@ -69,6 +68,11 @@
       "news": {
         "q": "What are the messages from baby phone?",
         "a": "Update news and notices from other features, such as your turn in a game. They don’t use your API."
+      },
+      "me": {
+        "q": "How do I change which persona I text as?",
+        "k": "persona avatar switch user from",
+        "a": "Tap your avatar on the Messages home screen, or “From” when writing a new text. All texts then use that persona; chats aren’t affected. To go back, tap your avatar again and choose “Use each chat’s persona”."
       }
     }
   },
@@ -175,6 +179,14 @@
     "v25": "What’s new: Games\n• The board sits higher, with your avatar, color and move count below\n• Pause any time; the other side stops\n• Saves: unfinished games are kept when you start a new one\n• Chat floats at the edge of the screen, with a red dot for new messages",
     "v26": "What’s new: NetEase Cloud Music login\n• Tap “Log in to NetEase Cloud Music” on the music home page or in “My Music”\n• Setting up a server takes 4 steps on one page, then the QR code appears\n• A wrong address now shows what’s wrong\n• Clearer steps for scanning on the same phone",
     "v27": "What’s new: 7 icon sets redrawn\n• Icons, art and default avatars are new in “Paper cut”, “Pen & ink”, “Dreamcore”, “Dainty”, “Crayon”, “Ink & seal” and “Little corner”, each in its own material\n• “Plush” icons now have a frosted glass edge\n• “Dreamcore” is now sky blue and aqua\n• Some old icons were removed. If you used one, choose again in “Themes”",
-    "v28": "What’s new: English\n• Choose English under “Language” in Settings. The AI replies in English too\n• Languages are now downloaded only when needed, so the app opens faster on slow networks"
+    "v28": "What’s new: English\n• Choose English under “Language” in Settings. The AI replies in English too\n• Languages are now downloaded only when needed, so the app opens faster on slow networks",
+    "v29": "What’s new: Plans and Messages redesigned\n• Plans: to-dos and finished plans are now two folders, with an animation when you finish one\n• Characters comment when you finish a plan. Tap the bubble to read and reply. Each character uses 1 API request each time; turn it off under More in the top right\n• Tap your avatar in Messages to change which persona you text as, or change it when writing a new text\n• Choosing a character or persona now uses the same covers as Characters\n• Tabs in My music and Themes now match Messages"
+  },
+  "me": {
+    "hint": "All texts use this persona. Chats aren’t affected.",
+    "follow": "Use each chat’s persona",
+    "now": "Texting as “{name}”",
+    "followed": "Using each chat’s persona",
+    "from": "From"
   }
 }

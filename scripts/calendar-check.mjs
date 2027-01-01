@@ -30,7 +30,8 @@ async function repeating() {
   await button('保存').click()
   await task('吃药').getByText('每天').waitFor()
   await page.getByRole('checkbox', { name: '标为完成：吃药' }).click()
-  await task('吃药').waitFor({ state: 'detached' })
+  await find('[data-folder=done]').getByText('吃药').waitFor()
+  await find('.sum').getByText('今日已完成 1，未完成 0').waitFor()
   // 別天還沒做完；只刪掉其中一天。
   await go('calendar/day?date=2026-12-24')
   await button('编辑：吃药').click()
@@ -152,6 +153,65 @@ async function bySms() {
   await go('calendar/home')
   await find('[data-part=day-body]').getByText('痛经轻微 · 头痛').waitFor()
 }
+/** 完成計劃後角色來留一句：同一件不會說第二次；可以回覆，聊天時他也知道；一次完成兩件只問一次；關掉就不留。 */
+async function remarks() {
+  const plan = (name) => page.evaluate(async (x) => { const { loadRepo } = await import('/src/core/feature/index.ts'); await (await loadRepo('calendar')).saveTask('me', { date: '2026-12-26', name: x }) }, name)
+  const check = (name) => page.getByRole('checkbox', { name: new RegExp(`标为(未)?完成：${name}`) }).click()
+  const talk = (name) => task(name).locator('[data-act=talk]')
+  await plan('画画'); await plan('遛狗'); await plan('洗碗')
+  await go('calendar/day?date=2026-12-26')
+  answer.text = '画完啦，给我看看。'
+  let before = sent.length
+  await check('画画')
+  await page.clock.runFor(6000)
+  await talk('画画').getByText('1').waitFor()
+  assert.equal(sent.length, before + 1)
+  assert.match(sent.at(-1).messages.at(-1).content, /完成了计划「画画」/)
+  await task('画画').locator('[data-act=said]').getByText('画完啦，给我看看。').waitFor()
+  // 飛過去的那一份要收乾淨，不然會疊在清單上。
+  await page.waitForFunction(() => !document.querySelector('.ghost, [data-ticking]'))
+  // 取消再打勾，不會再說一次。
+  await check('画画'); await check('画画')
+  await page.clock.runFor(6000)
+  assert.equal(sent.length, before + 1)
+  await talk('画画').click()
+  await sheet.getByText('画完啦，给我看看。').waitFor()
+  answer.text = '那我等着。'
+  await sheet.locator('textarea').fill('晚点拍给你')
+  await sheet.locator('[type=submit]').click()
+  await sheet.getByText('那我等着。').waitFor()
+  assert.match(sent.at(-1).messages.at(-1).content, /晚点拍给你/)
+  await page.keyboard.press('Escape')
+  await talk('画画').getByText('3').waitFor()
+  await task('画画').locator('[data-act=said]').waitFor({ state: 'detached' })
+  // 兩件一起做完：一次請求，各留一句。離開了就跳橫幅。
+  answer.text = '1. 狗开心吗\n2. 手擦干'
+  before = sent.length
+  await check('遛狗'); await check('洗碗')
+  await go('calendar/home')
+  await page.clock.runFor(6000)
+  await find('[data-part=message-banner]').filter({ hasText: '在「遛狗」留言：狗开心吗' }).waitFor()
+  assert.equal(sent.length, before + 1)
+  await go('calendar/day?date=2026-12-26')
+  await talk('洗碗').click()
+  await sheet.getByText('手擦干').waitFor()
+  await page.keyboard.press('Escape')
+  // 聊天時知道下面說過什麼。
+  await go('chat/room?id=him')
+  answer.text = '看到了。'
+  await say('照片发你了')
+  await until('看到了。')
+  assert.match(systemOf(sent.at(-1)), /「画画」下面的留言：.*晚点拍给你.*那我等着。/)
+  await go('calendar/day?date=2026-12-26')
+  await button('更多').click()
+  await find('[data-menu=cheer]').click()
+  await page.getByRole('radio', { name: '关闭' }).click()
+  await plan('浇花')
+  before = sent.length
+  await check('浇花')
+  await page.clock.runFor(6000)
+  assert.equal(sent.length, before)
+}
 async function city() {
   await page.route('https://geocoding-api.open-meteo.com/**', (route) => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }))
   await page.route('https://api.open-meteo.com/**', (route) => route.abort())
@@ -166,4 +226,4 @@ async function city() {
   assert.equal((await did()).filter((x) => x.includes('更改了天气城市')).length, 1)
 }
 
-await runSteps([festivals, repeating, reminders, body, helped, bySms, city], 'Festivals, repeating plans, reminders, missed reminders, symptoms, period reminder, and characters updating the calendar and city once in chat and SMS passed')
+await runSteps([festivals, repeating, reminders, body, helped, bySms, remarks, city], 'Festivals, repeating plans, reminders, missed reminders, symptoms, period reminder, and characters updating the calendar and city once in chat and SMS, and remarks on finished plans passed')

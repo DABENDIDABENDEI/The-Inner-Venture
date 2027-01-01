@@ -131,6 +131,10 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 - `AppScreen` 會加上 `data-screen`、`data-feature`，使用者的美化 CSS 靠這些選到你的畫面。
 - 在語言檔加 `help: { intro, tips, faq }`，標題旁就會出現「?」說明，「幫助」裡的 AI 也照這份回答（見 [features.md](features.md#幫助與自檢)）。`faq` 至少兩題，寫最常卡住的地方；沒寫測試不會過。文字要短：一句話說是做什麼的，再列兩三條怎麼用。寫法和固定用詞見 [copywriting.md](copywriting.md)。
 - 內容要貼滿螢幕兩邊時（照片、一整張的列表）用 `<AppScreen bleed>`，左右留白由內容自己決定。分頁很寬、下面緊接列表時用 `<SegmentTabs look="line">`。
+- 一頁分成幾類、下面是一大塊內容時用 `<FolderBox>`（短信、我的音樂、美化、今日計劃）：選到的分頁和面板是同一條外框，換分頁時會滑過去。`#corner` 放右上角的頭像，面板會繞著它走；`icons` 讓手機上沒選到的只剩圖示；`side` 讓寬螢幕分成左右兩欄；顏色用 `--folder-bg`、`--folder-line`、`--folder-ink` 換。外框的算法在 `src/ui/logic/folderPath.ts`。
+- 新增的按鈕用 `<FloatButton>`（固定在右下角），頂欄的「更多」用 `<MenuSheet>`，日期或數字後面的模糊大字用 `<BlurDigits>`。
+- 動畫只動位移、大小和透明度，寫在 `@media (prefers-reduced-motion: no-preference)` 裡；要用程式播的用 `@/ui` 的 `play()`（系統關掉動態效果時不播）和 `burst()`（濺開小點）。句子裡會變的數字用 `<RollText>`。一行從一個清單移到另一個清單的做法看 `calendar/composables/useFlight.ts`。畫面上方的數字正在變、不想被輕提示蓋住時，在 `AppScreen` 加 `data-toasts="low"`。
+- 選角色用 `<PeopleSheet>`（可以複選）或 `<PersonSheet>`（單選），換身分用 `<IdentitySheet>`，三個都和角色庫長得一樣，不要自己排清單。
 - 頂部的裝飾（封面、推薦卡、簽名）加起來不要超過螢幕高度的四分之一，留位置給真正有用的內容。
 - 樣式一定包在 `@layer features { }` 裡，不能用 `!important`。
 - 共用元件從 `@/ui` 拿；需要新的共用元件時加在 `src/ui/components/` 並從 `src/ui/index.ts` 匯出。

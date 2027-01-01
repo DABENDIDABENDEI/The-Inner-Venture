@@ -195,7 +195,7 @@ async function checkPanes() {
   await fakeMusic(p)
   await listenOnce(p, base)
   const panes = [
-    ['/beautify', '.tabs', '.track'], ['/app/calendar/home', '.month', '.day'], ['/app/sms/home', '.tabs', '.body'],
+    ['/beautify', '.tabs', '.track'], ['/app/calendar/home', '.month', '.day'], ['/app/sms/home', '.tabs', '.inside'],
     ['/app/music/player', '.stage', '.ly'], ['/app/pomodoro/home', '.peek', '.wrap'], ['/app/character/edit?id=c1', '.top', '.form'],
   ]
   for (const height of [523, 768]) {
@@ -339,7 +339,7 @@ async function checkFeatureControls() {
     await find('[data-part=mini-player]:not(.open)').waitFor()
   }
   await p.goto(base + '#/app/sms/home')
-  await click('.notice')
+  await click('[data-tab=unread]')
   await find('[data-tab=unread][aria-selected=true]').waitFor()
   await click('.notice')
   await find('.notice').waitFor({ state: 'detached' })

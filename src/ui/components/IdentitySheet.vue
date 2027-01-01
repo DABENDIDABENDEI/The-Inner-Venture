@@ -20,6 +20,7 @@ async function pick(id: string): Promise<void> {
 
 <template>
   <PersonSheet v-model:open="open" :title="t('common.person.me')" :hint="hint" :items="items" :current="current" @pick="pick">
+    <slot />
     <RouterLink class="manage" :to="featureRoute('persona')">{{ t('common.person.manage') }}</RouterLink>
   </PersonSheet>
 </template>

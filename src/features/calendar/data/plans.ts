@@ -46,8 +46,8 @@ export const removePlan = (id: string, date?: string): Promise<void> => write((r
   if (date && row?.repeat) row.skip = [...row.skip ?? [], date]
   else rows.splice(0, rows.length, ...rows.filter((k) => k.id !== id))
 })
-/** 完成時發 calendar:task-done，取消完成不發。 */
-export async function togglePlan(id: string, date?: string): Promise<void> {
+/** 完成時發 calendar:task-done，取消完成不發。by：角色幫你標的。 */
+export async function togglePlan(id: string, date?: string, by?: string): Promise<void> {
   const done = await write((rows) => {
     const row = rows.find((k) => k.id === id)
     if (!row) return
@@ -57,7 +57,7 @@ export async function togglePlan(id: string, date?: string): Promise<void> {
     // 只有你的計劃算，角色的是角色自己做的。
     return row.ownerId === 'me' && (row.repeat ? row.doneOn?.includes(day) : row.done) ? { id, date: day, name: row.name } : undefined
   })
-  if (done) emit('calendar:task-done', done)
+  if (done) emit('calendar:task-done', { ...done, ...(by ? { by } : {}) })
 }
 /** id 是選好的那一件；沒選就找當天同名的，再沒有就新增一件完成的。 */
 export const addFocus = (ownerId: string, date: string, name: string, minutes: number, id?: string): Promise<void> => write((rows) => {

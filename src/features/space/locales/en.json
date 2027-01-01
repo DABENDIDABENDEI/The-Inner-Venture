@@ -47,7 +47,6 @@
   "calling": "Getting comments from strangers…",
   "removed": "Deleted",
   "blocked": "Blocked",
-  "switchMe": "Current persona: {name}. Tap to switch",
   "switched": "Switched to “{name}”",
   "switchHint": "Shows that persona’s profile. Existing chats aren’t affected.",
   "postAs": "Post as {name}",

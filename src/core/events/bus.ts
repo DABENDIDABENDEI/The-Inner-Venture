@@ -26,8 +26,8 @@ export interface AppEvents {
   'games:finished': { id: string; game: string; characterId?: string; won?: boolean }
   /** 日曆的計劃有變動。 */
   'calendar:changed': void
-  /** 完成了一個計劃。id 加日期就是哪一次；取消完成不會發。 */
-  'calendar:task-done': { id: string; date: string; name: string }
+  /** 完成了一個計劃。id 加日期就是哪一次；取消完成不會發。by：不是你自己打勾，是聊天時角色幫你標的。 */
+  'calendar:task-done': { id: string; date: string; name: string; by?: string }
   /** 你寫好一篇交換日記。 */
   'diary:written': { id: string }
   /** 錢包有變動：帳單、紅包、轉帳、禮物。 */

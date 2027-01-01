@@ -21,7 +21,7 @@ async function become(next: Me): Promise<void> {
   <div v-if="home" class="write">
     <button v-if="target" type="button" class="target" :aria-label="t('space.stopReply')" @click="target = undefined"><span>{{ t('space.replyTo', { name: target.who.name }) }}</span><Icon name="close" :size="14" /></button>
     <div class="row">
-      <button type="button" class="me" data-role="me" :aria-label="t('space.switchMe', { name: home.me.name })" @click="choosing = true"><AvatarBlob :seed="home.me.seed" :asset-id="home.me.avatarId" :size="38" shape="round" /></button>
+      <button type="button" class="me" data-role="me" :aria-label="t('common.person.now', { name: home.me.name })" @click="choosing = true"><AvatarBlob :seed="home.me.seed" :asset-id="home.me.avatarId" :size="38" shape="round" /></button>
       <ChatComposer v-model="draft" class="box" :placeholder="target ? t('space.replyTo', { name: target.who.name }) : t('space.commentAs', { name: home.me.name })" :send-label="t('space.send')" @send="send" />
     </div>
     <IdentitySheet v-model:open="choosing" :current="home.id" :hint="t('space.switchHint')" @pick="become" />

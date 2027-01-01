@@ -6,6 +6,7 @@ import { dateKey, toKey, toNum, todayKey } from '../logic/dates'
 import { duePeriod, dueTasks } from '../logic/remind'
 import type { DayRecord, Mood, Owner, Task } from '../types'
 import { addFocus, plansAhead, plansOf, plansOn, removePlan, savePlan, togglePlan } from './plans'
+import { addRemarks, dropRemarks, readRemarks, remarksOn, removeRemark } from './remarks'
 import type { CalendarRepo } from './repo'
 import { HIS_MOODS, HIS_NOTES } from './samples'
 
@@ -71,15 +72,19 @@ const repo: CalendarRepo = {
   },
   async getDayPlan(ownerId, date) {
     const { mood, note, body, tasks } = buildDay(await readAll(ownerId), ownerId, date)
-    return { date, mood, note, body, tasks }
+    return { date, mood, note, body, tasks, remarks: ownerId === ME ? await remarksOn(date) : [] }
   },
   setMood: (ownerId, date, mood) => mark(ownerId, [date], { mood }),
   setNote: (ownerId, date, note) => mark(ownerId, [date], { note: note.trim() || undefined }),
   upcoming: async (from, days) => plansAhead(await plansOf(ME), from, days),
   saveTask: savePlan,
   addFocus: (date, name, minutes, id) => addFocus(ME, date, name, minutes, id),
-  removeTask: removePlan,
+  async removeTask(id, date) {
+    await removePlan(id, date)
+    await dropRemarks(id, date)
+  },
   toggleTask: togglePlan,
+  addRemarks, removeRemark, readRemarks,
   setBody: (date, body) => mark(ME, [date], { body: isEmpty(body) ? undefined : body }),
   async setPeriod(date, change) {
     const cycle = cycleOf(await db.list())

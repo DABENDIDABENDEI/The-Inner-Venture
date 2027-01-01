@@ -58,7 +58,6 @@ async function early() {
 }
 async function calendar() {
   await go('calendar/day')
-  await page.getByRole('tab', { name: '已完成' }).or(button('已完成')).first().click()
   const row = find('[data-part=list-row]').filter({ hasText: '画画' })
   await row.getByText('专注 52 分钟').waitFor()
   assert.equal(await row.count(), 1)
