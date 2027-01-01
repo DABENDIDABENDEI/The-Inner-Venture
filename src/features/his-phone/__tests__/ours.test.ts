@@ -19,7 +19,7 @@ const ours = { contact: {}, messages: [
 const chat = { latestWith: async () => ours, groupsWith: async () => [club, { contact: { id: 'new', name: '新的群', seed: 6, members }, messages: [] }] }
 vi.mock('@/core/feature', () => ({ loadRepo: async () => chat, isUsable: () => true }))
 vi.mock('@/core/identity', () => ({ callMe: () => '小雨', meFor: async () => me }))
-vi.mock('@/core/i18n', () => ({ i18n: { global: { t: (key: string) => `[${key.split('.').at(-1)}]` } } }))
+vi.mock('@/core/i18n', () => ({ i18n: { global: { t: (key: string) => `[${key.split('.').at(-1)}]` } }, labeled: (a: string, b: string) => `${a}：${b}` }))
 const { noticesFrom, ourChat, ourGroups, ourKept } = await import('../data/ours')
 
 describe('他手機裡真的聊天', () => {

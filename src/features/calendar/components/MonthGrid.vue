@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import MoodCell from './MoodCell.vue'
 import type { MonthCell } from '../logic/monthCells'
 import type { Owner } from '../types'
@@ -23,7 +23,7 @@ function label(c: DayCell): string {
   const left = leftOf(c)
   if (left) parts.push(t('calendar.month.todoCount', { n: left }))
   if (c.isToday) parts.push(t('calendar.month.today'))
-  return parts.join('，')
+  return joined(parts, 'comma')
 }
 </script>
 

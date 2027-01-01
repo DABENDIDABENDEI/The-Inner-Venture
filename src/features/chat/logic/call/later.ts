@@ -1,5 +1,5 @@
 // 約好的電話：「半小時後打給你」「明天七點叫你起床」。時間到了 baby机 開著就會響；沒開著，下次打開時留一通未接來電。
-import { i18n, formatDateTime } from '@/core/i18n'
+import { i18n, formatDateTime, joined } from '@/core/i18n'
 import { newId, readSetting, writeSetting } from '@/core/storage'
 
 export interface Later { id: string; chatId: string; at: number; why: string }
@@ -45,7 +45,7 @@ export function planCall(chatId: string, text: string, now = Date.now()): string
     const time = whenOf(word, now)
     const gone = mine.filter((x) => !word || (time ? Math.abs(time.at - x.at) < MINUTE : x.why.includes(word) || word.includes(x.why)))
     gone.forEach((x) => dropLater(x.id))
-    return gone.length ? i18n.global.t('chat.call.unplanned', { when: gone.map(lineOf).join('；') }) : false
+    return gone.length ? i18n.global.t('chat.call.unplanned', { when: joined(gone.map(lineOf), 'semi') }) : false
   }
   const time = whenOf(text, now)
   if (!time || mine.length >= MOST || mine.some((x) => Math.abs(x.at - time.at) < 3 * MINUTE)) return false

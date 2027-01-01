@@ -92,7 +92,7 @@ onMounted(load)
   .lead, .soft { margin: 0; line-height: 1.7; }
   .lead { font-size: 15px; }
   .soft { font-size: 13px; color: var(--text-soft); }
-  .soft a { color: var(--accent); }
+  .soft a { margin-left: 6px; color: var(--accent); }
   .use { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; }
   .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   h2, h3 { margin: 0; font-weight: 600; }
@@ -107,6 +107,6 @@ onMounted(load)
   .tool :deep([data-part='segment']) { flex: none; }
   .what { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.5; }
   small { display: block; font-size: 12px; color: var(--text-soft); }
-  @container phone (max-width: 400px) { .tool :deep([data-part='segment'] button) { padding: 0 8px; } }
+  @container phone (max-width: 400px) { .tool { padding: 6px 0; } .tool :deep([data-part='segment'] button) { padding: 0 8px; } }
 }
 </style>

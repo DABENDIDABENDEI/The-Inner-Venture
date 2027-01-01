@@ -1,15 +1,18 @@
 // 棋盤上值得說一句的事：吃了大的、將軍、連成三四個、跳了一長串。給 AI 看的句子也在這裡組。
-import { i18n } from '@/core/i18n'
+import { currentLocale, i18n, DEFAULT_LOCALE, type Locale } from '@/core/i18n'
 import { DIRECTIONS, runThrough } from './boards/gomoku'
 import { RULES, replay, type BoardId, type Side } from './boards'
 import type { Match } from '../types'
 
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`games.${key}`, args)
-/** 棋子叫什麼。xiangqi 紅黑兩邊的字不一樣。 */
-export function pieceName(game: BoardId, kind: number, side: Side): string {
-  if (game === 'xiangqi') return t(`pieces.xiangqi.${side > 0 ? 'red' : 'black'}`)[kind - 1]
-  return game === 'jungle' ? t('pieces.jungle')[kind - 1] : t(`pieces.${game}.${side > 0 ? 'first' : 'second'}`)
+/** 棋子上寫什麼。xiangqi 紅黑兩邊的字不一樣。 */
+export function pieceFace(game: BoardId, kind: number, side: Side, locale: Locale = currentLocale()): string {
+  const say = (key: string): string => i18n.global.t(`games.pieces.${key}`, {}, { locale })
+  if (game === 'xiangqi') return say(`xiangqi.${side > 0 ? 'red' : 'black'}`)[kind - 1]
+  return game === 'jungle' ? say('jungle')[kind - 1] : say(`${game}.${side > 0 ? 'first' : 'second'}`)
 }
+/** 給 AI 看的叫法。棋盤和規則是用中文寫給它的，英文介面也用中文的字，才不會混在一起。 */
+export const pieceName = (game: BoardId, kind: number, side: Side): string => pieceFace(game, kind, side, currentLocale() === 'en' ? DEFAULT_LOCALE : currentLocale())
 /** 吃掉哪些棋才值得說。 */
 const BIG: Partial<Record<BoardId, number[]>> = { xiangqi: [4, 5, 6], jungle: [5, 6, 7, 8] }
 

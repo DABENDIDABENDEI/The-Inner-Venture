@@ -1,17 +1,18 @@
 <script setup lang="ts">
 // 一方吃掉的棋，疊成一排，大的在前面。
+import { labeled } from '@/core/i18n'
 import { computed } from 'vue'
 import type { BoardId, Side } from '../logic/boards'
-import { pieceName } from '../logic/moments'
+import { pieceFace } from '../logic/moments'
 
 const props = defineProps<{ game: BoardId; pieces: number[]; label: string }>()
 const RANK = [0, 9, 3, 4, 6, 8, 7, 1]
 const rank = (v: number): number => (props.game === 'xiangqi' ? RANK[Math.abs(v)] : Math.abs(v))
-const list = computed(() => props.pieces.filter(Boolean).sort((a, b) => rank(b) - rank(a)).map((v) => ({ side: v > 0 ? 'one' : 'two', text: pieceName(props.game, Math.abs(v), Math.sign(v) as Side) })))
+const list = computed(() => props.pieces.filter(Boolean).sort((a, b) => rank(b) - rank(a)).map((v) => ({ side: v > 0 ? 'one' : 'two', text: pieceFace(props.game, Math.abs(v), Math.sign(v) as Side) })))
 </script>
 
 <template>
-  <div v-if="list.length" class="taken" :class="game" role="img" :aria-label="`${label}：${list.map((p) => p.text).join(' ')}`">
+  <div v-if="list.length" class="taken" :class="game" role="img" :aria-label="labeled(label, list.map((p) => p.text).join(' '))">
     <span v-for="(p, i) in list" :key="i" class="one" :data-side="p.side">{{ p.text }}</span>
   </div>
 </template>

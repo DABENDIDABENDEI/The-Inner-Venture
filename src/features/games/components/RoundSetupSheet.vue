@@ -3,7 +3,7 @@
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { aiReady } from '@/core/ai'
 import { featureRoute, isUsable } from '@/core/feature'
-import { useI18n } from '@/core/i18n'
+import { useI18n, labeled } from '@/core/i18n'
 import { companionFor, type CharacterSummary } from '@/core/identity'
 import { AvatarBlob, BottomSheet, CompanionSheet, GlassButton, Icon, SegPick } from '@/ui'
 import { keepChoice, lastChoice, roundFor, type RoundChoice } from '../logic/round'
@@ -42,7 +42,7 @@ function start(): void {
 <template>
   <BottomSheet v-model:open="open" :title="t('games.round.new')">
     <div class="form" data-part="round-setup">
-      <button type="button" class="him" :aria-label="`${t('games.setup.partner')}：${him?.name ?? t('games.computer')}`" @click="picking = true">
+      <button type="button" class="him" :aria-label="labeled(t('games.setup.partner'), him?.name ?? t('games.computer'))" @click="picking = true">
         <AvatarBlob :seed="him?.seed ?? 0" :asset-id="him?.avatarId" :size="44" shape="round" />
         <span class="txt"><small>{{ t('games.setup.partner') }}</small><span class="name">{{ him?.name ?? t('games.computer') }}</span></span>
         <span class="more">{{ t('games.setup.change') }}<Icon name="forward" :size="14" /></span>

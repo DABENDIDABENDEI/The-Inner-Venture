@@ -3,7 +3,7 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { getFeature, isEnabled, missingRequirements } from '@/core/feature'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { AppScreen, EmptyState } from '@/ui'
 import { loadedScreen, openScreen } from '../router/loadedScreens'
 import PendingScreen from './PendingScreen.vue'
@@ -15,7 +15,7 @@ const screenId = computed(() => String(route.params.screen || 'home'))
 const missing = computed(() => (feature.value ? missingRequirements(feature.value.id) : []))
 const problem = computed(() => {
   if (!feature.value || !isEnabled(feature.value.id)) return t('common.featureOff')
-  if (missing.value.length) return t('common.requiresMissing', { deps: missing.value.map((id) => t(getFeature(id)?.name ?? id)).join('、') })
+  if (missing.value.length) return t('common.requiresMissing', { deps: joined(missing.value.map((id) => t(getFeature(id)?.name ?? id))) })
   if (!feature.value.screens?.[screenId.value]) return t('common.featureOff')
   return ''
 })

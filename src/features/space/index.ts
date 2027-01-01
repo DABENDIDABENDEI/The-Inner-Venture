@@ -10,6 +10,7 @@ export default defineFeature({
   locales: {
     'zh-CN': () => import('./locales/zh-CN.json'),
     'zh-TW': () => import('./locales/zh-TW.json'),
+    en: () => import('./locales/en.json'),
   },
   screens: { home: () => import('./screens/FeedScreen.vue'), post: () => import('./screens/PostScreen.vue'), person: () => import('./screens/PersonScreen.vue') },
   homeIcon: { screen: 'home' },

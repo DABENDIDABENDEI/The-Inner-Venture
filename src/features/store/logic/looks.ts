@@ -1,6 +1,6 @@
 // 角色替使用者換美化包：認出名稱和地方，本來就是那一套就不換。
 import { LOOK_PLACES, lookShelf, type Look, type LookPlace } from '@/core/theme'
-import { i18n } from '@/core/i18n'
+import { i18n, everyWay, joined, quoted } from '@/core/i18n'
 
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`store.${key}`, args)
 export const placeName = (p: LookPlace): string => t(`looks.places.${p}`)
@@ -17,7 +17,7 @@ export function findLook(said: string, list = looks()): Look | undefined {
 }
 /** 沒寫地方，或看不懂寫的地方，就是全部。 */
 export function findPlaces(said = ''): LookPlace[] {
-  const found = LOOK_PLACES.filter((p) => clean(said).includes(clean(placeName(p))))
+  const found = LOOK_PLACES.filter((p) => everyWay(`store.looks.places.${p}`).some((name) => clean(said).includes(clean(name))))
   return found.length ? found : LOOK_PLACES
 }
 
@@ -31,10 +31,10 @@ export function wear(look: Look, places: LookPlace[]): LookPlace[] {
 /** 換成哪一套；只換了一部分時寫上是哪裡。 */
 export const report = (look: Look, changed: LookPlace[]): string => (changed.length === LOOK_PLACES.length
   ? look.name
-  : t('links.changedAt', { places: changed.map(placeName).join('、'), name: look.name }))
+  : t('links.changedAt', { places: joined(changed.map(placeName)), name: look.name }))
 
 /** 現在各個地方用哪一套；全部一樣就只寫一次。 */
 export function wearing(list = looks()): string {
   const names = LOOK_PLACES.map((p) => list.find((l) => l.id === lookShelf.value?.at(p))?.name ?? '')
-  return new Set(names).size === 1 ? names[0] : LOOK_PLACES.map((p, i) => `${placeName(p)}「${names[i]}」`).join('，')
+  return new Set(names).size === 1 ? names[0] : joined(LOOK_PLACES.map((p, i) => placeName(p) + quoted(names[i])), 'comma')
 }

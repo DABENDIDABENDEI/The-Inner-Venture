@@ -15,9 +15,13 @@ async function all(): Promise<SpeechSynthesisVoice[]> {
   })
   return s.getVoices()
 }
-/** 中文的在前面，和介面語言一樣地區的最前面。 */
+/** 同一種語言的都算，例如國語、粵語都是中文。 */
+const familyOf = (lang: string): string => (/^(zh|cmn|yue)/i.test(lang) ? 'zh' : lang.slice(0, 2).toLowerCase())
+/** 這段話用哪一種語言念：有中文字就是中文。 */
+export const tongueOf = (text: string, locale: string): string => (/[\u3400-\u9fff]/.test(text) && familyOf(locale) !== 'zh' ? 'zh-CN' : locale)
+/** 和介面語言一樣的在前面，同一個地區的最前面。 */
 export function rank(voices: Pick<SpeechSynthesisVoice, 'lang' | 'name' | 'voiceURI'>[], locale: string): VoiceOption[] {
-  const place = (lang: string): number => (lang.replace('_', '-') === locale ? 0 : /^(zh|cmn|yue)/i.test(lang) ? 1 : 2)
+  const place = (lang: string): number => (lang.replace('_', '-') === locale ? 0 : familyOf(lang) === familyOf(locale) ? 1 : 2)
   return [...voices].sort((a, b) => place(a.lang) - place(b.lang)).map((v) => ({ id: v.voiceURI, label: v.name, note: v.lang }))
 }
 
@@ -26,7 +30,7 @@ function speak(text: string, voice: SpeechSynthesisVoice | undefined, { speed, p
   return new Promise((resolve, reject) => {
     const u = new SpeechSynthesisUtterance(text)
     if (voice) u.voice = voice
-    u.lang = voice?.lang ?? currentLocale()
+    u.lang = voice?.lang ?? tongueOf(text, currentLocale())
     u.rate = speed
     u.pitch = Math.min(2, Math.max(0, 1 + pitch / 12))
     // 有的裝置念完不會通知，照字數估一個最長的時間。
@@ -47,7 +51,8 @@ export const system: Engine = {
   async say({ text, voice, speed, pitch, signal }, onStart) {
     if (!synth()) throw new VoiceError('unsupported')
     const list = await all()
-    const best = list.find((v) => v.voiceURI === voice) ?? list.find((v) => v.voiceURI === rank(list, currentLocale())[0]?.id && /^(zh|cmn|yue)/i.test(v.lang))
+    const tongue = tongueOf(text, currentLocale())
+    const best = list.find((v) => v.voiceURI === voice) ?? list.find((v) => v.voiceURI === rank(list, tongue)[0]?.id && familyOf(v.lang) === familyOf(tongue))
     if (!signal?.aborted) await speak(text, best, { speed, pitch, signal }, onStart)
   },
 }

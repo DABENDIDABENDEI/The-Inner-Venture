@@ -350,6 +350,7 @@
     },
     "invited": "（{user}邀请你：{text}）",
     "quoted": "（回复{name}说的「{text}」）",
-    "sticker": "（发来一张表情包：{name}）"
+    "sticker": "（发来一张表情包：{name}）",
+    "language": ""
   }
 }

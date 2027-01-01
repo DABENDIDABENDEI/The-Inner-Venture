@@ -1,0 +1,180 @@
+{
+  "name": "Messages",
+  "title": "Messages",
+  "more": "Message settings",
+  "compose": "New message",
+  "tabsLabel": "Message folders",
+  "tabs": {
+    "all": "All",
+    "unread": "Unread",
+    "blocked": "Blocked"
+  },
+  "subUnread": "{n} unread from {people} contacts",
+  "subRead": "No unread messages",
+  "subBlocked": "{n} blocked number | {n} blocked numbers",
+  "noteBlocked": "Messages from blocked numbers are held back and you aren’t notified.",
+  "floatUnread": "unread",
+  "markAll": "Mark all as read",
+  "unblock": "Unblock",
+  "blockedAt": "Blocked {date}",
+  "unreadAria": "{n} unread",
+  "allRead": "No messages yet",
+  "day": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "weekday": "{w}"
+  },
+  "weekdays": {
+    "0": "Sun",
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat"
+  },
+  "widget": {
+    "title": "Unread",
+    "count": "{n} new",
+    "empty": "No new messages"
+  },
+  "thread": {
+    "placeholder": "Text message…",
+    "send": "Send",
+    "sent": "Delivered",
+    "read": "Read",
+    "held": "Held back",
+    "typing": "typing…",
+    "shut": "This number is blocked. You can’t send messages",
+    "open": "Open {app}"
+  },
+  "help": {
+    "intro": "Text with characters and get update notices.",
+    "tips": "If you block a character in chat, they’ll text you here instead\nTap “+” in the top right to text a character\nMessages from blocked numbers are held back; see them under “Blocked”",
+    "faq": {
+      "when": {
+        "q": "When do characters text me?",
+        "a": "When they’re blocked in chat, when they choose to, or when you haven’t been in touch for the time set in “Texting first”."
+      },
+      "every": {
+        "q": "How do I get characters to text me first?",
+        "k": "text first how often",
+        "a": "Open Messages, tap More in the top right and choose how often under “Texting first”. Only while the app is open, not from 23:00 to 8:00, and they stop after 3 in a row without a reply. Each uses 1 API request."
+      },
+      "block": {
+        "q": "What’s the difference between blocking a number and blocking in chat?",
+        "k": "block blacklist spam",
+        "a": "A character blocked in chat can still text you. When the number is blocked too, texts are held back; see them under “Blocked”."
+      },
+      "news": {
+        "q": "What are the messages from baby phone?",
+        "a": "Update news and notices from other features, such as your turn in a game. They don’t use your API."
+      }
+    }
+  },
+  "pickPerson": "To",
+  "held": "({n} held back)",
+  "noneBlocked": "No blocked numbers",
+  "received": "{name} texted: {text}",
+  "missing": "Contact not found",
+  "log": "Message history",
+  "sample": "No API set up. This is a sample reply",
+  "setup": "Set up API",
+  "letReply": "Get a reply",
+  "failure": {
+    "network": "Connection failed. Check your network or the API address",
+    "auth": "The API key is invalid or has no access",
+    "rate": "Too many requests, or the quota has run out. Try again later",
+    "http": "The API request failed. Check the model and settings",
+    "refusal": "The model refused to reply. Edit the content or switch models",
+    "length": "Length limit reached. Raise “Max reply length” in the API profile",
+    "empty": "No reply received. Please retry"
+  },
+  "message": {
+    "title": "Message actions",
+    "copy": "Copy",
+    "copied": "Copied",
+    "again": "Regenerate",
+    "remove": "Delete"
+  },
+  "every": {
+    "title": "Texting first",
+    "off": "Off",
+    "hours": "{n} h",
+    "hint": "They text you when you haven’t been in touch for this long. Each uses 1 API request, and they stop after 3 in a row without a reply. Only while the app is open, not from 23:00 to 8:00."
+  },
+  "info": {
+    "chat": "Open chat",
+    "card": "View character",
+    "block": "Block this number",
+    "blockAsk": "Block {name}’s number?",
+    "blockHint": "Their messages are held back and you aren’t notified.",
+    "blockYes": "Block",
+    "clear": "Delete messages",
+    "clearAsk": "Delete messages with “{name}”?",
+    "clearHint": "This can’t be undone.",
+    "clearYes": "Delete",
+    "openChat": "Unblock in chat",
+    "unblock": "Unblock this number"
+  },
+  "count": {
+    "threads": "{n} contact | {n} contacts",
+    "messages": "{n} message | {n} messages"
+  },
+  "links": {
+    "recent": "Recent text messages",
+    "recentShort": "Recent texts",
+    "send": "Sent a text message",
+    "sendShort": "Send texts"
+  },
+  "prompts": {
+    "reply": "Reply to a text",
+    "first": "Text first",
+    "blocked": "Text after the number is blocked",
+    "chats": "Chat history in texts",
+    "wasBlocked": "Record of a blocked number",
+    "wasFreed": "Record of an unblocked number",
+    "recent": "Texts shown in chat",
+    "blockedNow": "Blocked number shown in chat",
+    "shut": "Text after being blocked in chat",
+    "wasShut": "Record of being blocked in chat",
+    "wasOpened": "Record of being unblocked in chat"
+  },
+  "official": "baby phone",
+  "event": {
+    "blocked": "You blocked this number",
+    "unblocked": "You unblocked this number",
+    "shut": "You blocked them in chat",
+    "opened": "You unblocked them in chat"
+  },
+  "news": {
+    "v1": "What’s new: Weather, Calendar and Messages\n• Weather: live weather and a forecast for your city\n• Calendar: plans, a diary and period tracking\n• Messages: a character you block in chat will text you instead\n• Update notices arrive here from now on",
+    "v2": "What’s new: board games\n• Gomoku, Xiangqi, Checkers and Jungle against any character\n• Moves by the built-in computer (three levels) or your API\n• Chat with the character while you play",
+    "v3": "What’s new: Games, Pomodoro and Help\n• Games: Word Guess, Draw & Guess, 20 Questions and Truth\n• Pomodoro: set the length, see your focus in stats and the calendar, and play white noise\n• Help: ask AI how things work, and check your API, storage and backups in “Self-check”",
+    "v4": "What’s new: Music and auto backup\n• Music: search and play songs without logging in. With your own server you can log in to NetEase Cloud Music\n• Listen together: characters know what you’re both playing\n• Auto backup: one copy a day on this device, or in a private GitHub repo",
+    "v5": "What’s new: Calendar and periods\n• Plans can repeat and remind you; birthdays can be yearly\n• Log flow, cramps and symptoms, and get a reminder before your period\n• Characters can update your calendar, period, mood and weather city from chat or messages, without repeating what’s there\n• Control this under “What the AI can see” and “Actions the AI can take” in Chat info",
+    "v6": "What’s new: Their Phone\n• Every character has notes, photos, browser history, chats with others and a passcode\n• It updates when you open it more than 24 hours after the last time, using 1 API request. Change this in “More”\n• Characters update their own phone while chatting",
+    "v7": "What’s new: Their Phone, redesigned\n• Each character has their own wallpaper, lock screen and home screen\n• New: Music, Wallet and Screen Time\n• Hidden things: recalled messages, unsent drafts and recently deleted photos\n• Text others from their phone. They may notice that you looked and bring it up in chat\n• New in Chat info: “Messages from them”",
+    "v8": "What’s new: group chats\n• Tap “+” in “Chats”, then “New group”, and invite 2 to 12 characters\n• Members talk to each other, rename the group and change nicknames\n• Type {'@'} to mention someone, or double-tap an avatar to nudge\n• Everyone remembers their private chat with you; others don’t know about it\n• Each round of replies uses just 1 API request",
+    "v9": "What’s new: Agent mode\n• Characters can check your calendar, weather and old chats first, then do what you asked in several steps\n• For example: “Is this weekend good for going out? If so, plan a day for me”\n• Every step is shown, and each tool can be automatic, ask first or off\n• Turn it on with “⊕” below the text box. Each extra step uses 1 more API request",
+    "v10": "What’s new: voice messages and calls\n• Hold the microphone to talk. Characters send voice messages too\n• Choose “Voice call” under “⊕” to call them, and interrupt any time\n• They can call you, or at a set time, such as “wake me up at 7 tomorrow”\n• Give each character a voice. The device’s own voices are free\n• Their Phone now has “Calls”",
+    "v11": "What’s new: Shared Diary and Letters\n• Shared Diary: take turns writing. They leave side notes and tuck in little messages\n• Each character has their own handwriting\n• Letters: write to a character or your future self, choose when it arrives, and get a reply\n• Characters can also write on their own. Each page or letter uses 1 API request",
+    "v12": "What’s new: invitations and messages from them\n• Characters invite you to play, listen, focus, write or make plans. Tap “Accept” to start\n• Invite them with “Invite” under “⊕”\n• Accepted plans go in your calendar and they’ll remind you\n• They message you in the morning, at bedtime, on anniversaries and after things you do together. Each uses 1 API request; set this under “Messages from them” in Chat info",
+    "v13": "What’s new: passcode and notifications\n• The lock screen shows unread messages and letters\n• Set a 4 or 6 digit passcode\n• Answer voice calls from the lock screen\n• Unread counts on app icons\n• System notifications while you use other apps, if baby phone stays open in the background\n• Lorebooks support secondary keywords and regex",
+    "v14": "What’s new: group voice calls\n• Choose “Voice call” under “⊕” in a group to talk with everyone\n• Members join one by one, may not answer, or may leave early; the one speaking lights up\n• Members can start calls too\n• Each round for everyone uses 1 API request",
+    "v15": "What’s new: 5 themes\n• “Dreamcore”, “Dainty”, “Crayon”, “Ink & seal” and “Little corner”, with icons, widgets, avatars and music covers\n• See them under “Themes” in the Store, choose where to use one, then tap “Use”\n• You can ask a character to change your theme. Turn off “Themes” in Chat info to stop this",
+    "v16": "What’s new: groups that talk on their own\n• Members start talking once a day at most, and mention you if you’ve been quiet\n• Each uses 1 API request. Set it under “Messages from them” in group info\n• Shared groups appear in “Messages” on Their Phone, and messages you send from there reach the group",
+    "v17": "What’s new: chat extras\n• Quote messages. Characters quote you too\n• Stickers: 28 animated ones, plus your own\n• Memory organizes itself every 50 messages, using 1 API request. Turn it off in “Memory”\n• Save messages. Characters save yours too\n• Search chat history or export it as TXT\n• Add to your home screen from “Settings”. On iPhone, back up first, then restore in the new one",
+    "v18": "What’s new: Wallet, red packets, transfers and gifts\n• Tap “⊕” in chat and choose “Money & gifts” to send them, or ask for something you want\n• Characters decide to accept or return, and surprise you too\n• Lucky red packets in groups\n• New app “Wallet”: balance, history and gifts. The money is virtual and free, and you earn some by focusing, playing, finishing plans and writing\n• Turn it off under “Actions the AI can take”",
+    "v19": "What’s new: wrapping\n• Five styles for red packets, transfers and gifts: Plush, Stars, Stamp, Comic and Night Sky\n• Characters choose their own\n• New cards and animations for opening them\n• “Gifts” in Wallet is now a gift album\n• Fixed bubbles that were hard to read in some themes",
+    "v20": "What’s new: loading and API\n• Fixed pages that wouldn’t open. Slow networks show progress, and failed pages retry by themselves\n• One API profile can hold several models; switch right away when a reply fails\n• Failed replies show the reason from the API\n• Fixed a false error when importing character cards with lorebooks",
+    "v21": "What’s new: home screen\n• Put icons and widgets in any empty spot. Tap “Tidy this page” while editing to line them up\n• Two rows of icons fit next to small widgets\n• Swiping moves one page at a time\n• Photo wallpapers look clearer. Adjust widget opacity, blur and color under “Wallpaper” in “Themes”",
+    "v22": "What’s new: visuals\n• The gift scene is redesigned and fits small screens\n• New handwriting for the diary and letters\n• Bigger cover in “Moments”. Tap it to change\n• “My Music” uses your avatar from “My Personas”",
+    "v23": "What’s new: characters\n• “Characters” now shows covers, with search, tags, sorting and a list view\n• Import several cards at once. Tap “Organize” to tag or favorite several together\n• Tags and delete in “My Personas”\n• Search and tags wherever you choose a character",
+    "v24": "What’s new: plans and Pomodoro\n• Plans can have an end time\n• Type your own focus length, and use long breaks and auto start\n• Focus on one of today’s plans and check it off when done\n• Play NetEase Cloud Music playlists and charts from the headphones",
+    "v25": "What’s new: Games\n• The board sits higher, with your avatar, color and move count below\n• Pause any time; the other side stops\n• Saves: unfinished games are kept when you start a new one\n• Chat floats at the edge of the screen, with a red dot for new messages",
+    "v26": "What’s new: NetEase Cloud Music login\n• Tap “Log in to NetEase Cloud Music” on the music home page or in “My Music”\n• Setting up a server takes 4 steps on one page, then the QR code appears\n• A wrong address now shows what’s wrong\n• Clearer steps for scanning on the same phone",
+    "v27": "What’s new: 7 icon sets redrawn\n• Icons, art and default avatars are new in “Paper cut”, “Pen & ink”, “Dreamcore”, “Dainty”, “Crayon”, “Ink & seal” and “Little corner”, each in its own material\n• “Plush” icons now have a frosted glass edge\n• “Dreamcore” is now sky blue and aqua\n• Some old icons were removed. If you used one, choose again in “Themes”",
+    "v28": "What’s new: English\n• Choose English under “Language” in Settings. The AI replies in English too\n• Languages are now downloaded only when needed, so the app opens faster on slow networks"
+  }
+}

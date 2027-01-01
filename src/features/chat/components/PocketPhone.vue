@@ -3,7 +3,7 @@
 // 備註名寫在他的泡泡裡，你的身分在你的泡泡裡，最下面兩顆軟鍵是提示詞組和置頂。訊號格＝有沒有設定 API。
 import { aiReady } from '@/core/ai'
 import type { Me } from '@/core/identity'
-import { useI18n } from '@/core/i18n'
+import { useI18n, labeled } from '@/core/i18n'
 import { AvatarBlob, ChatBubble, GlassCard, Icon } from '@/ui'
 import type { ChatContact } from '../types'
 
@@ -32,7 +32,7 @@ const { t } = useI18n()
           </ChatBubble>
         </div>
       </div>
-      <button v-if="me" type="button" class="line mine" data-role="me" :aria-label="`${t('chat.settings.persona')}：${me.name}`" @click="$emit('pick-me')">
+      <button v-if="me" type="button" class="line mine" data-role="me" :aria-label="labeled(t('chat.settings.persona'), me.name)" @click="$emit('pick-me')">
         <span class="say">
           <span class="who">{{ t('chat.settings.meLabel') }}</span>
           <ChatBubble role="user" class="talk">

@@ -1,5 +1,5 @@
 // 角色幫你記的經期，一行一件：「開始 2026-12-28」「結束 2027-01-01」「取消 2026-12-28」「2026-12-29 流量多 痛經明顯 腰痠」。日期沒寫就是今天。
-import { i18n } from '@/core/i18n'
+import { everyWay } from '@/core/i18n'
 import { SIGNS, type Body, type Level } from './body'
 import { readWhen } from './planEdits'
 
@@ -13,7 +13,8 @@ const pick = <T>(list: [RegExp, T][], text: string): T | undefined => list.find(
 export function readBodyEdits(text: string, today: string): BodyEdit[] {
   return text.split('\n').flatMap((line) => {
     const { date = today, rest } = readWhen(line, today)
-    const signs = SIGNS.filter((s) => rest.includes(i18n.global.t(`calendar.body.signs.${s}`)))
+    const low = rest.toLowerCase()
+    const signs = SIGNS.filter((s) => everyWay(`calendar.body.signs.${s}`).some((x) => low.includes(x.toLowerCase())))
     const [flow, pain, kind] = [pick(FLOW, rest), pick(PAIN, rest), pick(KINDS, rest)]
     const body: Body = { ...(flow ? { flow } : {}), ...(pain ? { pain } : {}), ...(signs.length ? { signs } : {}) }
     // 還沒到的日子不能記。

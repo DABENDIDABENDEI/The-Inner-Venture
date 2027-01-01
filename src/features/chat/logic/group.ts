@@ -1,4 +1,5 @@
 // 群聊的成員：名字和頭像照角色卡換上、加人、移出、改暱稱、用名字找人。純函式。
+import { joined } from '@/core/i18n'
 import type { CharacterSummary } from '@/core/identity'
 import { callMember } from '@/core/prompt'
 import type { ChatContact, ChatMessage, Member } from '../types'
@@ -14,7 +15,7 @@ const fresh = (m: Member, cards: CharacterSummary[]): Member => {
   return card ? { ...m, ...memberOf(card), avatarId: card.avatarId } : m
 }
 /** 沒取群名時，用成員的名字。 */
-export const groupName = (c: Pick<ChatContact, 'nickname' | 'members'>): string => c.nickname?.trim() || (c.members ?? []).map((m) => m.name).join('、')
+export const groupName = (c: Pick<ChatContact, 'nickname' | 'members'>): string => c.nickname?.trim() || joined((c.members ?? []).map((m) => m.name))
 export function resolveGroup(contact: ChatContact, cards: CharacterSummary[]): ChatContact {
   const members = (contact.members ?? []).map((m) => fresh(m, cards))
   return { ...contact, members, left: contact.left?.map((m) => fresh(m, cards)), name: groupName({ ...contact, members }), avatarId: contact.portraitId }

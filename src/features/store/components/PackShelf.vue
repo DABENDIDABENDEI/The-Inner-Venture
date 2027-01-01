@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 美化包的架子：每一套是三支小手機疊在一起；點開放大看，選要用在哪裡，直接換上。清單和換法來自外殼登記的窗口。
 import { computed, reactive, ref } from 'vue'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { LOOK_PLACES, lookShelf, type Look, type LookPlace } from '@/core/theme'
 import { BottomSheet, GlassButton, Icon, showToast } from '@/ui'
 import { placeName } from '../logic/looks'
@@ -10,7 +10,7 @@ const { t } = useI18n()
 const shelf = computed(() => lookShelf.value)
 const rows = computed(() => (shelf.value?.list() ?? []).map((look) => ({ ...look, at: LOOK_PLACES.filter((p) => shelf.value?.at(p) === look.id) })))
 const lineOf = (look: Look): string => t(look.mine ? 'store.looks.mine' : `store.looks.lines.${look.id}`)
-const stateOf = (at: LookPlace[]): string => (at.length === LOOK_PLACES.length ? t('store.looks.using') : at.map(placeName).join('、'))
+const stateOf = (at: LookPlace[]): string => (at.length === LOOK_PLACES.length ? t('store.looks.using') : joined(at.map(placeName)))
 
 const picked = ref<Look>()
 const open = computed({ get: () => !!picked.value, set: (v) => { if (!v) picked.value = undefined } })

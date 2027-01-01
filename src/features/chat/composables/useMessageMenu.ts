@@ -1,7 +1,7 @@
 // 點一則訊息後可以做的事。
 import { computed, ref, shallowRef, type Ref } from 'vue'
 import { loadRepo } from '@/core/feature'
-import { useI18n } from '@/core/i18n'
+import { useI18n, labeled } from '@/core/i18n'
 import { callMember } from '@/core/prompt'
 import { lastTurn } from '@/core/talk'
 import { showToast } from '@/ui'
@@ -31,7 +31,7 @@ export function useMessageMenu({ id, contact, messages, act, again }: Room, { di
 
   async function toNote(m: ChatMessage): Promise<void> {
     const name = contact.value?.name ?? ''
-    const note = { title: t('chat.message.noteTitle', { name }), body: m.from === 'them' ? `${name}：${m.text}` : m.text, mood: 'starry' }
+    const note = { title: t('chat.message.noteTitle', { name }), body: m.from === 'them' ? labeled(name, m.text) : m.text, mood: 'starry' }
     try {
       await (await loadRepo<{ save(n: typeof note): Promise<unknown> }>('notes')).save(note)
       showToast(t('chat.message.noted'))

@@ -1,0 +1,225 @@
+{
+  "name": "Their Phone",
+  "title": "Their Phone",
+  "unlock": "Swipe up to unlock",
+  "enterCode": "Enter passcode",
+  "wrong": "Wrong passcode",
+  "lockBack": "Lock",
+  "pinned": "Pinned",
+  "apps": {
+    "memo": "Notes",
+    "wallet": "Wallet",
+    "usage": "Screen Time",
+    "calls": "Calls",
+    "chats": "Messages",
+    "browser": "Browser",
+    "album": "Photos",
+    "music": "Music"
+  },
+  "help": {
+    "intro": "Look through a character’s phone. They write notes, take photos, search, listen to music, spend money, make calls and chat with others.",
+    "tips": "Tap a phone to pick it up, then swipe up to unlock\nNew content is added when you pick it up; a dot on an app means something is new\nSome things are hidden: recalled messages, unsent drafts, recently deleted photos\nBring what you find to chat and ask about it\nUse “More” in the top right to update, set auto update, lock or clear the phone",
+    "faq": {
+      "code": {
+        "q": "What’s the passcode?",
+        "k": "passcode unlock can’t open forgot",
+        "a": "Each character sets their own, with a hint on the lock screen. After 3 wrong tries you can tap “Show passcode”. The sample character’s is 0520. Phones without one open with a swipe."
+      },
+      "empty": {
+        "q": "Why is the phone empty?",
+        "k": "empty nothing photos history",
+        "a": "Content is made with your API. Once it’s set up, the phone updates when you pick it up, or tap “More” in the top right and choose “Update”."
+      },
+      "cost": {
+        "q": "Does updating use my API?",
+        "k": "quota cost auto update off",
+        "a": "1 API request each time. By default it only updates when you pick the phone up more than 24 hours after the last update. Change this under “Auto update” in “More”. A character noticing that you looked, and messages you send as them, also use 1 request each."
+      },
+      "memo": {
+        "q": "Can characters update their phone while chatting?",
+        "k": "notes photos passcode wallpaper duplicate",
+        "a": "Yes. They update notes, photos, wallpaper and passcode on their own, without repeating what’s there. Turn this on or off under “Actions the AI can take” in Chat info."
+      },
+      "known": {
+        "q": "Will they know I looked?",
+        "k": "peek caught",
+        "a": "After you put it down, they may notice and bring it up in chat. Tap “More” in the top right and set “Noticing that you looked” to “Never”, “Sometimes” or “Always”. If they don’t notice, they don’t know."
+      },
+      "real": {
+        "q": "Are the chats and photos real?",
+        "k": "my chats real",
+        "a": "Chats with you, groups you’re both in, call history, photos you sent, “Saved” and “Shared to-dos” come from “Chats”. Everything else is made by the API."
+      },
+      "kept": {
+        "q": "What is “Saved” in “Messages”?",
+        "k": "saved my words",
+        "a": "Things you said that they saved in chat. Choose one to ask them about it."
+      },
+      "hidden": {
+        "q": "Where are the hidden things?",
+        "k": "secret recalled draft deleted photo",
+        "a": "Recalled messages and unsent drafts are in “Messages”; deleted photos are under “Recently deleted” in “Photos”. Entering the right passcode also reveals what it means."
+      },
+      "send": {
+        "q": "Can I send messages from their phone?",
+        "k": "pretend send contact group",
+        "a": "Yes. Open one of their chats in “Messages”, type and send, and the other person replies. In a group you’re both in, the message really appears there and others respond. They’ll always find out, unless it’s set to “Never”."
+      }
+    }
+  },
+  "links": {
+    "phone": "What’s on their phone",
+    "phoneShort": "Their phone",
+    "seen": "Times they caught you looking",
+    "seenShort": "Looked at phone",
+    "memo": "Updated their notes",
+    "memoShort": "Notes",
+    "photo": "Updated their photos",
+    "photoShort": "Photos",
+    "code": "Changed their passcode",
+    "codeShort": "Passcode",
+    "wall": "Changed their wallpaper",
+    "wallShort": "Wallpaper"
+  },
+  "of": "{name}’s phone",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "fresh": "New content",
+  "fromYou": "Photo you sent",
+  "showCode": "Show passcode",
+  "codeIs": "Passcode: {code}",
+  "update": "Update",
+  "updating": "Updating",
+  "refreshed": "Updated",
+  "updated": "Updated {time}",
+  "needApi": "Set up an API to update",
+  "setup": "Set up API",
+  "every": {
+    "title": "Auto update",
+    "off": "Off",
+    "hours": "{n} h",
+    "hint": "When you open the phone after this long, it updates by itself. Each time uses 1 API request."
+  },
+  "clear": {
+    "do": "Clear phone",
+    "ask": "Clear {name}’s phone?",
+    "hint": "Notes, photos, history, chats with others and the passcode are deleted. Your chats with them aren’t affected.",
+    "yes": "Clear"
+  },
+  "failure": {
+    "network": "Connection failed. Check your network or the API address",
+    "auth": "The API key is invalid or has no access",
+    "rate": "Too many requests, or the quota has run out. Try again later",
+    "http": "The API request failed. Check the model and settings",
+    "refusal": "The model refused to reply. Edit the content or switch models",
+    "length": "Length limit reached. Raise “Max reply length” in the API profile",
+    "empty": "No reply received. Please retry"
+  },
+  "prompts": {
+    "task": "Update phone content",
+    "have": "Content already on the phone",
+    "phone": "What’s on their phone",
+    "seen": "Times you looked",
+    "contact": "Replies when you text as them",
+    "caught": "Noticing you looked",
+    "inGroup": "Someone texts the group from their phone"
+  },
+  "putDown": "Put phone down",
+  "toHome": "Back to home screen",
+  "count": {
+    "memos": "{n} note | {n} notes",
+    "shots": "{n} photo | {n} photos"
+  },
+  "ours": {
+    "title": "Shared to-dos"
+  },
+  "days": {
+    "with": "Knowing {user}",
+    "unit": " days"
+  },
+  "album": {
+    "all": "All",
+    "gone": "Recently deleted",
+    "days": "{n} d",
+    "left": "Deleted for good in {n} d",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "chats": {
+    "kept": "Saved",
+    "draft": "[Draft]",
+    "recalled": "Recalled",
+    "recalledBy": "{name} recalled a message. Tap to view",
+    "byYou": "Sent by you",
+    "typing": "typing",
+    "unsent": "Unsent draft",
+    "edited": "Unsent draft, edited {n} time | Unsent draft, edited {n} times",
+    "replay": "Replay",
+    "as": "Send as {name}",
+    "send": "Send",
+    "failed": "Couldn’t send. Please try again",
+    "kinds": {
+      "voice": "[Voice]",
+      "photo": "[Image]",
+      "call": "[Voice call]",
+      "card": "[Shared]"
+    },
+    "called": "Voice call"
+  },
+  "browser": {
+    "search": "Searches",
+    "page": "Web pages"
+  },
+  "music": {
+    "last": "Played {time}",
+    "play": "Play",
+    "recent": "Recently played"
+  },
+  "wallet": {
+    "month": "This month",
+    "balance": "Balance",
+    "spent": "{n} spent this month",
+    "gifts": "From {name}"
+  },
+  "usage": {
+    "total": "Today",
+    "minutes": "{m} min",
+    "hours": "{h} h {m} min",
+    "pickups": "Pickups"
+  },
+  "found": {
+    "lock": "What the passcode means",
+    "draft": "Found an unsent draft",
+    "chat": "Found a recalled message",
+    "shot": "Found a deleted photo",
+    "count": "Hidden {n}/{all}"
+  },
+  "catch": {
+    "title": "Noticing that you looked",
+    "never": "Never",
+    "some": "Sometimes",
+    "always": "Always",
+    "hint": "After you put it down, {name} may notice and bring it up in chat. Each time uses 1 API request."
+  },
+  "ask": {
+    "do": "Ask {name}",
+    "memo": "(Holding your phone, showing you this note)\n“{title}”\n{body}",
+    "photo": "(Holding your phone, showing you this photo)\nPhoto: {what}\nCaption: {note}",
+    "visit": "(Holding your phone, pointing at this in your history)\n{text}",
+    "song": "(Holding your phone, showing you this song you played)\n{name} - {author}",
+    "bill": "(Holding your phone, pointing at this payment)\n{what} {amount}",
+    "usage": "(Holding your phone, showing you your screen time)\n{text}",
+    "kept": "(Holding your phone, showing you something I said that you saved)\n“{text}”",
+    "call": "(Holding your phone, pointing at this call)\n{kind} {name} {time}",
+    "mail": "(Holding your phone, pointing at a voicemail from {name})\n{text}",
+    "gift": "(Holding your phone, showing you the gift I gave you)\n{what}"
+  },
+  "calls": {
+    "out": "Outgoing",
+    "in": "Incoming",
+    "missed": "Missed",
+    "failed": "Not connected",
+    "mail": "Voicemail",
+    "lasted": "{time}"
+  }
+}

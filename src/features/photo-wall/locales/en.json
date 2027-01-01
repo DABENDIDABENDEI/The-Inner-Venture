@@ -1,0 +1,38 @@
+{
+  "name": "Photo Wall",
+  "title": "Photo Wall",
+  "add": "Add photo",
+  "added": "Photo added",
+  "remove": "Delete photo",
+  "by": {
+    "me": "By me",
+    "them": "By a character"
+  },
+  "widget": {
+    "label": "Photo Wall, {n} photos",
+    "title": "Photo Wall · {n}"
+  },
+  "help": {
+    "intro": "Show photos on your home screen.",
+    "tips": "Tap a photo to view or delete it\nThe widget shows the latest photos",
+    "faq": {
+      "add": {
+        "q": "How do I add a photo?",
+        "a": "Tap “+” in the top right and choose one. It’s resized and kept on this device."
+      },
+      "desk": {
+        "q": "How do I put the photo wall on my home screen?",
+        "a": "Press and hold the home screen, tap “Add widget” and choose Photo Wall."
+      },
+      "share": {
+        "q": "How do I send a photo to a character?",
+        "a": "Tap “+” in the chat, choose “Photo Wall” and pick one. The character gets the photo’s caption."
+      }
+    }
+  },
+  "links": {
+    "share": "Photo Wall",
+    "me": "[Shared a photo I took: {caption}]",
+    "them": "[Shared a photo you took: {caption}]"
+  }
+}

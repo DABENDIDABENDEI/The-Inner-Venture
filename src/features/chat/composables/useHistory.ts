@@ -2,7 +2,7 @@
 import { computed, shallowRef, watch, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { featureRoute, useRepoQuery } from '@/core/feature'
-import { formatDateTime, useI18n } from '@/core/i18n'
+import { formatDateTime, useI18n, joined } from '@/core/i18n'
 import { callMe, meFor, type Me } from '@/core/identity'
 import { platform } from '@/core/platform'
 import { callMember } from '@/core/prompt'
@@ -30,7 +30,7 @@ function useNames(contact: Ref<ChatContact | undefined>) {
     nameOf: (m: ChatMessage): string => (m.from === 'me' ? mine() : him(m.who)),
     callerOf: (l: { me?: boolean; who?: string }): string => (l.me ? mine() : him(l.who)),
     faceOf: (m: ChatMessage): Face | undefined => (m.from === 'me' ? me.value : whoIs(contact.value, m.who) ?? contact.value),
-    starredBy: (m: ChatMessage): string => (m.stars ?? []).map((s) => (s.by === 'me' ? t('chat.events.me') : him(s.by))).join('、'),
+    starredBy: (m: ChatMessage): string => joined((m.stars ?? []).map((s) => (s.by === 'me' ? t('chat.events.me') : him(s.by)))),
   }
 }
 

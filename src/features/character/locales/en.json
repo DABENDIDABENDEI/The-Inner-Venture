@@ -1,0 +1,131 @@
+{
+  "name": "Characters",
+  "title": "Characters",
+  "empty": "No characters yet",
+  "new": "New character",
+  "remove": "Delete character",
+  "removeConfirm": "Delete “{name}”?",
+  "removeHint": "Linked lorebooks and entries are kept. Covers that follow this character go back to built-in ones.",
+  "changeColor": "Tap the avatar to change its color",
+  "avatar": "Avatar image",
+  "pin": "Favorite",
+  "pinned": "Favorite",
+  "count": "{n} character | {n} characters",
+  "needName": "Please enter a name",
+  "saveFailed": "Couldn’t save. Please try again",
+  "fields": {
+    "name": "Name",
+    "tagline": "Bio",
+    "tags": "Tags",
+    "description": "Description",
+    "personality": "Personality",
+    "scenario": "Scenario",
+    "greeting": "Greeting",
+    "other": "Greeting {n}",
+    "examples": "Example dialogue",
+    "systemPrompt": "System prompt",
+    "finalPrompt": "Final instruction",
+    "creator": "Creator",
+    "creatorNotes": "Creator’s notes"
+  },
+  "help": {
+    "intro": "Create and manage characters.",
+    "tips": "Tap “+” in the top right to create or import characters; you can pick several at once\nTap “Organize” to tag or favorite several characters together\nLinked lorebooks are used when you chat with the character",
+    "faq": {
+      "add": {
+        "q": "How do I create or import a character?",
+        "k": "character card import png json tavern",
+        "a": "Tap “+” in the top right to create one, or import a PNG or JSON character card. Lorebooks inside the card are imported too."
+      },
+      "find": {
+        "q": "I have lots of characters. How do I find one quickly?",
+        "k": "search tag category sort favorite",
+        "a": "Search names, bios or tags at the top, or tap a tag to show only those. Favorites come first. The same search works wherever you choose a character, such as messages and games."
+      },
+      "ai": {
+        "q": "Can AI write a character for me?",
+        "a": "Yes. Tap “AI draft” while editing, type your idea, then choose “Fill in blanks” or “Rewrite all”. It only fills in the form; check it, then save."
+      },
+      "vars": {
+        "q": "What are {'{{'}char{'}}'} and {'{{'}user{'}}'}?",
+        "a": "{'{{'}char{'}}'} becomes the character’s name and {'{{'}user{'}}'} becomes your name. Use them in the description, greeting and example dialogue."
+      },
+      "export": {
+        "q": "How do I export a character?",
+        "a": "Open “Advanced” on the character and choose “Export as image” or “Export as JSON”. Linked lorebooks are included."
+      },
+      "remove": {
+        "q": "Does deleting a character delete the chats?",
+        "k": "delete character",
+        "a": "Not by default. When deleting, you can choose to delete its chats and messages too."
+      },
+      "tokens": {
+        "q": "Does a long character card matter?",
+        "a": "The card is sent with every chat, so longer cards use more tokens. The edit page shows roughly how many."
+      }
+    }
+  },
+  "tabs": {
+    "persona": "Persona",
+    "talk": "Dialogue",
+    "books": "Lorebooks",
+    "more": "Advanced"
+  },
+  "descriptionPh": "Looks, background, relationship with you",
+  "addGreeting": "Add greeting",
+  "removeGreeting": "Delete greeting",
+  "examplesPh": "{'{{'}user{'}}'}: I’m so tired today.\n{'{{'}char{'}}'}: Sit down first.",
+  "namesHint": "{'{{'}char{'}}'} is the character’s name and {'{{'}user{'}}'} is yours.",
+  "systemPh": "For this character only. Placed at the start of the prompt",
+  "finalPh": "Placed after the chat history. Strongly affects replies",
+  "notesPh": "For reference only. Not sent to the AI",
+  "tokens": "About {n} tokens per chat",
+  "chat": "Start chatting",
+  "chatWith": "Chat with {name}",
+  "removeCard": "Delete character only",
+  "removeChats": "Also delete {n} chat | Also delete {n} chats",
+  "removeBoth": "Also delete {n} chat and messages | Also delete {n} chats and messages",
+  "removeSms": "Also delete messages",
+  "books": {
+    "off": "Lorebook is turned off",
+    "saveFirst": "Save the character first, then link lorebooks",
+    "hint": "Lorebooks that are on are used when you chat with this character. Changes apply right away.",
+    "count": "{n} entry | {n} entries",
+    "closed": "Off",
+    "link": "Link “{name}”",
+    "global": "All chats",
+    "chats": "Selected chats",
+    "write": "New lorebook",
+    "newName": "{name}’s lorebook"
+  },
+  "file": {
+    "import": "Import",
+    "imported": "“{name}” imported",
+    "importedBook": "“{name}” and {n} lorebook entries imported",
+    "invalid": "Couldn’t read this file. Choose a PNG or JSON character card",
+    "failed": "Import failed. Check your network and try again",
+    "noBook": "“{name}” imported, but its lorebook couldn’t be",
+    "hint": "The file includes linked lorebooks and works in other apps that support character cards.",
+    "png": "Export as image",
+    "json": "Export as JSON",
+    "importedMany": "{n} character imported | {n} characters imported",
+    "importedSome": "{n} imported, {bad} failed",
+    "progress": "Importing {i}/{n}"
+  },
+  "draft": {
+    "title": "AI draft",
+    "label": "Character idea",
+    "placeholder": "e.g. works at a late-night radio station, speaks softly, afraid of being alone",
+    "hint": "The result fills in the form and isn’t saved automatically.",
+    "needApi": "No API set up",
+    "setup": "Go to Settings",
+    "fill": "Fill in blanks",
+    "rewrite": "Rewrite all",
+    "working": "Writing…",
+    "done": "Done",
+    "failed": "Couldn’t generate. Please try again",
+    "promptLabel": "Write a character"
+  },
+  "phone": "View phone",
+  "cardCount": "{n} character | {n} characters"
+}

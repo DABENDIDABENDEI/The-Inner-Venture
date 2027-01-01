@@ -2,6 +2,7 @@
 // 一個提示詞區塊：上下移動、角色、標題、內容預覽、開關。
 import { useI18n } from '@/core/i18n'
 import { Icon, ToggleSwitch } from '@/ui'
+import { blockName } from '../logic/names'
 import type { PromptBlock } from '../types'
 defineProps<{ block: PromptBlock; first: boolean; last: boolean }>()
 defineEmits<{ up: []; down: []; edit: []; toggle: [on: boolean] }>()
@@ -11,14 +12,14 @@ const { t } = useI18n()
 <template>
   <div class="row" data-part="list-row" :data-state="block.on ? 'on' : 'off'">
     <div class="mv">
-      <button type="button" :disabled="first" :aria-label="t('prompts.up', { name: block.title })" @click="$emit('up')"><Icon name="down" :size="16" class="flip" /></button>
-      <button type="button" :disabled="last" :aria-label="t('prompts.down', { name: block.title })" @click="$emit('down')"><Icon name="down" :size="16" /></button>
+      <button type="button" :disabled="first" :aria-label="t('prompts.up', { name: blockName(block.title) })" @click="$emit('up')"><Icon name="down" :size="16" class="flip" /></button>
+      <button type="button" :disabled="last" :aria-label="t('prompts.down', { name: blockName(block.title) })" @click="$emit('down')"><Icon name="down" :size="16" /></button>
     </div>
     <button type="button" class="main" @click="$emit('edit')">
-      <span class="top"><span class="role" :data-role="block.role">{{ t(`prompts.roles.${block.role}`) }}</span><span class="title">{{ block.title }}</span></span>
+      <span class="top"><span class="role" :data-role="block.role">{{ t(`prompts.roles.${block.role}`) }}</span><span class="title">{{ blockName(block.title) }}</span></span>
       <span class="text">{{ block.text }}</span>
     </button>
-    <ToggleSwitch :model-value="block.on" :label="t('prompts.blockOn', { name: block.title })" @update:model-value="$emit('toggle', $event)" />
+    <ToggleSwitch :model-value="block.on" :label="t('prompts.blockOn', { name: blockName(block.title) })" @update:model-value="$emit('toggle', $event)" />
   </div>
 </template>
 

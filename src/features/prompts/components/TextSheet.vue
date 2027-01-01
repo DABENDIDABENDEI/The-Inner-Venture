@@ -2,7 +2,7 @@
 // 編輯一件事的提示詞：內容、可以插進去的變數、少了哪個會怎樣、改回原本的。
 import { computed, ref, watch } from 'vue'
 import type { PromptText } from '@/core/feature'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { currentText, isChanged, missingVars, originalText, saveText } from '@/core/wording'
 import { BottomSheet, GlassButton, showToast, TextField, useDraft } from '@/ui'
 import { useInsert } from '../composables/useInsert'
@@ -15,7 +15,7 @@ const body = ref<HTMLElement>()
 const insert = useInsert(body, () => text.value, (v) => { text.value = v })
 const open = computed({ get: () => !!item.value, set: (v) => { if (!v) item.value = undefined } })
 const argName = (name: string): string => t(`prompt.args.${name}`)
-const missing = computed(() => (item.value ? missingVars(item.value, text.value).map(argName).join('、') : ''))
+const missing = computed(() => (item.value ? joined(missingVars(item.value, text.value).map(argName)) : ''))
 watch(item, (now) => {
   if (now) text.value = currentText(now)
   mark()

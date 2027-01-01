@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // 「誰正在寫」加三個跳動的點。
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 
 defineProps<{ names: string[] }>()
 const { t } = useI18n()
 </script>
 
 <template>
-  <p v-if="names.length" class="typing" role="status">{{ t('space.replying', { name: names.join('、') }) }}<span class="dots" aria-hidden="true"><i /><i /><i /></span></p>
+  <p v-if="names.length" class="typing" role="status">{{ t('space.replying', { name: joined(names) }) }}<span class="dots" aria-hidden="true"><i /><i /><i /></span></p>
 </template>
 
 <style scoped>

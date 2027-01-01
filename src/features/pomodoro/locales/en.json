@@ -1,0 +1,165 @@
+{
+  "name": "Pomodoro",
+  "title": "Pomodoro",
+  "history": {
+    "title": "Focus log",
+    "empty": "No focus sessions yet",
+    "rounds": "Rounds today",
+    "today": "Minutes today",
+    "all": "Total minutes",
+    "dayTotal": "{n} min in total",
+    "early": "Ended early",
+    "remove": "Delete record",
+    "removeTitle": "Delete this record?",
+    "removeBody": "This can’t be undone. Your plans aren’t affected."
+  },
+  "together": "Focusing with {name}",
+  "swap": "Swap places",
+  "remaining": "{time} left",
+  "modeRunning": "Focusing · round {n}",
+  "modePaused": "Paused · round {n}",
+  "restRunning": "On a break",
+  "restPaused": "Break paused",
+  "noise": {
+    "rain": "Rain",
+    "waves": "Waves",
+    "fire": "Fireplace"
+  },
+  "controls": "Timer controls",
+  "whiteNoise": "White noise",
+  "reset": "Restart",
+  "pause": "Pause",
+  "resume": "Resume",
+  "finish": "Finish and save",
+  "chatOpen": "Chat, {n} new",
+  "peekOpen": "Open chat, {n} new",
+  "chat": {
+    "with": "Chat with {name}",
+    "status": "Focusing",
+    "close": "Close chat",
+    "placeholder": "Message…",
+    "reply": "Reply to {name}",
+    "send": "Send",
+    "room": "Open chat"
+  },
+  "widget": {
+    "label": "Pomodoro",
+    "minutes": " min",
+    "today": "{done} done today · {minutes} min",
+    "start": "Start focusing",
+    "rest": "{n} min break"
+  },
+  "help": {
+    "intro": "A focus timer with your own focus and break lengths, white noise and music.",
+    "tips": "Tap the text in the ring to change settings or pick one of today’s plans\nTap the headphones for white noise or music\nTap ✓ to finish early; 1 minute or more is saved\nFinished sessions are added to today in the calendar; see the focus log in the top right\nTap the character’s avatar to change who’s with you, or your own to swap places",
+    "faq": {
+      "length": {
+        "q": "How do I change the length?",
+        "a": "Tap the text in the ring and choose a length, or tap the number to type one: focus 1–180 min, break 1–60 min. You can also set long breaks and auto start. Changes made while it’s running apply from the next round."
+      },
+      "plan": {
+        "q": "Can I focus on a plan from my calendar?",
+        "k": "task to-do schedule",
+        "a": "Yes. Tap the text in the ring and choose one of today’s plans, or tap the timer next to a plan in the calendar. The time is logged to the plan, and you can check it off when done."
+      },
+      "record": {
+        "q": "Which sessions are saved?",
+        "a": "Full rounds are saved and counted. If you tap “✓” early, 1 minute or more is saved but not counted as a round. View and delete records in the top right."
+      },
+      "leave": {
+        "q": "Does the timer keep running when I leave?",
+        "a": "Yes. Even if you close the app, real time is counted when you come back, and a round that finished meanwhile is saved."
+      },
+      "noise": {
+        "q": "White noise is silent. What now?",
+        "k": "no sound rain",
+        "a": "White noise only plays while the timer is running. Check that you chose one under the headphones, that the timer is running, and your phone’s silent switch and volume."
+      },
+      "music": {
+        "q": "How do I play music while focusing?",
+        "k": "netease playlist song",
+        "a": "Tap the headphones and choose a playlist or a NetEase Cloud Music chart. Log in to use your own playlists. Music starts and stops with your focus; choose “No music” to turn it off."
+      },
+      "notify": {
+        "q": "Will I be notified when time is up?",
+        "k": "reminder ring sound",
+        "a": "While the app is open you’ll see a message and feel a vibration if your device supports it. Nothing is sent when it’s closed."
+      },
+      "together": {
+        "q": "Can a character focus with me?",
+        "k": "company invite together",
+        "a": "Yes. Choose a character to keep you company, or invite them in chat. They know how long you’ve focused today, and after 15 minutes or more they may message you."
+      }
+    }
+  },
+  "changeWho": "Choose a character",
+  "askLabel": "Chat while focusing",
+  "options": {
+    "title": "Focus settings",
+    "task": "Focus on",
+    "taskHint": "e.g. drawing",
+    "focus": "Focus",
+    "rest": "Break",
+    "unit": "min",
+    "rounds": "rounds",
+    "less": "Less: {name}",
+    "more": "More: {name}",
+    "long": "Long break",
+    "longHint": "A longer break after several rounds in a row.",
+    "every": "Long break every",
+    "longMinutes": "Long break length",
+    "auto": "Start the next one automatically",
+    "autoHint": "Starts the next round or break when one ends. Doesn’t work while the app is closed.",
+    "minutes": "{n} min"
+  },
+  "focus": "Focus",
+  "anyTask": "My own thing",
+  "modeReady": "Not started · round {n}",
+  "restReady": "Ready for a break",
+  "focusDone": "{n} min of focus done. Time for a break",
+  "restDone": "Break’s over",
+  "saved": "{n} min saved",
+  "tooShort": "Under 1 minute, not saved",
+  "saveFailed": "Couldn’t save the record. Check your storage",
+  "start": "Start",
+  "agentTools": {
+    "look": "View focus log",
+    "minutes": "{n} min",
+    "brief": "{days} days, {n} min in total"
+  },
+  "afterLabel": "Message after you focus",
+  "links": {
+    "focus": "Today’s focus time and tasks",
+    "focusShort": "Focus",
+    "together": "Focus together",
+    "bar": "Focusing together · {minutes} min left"
+  },
+  "plan": {
+    "title": "Today’s plans",
+    "left": "{n} plan left today | {n} plans left today",
+    "pick": "Choose",
+    "change": "Change",
+    "focused": "{n} min focused",
+    "done": "Mark as done: {name}",
+    "todo": "Mark as not done: {name}"
+  },
+  "sound": {
+    "title": "Sound",
+    "off": "Off",
+    "noiseHint": "Only plays while the timer is running.",
+    "music": "Music",
+    "musicHint": "Starts when you choose a playlist. It stops when the timer pauses, on breaks and at the end, and continues when you focus again.",
+    "none": "No music",
+    "mine": "My music",
+    "charts": "NetEase Cloud Music charts",
+    "songs": "{n} song | {n} songs",
+    "more": "Search songs or log in to NetEase Cloud Music",
+    "prev": "Previous",
+    "next": "Next",
+    "play": "Play music",
+    "pause": "Pause music"
+  },
+  "focusDoneLong": "{n} min of focus done. Time for a long break",
+  "restNext": "Break’s over. The next round has started",
+  "toLong": "Long break after {n} more round | Long break after {n} more rounds"
+}

@@ -37,3 +37,22 @@
 | 封鎖（簡體：拉黑） | 不看這個人 |
 
 繁體由 `npm run i18n:tw` 產生，用詞不對時把規則加進 `scripts/gen-zh-tw.mjs` 的 `FIXES`。
+
+## 英文
+
+- 寫法一樣：短、直接，像 iOS 的介面。句首大寫（Sentence case），按鈕用動詞開頭，不加句號；完整句子才加。
+- 提到按鈕或頁面用彎引號：Choose one under “Language” in Settings.
+- 角色用 they，不猜性別。
+- 長度控制在中文的版面放得下：按鈕兩三個字，分頁一個字。
+
+| 中文 | 英文 |
+| --- | --- |
+| 角色、角色卡 | character, character card |
+| 我的身分 | My Personas |
+| 世界書 | Lorebook |
+| 空間、動態 | Moments, post |
+| 提示詞組 | preset |
+| 主動訊息 | messages from them |
+| 美化、美化包 | Themes, theme |
+| 紅包、轉帳、禮物 | red packet, transfer, gift |
+| 交換日記 | Shared Diary |

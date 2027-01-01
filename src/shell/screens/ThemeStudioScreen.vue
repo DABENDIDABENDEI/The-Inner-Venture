@@ -43,9 +43,9 @@ const radius = computed(() => (active.value === 0 ? '0 26px 26px 26px' : active.
 <style scoped>
 @layer components {
   .col { height: 100%; display: flex; flex-direction: column; }
-  .tabs { margin-top: 10px; height: 44px; flex: none; position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 6px; }
+  .tabs { margin-top: 10px; height: 44px; flex: none; position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(min-content, 1fr)); align-items: end; gap: 6px; }
   .tab {
-    height: 34px; margin-bottom: 6px; border-radius: 17px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; color: inherit;
+    height: 34px; margin-bottom: 6px; border-radius: 17px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; color: inherit; white-space: nowrap;
     border: 1px solid var(--ghost-border); background: var(--round-btn-bg); opacity: 0.85;
   }
   .tab[data-state='on'] { height: 44px; margin-bottom: -1px; border-radius: 18px 18px 0 0; border-color: var(--glass-border); border-bottom: 0; background: var(--panel-bg); box-shadow: var(--soft-glow, 0 -6px 14px var(--hairline)); font-size: 12.5px; font-weight: var(--weight-regular); opacity: 1; }
@@ -56,6 +56,7 @@ const radius = computed(() => (active.value === 0 ? '0 26px 26px 26px' : active.
   .track::-webkit-scrollbar { display: none; }
   @container phone (max-height: 520px) { .tabs { margin-top: 0; } }
   @container phone (max-width: 359px) { .tab :deep(svg) { display: none; } }
+  @container phone (max-width: 389px) { .tab:lang(en) :deep(svg) { display: none; } }
   .panel > :deep(*) { flex-shrink: 0; }
   .panel { min-width: 0; flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none; padding: 16px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
   /* 電腦：左邊是直排分頁，右邊整塊都是設定。 */

@@ -5,6 +5,7 @@ import { installFeatures } from '@/core/feature'
 import { registerMessages, setLocale } from '@/core/i18n'
 import { FEATURES } from '@/features/registry'
 import zhCN from '../locales/zh-CN.json'
+import en from '../locales/en.json'
 import zhTW from '../locales/zh-TW.json'
 import { buildMessages, readAnswer, type Question } from '../help/ask'
 import { judge, reasonOf, type CheckId, type Facts } from '../help/checks'
@@ -13,8 +14,9 @@ import { searchFaq, topicsIn } from '../help/topics'
 beforeAll(async () => {
   registerMessages('zh-CN', zhCN)
   registerMessages('zh-TW', zhTW)
+  registerMessages('en', en)
   await installFeatures(FEATURES)
-  setLocale('zh-TW')
+  await setLocale('zh-TW')
 })
 
 const found = (q: string, page?: string): string[] => searchFaq(q, { limit: 3, page }).map((f) => `${f.topic}/${f.id}`)
@@ -36,6 +38,16 @@ describe('找說明', () => {
   it('不相關的問題不硬湊', () => {
     expect(found('今晚吃火鍋')).toEqual([])
     expect(found('？')).toEqual([])
+  })
+  it.each([
+    ['why doesn’t he reply', 'chat/noReply'], ['The music has no sound', 'music/play'], ['how do I import a character card', 'character/add'],
+    ['change wallpaper', 'beautify/wall'], ['forgot my passcode', 'lock/forgot'], ['does it cost money', 'about/cost'], ['401', 'api/auth'],
+  ])('英文介面：%s', async (q, id) => {
+    await setLocale('en')
+    const faq = searchFaq(q, { limit: 3 })
+    await setLocale('zh-TW')
+    expect(faq.map((f) => `${f.topic}/${f.id}`)).toContain(id)
+    expect(faq[0].q).not.toMatch(/[\u3400-\u9fff]/)
   })
   it('用目前的語言回答', () => { expect(searchFaq('角色没有回复')[0].q).toContain('回覆') })
 })

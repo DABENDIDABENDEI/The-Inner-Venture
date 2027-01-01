@@ -1,0 +1,217 @@
+{
+  "name": "Moments",
+  "title": "Moments",
+  "posts": "Posts",
+  "likes": "Likes",
+  "tabsLabel": "Post categories",
+  "tabs": {
+    "feed": "Feed",
+    "square": "Square",
+    "me": "Me"
+  },
+  "people": "Character profiles",
+  "hasNew": "New posts",
+  "compose": "New post",
+  "placeholder": "Write something…",
+  "publish": "Post",
+  "published": "Posted",
+  "publishedQuiet": "Posted. Only you can see it",
+  "empty": {
+    "feed": "No posts yet",
+    "square": "No posts yet",
+    "me": "No posts yet"
+  },
+  "likedBy": "Liked by {name}",
+  "postTitle": "Post",
+  "commentsN": "{n} comment | {n} comments",
+  "allComments": "View all {n} comments",
+  "send": "Send",
+  "reply": "Reply",
+  "replyTo": "Reply to {name}",
+  "stopReply": "Cancel reply",
+  "replying": "{name} is typing…",
+  "missing": "This post doesn’t exist or was deleted",
+  "someone": "Unknown user",
+  "noComments": "(No comments yet)",
+  "photoOnly": "(A photo)",
+  "justNow": "Just now",
+  "minutesAgo": "{n} min ago",
+  "at": " · {place}",
+  "pinned": "Pinned",
+  "visit": "View {name}’s profile",
+  "viewPhoto": "Photo {n}",
+  "prevPhoto": "Previous",
+  "nextPhoto": "Next",
+  "noReply": "No reply received. Try again later",
+  "noPassers": "Couldn’t load. Try again later",
+  "calling": "Getting comments from strangers…",
+  "removed": "Deleted",
+  "blocked": "Blocked",
+  "switchMe": "Current persona: {name}. Tap to switch",
+  "switched": "Switched to “{name}”",
+  "switchHint": "Shows that persona’s profile. Existing chats aren’t affected.",
+  "postAs": "Post as {name}",
+  "asks": "Who can see it",
+  "moreAsks": "All ({n})",
+  "passers": "Strangers",
+  "editHome": "Edit profile",
+  "sign": "Bio",
+  "signPh": "Write a bio",
+  "cover": "Cover",
+  "swapCover": "Change cover",
+  "coverN": "Cover {n}",
+  "ownCover": "Your image",
+  "visitors": "Visitors",
+  "visitorsN": "{n} visit | {n} visits",
+  "lastCame": "Last visitor: {name}, {time}",
+  "nobodyCame": "No visitors yet",
+  "moods": {
+    "joy": "Happy",
+    "love": "In love",
+    "miss": "Missing you",
+    "hope": "Hopeful",
+    "blank": "Spacing out",
+    "sleepy": "Sleepy",
+    "sad": "Sad",
+    "angry": "Angry"
+  },
+  "papers": {
+    "rose": "Pink",
+    "lemon": "Yellow",
+    "mint": "Green",
+    "lilac": "Purple",
+    "night": "Dark"
+  },
+  "tools": {
+    "label": "Add",
+    "photo": "Photo",
+    "paper": "Background",
+    "mood": "Mood",
+    "place": "Place",
+    "card": "Card",
+    "placePh": "Enter a place",
+    "paperHint": "Backgrounds are hidden when there are photos",
+    "dropPhoto": "Remove photo {n}",
+    "dropCard": "Remove card",
+    "morePhotos": "Add photos"
+  },
+  "menu": {
+    "title": "Post actions",
+    "share": "Share to chat",
+    "call": "Get comments from strangers",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "remove": "Delete",
+    "removeAsk": "Delete this post?",
+    "removeHint": "Its comments are deleted too.",
+    "block": "Block",
+    "blockAsk": "Block {name}?",
+    "blockHint": "Their posts and comments will be hidden."
+  },
+  "news": {
+    "title": "Notifications",
+    "empty": "No notifications yet",
+    "unread": "{n} new notification | {n} new notifications",
+    "comment": "{name} commented on your post",
+    "reply": "{name} replied to you"
+  },
+  "square": {
+    "liven": "Get new posts",
+    "busy": "Loading…",
+    "waiting": "{n} more posts on the way",
+    "came": "New posts loaded",
+    "topics": "Filter by topic"
+  },
+  "person": {
+    "title": "Profile",
+    "gone": "User not found",
+    "came": "Visits",
+    "urge": "Create a post",
+    "chat": "Message",
+    "phone": "View phone",
+    "follow": "Follow",
+    "followed": "Following",
+    "posted": "{name} posted",
+    "talks": "Interactions",
+    "empty": "No posts yet"
+  },
+  "links": {
+    "recent": "My recent posts",
+    "his": "Character’s recent posts",
+    "share": "Moments post",
+    "cardTitle": "{name}’s post",
+    "shareText": "Here’s a post from Moments, by {name}:\n“{text}”",
+    "post": "Posted in Moments",
+    "recentShort": "My posts",
+    "hisShort": "Their posts",
+    "postShort": "Post in Moments"
+  },
+  "help": {
+    "intro": "Browse and share posts.",
+    "tips": "Double-tap a photo to like it, tap to view it\nCharacters chosen under “Who can see it” will comment\nTap an avatar to see the profile\nTap “Get new posts” in Square; they appear over the next few hours\nTap your avatar under “Me” to switch persona",
+    "faq": {
+      "noComment": {
+        "q": "Nobody comments on my post. What now?",
+        "k": "no comments ignored",
+        "a": "Choose characters or strangers under “Who can see it” when posting, and set up an API. Comments arrive bit by bit. You can also tap “Get comments from strangers” in the post’s menu."
+      },
+      "square": {
+        "q": "There’s nothing new in Square. What now?",
+        "a": "Tap “Get new posts”. They appear over the next few hours. Each time uses your API."
+      },
+      "theirs": {
+        "q": "How do I get a character to post?",
+        "a": "Open their profile and tap “Create a post”. They also post on their own while chatting; turn this off under “Actions the AI can take”."
+      },
+      "persona": {
+        "q": "How do I post as another persona?",
+        "a": "Tap your avatar under “Me” to switch. Each persona has its own profile."
+      },
+      "block": {
+        "q": "How do I hide someone’s posts?",
+        "a": "Open the post’s menu and tap “Block”. Their posts and comments will be hidden."
+      },
+      "real": {
+        "q": "Are the strangers real people?",
+        "a": "No. Posts and comments by characters and strangers are made by AI and are never public online."
+      }
+    }
+  },
+  "likeN": "Like, {n}",
+  "unfold": "More",
+  "fold": "Less",
+  "topic": "#{name}",
+  "firstComment": "No comments yet",
+  "mention": "{'@'}{name}",
+  "moreReplies": "View {n} more reply | View {n} more replies",
+  "commentAs": "Comment as {name}…",
+  "writeOne": "New post",
+  "newPosts": "{n} new post | {n} new posts",
+  "visits": "Visitors",
+  "inPlace": "at {place}",
+  "view": {
+    "label": "View",
+    "grid": "Grid",
+    "list": "List"
+  },
+  "postCount": "{n} post | {n} posts",
+  "prompts": {
+    "ask": "Comment on someone’s post",
+    "askOwn": "Reply to comments on own post",
+    "post": "Write a post",
+    "target": "Reply to a specific comment",
+    "stranger": "Tell personas apart",
+    "passers": "Mark strangers",
+    "crowd": "Who strangers are",
+    "manners": "Rules for strangers",
+    "crowdTask": "Write comments from strangers",
+    "passer": "Talking to a stranger: who they are",
+    "passerTask": "Talking to a stranger: their reply",
+    "square": "What Square is like",
+    "squareTask": "Write posts for Square"
+  },
+  "agentTools": {
+    "look": "View Moments",
+    "brief": "{n} post | {n} posts"
+  }
+}

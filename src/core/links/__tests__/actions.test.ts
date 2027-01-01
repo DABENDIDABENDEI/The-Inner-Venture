@@ -4,7 +4,7 @@ import type { ChatAction, FeatureManifest } from '@/core/feature'
 
 const app = vi.hoisted(() => ({ features: [] as unknown[] }))
 vi.mock('@/core/feature', () => ({ installed: { get value() { return app.features } }, isUsable: () => true }))
-vi.mock('@/core/i18n', () => ({ i18n: { global: { t: (key: string) => key } } }))
+vi.mock('@/core/i18n', () => ({ i18n: { global: { t: (key: string) => key } }, everyWay: (key: string) => [key], labeled: (a: string, b: string) => `${a}：${b}` }))
 vi.mock('@/core/wording', () => ({ wording: (key: string) => key }))
 const { abilityText, cardOf, cardTag, plusSheets, runActions } = await import('../index')
 

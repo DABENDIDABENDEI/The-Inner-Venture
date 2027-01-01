@@ -4,7 +4,7 @@ import type { InviteDef, NowItem } from '@/core/feature'
 
 const app = vi.hoisted(() => ({ features: [] as unknown[], off: '' }))
 vi.mock('@/core/feature', () => ({ installed: { get value() { return app.features } }, isUsable: (id: string) => id !== app.off }))
-vi.mock('@/core/i18n', () => ({ i18n: { global: { t: (key: string) => key } } }))
+vi.mock('@/core/i18n', () => ({ i18n: { global: { t: (key: string) => key } }, everyWay: (key: string) => [key], labeled: (a: string, b: string) => `${a}：${b}` }))
 vi.mock('@/core/wording', () => ({ wording: (key: string) => key }))
 const { acceptInvite, inviteName, makeInvite, openInvites, togetherNow } = await import('../index')
 

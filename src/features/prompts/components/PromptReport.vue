@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { assemblePrompt, estimateTokens, slotList, type Decision, type PromptContext } from '@/core/prompt'
+import { withLanguage } from '@/core/ai'
 import { useI18n } from '@/core/i18n'
 import { GlassCard } from '@/ui'
+import { blockName } from '../logic/names'
 
 const props = defineProps<{ context: PromptContext; draft: string }>()
 const { t } = useI18n()
@@ -16,7 +18,9 @@ const report = computed(() => {
   const { context, draft } = props
   const history = [...context.history]
   if (draft.trim()) history.push({ id: 'preview-' + history.length, role: 'user', content: draft.trim() })
-  const { lines, decisions } = assemblePrompt({ ...context, history })
+  const made = assemblePrompt({ ...context, history })
+  const { decisions } = made
+  const lines = withLanguage(made.lines)
   const tokens = lines.reduce((sum, line) => sum + estimateTokens(line.content), 0)
   const missed = decisions.filter((d) => !d.active)
   const hits = lines.flatMap((line, i) => line.decision ? [{ i, title: line.decision.entry.title }] : [])
@@ -57,7 +61,7 @@ function location(d: Decision) {
       <h2>{{ t('prompts.order') }}</h2>
       <article v-for="(line, i) in report.lines" :key="i" :data-index="i" :tabindex="line.decision ? -1 : undefined" :data-entry="line.decision?.entry.id" :data-role="line.role">
         <div class="row">
-          <b>{{ i + 1 }} · {{ t('prompts.roles.' + line.role) }}<template v-if="line.block"> · {{ line.block }}</template><template v-else-if="line.slot"> · {{ t('prompts.auto', { name: slotName(line.slot) }) }}</template></b>
+          <b>{{ i + 1 }} · {{ t('prompts.roles.' + line.role) }}<template v-if="line.block"> · {{ blockName(line.block) }}</template><template v-else-if="line.slot"> · {{ t('prompts.auto', { name: slotName(line.slot) }) }}</template></b>
           <span>{{ t('prompts.tokens', { n: estimateTokens(line.content) }) }}</span>
         </div>
         <template v-if="line.decision">

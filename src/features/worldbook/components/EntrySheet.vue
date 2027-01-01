@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 編輯一個條目：標題、觸發關鍵字、內容、常駐，插入位置與進階設定。設定一律經 entrySettings 補齊預設值。
 import { computed, reactive, watch } from 'vue'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { badKey, entrySettings, splitKeys, type EntrySettings } from '@/core/prompt'
 import { BottomSheet, GlassButton, TextField, ToggleSwitch, useDraft } from '@/ui'
 import type { WorldEntry } from '../types'
@@ -18,7 +18,7 @@ const { dirty, mark } = useDraft(() => [form, settings])
 watch(open, (v) => {
   if (!v) return
   const e = props.entry
-  Object.assign(form, { title: e?.title ?? '', keys: e?.keys.join('、') ?? '', secondary: e?.secondary?.join('、') ?? '', content: e?.content ?? '', always: e?.always ?? false })
+  Object.assign(form, { title: e?.title ?? '', keys: joined(e?.keys ?? []), secondary: joined(e?.secondary ?? []), content: e?.content ?? '', always: e?.always ?? false })
   Object.assign(settings, entrySettings(e))
   mark()
 })

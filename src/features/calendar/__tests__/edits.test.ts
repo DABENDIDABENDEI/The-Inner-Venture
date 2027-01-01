@@ -21,7 +21,8 @@ vi.mock('@/core/i18n', async () => {
   const text = (await import('../locales/zh-CN.json')).default as Record<string, unknown>
   const t = (key: string, args: Record<string, unknown> = {}): string =>
     String(key.split('.').slice(1).reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], text)).replace(/{(\w+)}/g, (_, k: string) => String(args[k]))
-  return { i18n: { global: { t } } }
+  const joined = (parts: string[], by = 'list'): string => parts.filter(Boolean).join(by === 'comma' ? '，' : '、')
+  return { i18n: { global: { t } }, everyWay: (key: string) => [t(key)], joined, aside: (text?: string) => (text ? `（${text}）` : '') }
 })
 vi.setSystemTime(new Date(2026, 11, 28, 10))
 const { default: repo } = await import('../data/mock')

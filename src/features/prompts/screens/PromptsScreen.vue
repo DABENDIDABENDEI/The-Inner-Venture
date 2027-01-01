@@ -9,22 +9,24 @@ import BlockRow from '../components/BlockRow.vue'
 import BlockSheet from '../components/BlockSheet.vue'
 import { useBlockForm, usePresets } from '../composables/usePresets'
 import { assemble, estimateTokens, move } from '../logic/blocks'
+import { presetName } from '../logic/names'
 
 const { t } = useI18n()
 const { data, loading, error, reload, preset, active, update, savePreset, copy, remove, restorable, restore } = usePresets()
 const { editing, form, dirty, open, save: saveBlock, remove: removeBlock } = useBlockForm(() => preset.value?.blocks ?? [], update)
-const tabs = computed(() => (data.value?.presets ?? []).map((p) => ({ id: p.id, label: p.name })))
+const tabs = computed(() => (data.value?.presets ?? []).map((p) => ({ id: p.id, label: presetName(p.name) })))
 const preview = computed(() => assemble(preset.value?.blocks ?? []))
 const removing = ref(false)
 const restoring = ref(false)
 const renaming = ref(false)
 const name = ref('')
 function rename(): void {
-  name.value = preset.value?.name ?? ''
+  name.value = presetName(preset.value?.name)
   renaming.value = true
 }
 function saveName(): void {
-  if (name.value.trim()) void savePreset({ name: name.value.trim() })
+  const now = name.value.trim()
+  if (now && now !== presetName(preset.value?.name)) void savePreset({ name: now })
 }
 </script>
 
@@ -59,8 +61,8 @@ function saveName(): void {
       </GlassCard>
     </AsyncBlock>
     <BlockSheet v-model:open="editing" :form="form" :dirty="dirty" :is-new="!form.id" @save="saveBlock" @remove="removeBlock" />
-    <ModalDialog v-model:open="removing" :title="t('prompts.removeConfirm', { name: preset?.name })" :message="t('prompts.removeHint')" danger @confirm="remove" />
-    <ModalDialog v-model:open="restoring" :title="t('prompts.restoreConfirm', { name: preset?.name })" :message="t('prompts.restoreHint')" @confirm="restore" />
+    <ModalDialog v-model:open="removing" :title="t('prompts.removeConfirm', { name: presetName(preset?.name) })" :message="t('prompts.removeHint')" danger @confirm="remove" />
+    <ModalDialog v-model:open="restoring" :title="t('prompts.restoreConfirm', { name: presetName(preset?.name) })" :message="t('prompts.restoreHint')" @confirm="restore" />
     <ModalDialog v-model:open="renaming" :title="t('prompts.rename')" :confirm-text="t('common.save')" @confirm="saveName">
       <TextField v-model="name" :label="t('prompts.fields.title')" />
     </ModalDialog>

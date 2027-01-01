@@ -7,6 +7,7 @@ export default defineFeature({
   locales: {
     'zh-CN': () => import('./locales/zh-CN.json'),
     'zh-TW': () => import('./locales/zh-TW.json'),
+    en: () => import('./locales/en.json'),
   },
   screens: {
     edit: () => import('./screens/EditScreen.vue'),

@@ -5,7 +5,7 @@
 // 螢幕太矮時整頁用 --widget-zoom 一起縮小（HomeScreen 的 container query）。
 import { computed, defineAsyncComponent } from 'vue'
 import { missingRequirements, getFeature, type FeatureManifest, type WidgetDef, type WidgetSize } from '@/core/feature'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { GlassCard, Icon, LoadingState } from '@/ui'
 import { persist } from '../router/recover'
 import LoadFailed from './LoadFailed.vue'
@@ -21,7 +21,7 @@ const props = defineProps<{
 defineEmits<{ pick: []; remove: [] }>()
 const { t } = useI18n()
 const missing = computed(() => missingRequirements(props.feature.id))
-const missingNames = computed(() => missing.value.map((id) => t(getFeature(id)?.name ?? id)).join('、'))
+const missingNames = computed(() => joined(missing.value.map((id) => t(getFeature(id)?.name ?? id))))
 const Comp = defineAsyncComponent({ loader: () => persist(props.widget.component), loadingComponent: LoadingState, errorComponent: LoadFailed })
 const look = useItemLook(() => props.itemKey)
 const name = computed(() => t(props.feature.name))

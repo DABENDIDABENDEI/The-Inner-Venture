@@ -14,7 +14,7 @@ defineProps<{ title: string; options: { id: string; label: string }[] }>()
 <style scoped>
 @layer components {
   .choices { display: flex; background: var(--ghost-bg); border-radius: 14px; padding: 3px; }
-  button { flex: 1; min-width: 54px; padding: 0 13px; height: 36px; border-radius: 11px; font-size: 14px; white-space: nowrap; }
+  button { flex: 1 0 auto; min-width: 54px; padding: 0 13px; height: 36px; border-radius: 11px; font-size: 14px; white-space: nowrap; }
   button:hover { background: var(--hairline); }
   button[aria-pressed='true'] { background: var(--pill-bg); color: var(--pill-text); font-weight: 600; }
   @container (max-width: 380px) {

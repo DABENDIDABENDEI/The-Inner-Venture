@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { activeProfile, aiLog } from '@/core/ai'
 import { featureRoute } from '@/core/feature'
-import { formatDateTime, useI18n } from '@/core/i18n'
+import { formatDateTime, useI18n, labeled } from '@/core/i18n'
 import { showToast } from '@/ui'
 import { useNewProfile } from '../composables/useNewProfile'
 import { useRelativeTime } from '../composables/useRelativeTime'
@@ -20,11 +20,11 @@ function useReport(items: () => CheckItem[]) {
   const errors = (): string[] => recentErrors().slice(-3).map((e) => `${e.page} ${e.text}`)
   /** 還沒測試連線不算狀況。 */
   const problems = (): string[] => [
-    ...items().filter((i) => i.id === 'api' || (i.state !== 'ok' && i.id !== 'connection') || i.state === 'bad').map((i) => `${name(i)}：${i.text}`),
+    ...items().filter((i) => i.id === 'api' || (i.state !== 'ok' && i.id !== 'connection') || i.state === 'bad').map((i) => labeled(name(i), i.text)),
     ...(items().some((i) => i.id === 'requests' && i.state === 'bad') ? failure() : []), ...errors(),
   ]
   const report = (): string => {
-    const line = (i: CheckItem): string => `[${t(`shell.help.check.report.${{ bad: 'problem', ok: 'ok', info: 'info', busy: 'info' }[i.state]}`)}] ${name(i)}：${i.text}`
+    const line = (i: CheckItem): string => `[${t(`shell.help.check.report.${{ bad: 'problem', ok: 'ok', info: 'info', busy: 'info' }[i.state]}`)}] ${labeled(name(i), i.text)}`
     const logs = [...failure(), ...errors()]
     return [
       t('shell.help.check.report.title'), formatDateTime(new Date()), t('shell.help.check.report.version', { v: currentVersion() || '-' }),

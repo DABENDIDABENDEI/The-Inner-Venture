@@ -1,6 +1,6 @@
 // Agent 模式的日曆工具：看某幾天、找一件事、更新計劃。經期不在這裡，那要另外開。
 import { loadRepo, type ToolDef } from '@/core/feature'
-import { currentLocale, i18n } from '@/core/i18n'
+import { currentLocale, i18n, joined } from '@/core/i18n'
 import type { CalendarRepo } from './data/repo'
 import { readDate, shortDate, todayKey, toKey, toNum } from './logic/dates'
 import { editPlans } from './logic/edits'
@@ -49,7 +49,7 @@ export const tools: ToolDef[] = [
   {
     name: 'calendar_edit', label: 'calendar.links.planShort', icon: 'edit', guide: 'calendar.agentTools.editGuide', kind: 'write', input: ['edits'], about: 'tasks', instead: 'date', defaultPermission: 'allow',
     run: async ({ edits }, { charName }) => {
-      const did = (await editPlans(await repo(), edits, charName)).join('、')
+      const did = joined(await editPlans(await repo(), edits, charName))
       return did ? { text: did, brief: did } : t('agentTools.same')
     },
   },

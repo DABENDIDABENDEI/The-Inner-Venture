@@ -1,5 +1,5 @@
 // 農曆：查表換算。瀏覽器內建的農曆在初一接近半夜的年份會差一天（例如 2027 年春節），所以不用。
-import { i18n } from '@/core/i18n'
+import { i18n, currentLocale } from '@/core/i18n'
 import { toNum } from './dates'
 
 const START = toNum('2020-01-25')
@@ -38,9 +38,9 @@ export function lunarOf(n: number): LunarDay | undefined {
   return undefined
 }
 
-/** 「农历十一月廿二」 */
+/** 「农历十一月廿二」；英文介面不顯示農曆。 */
 export function lunarText(n: number): string {
-  const found = lunarOf(n)
+  const found = currentLocale() === 'en' ? undefined : lunarOf(n)
   if (!found) return ''
   const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`calendar.lunar.${key}`, args)
   const { month, day, leap } = found

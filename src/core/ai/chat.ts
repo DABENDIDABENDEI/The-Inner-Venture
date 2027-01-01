@@ -1,6 +1,7 @@
 // 送出一段對話，拿回文字。支援串流、中途停止，錯誤分成幾種讓畫面說人話。
 import { noteFailure, noteOk } from './log'
 import { apiHeaders, endpointBase, errorText } from './client'
+import { withLanguage } from './language'
 import { readChunk, readWhole, requestBody } from './request'
 import { AiError, type AiMessage, type ApiProfile } from './types'
 
@@ -72,7 +73,7 @@ async function send(p: ApiProfile, messages: AiMessage[], { signal, onText }: Ch
 
 export async function chat(p: ApiProfile, messages: AiMessage[], options: ChatOptions = {}): Promise<string> {
   try {
-    const text = await send(p, messages, options)
+    const text = await send(p, withLanguage(messages), options)
     noteOk()
     return text
   } catch (err) {

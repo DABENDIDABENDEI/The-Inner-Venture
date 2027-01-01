@@ -1,4 +1,5 @@
 // 自檢的判斷：拿到現在的狀況，說每一項是正常還是需要處理。純函式，收集狀況在 facts.ts。
+import { joined } from '@/core/i18n'
 import type { AiError, AiFailure, ApiProfile } from '@/core/ai'
 
 export type CheckId = 'api' | 'connection' | 'requests' | 'params' | 'network' | 'storage' | 'keep' | 'backup' | 'version' | 'apps' | 'errors'
@@ -86,7 +87,7 @@ const JUDGES: Record<CheckId, Judge> = {
   storage,
   keep: ({ kept }, { t }) => (kept ? { state: 'ok', text: t('text.keepOk') } : { state: 'info', text: t('text.keepNo') }),
   backup, version,
-  apps: ({ off }, { t }) => (off.length ? { state: 'info', text: t('text.appsOff', { list: off.join('、') }), go: 'store' } : { state: 'ok', text: t('text.appsOk') }),
+  apps: ({ off }, { t }) => (off.length ? { state: 'info', text: t('text.appsOff', { list: joined(off) }), go: 'store' } : { state: 'ok', text: t('text.appsOk') }),
   errors: ({ errors }, { t }) => (errors ? { state: 'info', text: t('text.errorsSome', { n: errors }) } : { state: 'ok', text: t('text.errorsOk') }),
 }
 

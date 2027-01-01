@@ -8,6 +8,7 @@ import { loadPromptContext, previewTarget, type PromptContext } from '@/core/pro
 import { AppScreen, AsyncBlock, GlassCard, TextField } from '@/ui'
 import type { PromptsRepo } from '../data/repo'
 import PromptReport from '../components/PromptReport.vue'
+import { presetName } from '../logic/names'
 
 const { t } = useI18n()
 const { query } = useRoute()
@@ -47,7 +48,7 @@ watch([chat, data, retry], async ([id, source], _, cleanup) => {
         <GlassCard class="controls" radius="card" pad="20px var(--card-inset)">
           <div class="heading">
             <h2>{{ t('prompts.conversation') }}</h2>
-            <span v-if="context?.preset">{{ t('prompts.presets') }} · {{ context.preset }}</span>
+            <span v-if="context?.preset">{{ t('prompts.presets') }} · {{ presetName(context.preset) }}</span>
           </div>
           <div class="choices" role="group" :aria-label="t('prompts.conversation')">
             <button v-for="c in data.chats" :key="c.id" :aria-pressed="chat === c.id" type="button" @click="selected = c.id">{{ c.name }}</button>

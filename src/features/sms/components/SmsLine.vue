@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 一則短信；拉黑、解除拉黑是中間的一行小字。點一下（或 Enter）打開操作。
 import { computed } from 'vue'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { ChatBubble } from '@/ui'
 import type { SmsMessage } from '../types'
 
@@ -25,7 +25,7 @@ function open(): void {
     v-else :role="message.from === 'me' ? 'user' : 'char'" :meta="meta" class="msg" :class="{ held: message.held }"
     tabindex="0" :data-message="message.id" @click="open" @keydown.enter.self="open"
   >{{ message.text }}</ChatBubble>
-  <ChatBubble v-if="message.did?.length" role="system">{{ message.did.join('；') }}</ChatBubble>
+  <ChatBubble v-if="message.did?.length" role="system">{{ joined(message.did, 'semi') }}</ChatBubble>
 </template>
 
 <style scoped>

@@ -32,6 +32,8 @@ const name = (i: number): string => (i === DEFAULT_LOOK.size ? t('chat.look.stan
   .small { left: 0; font-size: 14px; }
   .mid { font-size: 16px; }
   .big { left: 100%; font-size: 25px; }
+  .big:lang(en) { left: calc(100% + var(--knob) / 2); transform: translateX(-100%); }
+  .small:lang(en) { left: calc(var(--knob) / -2); transform: none; }
   .line { position: relative; height: 44px; }
   .line::before, i { content: ''; position: absolute; top: 50%; background: var(--track); }
   .line::before { left: 0; right: 0; height: 2px; margin-top: -1px; }

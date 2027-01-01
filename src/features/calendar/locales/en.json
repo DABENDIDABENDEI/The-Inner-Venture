@@ -1,0 +1,322 @@
+{
+  "name": "Calendar",
+  "saveFailed": "Couldn’t save. Please try again",
+  "moods": {
+    "happy": "Happy",
+    "excited": "Excited",
+    "calm": "Calm",
+    "love": "In love",
+    "tired": "Tired",
+    "sad": "Sad",
+    "angry": "Angry"
+  },
+  "phases": {
+    "period": "Period",
+    "predict": "Predicted",
+    "fertile": "Fertile",
+    "ovu": "Ovulation",
+    "luteal": "Luteal"
+  },
+  "festivals": {
+    "newYear": "New Year",
+    "valentine": "Valentine’s",
+    "women": "Women’s Day",
+    "white": "White Day",
+    "fools": "April Fools’",
+    "labour": "Labor Day",
+    "love": "520 Day",
+    "halloween": "Halloween",
+    "xmasEve": "Xmas Eve",
+    "xmas": "Christmas",
+    "yearEnd": "NYE",
+    "spring": "Spring Fest.",
+    "lantern": "Lantern Fest.",
+    "dragon": "Dragon Boat",
+    "qixi": "Qixi",
+    "moon": "Mid-Autumn",
+    "chongyang": "Double Ninth",
+    "eve": "Lunar NYE",
+    "mother": "Mother’s Day",
+    "qingming": "Qingming",
+    "dongzhi": "Dongzhi"
+  },
+  "body": {
+    "title": "Log symptoms",
+    "titleOf": "Symptoms, {day}",
+    "flow": "Flow",
+    "flowLevels": {
+      "1": "Light",
+      "2": "Medium",
+      "3": "Heavy"
+    },
+    "flowText": {
+      "1": "Light flow",
+      "2": "Medium flow",
+      "3": "Heavy flow"
+    },
+    "pain": "Cramps",
+    "painLevels": {
+      "1": "Mild",
+      "2": "Moderate",
+      "3": "Severe"
+    },
+    "painText": {
+      "1": "Mild cramps",
+      "2": "Moderate cramps",
+      "3": "Severe cramps"
+    },
+    "signsLabel": "Symptoms",
+    "signs": {
+      "back": "Backache",
+      "head": "Headache",
+      "breast": "Tender breasts",
+      "bloat": "Bloating",
+      "tired": "Fatigue",
+      "low": "Low mood",
+      "irritable": "Irritable",
+      "acne": "Acne",
+      "sleep": "Poor sleep",
+      "appetite": "Cravings"
+    }
+  },
+  "repeat": {
+    "label": "Repeat",
+    "none": "Never",
+    "day": "Daily",
+    "weekday": "Weekdays",
+    "week": "Weekly",
+    "month": "Monthly",
+    "year": "Yearly"
+  },
+  "lead": {
+    "label": "Reminder",
+    "none": "None",
+    "0": "At time",
+    "10": "10 min before",
+    "60": "1 hour before",
+    "1440": "1 day before",
+    "hint": "Works while baby phone is open. If it’s closed, reminders from the past day appear next time you open it",
+    "hintMorning": "Reminds you at 9 am. If baby phone is closed, reminders from the past day appear next time you open it"
+  },
+  "remind": {
+    "plan": "Reminder: {when} {name}",
+    "missed": "Missed: {when} {name}",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "period": "Period expected in {n} day | Period expected in {n} days",
+    "periodToday": "Period expected today"
+  },
+  "weekdays": {
+    "0": "S",
+    "1": "M",
+    "2": "T",
+    "3": "W",
+    "4": "T",
+    "5": "F",
+    "6": "S"
+  },
+  "month": {
+    "title": "Calendar",
+    "ownerSelf": "Mine",
+    "ownerChar": "{name}’s",
+    "switchOwner": "Switch calendar",
+    "prev": "Previous month",
+    "next": "Next month",
+    "monthOf": "{name} · {month}",
+    "plan": "View plans",
+    "today": "Today",
+    "dayTitle": "{weekday}, {month}/{day}",
+    "moodSelf": "Mood: {mood}",
+    "moodChar": "{name}’s mood: {mood}",
+    "noMood": "No mood logged",
+    "noTasks": "No plans",
+    "legendTodo": "To do",
+    "legendLate": "Overdue",
+    "legendChar": "Tap a date to read the diary",
+    "cellAria": "{month}/{day}",
+    "unrecorded": "No mood logged",
+    "todoCount": "{n} plan | {n} plans",
+    "markPeriod": "Mark as period",
+    "unmarkPeriod": "Unmark period",
+    "endPeriod": "Set as last day",
+    "changeWho": "Choose calendar",
+    "changeFrom": "Showing {name}’s calendar. Tap to switch",
+    "noNote": "No diary entry",
+    "legendFestival": "Holiday"
+  },
+  "widget": {
+    "label": "Calendar",
+    "yearMonth": "{month} {year}",
+    "record": "Log period"
+  },
+  "day": {
+    "title": "Plans",
+    "summary": "{done} done, {todo} to do",
+    "mood": "Mood",
+    "pickMood": "Choose mood",
+    "setCity": "Set city",
+    "progress": "Progress {done}/{total}",
+    "tabs": "Plans",
+    "todo": "To do",
+    "done": "Done",
+    "empty": "No plans yet",
+    "noneDone": "Nothing done yet",
+    "add": "New plan",
+    "markDone": "Mark as done: {name}",
+    "markTodo": "Mark as not done: {name}"
+  },
+  "task": {
+    "edit": "Edit plan",
+    "editNamed": "Edit: {name}",
+    "name": "Title",
+    "namePlaceholder": "What’s the plan?",
+    "date": "Date",
+    "time": "Start time (optional)",
+    "end": "End time (optional)",
+    "total": "{text} in total",
+    "toNext": "{text} in total, ends the next day",
+    "hours": "{n} h",
+    "minutes": "{n} min",
+    "note": "Notes (optional)",
+    "removeTitle": "Delete “{name}”?",
+    "since": "Start date",
+    "by": "Added by {name}",
+    "removeRepeat": "This plan repeats. What do you want to delete?",
+    "removeOne": "Only this day",
+    "removeAll": "All of them"
+  },
+  "note": {
+    "title": "Diary",
+    "label": "Entry",
+    "placeholder": "Write something"
+  },
+  "cycle": {
+    "title": "Period tracker",
+    "on": "Period, day {n}",
+    "late": "{n} day late | {n} days late",
+    "next": "Next period {date}",
+    "empty": "No period records yet",
+    "lost": "Log your latest period",
+    "average": "Average cycle",
+    "averageLength": "Average length",
+    "days": "{n} day | {n} days",
+    "unit": " days",
+    "auto": "Calculated from your records",
+    "upcoming": "Predictions",
+    "common": "Common symptoms, last 90 days",
+    "lead": "{n} day before | {n} days before",
+    "history": "History",
+    "gap": "{n} days apart",
+    "noHistory": "No records yet. Pick a date in the calendar and tap “Mark as period”.",
+    "note": "Predictions are for reference only. Don’t use them for birth control or diagnosis.",
+    "changed": {
+      "on": "Marked {range}",
+      "off": "Unmarked {range}",
+      "last": "This period: {range}"
+    }
+  },
+  "help": {
+    "intro": "Log your mood, diary, plans and period, and view characters’ calendars.",
+    "tips": "Tap the name in the top left to switch calendars\nTap a date to see its mood, diary and plans; tap “View plans” to edit\nMarking the first day of a period fills in the following days by your average; on the final day, tap “Set as last day”\nTap “Log symptoms” to record flow, cramps and symptoms\nJust tell a character in chat or messages and they can update your calendar for you",
+    "faq": {
+      "who": {
+        "q": "How do I see a character’s calendar?",
+        "a": "Tap the name in the top left to switch. While viewing a character’s calendar, tap it again to choose another character."
+      },
+      "period": {
+        "q": "How do I log my period?",
+        "k": "period menstruation cycle",
+        "a": "Pick the first day and tap “Mark as period”; the following days are filled in by your average. When it ends, pick that day and tap “Set as last day”. Predictions are for reference only, not for birth control or diagnosis."
+      },
+      "body": {
+        "q": "How do I log cramps and flow?",
+        "k": "symptoms backache headache cramps flow",
+        "a": "Pick a date and tap “Log symptoms”. Flow can only be logged on period days. Common symptoms appear in the period tracker."
+      },
+      "early": {
+        "q": "Can I get a reminder before my period?",
+        "k": "period reminder ahead",
+        "a": "Tap the period status in the calendar to open “Period tracker”, then choose how many days ahead under “Reminder”. You’re reminded at 9 am."
+      },
+      "plan": {
+        "q": "How do I add a plan?",
+        "a": "Pick a date, tap “View plans”, then “+”. Start and end times are optional. For today’s plans, tap the timer to focus with Pomodoro; the time is logged to the plan."
+      },
+      "repeat": {
+        "q": "How do I add birthdays and anniversaries?",
+        "k": "repeat yearly weekly monthly birthday",
+        "a": "Add a plan, pick the date and set “Repeat” to Yearly. Editing a repeating plan changes every date; when deleting, you can choose only that day."
+      },
+      "invite": {
+        "q": "Can characters update my calendar for me?",
+        "k": "date plan automatic edit",
+        "a": "Yes. Tell a character in chat or messages, or answer their questions, and they can add, change, complete and cancel plans, and log your period, symptoms and today’s mood. Updates are shown below the message. Turn it off under “Actions the AI can take” in Chat info."
+      },
+      "remind": {
+        "q": "Will I be reminded of plans?",
+        "k": "notification reminder alarm",
+        "a": "Choose a “Reminder” when adding a plan. While baby phone is open you get it on time, plus a message. It can’t notify you when closed; reminders from the past day appear next time you open it. For important things, set your phone’s alarm too."
+      },
+      "private": {
+        "q": "Do characters know what’s in my calendar?",
+        "a": "By default they know today’s mood, to-dos, upcoming plans and period, so they can remind you and avoid duplicates. Turn this off under “What the AI can see” in Chat info, and stop edits under “Actions the AI can take”. Plans added by other characters aren’t shared."
+      },
+      "twice": {
+        "q": "Will characters keep changing my calendar?",
+        "k": "duplicate repeat",
+        "a": "No. They can see what’s already there and their own recent changes, and won’t repeat the same change."
+      },
+      "care": {
+        "q": "Will characters ask me out?",
+        "k": "date invite care",
+        "a": "Yes. They may send an invitation in chat; tap “Accept” to add it to your calendar, and that character reminds you when it’s time. Characters close to you may also message you after you log a mood or your period starts. To stop this, set “Messages from them” to “Off” in Chat info."
+      }
+    }
+  },
+  "links": {
+    "mood": "Today’s mood",
+    "tasks": "Today’s to-dos",
+    "period": "Period",
+    "moodShort": "Mood",
+    "tasksShort": "To-dos",
+    "periodShort": "Period",
+    "festival": "Holidays",
+    "festivalShort": "Holidays",
+    "plan": "Updated the calendar",
+    "planShort": "Update calendar",
+    "cycle": "Logged your period",
+    "cycleShort": "Log period",
+    "feel": "Logged your mood",
+    "feelShort": "Log mood",
+    "did": {
+      "add": "Added {name}",
+      "change": "Changed to {name}",
+      "done": "Completed {name}",
+      "drop": "Canceled {name}",
+      "on": "Started {day}",
+      "last": "Ended {day}",
+      "off": "Removed record for {day}"
+    },
+    "date": "Date",
+    "dateToday": "Today · {name}"
+  },
+  "focus": {
+    "name": "Focus",
+    "note": "Focused for {n} min",
+    "start": "Focus: {name}"
+  },
+  "agentTools": {
+    "look": "View calendar",
+    "lookBrief": "{range}, {n} plans",
+    "free": "Free",
+    "find": "Find plans",
+    "findBrief": "“{word}”, {n} found"
+  },
+  "ai": {
+    "labels": {
+      "mood": "Message after you log a mood",
+      "period": "Message after you log a period",
+      "date": "Message when a date is coming up"
+    }
+  }
+}

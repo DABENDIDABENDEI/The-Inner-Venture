@@ -7,6 +7,7 @@ export default defineFeature({
   locales: {
     'zh-CN': () => import('./locales/zh-CN.json'),
     'zh-TW': () => import('./locales/zh-TW.json'),
+    en: () => import('./locales/en.json'),
   },
   screens: { home: () => import('./screens/PromptsScreen.vue'), preview: () => import('./screens/PreviewScreen.vue'), texts: () => import('./screens/TextsScreen.vue') },
   homeIcon: { screen: 'home' },

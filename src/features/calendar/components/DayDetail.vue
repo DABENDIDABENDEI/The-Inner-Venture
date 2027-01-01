@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 月檢視下方：選中那天的心情、日記一句話、待辦。
 import { computed } from 'vue'
-import { useI18n } from '@/core/i18n'
+import { currentLocale, useI18n } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
 import { Icon } from '@/ui'
 import MoodCell from './MoodCell.vue'
@@ -20,7 +20,10 @@ defineEmits<{ period: [PeriodChange]; body: [Body]; cycle: [] }>()
 const { t } = useI18n()
 const self = computed(() => props.owner?.kind !== 'char')
 const name = computed(() => props.owner?.name ?? '')
-const weekday = computed(() => t(`calendar.weekdays.${new Date(props.year, props.month - 1, props.record.day).getDay()}`))
+const weekday = computed(() => {
+  const date = new Date(props.year, props.month - 1, props.record.day)
+  return currentLocale() === 'en' ? new Intl.DateTimeFormat('en', { weekday: 'short' }).format(date) : t(`calendar.weekdays.${date.getDay()}`)
+})
 const title = computed(() => (props.isToday ? `${t('calendar.month.today')} · ` : '') + t('calendar.month.dayTitle', { month: props.month, day: props.record.day, weekday: weekday.value }))
 const planDate = computed(() => dateKey(props.year, props.month, props.record.day))
 const meta = computed(() => {

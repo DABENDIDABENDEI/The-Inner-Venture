@@ -1,0 +1,131 @@
+{
+  "name": "Prompts",
+  "title": "Prompts",
+  "presets": "Prompt presets",
+  "up": "Move “{name}” up",
+  "down": "Move “{name}” down",
+  "blockOn": "Turn on “{name}”",
+  "roles": {
+    "system": "System",
+    "user": "User",
+    "assistant": "Reply"
+  },
+  "preview": "Preset content",
+  "inspect": "Prompt preview",
+  "inspectTitle": "Prompt preview",
+  "conversation": "Chat",
+  "test": "Test message (optional)",
+  "testHint": "Only for this preview. It isn’t sent or added to the chat.",
+  "order": "Message order",
+  "total": "{count} messages · about {tokens} tokens",
+  "hits": "{n} lorebook entry matched | {n} lorebook entries matched",
+  "missed": "Entries not used ({n})",
+  "noChat": "No chats to preview",
+  "notUsed": "“{name}” is off, has no entries turned on, or doesn’t apply to this chat.",
+  "simulated": "Simulates the next reply from the current history and settings. Each message of yours counts as one turn; chance results stay the same within a turn.",
+  "depth": "Depth {n}",
+  "clamped": "Depth {n}; not enough messages, so {actual}",
+  "reasons": {
+    "always": "Always on",
+    "keyword": "Matched “{key}”",
+    "secondary": "Matched “{key}”, but not the secondary keywords",
+    "recursive": "Triggered by “{key}” in “{source}”",
+    "duration": "Still active, {count} turns left including this one",
+    "cooldown": "Cooling down, {count} turns left including this one",
+    "probability": "Failed the {chance}% chance",
+    "unmatched": "No keyword in the last {scan} messages",
+    "noSlot": "This preset has no lorebook placeholder turned on",
+    "empty": "Empty"
+  },
+  "tokens": "About {n} tokens",
+  "saved": "Saved",
+  "varsHint": "Tap a variable to insert it; it’s replaced with real information when sent. Unused variables are added before the chat history automatically. Nothing is sent from a block that’s turned off.",
+  "fields": {
+    "title": "Name",
+    "text": "Content",
+    "role": "Message role"
+  },
+  "help": {
+    "intro": "Manage the prompts sent to the AI.",
+    "tips": "The chosen preset is used for every chat; set one for a single chat in Chat info\nA preset is made of blocks you can add, turn off and reorder\nBlocks after “Chat history” affect replies the most\nPrompts for summaries, Moments comments and more are under “Feature prompts”",
+    "faq": {
+      "which": {
+        "q": "What is a prompt preset?",
+        "a": "It decides how characters reply. Two are built in: “Online” reads like texting, and “Scene” describes being together in the same place. The chosen one is used for every chat; set one for a single chat in Chat info."
+      },
+      "style": {
+        "q": "Replies are too long, too short or the style is wrong. What now?",
+        "k": "long short style tone ooc",
+        "a": "Edit or add a block in the preset and write what you want. Blocks after “Chat history” have the most effect."
+      },
+      "restore": {
+        "q": "How do I undo my changes?",
+        "k": "restore default reset",
+        "a": "Tap “Restore default” on a built-in preset. To keep your changes, use “Save as new preset” first. Feature prompts can be restored one by one."
+      },
+      "preview": {
+        "q": "How do I see what’s actually sent to the AI?",
+        "a": "Open “Prompt preview”, choose a chat and type a test message to see the order, matched lorebook entries and estimated tokens. Nothing is sent."
+      },
+      "texts": {
+        "q": "Where do I edit the prompts for Moments, messages and games?",
+        "a": "Under “Feature prompts”. Each one can be edited and restored separately."
+      },
+      "vars": {
+        "q": "What are the variables in braces?",
+        "a": "They’re replaced with real content when sent, such as names, the time or chat history. If you delete one, the AI won’t get that information."
+      },
+      "language": {
+        "q": "Why are the built-in prompts in Chinese?",
+        "k": "english language translate",
+        "a": "The built-in prompts were written in Chinese. When the app is in English, the AI is also told to reply in English; see it in “Prompt preview”. You can rewrite any prompt in English."
+      }
+    }
+  },
+  "newBlock": "New block",
+  "removeBlock": "Delete block",
+  "copy": "Save as new preset",
+  "copyName": "{name} copy",
+  "rename": "Rename",
+  "removePreset": "Delete preset",
+  "removeConfirm": "Delete “{name}”?",
+  "removeHint": "Chats using this preset will use the currently chosen one.",
+  "auto": "Added automatically: {name}",
+  "texts": {
+    "title": "Feature prompts",
+    "sub": "Summaries, Moments, games and more",
+    "changed": "Changed",
+    "restore": "Restore default",
+    "restored": "Default restored",
+    "varsHint": "{'{'}variables{'}'} are replaced with real content. Tap to insert.",
+    "missing": "“{names}” is missing, so the AI won’t get that information."
+  },
+  "unknown": "{names} not recognized. Sent as written.",
+  "restore": "Restore default",
+  "restoreConfirm": "Restore “{name}” to its default?",
+  "restoreHint": "Changes to this preset will be lost. To keep them, save it as a new preset first.",
+  "restored": "Default restored",
+  "builtin": {
+    "presets": {
+      "online": "Online",
+      "interact": "Scene"
+    },
+    "blocks": {
+      "scene": "Setting",
+      "worldbook": "Lorebook",
+      "card": "Character",
+      "examples": "Example dialogue",
+      "persona": "About you",
+      "memory": "Memory",
+      "bond": "Relationship",
+      "notes": "Shared to-dos",
+      "life": "Recent life & time",
+      "reply": "Reply style",
+      "writing": "Writing style",
+      "abilities": "Actions the AI can take",
+      "night": "Late-night mode",
+      "history": "Chat history",
+      "final": "Final instruction"
+    }
+  }
+}

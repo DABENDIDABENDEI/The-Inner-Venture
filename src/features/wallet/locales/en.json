@@ -1,0 +1,257 @@
+{
+  "name": "Wallet",
+  "gone": "Deleted character",
+  "everyone": "Group members",
+  "unit": "yuan",
+  "money": "{n} yuan",
+  "count": {
+    "deals": "{n} red packets, transfers and gifts",
+    "bills": "{n} transaction | {n} transactions",
+    "purses": "Balances of {n} characters"
+  },
+  "thing": {
+    "red": "Red packet",
+    "transfer": "Transfer",
+    "gift": "Gift “{name}”",
+    "redPlain": "Red packet",
+    "transferPlain": "Transfer",
+    "giftPlain": "Gift"
+  },
+  "bill": {
+    "start": "Starting balance",
+    "top": "Top-up",
+    "bank": "From bank card",
+    "redOut": "Red packet to {name}",
+    "redIn": "Red packet from {name}",
+    "transferOut": "Transfer to {name}",
+    "transferIn": "Transfer from {name}",
+    "back": "{text} returned",
+    "focus": "Focus",
+    "game": "{text}",
+    "plan": "Plan done",
+    "diary": "Diary",
+    "giftTo": "{text}, to {name}"
+  },
+  "home": {
+    "balance": "Balance",
+    "topUp": "Top up",
+    "bills": "History",
+    "gifts": "Gifts",
+    "waiting": "To open",
+    "noBills": "No transactions yet",
+    "noGifts": "No gifts received yet",
+    "noSent": "No gifts sent yet",
+    "got": "Received",
+    "gave": "Sent",
+    "from": "From {name}",
+    "to": "To {name}",
+    "month": "Out {spent}   In {got}",
+    "way": "To open",
+    "label": "Balance (yuan)",
+    "album": "Gift album",
+    "count": "{n} gift | {n} gifts"
+  },
+  "topUp": {
+    "title": "Top up",
+    "amount": "Amount",
+    "hint": "Virtual money. No real payment",
+    "done": "Added {n} yuan"
+  },
+  "send": {
+    "title": "Money & gifts",
+    "red": "Red packet",
+    "transfer": "Transfer",
+    "gift": "Gift",
+    "amount": "Amount",
+    "total": "Total",
+    "each": "Packets",
+    "luck": "Lucky",
+    "even": "Equal",
+    "way": "Split",
+    "to": "To",
+    "all": "Everyone",
+    "blessing": "Message",
+    "luckyNote": "Best wishes and good luck",
+    "memo": "Note",
+    "memoHint": "Optional",
+    "sendRed": "Send red packet",
+    "pay": "Transfer",
+    "balance": "Balance {n} yuan",
+    "short": "Not enough money. Top up",
+    "tooMuch": "Up to {n} yuan at a time",
+    "custom": "Custom",
+    "itemName": "Gift name",
+    "itemHint": "e.g. a handmade album",
+    "price": "Price",
+    "card": "Card",
+    "cardHint": "A few words for {name}, optional",
+    "give": "Give to them",
+    "ask": "Ask them for it",
+    "giveNow": "Give",
+    "askNow": "Send",
+    "change": "Choose again"
+  },
+  "open": {
+    "red": "Red packet from {name}",
+    "inWallet": "Saved to your wallet",
+    "back": "Return",
+    "got": "{n} of {parts} claimed",
+    "best": "Luckiest",
+    "missed": "All claimed",
+    "gift": "Gift from {name}",
+    "giftTap": "Tap to open",
+    "giftMine": "Gift to {name}",
+    "collect": "Accept",
+    "refund": "Return",
+    "transfer": "{name} sent you",
+    "transferMine": "Sent to {name}",
+    "talk": "Talk to {name}",
+    "redMine": "Red packet to {name}",
+    "redAll": "Red packet from {name}",
+    "redAllMine": "Red packet for everyone",
+    "ask": "Ask {name} for it"
+  },
+  "earned": {
+    "focus": "Focus done, +{n} yuan",
+    "game": "Game over, +{n} yuan",
+    "plan": "Plan done, +{n} yuan",
+    "diary": "Diary written, +{n} yuan"
+  },
+  "notice": {
+    "gift": "{name}’s gift has arrived"
+  },
+  "widget": {
+    "waiting": "{n} to open",
+    "none": "No gifts yet"
+  },
+  "links": {
+    "sheet": "Money & gifts",
+    "share": "Received gifts",
+    "shareText": "{user} shows you a gift: “{name}”, from {who}",
+    "know": "Red packets and gifts between you",
+    "knowShort": "Money & gifts",
+    "pay": "Sent money",
+    "payShort": "Send red packets",
+    "payShortGroup": "Send red packets (group)",
+    "gift": "Gave a gift",
+    "giftShort": "Give gifts",
+    "take": "Handled a red packet or gift",
+    "takeShort": "Accept or return"
+  },
+  "prompts": {
+    "knowText": "Money & gifts: what you’ve sent",
+    "balance": "Money & gifts: character’s balance",
+    "open": "Money & gifts: not opened yet",
+    "wait": "Money & gifts: waiting for the character",
+    "waitAsk": "Money & gifts: what the character is asked to buy",
+    "grabbed": "Money & gifts: group results"
+  },
+  "agentTools": {
+    "read": "View red packets and gifts",
+    "found": "{n} found",
+    "none": "Nothing found"
+  },
+  "help": {
+    "intro": "Exchange red packets, transfers and gifts with characters, and view your balance, history and gifts.",
+    "tips": "Tap “⊕” in chat and choose “Money & gifts”\nPick a style under “Wrapping”, then send\nTap a card to open a red packet or gift\nTap “History” to see every transaction\nTap “Gifts” to see what you received and sent",
+    "faq": {
+      "real": {
+        "q": "Is the money real?",
+        "k": "pay payment real money charge",
+        "a": "No. It’s virtual. Tap “Top up” to add more for free; nothing is ever charged."
+      },
+      "earn": {
+        "q": "How do I get more money?",
+        "k": "earn money not enough balance",
+        "a": "Tap “Top up” and choose an amount. You also earn some by finishing a focus session, a board game or a plan, or by writing in the shared diary, up to a daily limit."
+      },
+      "wait": {
+        "q": "The character didn’t open my red packet. What now?",
+        "k": "not accepted return expired",
+        "a": "They decide whether to accept or return it. If they still haven’t after a few replies, it’s accepted automatically. Red packets and transfers not claimed within 24 hours return to your wallet; gifts don’t expire."
+      },
+      "auto": {
+        "q": "Do characters give gifts on their own?",
+        "k": "surprise gift me",
+        "a": "Yes. They can send red packets and gifts while chatting, or schedule one for later. Turn off “Send red packets” and “Give gifts” under “Actions the AI can take” in Chat info."
+      },
+      "ask": {
+        "q": "Can I ask for a specific gift?",
+        "k": "want buy me treat",
+        "a": "Yes. Choose a gift in “Money & gifts” and tap “Ask them for it”. They decide whether to buy it."
+      },
+      "phone": {
+        "q": "Where can I see a character’s wallet?",
+        "k": "character balance history",
+        "a": "Open Wallet on their phone. What you send each other appears in both histories."
+      },
+      "group": {
+        "q": "How do I send a red packet in a group?",
+        "k": "lucky red packet",
+        "a": "Tap “⊕” in the group and choose “Money & gifts”. Send it to everyone, with the number of packets and “Lucky” or “Equal”, or to just one member."
+      },
+      "wrap": {
+        "q": "How do I change the wrapping?",
+        "k": "style look cover plush stars stamp comic night",
+        "a": "Choose one of five under “Wrapping” in “Money & gifts”. It works for red packets, transfers and gifts, and is remembered. Characters choose their own."
+      }
+    }
+  },
+  "slip": {
+    "no": "No.",
+    "at": "Sent",
+    "sent": "Sent",
+    "end": {
+      "open": "Received",
+      "done": "Received",
+      "back": "Returned",
+      "late": "Returned"
+    },
+    "title": "Transfer",
+    "paid": {
+      "open": "Paid",
+      "done": "Paid",
+      "back": "Answered",
+      "late": "Expired"
+    },
+    "ask": "Requested gift"
+  },
+  "wrap": {
+    "label": "Wrapping",
+    "cloth": "Plush",
+    "star": "Stars",
+    "stamp": "Stamp",
+    "comic": "Comic",
+    "night": "Night Sky"
+  },
+  "state": {
+    "red": {
+      "open": "Tap to open",
+      "wait": "Waiting",
+      "done": "Claimed",
+      "empty": "All claimed",
+      "some": "{a}/{b} claimed",
+      "back": "Returned",
+      "late": "Expired"
+    },
+    "transfer": {
+      "open": "To accept",
+      "done": "Accepted",
+      "back": "Returned",
+      "late": "Expired"
+    },
+    "gift": {
+      "open": "Tap to open",
+      "wait": "Waiting",
+      "done": "Accepted",
+      "back": "Returned",
+      "late": "Expired"
+    },
+    "ask": {
+      "open": "Waiting",
+      "done": "Paid",
+      "back": "Not paid",
+      "late": "Expired"
+    }
+  }
+}

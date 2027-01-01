@@ -1,0 +1,107 @@
+{
+  "name": "Store",
+  "title": "Store",
+  "today": "Today’s picks",
+  "tabsLabel": "Store sections",
+  "tabs": {
+    "apps": "Apps",
+    "packs": "Themes",
+    "soon": "Coming soon"
+  },
+  "open": "Open",
+  "needsFirst": "Turn on first: {deps}",
+  "missing": "App not found",
+  "wish": "Want it",
+  "wished": "Added",
+  "wishLabel": "Add to wish list: {name}",
+  "offNote": "Turning it off hides its icon and widgets. Your data is kept.",
+  "info": {
+    "on": "On",
+    "screens": "Pages",
+    "widgets": "Widgets",
+    "needs": "Needs",
+    "link": "Connects with"
+  },
+  "blurbs": {
+    "default": "Built-in tool",
+    "calendar": "Mood, to-dos, periods",
+    "weather": "Forecasts for your city",
+    "sms": "Text messages",
+    "pomodoro": "Focus timer",
+    "music": "Songs and lyrics",
+    "photo-wall": "Photos on your home screen",
+    "notes": "Write and keep notes",
+    "games": "Play with characters",
+    "chat": "Chat with characters",
+    "character": "Character cards",
+    "persona": "Who you are in chats",
+    "worldbook": "World settings",
+    "prompts": "Prompts sent to the AI",
+    "space": "Posts and comments",
+    "his-phone": "See a character’s phone",
+    "diary": "Take turns writing",
+    "letters": "Letters that arrive later"
+  },
+  "help": {
+    "intro": "Turn apps on or off and change themes.",
+    "tips": "Apps you turn off are hidden from the home screen; data is kept\nThemes change icons, widgets and pages. Tap one to choose where to use it",
+    "faq": {
+      "hide": {
+        "q": "Does turning off an app delete its data?",
+        "k": "disable app off",
+        "a": "No. Its icon and widgets are hidden and come back when you turn it on again."
+      },
+      "find": {
+        "q": "I can’t find an app on my home screen. What now?",
+        "k": "missing app disappeared",
+        "a": "Check that it’s on in the Store. If it’s still missing, press and hold the home screen and tap “Add widget”."
+      },
+      "packs": {
+        "q": "How do I change the theme?",
+        "a": "Under “Themes”, tap one, choose where to use it, then tap “Use”. You can also set each part in the “Themes” app."
+      },
+      "ask": {
+        "q": "Can a character change my theme?",
+        "k": "character theme skin",
+        "a": "Yes. Tell them in chat which one you want and they’ll change it. To stop this, turn off “Themes” in Chat info."
+      }
+    }
+  },
+  "featured": {
+    "music": "Listen to music with characters"
+  },
+  "looks": {
+    "using": "In use",
+    "mine": "Made by me",
+    "applied": "“{name}” applied",
+    "apply": "Use",
+    "more": "More settings",
+    "pick": "Where to use it",
+    "view": "View theme: {name}",
+    "places": {
+      "home": "Home",
+      "chat": "Chats",
+      "apps": "Other apps"
+    },
+    "lines": {
+      "plain": "Plain background, line icons",
+      "glass": "Gradients with glowing edges",
+      "cookie": "Hand-drawn cookies and jam colors",
+      "blob": "Cut-paper icons in muted colors",
+      "ink": "Hatched pen icons and handwriting",
+      "plush": "Fluffy animals in matcha green",
+      "dream": "Clear glass icons in sky and water colors",
+      "dainty": "Gold, enamel and pearl icons with lace",
+      "crayon": "Crayon still lifes on colored paper",
+      "wash": "Seal icons in five colors on paper",
+      "cottage": "Little street-corner model icons"
+    }
+  },
+  "links": {
+    "look": "Changed the theme",
+    "lookShort": "Themes"
+  },
+  "agentTools": {
+    "look": "Change the theme"
+  }
+}

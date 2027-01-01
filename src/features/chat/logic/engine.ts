@@ -4,7 +4,7 @@ import { toolLabel, type AgentTool } from '@/core/agent'
 import { AiError, aiReady, type AiMessage } from '@/core/ai'
 import { emit } from '@/core/events'
 import { featureRoute, loadRepo, type CardRef } from '@/core/feature'
-import { i18n } from '@/core/i18n'
+import { i18n, labeled } from '@/core/i18n'
 import { cardTag } from '@/core/links'
 import { askReply, callMember, contextFor, type PromptContext } from '@/core/prompt'
 import { newId } from '@/core/storage'
@@ -125,7 +125,7 @@ export function banner(contact: ChatContact, bubbles: NewMessage[]): void {
   const said = (b: NewMessage): string => (b.sticker ? stickerTag(b.sticker.name) : b.text || cardTag(b.share))
   const last = bubbles.filter(said).at(-1)
   const who = whoIs(contact, last?.who)
-  const text = who ? `${callMember(who)}：${said(last!)}` : bubbles.map(said).filter(Boolean).join(' ') || bubbles.at(-1)?.did?.[0]
+  const text = who ? labeled(callMember(who), said(last!)) : bubbles.map(said).filter(Boolean).join(' ') || bubbles.at(-1)?.did?.[0]
   if (text) showMessage({ name: contact.name, seed: (who ?? contact).seed, avatarId: (who ?? contact).avatarId, to }, text)
 }
 

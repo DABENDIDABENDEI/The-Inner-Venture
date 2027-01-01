@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 編輯一個區塊：名稱、身分、內容。點變數會插到游標的位置；最下面可以刪掉這一段。
 import { computed, ref } from 'vue'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { unknownSlots, usableSlots } from '@/core/prompt'
 import { BottomSheet, GlassButton, SegmentTabs, TextField } from '@/ui'
 import type { BlockRole, PromptBlock } from '../types'
@@ -13,7 +13,7 @@ defineProps<{ dirty: boolean; isNew: boolean }>()
 const emit = defineEmits<{ save: []; remove: [] }>()
 const { t } = useI18n()
 const slots = computed(() => usableSlots().map((s) => ({ name: s.name, label: t(s.label) })))
-const unknown = computed(() => unknownSlots(form.value.text).map((name) => `{{${name}}}`).join('、'))
+const unknown = computed(() => joined(unknownSlots(form.value.text).map((name) => `{{${name}}}`)))
 const body = ref<HTMLElement>()
 const insert = useInsert(body, () => form.value.text, (text) => { form.value.text = text })
 const roles = (['system', 'user', 'assistant'] as BlockRole[]).map((id) => ({ id, label: t(`prompts.roles.${id}`) }))

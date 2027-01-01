@@ -2,7 +2,7 @@
 // 喜歡、留言、拿去聊。faces：右邊放最近喜歡的幾個人（只有單獨看一則時，列表裡太亂）。
 import { computed } from 'vue'
 import { isUsable } from '@/core/feature'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { Icon } from '@/ui'
 import type { SpacePost } from '../types'
 import Face from './Face.vue'
@@ -18,7 +18,7 @@ const likers = computed(() => (props.faces ? props.post.likers?.slice(0, 3) ?? [
     <button type="button" class="act like" :aria-pressed="post.liked" :data-state="post.liked ? 'on' : undefined" :aria-label="t('space.likeN', { n: post.likes })" @click="emit('like')"><Icon name="heart" :size="22" /><span class="n">{{ post.likes }}</span></button>
     <button type="button" class="act" data-act="comment" :aria-label="t('space.commentsN', { n: post.comments.length })" @click="emit('comment')"><Icon name="chat" :size="22" /><span class="n">{{ post.comments.length }}</span></button>
     <button v-if="isUsable('chat')" type="button" class="act" :aria-label="t('space.menu.share')" @click="emit('share')"><Icon name="send" :size="21" /></button>
-    <span v-if="likers.length" class="faces" role="img" :aria-label="t('space.likedBy', { name: likers.map((l) => l.who.name).join('、') })"><Face v-for="(l, i) in likers" :key="i" :who="l.who" :by="l" :size="22" still /></span>
+    <span v-if="likers.length" class="faces" role="img" :aria-label="t('space.likedBy', { name: joined(likers.map((l) => l.who.name)) })"><Face v-for="(l, i) in likers" :key="i" :who="l.who" :by="l" :size="22" still /></span>
   </div>
 </template>
 

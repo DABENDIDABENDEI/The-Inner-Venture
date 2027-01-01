@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import cn from '../locales/zh-CN.json'
+import en from '../locales/en.json'
 import tw from '../locales/zh-TW.json'
 import { i18n } from '@/core/i18n'
 import { allWords, hideAnswer, isAnswer, pickQuestion, pickWord, slotsOf, wordAt } from '../logic/words'
@@ -9,12 +10,13 @@ import type { Round } from '../types'
 
 i18n.global.setLocaleMessage('zh-CN', { games: cn } as never)
 i18n.global.setLocaleMessage('zh-TW', { games: tw } as never)
+i18n.global.setLocaleMessage('en', { games: en } as never)
 const round = (more: Partial<Round> = {}): Round => ({ id: 'r', game: 'guess', characterId: 'c1', name: '他', host: 'them', source: 'local', talk: [], used: 0, shown: 0, strokes: [], redraws: 0, at: 0, ...more })
 
 describe('題庫', () => {
-  it('每題都有答案和兩個提示，提示裡沒有答案，兩種語言對得起來', () => {
+  it('每題都有答案和兩個提示，提示裡沒有答案，每種語言對得起來', () => {
     expect(allWords()).toHaveLength(100)
-    for (const locale of ['zh-CN', 'zh-TW'] as const) {
+    for (const locale of ['zh-CN', 'zh-TW', 'en'] as const) {
       i18n.global.locale.value = locale
       for (const key of allWords()) {
         const w = wordAt(key)!
@@ -31,6 +33,17 @@ describe('題庫', () => {
     const cat = wordAt('animal.0')!
     for (const x of ['猫', '貓', '猫咪', ' 貓！', '是猫吗？', '我猜是一只猫']) expect(isAnswer(x, cat), x).toBe(true)
     for (const x of ['熊猫', '猫头鹰', '', '？']) expect(isAnswer(x, cat), x).toBe(false)
+  })
+  it('英文：單複數、冠詞、大小寫都算對，別的字裡剛好有的不算', () => {
+    const [cat, key, ice] = ['animal.0', 'thing.2', 'food.1'].map((k) => wordAt(k)!)
+    for (const x of ['Cat', 'a cat', 'cats!', 'Is it a cat?', 'It’s a kitty']) expect(isAnswer(x, cat), x).toBe(true)
+    for (const x of ['caterpillar', 'the', 'a']) expect(isAnswer(x, cat), x).toBe(false)
+    expect(isAnswer('the keys', key)).toBe(true)
+    expect(isAnswer('icecream', ice)).toBe(true)
+    expect(hideAnswer('A Cat is in this category. Cats purr.', cat)).toBe('A ○○○ is in this category. ○○○○ purr.')
+    i18n.global.locale.value = 'en'
+    expect(slotsOf(wordAt('food.1')!, 2)).toEqual(['i', 'c', '', '', '', '', '', ''])
+    i18n.global.locale.value = 'zh-CN'
   })
   it('換題先出沒出過的；全部出過了也不會連續兩次一樣', () => {
     const all = allWords()

@@ -1,4 +1,5 @@
 // 把每張表的數量整理成使用者看得懂的一列一列：對話 3 段・120 則、角色卡 5 項……
+import { joined } from '@/core/i18n'
 import { installed, type TableDef } from '@/core/feature'
 import type { IconName } from '@/ui'
 import { baseName, type Counts } from './content'
@@ -14,7 +15,7 @@ export const itemOf = (key: string): string => installed.value.find((f) => f.tab
 
 function amountOf(tables: TableDef[], sums: Map<string, number>, t: Translate): string {
   const named = tables.filter((x) => x.count && sums.has(x.name))
-  if (named.length) return named.map((x) => t(x.count!, { n: sums.get(x.name) })).join('、')
+  if (named.length) return joined(named.map((x) => t(x.count!, { n: sums.get(x.name) })))
   return t('shell.backup.items', { n: [...sums.values()].reduce((a, b) => a + b, 0) })
 }
 

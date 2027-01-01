@@ -1,0 +1,49 @@
+{
+  "name": "My Personas",
+  "title": "My Personas",
+  "new": "New persona",
+  "edit": "Edit persona",
+  "use": "Use this persona",
+  "active": "Current persona",
+  "switched": "Switched",
+  "needName": "Please enter a name",
+  "calledAs": "Called {name}",
+  "changeColor": "Tap the avatar to change its color",
+  "nickPh": "What characters call you",
+  "fields": {
+    "name": "Name",
+    "nickname": "Called",
+    "bio": "Bio",
+    "tags": "Tags"
+  },
+  "help": {
+    "intro": "Manage who you are in chats and Moments.",
+    "tips": "Create several personas and sort them with tags\nTap “Organize” to tag or favorite several at once\nTap your own avatar in a chat to switch the persona for that chat",
+    "faq": {
+      "many": {
+        "q": "Can I have more than one persona?",
+        "a": "Yes. Tap “+” in the top right. Each has its own name, nickname, bio and avatar."
+      },
+      "current": {
+        "q": "Where is the current persona used?",
+        "a": "In Moments and in new chats. Existing chats keep theirs."
+      },
+      "call": {
+        "q": "A character calls me by the wrong name. What now?",
+        "k": "wrong name nickname",
+        "a": "Change “Called” in “My Personas”. Then open that chat and tap your own avatar to check that the right persona is used."
+      }
+    }
+  },
+  "scope": "The current persona is used in Moments and new chats. Existing chats keep theirs.",
+  "knownBy": "Used in your chat with {names} | Used in chats with {names} and others ({n})",
+  "pickAvatar": "Choose avatar",
+  "count": "{n} in total",
+  "remove": "Delete persona",
+  "removeConfirm": "Delete “{name}”?",
+  "removeHint": "Chats using it are kept and switch to the current persona.",
+  "pin": "Favorite",
+  "pinned": "Favorite",
+  "useShort": "Use",
+  "useAs": "Use “{name}”"
+}

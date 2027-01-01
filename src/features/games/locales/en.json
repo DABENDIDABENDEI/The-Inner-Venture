@@ -1,0 +1,437 @@
+{
+  "name": "Games",
+  "list": {
+    "gomoku": {
+      "name": "Gomoku",
+      "desc": "First to get five in a row wins"
+    },
+    "xiangqi": {
+      "name": "Xiangqi",
+      "desc": "Checkmate the general"
+    },
+    "checkers": {
+      "name": "Checkers",
+      "desc": "First to move everyone across wins"
+    },
+    "jungle": {
+      "name": "Jungle",
+      "desc": "Reach the other den to win"
+    },
+    "guess": {
+      "name": "Word Guess",
+      "desc": "Guess the word from hints"
+    },
+    "draw": {
+      "name": "Draw & Guess",
+      "desc": "One draws, the other guesses"
+    },
+    "truth": {
+      "name": "Truth",
+      "desc": "Take turns answering questions"
+    },
+    "twenty": {
+      "name": "20 Questions",
+      "desc": "Guess it within 20 questions"
+    }
+  },
+  "help": {
+    "intro": "Little games to play with your characters.",
+    "tips": "Tap a card to start, then choose who and how to play\nProgress is saved automatically, so leave any time; “Saves” in the top right shows unfinished games\nTap “Pause” during a board game to stop the other side\nChat sits at the edge of the screen; tap the avatar to open it, or drag it\nBoard games and Word Guess work without an API\nCharacters remember recent games; turn this off in Chat info",
+    "faq": {
+      "list": {
+        "q": "What games are there?",
+        "a": "Board games: Gomoku, Xiangqi, Checkers and Jungle. Others: Word Guess, Draw & Guess, 20 Questions and Truth."
+      },
+      "api": {
+        "q": "How many API requests do games use?",
+        "a": "Board games use none with “Built-in”, or 1 per move with “API”. Draw & Guess, 20 Questions and Truth use 1 each time the character responds. Word Guess uses none with the built-in words. It’s shown when you start a new game."
+      },
+      "none": {
+        "q": "What can I play without an API?",
+        "a": "Board games (built-in computer) and Word Guess (built-in words). Draw & Guess, 20 Questions and Truth need an API."
+      },
+      "draw": {
+        "q": "The character can’t guess my drawing. What now?",
+        "a": "They need to see it, so use a model that supports images. You’ll get a message if it doesn’t."
+      },
+      "save": {
+        "q": "Is my progress kept when I leave?",
+        "k": "save load progress",
+        "a": "Yes, after every move. When you start a new game, the unfinished one stays in “Saves” in the top right: up to 10 per game, and you can switch or delete them any time."
+      },
+      "weak": {
+        "q": "The API plays badly. What can I do?",
+        "k": "weak random",
+        "a": "It depends on the model. For steadier play, choose “Built-in” and “Hard” in a new game."
+      },
+      "undo": {
+        "q": "How do I undo or resign?",
+        "k": "mistake take back",
+        "a": "Tap “Undo” or “Resign” below the board. Undo goes back to before your last move."
+      },
+      "after": {
+        "q": "Will characters invite me to play?",
+        "k": "play together invite",
+        "a": "Yes. They may send an invitation in chat; tap “Accept” to start right away. You can invite them too: tap “⊕” in the chat and choose “Invite”. After you finish, they’ll talk about the game in chat."
+      },
+      "pause": {
+        "q": "How do I pause?",
+        "k": "stop leave",
+        "a": "Tap “Pause” below the board. The board is hidden and the other side stops; tap “Resume” to continue. Leaving also saves your progress."
+      },
+      "talk": {
+        "q": "How do I chat during a board game?",
+        "k": "floating red dot message",
+        "a": "Tap the avatar at the edge of the screen to open the chat and see what was said this game. A red dot means a new message. Drag it to any height on either side."
+      }
+    }
+  },
+  "group": {
+    "board": "Board games",
+    "other": "More"
+  },
+  "count": {
+    "matches": "Board games",
+    "rounds": "Other games"
+  },
+  "record": "{win} W {lose} L {draw} D",
+  "fresh": "Start",
+  "yourTurn": "Your turn",
+  "theirTurn": "Their turn",
+  "computer": "Computer",
+  "setup": {
+    "title": "New game",
+    "opponent": "Opponent",
+    "change": "Change",
+    "level": "Difficulty",
+    "levels": {
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard"
+    },
+    "first": "First move",
+    "firsts": {
+      "me": "Me",
+      "them": "Them",
+      "random": "Random"
+    },
+    "speak": "Character talks",
+    "speakHint": "At the start, key moments and the end. Up to 5 API requests per game",
+    "noApi": "API moves and character talk need an API.",
+    "toApi": "Set up API",
+    "start": "Start",
+    "replace": "Your unfinished game stays in “Saves”.",
+    "brain": "Moves by",
+    "brains": {
+      "local": "Built-in",
+      "api": "API"
+    },
+    "brainHint": "The API model chooses every move, using 1 request each. Strength depends on the model",
+    "speakWithMove": "Talks along with moves. The start and end use 1 API request each",
+    "partner": "Character",
+    "hostDraw": "Who draws",
+    "hostTwenty": "Who thinks of it",
+    "hostTruth": "Who answers first",
+    "hosts": {
+      "me": "Me",
+      "them": "Them"
+    },
+    "sourceGuess": "Hints",
+    "sourceTruth": "Questions for you",
+    "sources": {
+      "guess": {
+        "local": "Built-in words",
+        "api": "From the character"
+      },
+      "truth": {
+        "local": "Built-in",
+        "api": "From the character"
+      }
+    },
+    "cost": {
+      "guessLocal": "No API needed",
+      "guessApi": "1 API request per hint, up to 5, and 1 at the end",
+      "drawMe": "1 API request per guess, up to 5. Needs a model that supports images",
+      "drawThem": "1 API request per drawing",
+      "twentyMe": "1 API request per question they ask",
+      "twentyThem": "1 API request per answer they give",
+      "truthLocal": "1 API request for each of their answers and responses",
+      "truthApi": "1 API request for each of their answers and responses, questions included"
+    },
+    "noApiRound": "Hints from the character need an API."
+  },
+  "board": {
+    "thinking": "Thinking",
+    "yourTurn": "Your turn",
+    "check": "Check",
+    "win": "You won",
+    "lose": "You lost",
+    "draw": "Draw",
+    "undo": "Undo",
+    "resign": "Resign",
+    "resignAsk": "Resign this game?",
+    "resignHint": "It counts as a loss.",
+    "again": "Play again",
+    "new": "New game",
+    "say": "Say something…",
+    "send": "Send",
+    "typing": "typing",
+    "took": "Pieces taken by {name}",
+    "me": "Me",
+    "talk": "Chat",
+    "noReply": "No reply received. Please retry",
+    "cell": "Row {y}, column {x}, {piece}",
+    "empty": "empty",
+    "trap": "Trap",
+    "den": "Den",
+    "sample": "Not started",
+    "over": "Finished",
+    "failed": "The API didn’t answer, so the built-in computer moved",
+    "invalid": "The API gave an invalid move, so the built-in computer moved"
+  },
+  "pieces": {
+    "gomoku": {
+      "first": "Black",
+      "second": "White"
+    },
+    "checkers": {
+      "first": "Red",
+      "second": "Blue"
+    },
+    "jungle": "RCDWPTLE"
+  },
+  "ended": {
+    "five": "five in a row, ",
+    "mate": "checkmate, ",
+    "stuck": "no moves left, ",
+    "den": "reached the den, ",
+    "wiped": "took every piece, ",
+    "home": "everyone across, ",
+    "full": "the board is full, ",
+    "repeat": "position repeated three times, ",
+    "perpetual": "endless checks, ",
+    "quiet": "no captures for too long, ",
+    "resign": "resigned, "
+  },
+  "moment": {
+    "end": {
+      "me": "{user} won",
+      "them": "{name} won",
+      "draw": "draw"
+    }
+  },
+  "prompts": {
+    "start": "Board games: start",
+    "moment": "Board games: key moments",
+    "said": "Board games: reply to the user",
+    "end": "Board games: end",
+    "recent": "Games: talk so far",
+    "move": "Board games: moves (API)",
+    "matches": "Chat: recent games",
+    "clue": "Word Guess: hint",
+    "clueAgain": "Word Guess: hint after a wrong guess",
+    "look": "Draw & Guess: guess the drawing",
+    "draw": "Draw & Guess: draw",
+    "drawMore": "Draw & Guess: draw again",
+    "answer": "20 Questions: answer",
+    "question": "20 Questions: ask",
+    "truth": "Truth: character answers",
+    "hear": "Truth: respond to the user",
+    "truthAsk": "Truth: character asks",
+    "over": "Word Guess, Draw & Guess, 20 Questions: end",
+    "after": "Message after playing"
+  },
+  "links": {
+    "matches": "Recent games and results",
+    "matchesShort": "Games",
+    "share": "Game result",
+    "card": "{game} · vs {name}",
+    "shareText": "{game} with {name}: {result}",
+    "play": "Play {game}"
+  },
+  "notice": {
+    "turn": "Your turn in {game} with {name}"
+  },
+  "rules": {
+    "gomoku": {
+      "intro": "Take turns placing stones. The first to line up five or more in any direction wins.",
+      "tips": "Press and hold the board to adjust, release to place\nNo forbidden moves"
+    },
+    "xiangqi": {
+      "intro": "Checkmate the other general, or leave the other side with no moves.",
+      "tips": "Tap a piece to see its moves, then tap where to go\nPieces: 帅 将 general, 仕 士 advisor, 相 象 elephant, 马 horse, 车 chariot, 炮 cannon, 兵 卒 soldier\nA horse is blocked by a piece right in front of it; elephants can’t cross the river\nA cannon needs exactly one piece in between to capture\nThe two generals can’t face each other directly\nThe same position three times is a draw; endless checks lose\n120 moves in total without a capture is a draw"
+    },
+    "checkers": {
+      "intro": "The first to move all 10 pieces into the opposite triangle wins.",
+      "tips": "Tap a piece to see its moves, then tap where to go\nMove one step, or jump over a neighboring piece; jumps can be chained\nIf the other side still has 2 or fewer pieces in the triangle, filling the rest is enough to win"
+    },
+    "jungle": {
+      "intro": "Enter the other den, or take every enemy piece.",
+      "tips": "Tap a piece to see its moves, then tap where to go\nFrom big to small: elephant (E), lion (L), tiger (T), leopard (P), wolf (W), dog (D), cat (C), rat (R). Bigger takes smaller, and equals can take each other\nThe rat can take the elephant, but not the other way round\nOnly the rat can enter the river; lions and tigers jump over it unless a rat is in the way\nAny piece can take one standing in its trap\nThe same position three times, or 100 moves without a capture, is a draw"
+    },
+    "guess": {
+      "intro": "Guess the word from hints.",
+      "tips": "The boxes show how many letters the answer has\nStuck? Tap “Hint”\nHints can be built in or come from the character"
+    },
+    "draw": {
+      "intro": "One draws, the other guesses.",
+      "tips": "When you draw, they get up to 5 guesses\nWhen they draw, you can ask for another drawing\nGuessing drawings needs a model that supports images"
+    },
+    "twenty": {
+      "intro": "One thinks of something, the other finds it with up to 20 yes-or-no questions.",
+      "tips": "Questions can only be answered “Yes” or “No”\nWhen you’re sure, switch to “Guess”; a wrong guess counts as 1 question\nWhen it’s your turn to think, decide before you start"
+    },
+    "truth": {
+      "intro": "Take turns answering questions.",
+      "tips": "Skip or change a question if you’d rather not answer\nYou can type your own questions\nQuestions for you can be built in or come from the character"
+    }
+  },
+  "endShort": {
+    "five": "Five in a row",
+    "mate": "Checkmate",
+    "stuck": "No moves left",
+    "den": "Reached the den",
+    "wiped": "Lost every piece",
+    "home": "Everyone across",
+    "full": "Board full",
+    "repeat": "Repeated three times",
+    "perpetual": "Endless checks",
+    "quiet": "No captures",
+    "resign": "Resigned"
+  },
+  "words": {
+    "animal": "cat/kitty|It walks without a sound and loves the sun|It washes its face with its tongue\ndog/puppy|It wags its tail when you come home|It often guards the house\nrabbit/bunny|Long ears and very fast|It loves carrots in cartoons\nelephant|A long nose and ears like fans|The largest animal on land\ngiraffe|It eats high leaves without climbing|A very long neck\npenguin|A bird that can’t fly|Black and white, and it waddles\nturtle/tortoise|Slow, but lives very long|It hides inside itself when scared\nbutterfly|It looked completely different when young|Pretty wings, often seen on flowers\ngoldfish|Its eyes are always open|It lives in a glass bowl\noctopus|It has many arms|It squirts ink when in danger\nsnail|It carries its home everywhere|You see it after the rain\nhedgehog|It can roll into a ball|Its back is covered in spikes\npeacock|It opens its tail like a fan|Its feathers seem to have eyes\nwhale|It lives in the sea but needs air|It sprays water from its head\nbee/honeybee|Busy among the flowers|It makes something very sweet\npanda|Black patches around its eyes|It eats bamboo all day\nsquirrel|A big fluffy tail|It hides nuts\nfrog|It has a tail when young, then loses it|Noisy by the pond in summer\nowl|It sleeps by day|It can turn its head almost all the way round\njellyfish|It drifts slowly in the sea|You can see right through it",
+    "food": "watermelon|A summer favorite, red inside|Green stripes outside\nice cream|It melts if you’re slow|Often served in a cone\nhot pot|Everyone sits around it|You cook it while you eat, best in winter\ndumpling/dumplings|Wrapped by hand, one by one|There’s a filling inside the skin\ncake|It appears on birthdays|You put candles on it\nbread|A breakfast food made in an oven|Slice it to make a sandwich\nstrawberry|Red with tiny dots|Often sits on top of a cake\nbanana|You peel it first|Curved and yellow\nhamburger/burger|Meat and salad between two buns|You eat it with your hands\nsushi|Rice often topped with raw fish|From Japan\npopcorn|You eat it at the movies|It pops when heated\nlollipop|Children love it|Sweet, on a small stick\negg/eggs|You can fry, boil or steam it|Its shell breaks easily\nchocolate|Often given on Valentine’s Day|Brown, melts in your mouth\nbubble tea/milk tea/boba|It often has chewy pearls|They ask how sweet you want it\ncorn|You eat it row by row|It’s wrapped in leaves and silk\npepper/chili|It makes you run for water|It can be red or green\ncotton candy|It looks like a cloud|It vanishes in water\npizza|Round, cut into triangles|With stretchy cheese on top\ngrapes/grape|They grow in bunches|Wine is made from them",
+    "thing": "umbrella|You only think of it in bad weather|Open it above your head\nmirror|It smiles when you smile|You look at it before going out\nkey/keys|Small, but you can’t get in without it|You turn it in a hole\nalarm clock/alarm|It’s loud every morning|It gets you out of bed\npillow|It keeps your head company at night|Soft, on your bed\nblanket|Hard to leave on winter mornings|It covers you\ntoothbrush|Used every morning and night|You put paste on it\nglasses|Some people can’t see well without them|They sit on your nose\ncandle|Useful when the power is out|It gets shorter as it cries\nscissors|Two blades working together|They cut paper\nballoon|Let go and it flies away|It’s full of air\nguitar|It has six strings|You hold it in your arms to play\ncamera|It keeps a moment forever|It goes click\nwatch|You wear it on your wrist|One look tells you the time\nbackpack/bag|You wear it to school|Books go inside\nfridge/refrigerator|A light comes on when you open it|It’s always winter inside\nkite|It needs wind to fly|One end in the sky, one in your hand\ncomb|It has many teeth but never eats|For your hair in the morning\nlight bulb/bulb|We rely on it after sunset|Its inventor tried many times\nstamp|A tiny picture that travels|You need it to mail a letter",
+    "place": "moon|It comes out at night and keeps changing shape|People have walked on it\nrainbow|You may see it after rain|It has seven colors\nsnowman|Only in winter, gone when it’s warm|Its nose is often a carrot\nvolcano|Quiet most of the time, scary when angry|It throws out something very hot\ndesert|Very hot, hard to find water|Camels live here\nwaterfall|Water dropping from high up|Loud, with mist around it\nstar/stars|Still there by day, just invisible|It twinkles at night\nsun|It rises in the east|Don’t stare at it\nlightning|It arrives before the thunder|It lights up the sky for an instant\nlighthouse|By the sea, its light turns at night|It helps ships find their way\ncastle|Where princesses live in stories|Tall, with towers and a gate\nferris wheel|It turns slowly and you can see far|The tallest ride at the fair\nlibrary|You whisper inside|Full of books\nhospital|You go when you’re unwell|People inside wear white\nbeach|A summer favorite, take off your shoes|Water on one side, sand on the other\nbridge|It brings two sides together|Often built over a river\npyramid|Kings rested inside long ago|Triangular, in Egypt\ntent|You sleep in it when camping|It folds up\nelevator/lift|It takes you upstairs while you stand still|Full of buttons\nairplane/plane|It flies higher and farther than birds|You fasten your seat belt",
+    "action": "fishing/fish|You wait patiently by the water|You hold a long rod\nswimming/swim|You get wet all over|You change clothes for it\nbrushing teeth/brush teeth/brushing your teeth|Twice a day|Your mouth fills with foam\nsleeping/sleep|You do it every day but never see it|It starts when you close your eyes\ndancing/dance|You move to music|Alone or with a partner\nraining/rain|It happens when you skip the forecast|Water falls from the sky\nsneezing/sneeze|You can’t hold it in|People say bless you\nflying a kite/fly a kite|A spring thing, running while you do it|Don’t let the string snap\ncycling/riding a bike/ride a bike/biking|You fall a lot while learning|Two wheels\ntug of war|Two teams and one rope|Everyone leans back\nswinging/swing|Your feet leave the ground, back and forth|Common in parks\ntaking photos/take a photo/taking pictures|Someone counts three, two, one|Look at the lens and smile\nshowering/shower/taking a shower/bathing|Everyone sings well doing it|Lots of bubbles\nbuilding a snowman/make a snowman/making a snowman|Your hands freeze but you’re happy|Roll two big balls first\nhiking/climbing/climbing a mountain|You go higher and higher|Your legs hurt the next day\nskiing/ski|You need a cold place|Two long boards on your feet\ndreaming/dream|You see with your eyes closed|Often forgotten when you wake\nyawning/yawn|It spreads to people nearby|Your mouth opens when you’re sleepy\nhide and seek|Someone closes their eyes and counts|The better you hide, the better you are\nmaking a wish/make a wish/wishing|You do it with a falling star or candles|They say it won’t work if you tell"
+  },
+  "deck": "What last made you laugh until you couldn’t stop?\nWhen did you last cry?\nWhich photo on your phone could you never delete?\nWhat have you always wanted to do but never started?\nWhich animal are you most like, and why?\nWhat were you most afraid of as a child?\nWhat do you most regret saying?\nIf nothing mattered tomorrow, how would you spend it?\nWho have you been thinking about lately?\nWhat’s the bravest thing you’ve ever done?\nWhat kind of person do you find hardest to deal with?\nWhat little habit does nobody know about?\nWhen do you feel loneliest?\nWhich song reminds you of someone?\nWhat was your first impression of me?\nWhat have I said that you still remember?\nHave you ever lied to me?\nWhen you’re angry, what do you want me to do?\nHow are we most alike?\nWhere do you most want to go with me?\nIs there something you’ve never told me?\nWhen do you most want to talk to me?\nWhat have I done that secretly made you happy?\nIf you could change one thing about me, what would it be?\nWhat makes you jealous?\nWhat does liking someone feel like to you?\nWhat does your ideal day look like?\nWhat are you most afraid of losing?\nWho do you hope to be in ten years?\nIf you could go back to one day, which would it be?\nWhen were you last truly happy?\nIs there someone you’d like to apologize to?\nWhat do you care about most in how others see you?\nWhat do you think about when you can’t sleep?\nWhat’s the best gift you’ve ever received?\nWhat do you most want someone to say to you?\nWhat do you pretend not to care about?\nWhen something sad happens, who do you tell first?\nWhat are your best and worst qualities?\nIf you could keep only one memory, which would it be?",
+  "round": {
+    "you": "you",
+    "guessed": "{who} guessed it",
+    "missed": "{who} didn’t guess it",
+    "answered": "{n} question answered | {n} questions answered",
+    "ended": "Finished",
+    "live": "In progress",
+    "idle": "Not started",
+    "giveUp": "Give up",
+    "next": "Play again",
+    "wrong": "Wrong",
+    "answer": "Answer: {word}",
+    "win": "You won",
+    "lose": "You lost",
+    "done": "Finished",
+    "noApi": "This game needs an API.",
+    "noCard": "No characters yet",
+    "addCard": "New character",
+    "new": "New game",
+    "retry": "Retry",
+    "slots": "The answer has {n} letters"
+  },
+  "guess": {
+    "note": "{n} hint given | {n} hints given",
+    "hint": "Hint",
+    "showOne": "Show a letter",
+    "placeholder": "Type the answer",
+    "send": "Submit",
+    "noMore": "No more hints",
+    "solved": "{n} solved"
+  },
+  "draw": {
+    "word": "Draw: {word}",
+    "swap": "Change",
+    "ask": "Let them guess",
+    "left": "{n} guess left | {n} guesses left",
+    "drawing": "They’re drawing",
+    "guessing": "They’re guessing",
+    "yourGuess": "What did they draw?",
+    "redraw": "Draw it again",
+    "undo": "Undo",
+    "clear": "Clear",
+    "pen": "Pen color",
+    "width": "Width",
+    "pens": {
+      "ink": "Black",
+      "red": "Red",
+      "orange": "Orange",
+      "green": "Green",
+      "blue": "Blue"
+    },
+    "widths": {
+      "0": "Thin",
+      "1": "Medium",
+      "2": "Thick"
+    },
+    "canvas": "Canvas",
+    "blind": "This model can’t see images. Switch to one that can"
+  },
+  "twenty": {
+    "asked": "{n} of 20 asked",
+    "mode": "Type",
+    "ask": "Ask",
+    "guess": "Guess",
+    "askHint": "Ask a yes-or-no question",
+    "guessHint": "Type the answer",
+    "think": "Think of something first. They’ll ask yes-or-no questions",
+    "ready": "Ready",
+    "yes": "Yes",
+    "no": "No",
+    "maybe": "Not sure",
+    "right": "Correct",
+    "wrong": "Wrong",
+    "isIt": "Is it {word}?",
+    "last": "20 questions asked. Make your guess",
+    "nextAsk": "Continue"
+  },
+  "truth": {
+    "yours": "Your turn to answer",
+    "theirs": "Their turn to answer",
+    "swap": "Change",
+    "ask": "Ask",
+    "answerHint": "Type your answer",
+    "questionHint": "Type your question",
+    "skip": "Skip",
+    "stop": "End",
+    "thinking": "They’re thinking of a question",
+    "getAsk": "Let them ask"
+  },
+  "widget": {
+    "match": "{game} · {state}",
+    "last": "{game} · {name}",
+    "none": "No games in progress",
+    "continue": "Continue",
+    "open": "Open"
+  },
+  "tally": {
+    "guess": "{n} solved",
+    "truth": "{n} answered",
+    "live": "{name} · in progress"
+  },
+  "recordShort": "{win} W {lose} L",
+  "pause": {
+    "pause": "Pause",
+    "title": "Paused",
+    "saved": "Move {n}. Progress saved",
+    "resume": "Resume",
+    "leave": "Leave"
+  },
+  "saves": {
+    "title": "Saves",
+    "hint": "Progress is saved automatically. Up to {n} unfinished saves per game; the oldest is removed after that.",
+    "none": "No saves yet",
+    "step": "Move {n}",
+    "used": "{n} turn | {n} turns",
+    "current": "Current",
+    "count": "Saves {n}",
+    "drop": "Delete save with {name}",
+    "dropAsk": "Delete this save?",
+    "dropHint": "This can’t be undone."
+  },
+  "talk": {
+    "open": "Chat with {name}, {n} new",
+    "title": "Chat with {name}",
+    "fold": "Hide",
+    "none": "No messages yet"
+  }
+}

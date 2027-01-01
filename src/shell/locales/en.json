@@ -1,0 +1,1102 @@
+{
+  "shell": {
+    "appName": "baby phone",
+    "home": {
+      "dock": "Dock",
+      "page": "Page {n}",
+      "prev": "Previous page",
+      "next": "Next page",
+      "help": {
+        "intro": "Your home screen for apps and widgets.",
+        "tips": "Press and hold the home screen for 1 second to edit\nDrag icons or widgets to move them. Empty spaces are fine; drag to the edge to change pages\nDrag a widget’s bottom-right corner to resize it\nTap an icon or widget to customize it",
+        "faq": {
+          "add": {
+            "q": "How do I add a widget?",
+            "k": "widget home screen add",
+            "a": "Press and hold the home screen to edit, tap “Add widget”, then choose a widget and size. You can add the same widget more than once."
+          },
+          "back": {
+            "q": "I removed an icon by mistake. What now?",
+            "k": "missing gone lost icon deleted",
+            "a": "Press and hold the home screen, tap “Add widget”, and add it back from the list."
+          },
+          "reset": {
+            "q": "How do I restore the default layout?",
+            "k": "reset layout messy",
+            "a": "To close the gaps only, press and hold the home screen and tap the “Tidy this page” icon at the top. To restore everything, go to “Storage” in Settings and tap “Reset home layout”. Your themes stay as they are."
+          },
+          "icon": {
+            "q": "How do I change a single icon?",
+            "k": "change icon",
+            "a": "Press and hold the home screen to edit, then tap an icon to change its image, name and color. You can also upload a picture."
+          }
+        }
+      }
+    },
+    "lock": {
+      "label": "Lock screen",
+      "hint": "Tap or swipe up to unlock",
+      "title": "Lock screen & notifications",
+      "enter": "Enter passcode",
+      "wrong": "Wrong passcode",
+      "wait": "Too many attempts. Try again in {time}",
+      "minutes": "{n} min",
+      "seconds": "{n} sec",
+      "hintIs": "Hint: {hint}",
+      "forgot": "Forgot passcode?",
+      "newMessage": "New message",
+      "more": "{n} more unread",
+      "resetNote": "You can request to remove the passcode. It takes 24 hours, and your data stays safe.",
+      "resetAsk": "Request removal",
+      "resetWait": "Passcode can be removed in {time}. Entering the correct passcode cancels the request.",
+      "resetCancel": "Cancel request",
+      "resetReady": "You can remove the passcode now.",
+      "resetNow": "Remove passcode",
+      "code": "Passcode",
+      "codeNote": "Stops others from opening baby phone, but doesn’t encrypt saved data. The passcode is for this device only and isn’t included in backups.",
+      "set": "Set passcode",
+      "change": "Change passcode",
+      "remove": "Remove passcode",
+      "saved": "Passcode saved",
+      "removed": "Passcode removed",
+      "on": "On",
+      "off": "Off",
+      "withCode": "Passcode set",
+      "digits": "Passcode length",
+      "digit": "{n} digits",
+      "differ": "The passcodes don’t match. Please start again.",
+      "step": {
+        "old": "Enter current passcode",
+        "new": "Enter new passcode",
+        "again": "Enter new passcode again"
+      },
+      "hintLabel": "Passcode hint",
+      "hintPh": "Optional. Shown after a wrong attempt",
+      "preview": "View lock screen",
+      "after": {
+        "title": "Lock again after leaving",
+        "now": "Immediately",
+        "one": "1 minute",
+        "five": "5 minutes",
+        "half": "30 minutes"
+      },
+      "notices": "Notifications",
+      "show": {
+        "title": "Unread messages on lock screen",
+        "all": "Show content",
+        "name": "Name only",
+        "none": "Hide"
+      },
+      "badges": "Unread badges on icons",
+      "system": "System notifications",
+      "systemHint": "Get notified of messages and calls while using other apps",
+      "systemNone": "This browser doesn’t support system notifications",
+      "systemNote": "Notifications only work while baby phone is open in the background.",
+      "denied": "Notifications are blocked. Allow them for this site in your browser settings.",
+      "help": {
+        "intro": "Set up the lock screen, passcode and notifications.",
+        "tips": "Swipe up or tap the prompt to unlock\nTap a message on the lock screen to open it after unlocking\nYou can answer calls while locked; you return to the lock screen afterwards",
+        "faq": {
+          "code": {
+            "q": "How do I set a passcode?",
+            "k": "passcode password lock privacy",
+            "a": "In “Lock screen & notifications”, tap “Set passcode”, choose 4 or 6 digits and enter it twice. It stops others from opening baby phone but doesn’t encrypt saved data."
+          },
+          "forgot": {
+            "q": "I forgot my passcode. What now?",
+            "k": "forgot locked out reset",
+            "a": "On the passcode screen, tap “Forgot passcode?”, then “Request removal”. You can remove it after 24 hours and your data stays safe. If you set a “Passcode hint”, it appears after a wrong attempt."
+          },
+          "off": {
+            "q": "How do I turn off the lock screen?",
+            "k": "disable lock screen",
+            "a": "Turn off “Lock screen” in “Lock screen & notifications”. If a passcode is set, you need to enter it first. You can also choose when to lock in “Lock again after leaving”."
+          },
+          "show": {
+            "q": "Can I hide message content on the lock screen?",
+            "k": "privacy preview notification",
+            "a": "Yes. Under “Unread messages on lock screen”, choose “Name only” or “Hide”. With a passcode set, system notifications follow the same setting."
+          },
+          "system": {
+            "q": "Do I get notifications after closing baby phone?",
+            "k": "push background alerts",
+            "a": "No. With “System notifications” on, you get messages and calls while baby phone is open in the background, but not after it is closed or paused by the phone. iPhone browsers don’t support system notifications."
+          }
+        }
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "themeLight": "Light",
+      "themeDark": "Dark",
+      "themeAuto": "Auto",
+      "size": {
+        "title": "Interface size",
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
+      "lock": "Lock screen",
+      "lockHint": "Show the lock screen on launch",
+      "glassLite": "Reduce blur",
+      "glassLiteHint": "Turns off background blur for smoother performance",
+      "language": "Language",
+      "developer": "Advanced",
+      "mockMode": "Sample data mode",
+      "mockModeHint": "Preview the app with sample data",
+      "gallery": "Component gallery",
+      "help": {
+        "intro": "Manage your API, lock screen, display and data.",
+        "tips": "Create an API profile with an endpoint, key and model to use AI features\nWallpapers, themes and icons are in “Themes”",
+        "faq": {
+          "size": {
+            "q": "The text is too small. What can I do?",
+            "k": "small text font size bigger",
+            "a": "In Settings, set “Interface size” to Large. Chat text has its own setting in “Chat style”."
+          },
+          "dark": {
+            "q": "How do I turn on dark mode?",
+            "k": "night dark mode",
+            "a": "Open “Themes” and choose Light, Dark or Auto under “Appearance”."
+          },
+          "slow": {
+            "q": "The app feels slow. What can I do?",
+            "k": "lag slow hot battery",
+            "a": "Turn on “Reduce blur” in Settings. Replacing animated avatar frames or backgrounds with still images also helps."
+          },
+          "language": {
+            "q": "How do I change the language?",
+            "k": "language chinese english 中文 语言 語言",
+            "a": "Choose one under “Language” in Settings: 简体中文, 繁體中文 or English. In English, the AI replies in English."
+          },
+          "mock": {
+            "q": "What is “Sample data mode”?",
+            "a": "It’s for development and testing. Leave it as it is; your data isn’t affected."
+          }
+        }
+      },
+      "sections": {
+        "ai": "AI & chat",
+        "phone": "System",
+        "display": "Display & language",
+        "data": "Data",
+        "advanced": "Developer tools"
+      },
+      "current": "Current profile",
+      "noProfile": "No API set up",
+      "switch": "Switch",
+      "switchTitle": "Switch API profile",
+      "switched": "Profile switched",
+      "apiProfiles": "API profiles",
+      "apiCount": "{n} profile | {n} profiles",
+      "inUse": "In use",
+      "storage": "Storage",
+      "storageUsed": "{size} used",
+      "backup": "Backup & restore",
+      "manage": "Manage profiles",
+      "setup": "Enter an endpoint, key and model",
+      "incomplete": "Setup incomplete"
+    },
+    "api": {
+      "help": {
+        "intro": "Manage API profiles for AI services. Chat and other features use the current profile.",
+        "tips": "Tap the circle on the left to switch profiles, or the arrow on the right to edit\nKeys are only stored on this device\nSome official APIs don’t allow direct browser access (CORS); use a proxy service instead",
+        "faq": {
+          "setup": {
+            "q": "How do I set up an API?",
+            "k": "api setup add profile model proxy",
+            "a": "1. Open Settings and tap “New profile”\n2. Choose a provider and enter the endpoint and key\n3. Tap “Fetch models” and tick the models you want; you can pick several\n4. Tap “Test connection”. Once it succeeds, you’re ready"
+          },
+          "key": {
+            "q": "Where do I get a key?",
+            "k": "apikey get key",
+            "a": "Sign up on the API provider’s website and create one. If you use a proxy service, it gives you the endpoint and key. Never share your key with others."
+          },
+          "network": {
+            "q": "It says the connection failed. What now?",
+            "k": "cors network error failed fetch connect",
+            "a": "1. Check your network\n2. Check the endpoint; it usually ends with /v1\n3. Some official APIs don’t allow direct browser access (CORS). Use a proxy, or a service that supports browsers such as OpenRouter"
+          },
+          "auth": {
+            "q": "It says the key is invalid or has no access (401, 403). What now?",
+            "k": "401 403 key error invalid",
+            "a": "Copy the key again. Make sure there are no spaces around it, it hasn’t expired, and your account can use the selected model."
+          },
+          "rate": {
+            "q": "It says too many requests or quota used up (429). What now?",
+            "k": "429 quota balance limit",
+            "a": "Try again later, or check your balance and limits with the API provider."
+          },
+          "http": {
+            "q": "It says the API request failed (400, 404, 500). What now?",
+            "k": "400 404 500 502 503 error failed",
+            "a": "1. Pick the model again with “Fetch models” to make sure the name is right\n2. In “Generation”, turn off parameters the model doesn’t support, such as temperature\n3. 500 and above is usually the provider’s problem; try again later"
+          },
+          "refusal": {
+            "q": "It says the model refused to reply. What now?",
+            "k": "refuse cannot sorry sensitive",
+            "a": "The model’s safety rules blocked the content. Edit your recent messages or switch models."
+          },
+          "empty": {
+            "q": "It says no reply was received. What now?",
+            "k": "blank empty reply",
+            "a": "The model returned nothing. Please retry. If it happens often, raise “Max reply length” or switch models."
+          },
+          "context": {
+            "q": "How do I set “Context length” and “Max reply length”?",
+            "k": "context token length parameter",
+            "a": "Context length limits how much is sent each time; don’t exceed what the model supports. Higher values include more chat history and cost more. Max reply length limits a single reply; raise it if replies get cut off."
+          },
+          "backup": {
+            "q": "What is the backup API for?",
+            "a": "It’s used for helper features such as reply suggestions, so you can pick a cheaper model. If not set, the current profile is used."
+          }
+        }
+      },
+      "listNote": "Profiles and keys are only stored on this device.",
+      "emptyNote": "No profiles yet",
+      "add": "New profile",
+      "backup": "Backup API",
+      "backupNone": "Not set",
+      "backupNote": "Used for helper features such as reply suggestions, so you can pick a cheaper model. If not set, the current profile (main API) is used.",
+      "newName": "Profile {n}",
+      "copyName": "{name} copy",
+      "untitled": "Untitled profile",
+      "custom": "Custom",
+      "noModel": "No model set",
+      "noEndpoint": "No endpoint set",
+      "editOf": "Edit {name}",
+      "missing": "This profile doesn’t exist or was deleted",
+      "connection": "Connection",
+      "name": "Name",
+      "provider": "Provider",
+      "endpoint": "Endpoint",
+      "endpointHint": "Usually ends with /v1",
+      "paste": "Paste from clipboard",
+      "pasted": "Pasted from clipboard",
+      "pasteNone": "No endpoint or key in the clipboard",
+      "pasteDenied": "Couldn’t read the clipboard. Please paste manually.",
+      "key": "Key",
+      "showKey": "Show key",
+      "hideKey": "Hide key",
+      "model": "Model",
+      "modelTest": "Model & test",
+      "modelPlaceholder": "e.g. gpt-4o",
+      "pickModel": "Choose models",
+      "searchModel": "Search models",
+      "noMatch": "No matching models",
+      "saveModels": "Save {n} model | Save {n} models",
+      "dropModel": "Remove {name}",
+      "fetch": "Fetch models",
+      "fetching": "Fetching…",
+      "fetched": "{n} models found",
+      "noModels": "No models found. Please type the name.",
+      "fetchFailed": "Fetch failed: {msg}",
+      "needEndpointKey": "Enter an endpoint and key",
+      "needAll": "Enter an endpoint, key and model",
+      "cors": "Connection failed. Check your network, or whether this API allows direct browser access (CORS).",
+      "test": "Test connection",
+      "testing": "Testing…",
+      "testOk": "Connected",
+      "testOkReply": "Connected. The model replied: “{reply}”",
+      "params": "Generation",
+      "paramsNote": "Parameters that are off won’t be sent.",
+      "temperature": "Temperature",
+      "maxTokens": "Max reply length",
+      "maxTokensHint": "Higher values leave less room for chat history",
+      "context": "Context length · {n}",
+      "stream": "Streaming",
+      "streamHint": "Show replies word by word",
+      "use": "Use this profile",
+      "duplicate": "Duplicate",
+      "delete": "Delete profile",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteBody": "The key is deleted too. This can’t be undone."
+    },
+    "backup": {
+      "help": {
+        "intro": "Back up your chats, characters, lorebooks and settings to recover data or move to a new device.",
+        "tips": "Auto backups stay on this device and are lost when browser data is cleared. Connect a “Private GitHub repo” as well, or download a backup file now and then\nYou can choose what to restore\nData from before a restore is kept for 7 days so you can undo it\nAPI keys aren’t included by default",
+        "faq": {
+          "how": {
+            "q": "How do I back up?",
+            "k": "backup export data download",
+            "a": "Open “Backup & restore” in Settings and tap “Download backup file”. API keys aren’t included by default."
+          },
+          "restore": {
+            "q": "How do I restore on a new device?",
+            "k": "new phone move transfer import backup",
+            "a": "On the new device, open “Backup & restore”, tap “Restore from file” and choose what to restore. If the backup has no keys, enter your API keys again."
+          },
+          "auto": {
+            "q": "Is there automatic backup?",
+            "k": "auto backup schedule",
+            "a": "Yes. By default one copy is saved to “This device” each day you open the app. Change how often and where in “Auto backup”. It can’t run while the app is closed. Backups on “This device” are only for recovering things deleted by mistake; to change devices, use a “Private GitHub repo” or “Folder”."
+          },
+          "github": {
+            "q": "How do I back up to GitHub?",
+            "k": "cloud repo token upload",
+            "a": "Open “Backup & restore” in Settings and tap “Private GitHub repo”. Follow the steps to create a private repo and an access token, then tap “Connect”. Public repos can’t be used. The last 5 backups are kept for each device."
+          },
+          "folder": {
+            "q": "Why is there no “Folder” option?",
+            "k": "choose folder cloud drive icloud",
+            "a": "It needs browser support. Chrome and Edge on a computer work; iPhone doesn’t. Use “Private GitHub repo” or “Download backup file” instead."
+          },
+          "lost": {
+            "q": "Can I recover after clearing browser data?",
+            "k": "clear cache data lost recover",
+            "a": "Yes, from a downloaded backup file, or from auto backups in your “Private GitHub repo” or “Folder”. Without those it can’t be recovered, because backups on “This device” are deleted too."
+          },
+          "undo": {
+            "q": "How do I undo a restore?",
+            "a": "Data from before the restore is kept for 7 days. Tap “Undo restore”."
+          }
+        }
+      },
+      "auto": {
+        "title": "Auto backup",
+        "hint": "Runs when you open the app",
+        "note": "Auto backups don’t include API keys. Nothing is saved when nothing has changed.",
+        "often": "How often",
+        "every": {
+          "d1": "Daily",
+          "d3": "Every 3 days",
+          "d7": "Weekly"
+        },
+        "place": {
+          "local": "This device",
+          "folder": "Folder",
+          "github": "Private GitHub repo"
+        },
+        "localHint": "For recovering things deleted by mistake. Keeps the last 3, without images",
+        "folderHint": "Saves to a folder you choose, such as one synced by a cloud drive",
+        "githubHint": "Restore on a new device. Needs a GitHub account",
+        "last": "Last backup: {time}",
+        "none": "No backups yet",
+        "noPlace": "Choose where to save first",
+        "now": "Back up now",
+        "working": "Backing up…",
+        "done": "Backup complete",
+        "allow": "Allow again",
+        "change": "Change folder",
+        "images": "Include images and music files",
+        "imagesHint": "For folder and GitHub",
+        "saved": "View auto backups",
+        "empty": "No auto backups yet",
+        "mine": "{device} (this device)",
+        "unread": "{place}: {reason}",
+        "remove": "Delete backup from {time}",
+        "removeTitle": "Delete this backup?",
+        "removeBody": "This can’t be undone.",
+        "problem": {
+          "offline": "Can’t connect. Check your network",
+          "auth": "The token is invalid or has expired",
+          "gone": "Backup location not found. Check the repo, the token’s repo access, or the folder",
+          "public": "This repo is public. Please use a private one",
+          "readonly": "The token can’t write. Set Contents to Read and write",
+          "limit": "Too many requests. Try again later",
+          "full": "Not enough storage",
+          "permission": "Folder access needs to be allowed again",
+          "branch": "The baby-backup branch already has other content. Please use a new repo",
+          "failed": "Backup failed. Please try again"
+        },
+        "notice": {
+          "failed": "Auto backup failed ({place}): {reason}",
+          "newer": "{device} has a newer backup ({time}). You can restore it in “Backup & restore” in Settings."
+        },
+        "github": {
+          "how": "How to connect",
+          "step1": "Create a private repo with any name.",
+          "newRepo": "Create a repo on GitHub",
+          "step2": "Create an access token: for Repository access, choose Only select repositories and pick that repo; under Permissions, set Contents to Read and write.",
+          "newToken": "Create a token on GitHub",
+          "step3": "Enter the repo and token below.",
+          "repo": "Repo",
+          "repoHint": "username/repo",
+          "token": "Access token",
+          "badRepo": "Use the format “username/repo”",
+          "connect": "Connect",
+          "checking": "Connecting…",
+          "connected": "Connected to GitHub",
+          "privacy": "Backups are saved in your private repo, unencrypted and without API keys. The token stays on this device and isn’t included in backups.",
+          "leave": "Disconnect",
+          "leaveTitle": "Disconnect GitHub?",
+          "leaveNote": "The token is removed from this device. Backups in the repo aren’t affected."
+        }
+      },
+      "export": "Manual backup",
+      "last": "Last download",
+      "never": "Never",
+      "nothing": "No content yet. Only settings will be backed up",
+      "contents": "What to back up",
+      "settings": "Settings & themes",
+      "packs": "Custom themes",
+      "other": "Other",
+      "items": "{n} item | {n} items",
+      "images": "Include images and music files",
+      "imagesHint": "{n} file, about {size} | {n} files, about {size}",
+      "noImages": "No images or music files yet",
+      "secrets": "Include API keys",
+      "secretsHint": "Don’t share a backup file that contains keys",
+      "download": "Download backup file",
+      "packing": "Packing…",
+      "packingImages": "Processing images {n}/{all}",
+      "exported": "Backup file downloaded",
+      "exportFailed": "Backup failed. Please try again",
+      "restore": "Restore",
+      "pick": "Restore from file",
+      "reading": "Reading…",
+      "restoreNote": "After choosing a file, you can pick what to restore.",
+      "invalid": "This isn’t a valid baby phone backup file",
+      "newer": "This backup is from a newer version. Update baby phone first",
+      "broken": "The backup file is incomplete. Nothing was changed",
+      "full": "Not enough storage to restore. Nothing was changed",
+      "failed": "Restore failed. Nothing was changed",
+      "sheetTitle": "Restore backup",
+      "made": "Created {time} · {size}",
+      "withKeys": "Includes API keys",
+      "withoutKeys": "No API keys. Keys of matching profiles on this device are kept",
+      "saved": "Backup: {list}",
+      "now": "Current: {list}",
+      "nowNone": "Current: empty",
+      "settingsHint": "Home screen, themes, API profiles and more",
+      "sheetNote": "Selected items are replaced by the backup. Everything else stays.",
+      "noPictures": "This backup has no images or music files. They won’t show or play on another device.",
+      "confirm": "Restore",
+      "restoring": "Restoring…",
+      "undo": "Data before restore",
+      "undoHint": "Restored {time}. Kept for 7 days",
+      "undoGo": "Undo restore",
+      "undoDrop": "Delete",
+      "undoTitle": "Undo the restore?",
+      "undoBody": "Your data goes back to how it was before. Anything added since will be lost.",
+      "dropTitle": "Delete data from before the restore?",
+      "dropBody": "You won’t be able to undo the restore. Current data isn’t affected.",
+      "dropped": "Deleted"
+    },
+    "storage": {
+      "usage": "Usage",
+      "of": "of {quota} available",
+      "detail": "Settings breakdown",
+      "detailNote": "{total} in total, not counting chats, characters, lorebooks and images.",
+      "groups": {
+        "layout": "Home layout",
+        "beautify": "Themes",
+        "api": "API profiles",
+        "features": "Feature switches",
+        "other": "Other"
+      },
+      "maintain": "Maintenance",
+      "resetLayout": "Reset home layout",
+      "resetLayoutHint": "Icons and widgets return to their default places. Themes aren’t affected",
+      "resetLayoutBody": "Icons, widgets and pages on the home screen return to default.",
+      "layoutDone": "Home layout reset",
+      "wipe": "Delete all data",
+      "wipeNote": "This can’t be undone. Back up first.",
+      "wipeTitle": "Delete all data?",
+      "wipeBody": "Chats, characters, lorebooks, Moments, images, API profiles, all settings and the auto backups on this device will be deleted, and the app starts over.",
+      "next": "Continue",
+      "wipeTitle2": "Really delete all data?",
+      "wipeBody2": "This can’t be undone.",
+      "help": {
+        "intro": "See how much space is used, reset the home screen or delete data.",
+        "tips": "Images take up the most space\nDeleting all data can’t be undone, so back up first",
+        "faq": {
+          "full": {
+            "q": "I’m running out of storage. What can I do?",
+            "k": "full space storage",
+            "a": "Download a backup, then delete photos, chat backgrounds and old chats you don’t need. If the device itself is full, free up space there too."
+          },
+          "wipe": {
+            "q": "How do I delete all data?",
+            "k": "clear erase reset",
+            "a": "In “Storage”, tap “Delete all data” and confirm twice. This can’t be undone, so back up first."
+          }
+        }
+      }
+    },
+    "time": {
+      "justNow": "Just now",
+      "minutes": "{n} min ago",
+      "hours": "{n} h ago",
+      "days": "{n} d ago"
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "buttons": "Buttons",
+      "primary": "Start focus",
+      "secondary": "5-minute break",
+      "disabled": "Disabled",
+      "toastText": "Saved",
+      "toastError": "Connection failed. Please try again",
+      "card": "Card",
+      "cardBody": "Late-night playlist · Track 3 of 12",
+      "list": "List",
+      "rowName": "Puppy",
+      "rowUnread": "Why aren’t you answering me?",
+      "rowName2": "Kitty",
+      "rowLong": "Good night. Close the window, it may rain tomorrow morning, take an umbrella, and eat breakfast before you go out.",
+      "inputs": "Input",
+      "switch": "Auto save",
+      "input": "Name",
+      "placeholder": "Enter a name",
+      "tabs": "Tabs",
+      "tabAll": "All",
+      "tabUnread": "Unread",
+      "tabBlocked": "Blocked",
+      "bubbles": "Chat bubbles",
+      "bubbleSystem": "Today 21:40",
+      "bubbleChar": "Home yet? Remember to eat.",
+      "bubbleMeta": "21:40",
+      "bubbleUser": "Home! Just had some noodles",
+      "bubbleRead": "Read 21:42",
+      "bubbleError": "Failed to send",
+      "states": "States",
+      "errorDetail": "Load failed",
+      "overlays": "Overlays",
+      "openSheet": "Open sheet",
+      "openDialog": "Open dialog",
+      "sheetTitle": "Add to favorites",
+      "sheetBody": "List of options",
+      "dialogTitle": "Block this character?",
+      "dialogBody": "You won’t be notified of their messages.",
+      "cardTitle": "midnight playlist"
+    },
+    "edit": {
+      "add": "Add widget",
+      "beautify": "Themes",
+      "done": "Done",
+      "hint": "Drag to move · Drag the corner to resize · Tap to customize",
+      "dragHint": "Drop it in any empty space, or drag to the edge to change pages",
+      "tidy": "Tidy this page",
+      "tidied": "Page tidied",
+      "customize": "Customize {name}",
+      "remove": "Remove {name} from home screen",
+      "resize": "Drag to resize {name}",
+      "toSide": "Move to sidebar",
+      "toBoard": "Move to the right",
+      "sideEmpty": "Drag widgets or apps here",
+      "addTitle": "Add widget",
+      "nothingToAdd": "Nothing to add",
+      "onDesk": "{n} on home screen",
+      "addThis": "Add to home screen",
+      "pickSize": "Size of {name}",
+      "sizeNames": {
+        "2x2": "Small",
+        "4x1": "Strip",
+        "4x2": "Medium",
+        "4x4": "Large"
+      },
+      "kindApp": "app",
+      "kindWidget": "widget",
+      "title": "Customize · {name}",
+      "tabsLabel": "What to customize",
+      "tabs": {
+        "style": "Style",
+        "icon": "Icon",
+        "css": "CSS"
+      },
+      "closePanel": "Close customization panel",
+      "mat": "Icon material",
+      "mats": {
+        "auto": "Default",
+        "flat": "Flat",
+        "drop": "Droplet",
+        "frost": "Frosted"
+      },
+      "fade": "Icon opacity",
+      "bw": "Border width",
+      "glow": "Glow",
+      "alpha": "Fill opacity",
+      "radius": "Corners",
+      "bc": "Border color",
+      "tint": "Fill color",
+      "iconColor": "Icon color",
+      "fill": "Fill style",
+      "fillGrad": "Gradient",
+      "fillSolid": "Solid",
+      "showName": "Show name",
+      "colors": {
+        "C8D7FF": "Pale blue",
+        "FFFFFF": "White",
+        "FFC6DD": "Pink",
+        "A8E6F0": "Cyan",
+        "F2D28C": "Yellow",
+        "8FA6F0": "Blue",
+        "121A3E": "Navy",
+        "28376C": "Indigo",
+        "E8F1F2": "Light gray"
+      },
+      "src": "Icon source",
+      "srcLine": "Line icon",
+      "srcImg": "Your image",
+      "upload": "Upload image",
+      "uploaded": "Uploaded. Tap to replace",
+      "uploadHint": "PNG, JPG or SVG · square, 180px or larger",
+      "uploadFailed": "Couldn’t read the image. Please choose another",
+      "fit": "Fit",
+      "fitCover": "Fill",
+      "fitCenter": "Center",
+      "imgOp": "Image opacity",
+      "cssLabel": "CSS properties · this {kind} only",
+      "cssInsert": "Insert example",
+      "cssChips": {
+        "dashed": "Dashed",
+        "round": "Round",
+        "tilt": "Tilt",
+        "neon": "Neon"
+      },
+      "cssNote": "Tap “Follow global” to clear the custom style of this {kind}.",
+      "followGlobal": "Follow global",
+      "applyAll": "Apply to all",
+      "srcArt": "Built-in icons",
+      "srcNone": "No image",
+      "artAuto": "Follow theme",
+      "artPick": "Icon {n}",
+      "artLine": "Line icon {n}",
+      "name": "Name",
+      "nameHint": "Default name"
+    },
+    "studio": {
+      "title": "Themes",
+      "tabsLabel": "Theme settings",
+      "preview": "Home screen preview",
+      "tabs": {
+        "wall": "Wallpaper",
+        "theme": "Theme",
+        "style": "Icons",
+        "layout": "Layout",
+        "css": "CSS"
+      },
+      "day": "Light",
+      "night": "Dark",
+      "change": "Change",
+      "useDefault": "Remove",
+      "blur": "Blur",
+      "dim": "Dim",
+      "myTheme": "My theme {n}",
+      "themeSaved": "Theme saved",
+      "saveAsTheme": "Save current look as a theme",
+      "themeName": "Theme name",
+      "removeTheme": "Delete theme {name}",
+      "importCode": "Import code",
+      "exportCode": "Export code",
+      "code": "Theme code",
+      "codeHint": "Paste a code starting with BABY1:. Codes don’t include images or custom themes.",
+      "codeCopied": "Theme code copied",
+      "codeBad": "Invalid theme code",
+      "codeApplied": "“{name}” applied",
+      "styleNote": "Applies to all apps and widgets. Individual styles take priority.",
+      "styleReset": "Restore default style",
+      "cols": "Apps per row",
+      "colsN": "{n}",
+      "iconSize": "Icon size",
+      "gap": "Icon spacing",
+      "showDock": "Show dock",
+      "showLabels": "Show app names",
+      "resetLayout": "Restore default layout",
+      "layoutReset": "Home layout restored to default",
+      "openEditor": "Open editor",
+      "restorePrev": "Restore previous",
+      "cssSaved": "CSS saved",
+      "cssRestored": "Previous version restored",
+      "cssSampleNote": "Global · applies to every page",
+      "safeMode": "Safe mode (pauses all custom CSS)",
+      "safeNote": "Press and hold the bottom-left corner for 3 seconds to toggle safe mode. Each save keeps the previous version.",
+      "safeOn": "Safe mode on. Custom CSS is paused",
+      "safeOff": "Safe mode off",
+      "help": {
+        "intro": "Customize the look of the home screen, chats and other apps.",
+        "tips": "Changes apply right away\nTheme: first tap where to apply it at the top, then choose a theme\nTap “Make a theme” to choose your own colors, icons and wallpaper\nPress and hold the home screen to move icons or resize widgets",
+        "faq": {
+          "wall": {
+            "q": "How do I change the wallpaper?",
+            "k": "wallpaper background",
+            "a": "In “Themes”, open “Wallpaper”. Choose photos for light and dark separately, and adjust blur and dimming. With a photo you can also adjust widget opacity, the blur behind widgets, and the tint over the wallpaper."
+          },
+          "pack": {
+            "q": "How do I change the whole theme?",
+            "k": "theme skin look",
+            "a": "In “Themes”, open “Theme”, tap where to change it (home screen, chats, other apps), then choose a theme."
+          },
+          "css": {
+            "q": "The screen looks wrong after adding custom CSS. What now?",
+            "k": "blank broken css",
+            "a": "Press and hold the bottom-left corner for 3 seconds to turn on safe mode, which pauses all custom CSS. Then fix it under “CSS” in “Themes”, or tap “Restore previous”."
+          },
+          "share": {
+            "q": "How do I share my theme?",
+            "a": "Under “Theme”, tap “Export code”. The other person taps “Import code” and pastes it. Codes don’t include images or custom themes."
+          }
+        }
+      },
+      "mode": "Appearance",
+      "mine": "My themes",
+      "choosePhoto": "Choose photo",
+      "photoFor": "{name} wallpaper",
+      "onDesk": "Home screen",
+      "veil": "Tint over wallpaper",
+      "cardClear": "Widget opacity",
+      "cardBlur": "Blur behind widgets",
+      "cardBlurNote": "If swiping feels choppy, lower the blur.",
+      "photoItself": "Wallpaper",
+      "wallInChat": "Show in chats",
+      "wallInApps": "Show in other apps",
+      "wallOwn": "Showing the wallpaper from “{name}”"
+    },
+    "maker": {
+      "title": "Make a theme",
+      "edit": "Edit theme",
+      "editNamed": "Edit theme “{name}”",
+      "name": "Theme name",
+      "untitled": "My theme {n}",
+      "preview": "Theme preview",
+      "tabs": {
+        "color": "Colors",
+        "icon": "Icons",
+        "photo": "Wallpaper"
+      },
+      "presets": "Palettes",
+      "preset": {
+        "white": "White",
+        "cream": "Cream",
+        "pink": "Pink",
+        "blue": "Blue",
+        "green": "Green",
+        "purple": "Purple"
+      },
+      "colors": {
+        "paper": "Background",
+        "text": "Text",
+        "card": "Card",
+        "button": "Button",
+        "accent": "Accent",
+        "mine": "My bubble",
+        "his": "Their bubble"
+      },
+      "hex": "{name} hex code",
+      "weak": "Too close to the text color. Text may be hard to read",
+      "weakAccent": "Too close to the background. It may be hard to see",
+      "autoDark": "Match dark mode automatically",
+      "iconSet": "Replace the whole set",
+      "changeIcon": "Change {name} icon",
+      "defaultIcon": "Default icon",
+      "onePhoto": "With only one photo, light and dark share it",
+      "veil": "Background tint",
+      "saved": "Theme saved",
+      "remove": "Delete theme",
+      "removeTitle": "Delete “{name}”?",
+      "removeHint": "This can’t be undone. Places using it switch to Plain.",
+      "removed": "Theme deleted",
+      "missing": "Theme not found",
+      "help": {
+        "intro": "Choose your own colors, icons and wallpaper.",
+        "tips": "After saving, apply it to the home screen, chats or other apps in “Themes”\nYou can type a hex code directly\nSquare images work best for icons",
+        "faq": {
+          "make": {
+            "q": "How do I make my own theme?",
+            "a": "In “Themes”, open “Theme” and tap “Make a theme”. Choose colors, icons and wallpaper, then save."
+          },
+          "icons": {
+            "q": "What images work for icons?",
+            "a": "Square images, ideally with a transparent background. Icons you don’t change stay as the default."
+          }
+        }
+      }
+    },
+    "packs": {
+      "names": {
+        "plain": "Plain",
+        "glass": "Glowing glass",
+        "cookie": "Jam cookie",
+        "blob": "Paper cut",
+        "ink": "Pen & ink",
+        "plush": "Plush",
+        "dream": "Dreamcore",
+        "dainty": "Dainty",
+        "crayon": "Crayon",
+        "wash": "Ink & seal",
+        "cottage": "Little corner",
+        "animals": "Animals"
+      },
+      "short": {
+        "plain": "Plain",
+        "glass": "Glass",
+        "cookie": "Cookie",
+        "blob": "Paper",
+        "ink": "Ink",
+        "plush": "Plush",
+        "dream": "Dream",
+        "dainty": "Dainty",
+        "crayon": "Crayon",
+        "wash": "Seal",
+        "cottage": "Corner"
+      },
+      "auto": "Follow home",
+      "widget": "Widget style",
+      "places": {
+        "home": "Home",
+        "chat": "Chats",
+        "apps": "Other apps"
+      },
+      "where": "Where to apply",
+      "of": {
+        "home": "Home screen theme",
+        "chat": "Chat theme",
+        "apps": "Theme for other apps"
+      },
+      "iconsOnly": "Icons only",
+      "everywhere": "Use “{name}” everywhere"
+    },
+    "about": {
+      "name": "Basics",
+      "help": {
+        "intro": "A little phone in your browser. Chat, text and play games with AI characters, with a calendar, weather and more.",
+        "tips": "Create an API profile in “Settings” to use AI features\nCreate or import a character in “Characters”, then start chatting in “Chats”\nPress and hold the home screen to arrange icons and widgets",
+        "faq": {
+          "start": {
+            "q": "What should I do first?",
+            "k": "start beginner tutorial how",
+            "a": "1. Open “Settings”, tap “New profile” and enter an API endpoint, key and model\n2. Open “Characters” and create or import one\n3. Open “Chats”, tap “+” in the top right, choose a character and start chatting"
+          },
+          "noApi": {
+            "q": "What can I use without an API?",
+            "a": "Calendar, weather, notes, photo wall, pomodoro, board games against the computer, word games with the built-in word list, themes and backups. Character replies, comments in Moments and AI generation need an API."
+          },
+          "cost": {
+            "q": "Does AI cost money?",
+            "k": "pay cost free price",
+            "a": "baby phone is free. AI features use your own API, and the provider charges for it. Each reply usually takes 1 API request; longer chats and character settings cost more."
+          },
+          "data": {
+            "q": "Where is my data stored? Can others see it?",
+            "k": "safe privacy leak upload",
+            "a": "In your browser on this device. baby phone has no server, so nobody else can see it. AI features send the relevant chats and settings to the API you set up. With a “Private GitHub repo”, backups go to your own repo."
+          },
+          "device": {
+            "q": "Can I sync between devices?",
+            "k": "sync new phone computer devices",
+            "a": "Not in real time, but you can pick up where you left off: connect both devices to the same “Private GitHub repo”, then in “Backup & restore” tap “View auto backups” and restore the other device’s backup. You can also download a backup file and restore it there."
+          },
+          "update": {
+            "q": "How do I update?",
+            "k": "new version update",
+            "a": "Reopen or refresh the page. “Self-check” shows whether there is a new version. Updating doesn’t delete data."
+          },
+          "screen": {
+            "q": "How do I add baby phone to my home screen?",
+            "k": "install app home screen",
+            "a": "Open “Settings”, tap “Add to Home Screen” and follow the steps. It then opens full screen like any other app.\nOn iPhone and iPad, the home screen version keeps its data separately from Safari. Download a backup in “Backup & restore” first, then restore it there."
+          },
+          "missing": {
+            "q": "What isn’t available yet?",
+            "k": "missing coming soon",
+            "a": "Real-time sync between devices, notifications after the app is closed, image generation and video calls."
+          }
+        }
+      }
+    },
+    "install": {
+      "title": "Add to Home Screen",
+      "done": "Installed",
+      "why": "Full screen, opens right from your home screen.",
+      "go": "Add to Home Screen",
+      "ok": "Added to home screen",
+      "steps": {
+        "ios": "Tap the browser’s Share button\nChoose “Add to Home Screen”\nTap “Add”",
+        "menu": "Open the browser menu\nChoose “Add to Home screen” or “Install app”",
+        "app": "Tap the menu in the top right\nChoose to open in a browser\nOpen “Add to Home Screen” in Settings again"
+      },
+      "data": "The home screen version keeps its data separately from the browser. If you already have data, download a backup first and restore it there.",
+      "backup": "Go to backup",
+      "keep": "Safari may clear a site’s data if you don’t visit for a long time. The home screen version isn’t affected."
+    },
+    "help": {
+      "title": "Help",
+      "name": "Help & self-check",
+      "tabs": {
+        "ask": "Ask",
+        "check": "Self-check"
+      },
+      "tabsLabel": "Help sections",
+      "placeholder": "Type a question…",
+      "send": "Send",
+      "stop": "Stop",
+      "clear": "Clear history",
+      "useAi": "Answered by AI from the help pages. Each question uses 1 API request",
+      "noAi": "No API set up. Related help is shown instead",
+      "common": "Common questions",
+      "about": "About {name}",
+      "byTopic": "Browse by feature",
+      "related": "Related help",
+      "none": "No matching help found. Try other words, or browse by feature below.",
+      "failed": "AI couldn’t answer: {reason}",
+      "openPage": "Go to {name}",
+      "check": {
+        "run": "Check again",
+        "running": "Checking…",
+        "copy": "Copy results",
+        "copied": "Copied, without keys or chats",
+        "allGood": "No problems found",
+        "found": "{n} item needs attention | {n} items need attention",
+        "askAi": "Ask AI",
+        "testNote": "The connection test uses 1 API request",
+        "items": {
+          "api": "API profile",
+          "connection": "Connection test",
+          "requests": "Recent AI requests",
+          "params": "Generation",
+          "network": "Network",
+          "storage": "Storage",
+          "keep": "Data retention",
+          "backup": "Backup",
+          "version": "Version",
+          "apps": "Apps",
+          "errors": "App errors"
+        },
+        "go": {
+          "setup": "Set up",
+          "test": "Test",
+          "retry": "Test again",
+          "manage": "View",
+          "backup": "Back up",
+          "reload": "Update",
+          "store": "Store"
+        },
+        "text": {
+          "apiNone": "Not set up. AI features are unavailable",
+          "apiHalf": "“{name}” is incomplete. Enter an endpoint, key and model",
+          "apiOk": "Using “{name}” · {model}",
+          "connUntested": "Not tested yet",
+          "connBusy": "Testing…",
+          "connOk": "Connected",
+          "connFail": "Connection failed: {reason}",
+          "connNone": "Set up an API to test",
+          "reqOk": "Last success: {time}",
+          "reqNone": "No records yet",
+          "reqFail": "Last {n} request failed: {reason} ({time}) | Last {n} requests failed: {reason} ({time})",
+          "paramsOk": "Normal",
+          "paramsShort": "Max reply length is only {n}. Replies may be cut off; 1000 or more is recommended",
+          "paramsTight": "Context length is only {n}. Characters may forget earlier messages; 8000 or more is recommended",
+          "paramsBad": "Max reply length is close to or above the context length, so chat history can’t be included",
+          "netOk": "Connected",
+          "netOff": "Offline. AI features and weather are unavailable",
+          "storeOk": "Saving works. {used} used",
+          "storeOf": "Saving works. {used} of {quota} used",
+          "storeTight": "Almost full: {used} of {quota} used",
+          "storeBad": "Data can’t be saved. Check whether you’re in private browsing or the device is full",
+          "keepOk": "The browser won’t clear data automatically",
+          "keepNo": "The browser may clear data when the device is low on space. Back up regularly",
+          "backupNever": "Never backed up",
+          "backupOld": "Last backup: {time}. Time for a new one",
+          "backupOk": "Last backup: {time}",
+          "backupLocal": "Auto backups are only on this device ({time}). They’re lost if you change devices or clear browser data",
+          "backupFail": "Auto backup failed ({place}): {reason}",
+          "versionOk": "Up to date",
+          "versionNew": "A new version is available",
+          "versionUnknown": "Couldn’t check for updates",
+          "appsOk": "All turned on",
+          "appsOff": "Turned off: {list}",
+          "errorsOk": "No recent errors",
+          "errorsSome": "{n} error in the last 24 hours | {n} errors in the last 24 hours"
+        },
+        "failure": {
+          "network": "Can’t connect. Check your network and endpoint, or the API doesn’t allow direct browser access (CORS)",
+          "auth": "The key is invalid or has no access",
+          "rate": "Too many requests, or the quota has run out",
+          "http": "The request was rejected. Check the model name and generation settings",
+          "refusal": "The model refused to reply",
+          "length": "Max reply length reached",
+          "empty": "Empty response"
+        },
+        "report": {
+          "title": "baby phone self-check",
+          "version": "Version: {v}",
+          "device": "Device: {ua}",
+          "problem": "Needs attention",
+          "ok": "Normal",
+          "info": "Info",
+          "errors": "Errors:"
+        },
+        "askThis": "How do I fix what the self-check found?"
+      },
+      "prompt": {
+        "system": "You are the help assistant for the phone-style web app “baby phone”. Help the user use its features and solve problems.\nRules:\n- Answer only from the material below. If something isn’t covered, say the feature doesn’t exist yet or the help has no information on it. Don’t guess or invent buttons or options.\n- Answer in {language}. Go straight to what to do, in under 100 words if possible. Put steps on separate lines as 1. 2. 3. Don’t use Markdown.\n- Use button and page names exactly as written in “ ” in the material.\n- If the self-check shows a related problem, mention it first.\n- You can’t change settings for the user. Never ask for API keys.\n- If the user needs to open a page, add a last line with [[page code]], for example [[calendar]]. Only use codes listed in the material, two at most.",
+        "topics": "# All features (page code｜name: description)",
+        "details": "# Details",
+        "state": "# Current self-check results",
+        "page": "# The user opened help from this page: {name}",
+        "quiet": "No problems found"
+      },
+      "thinking": "Answering…"
+    },
+    "voice": {
+      "title": "Voice",
+      "speak": "Text to speech",
+      "hear": "Speech recognition",
+      "messages": "Voice messages",
+      "kinds": {
+        "system": "Built-in",
+        "openai": "OpenAI",
+        "minimax": "MiniMax"
+      },
+      "kindNote": {
+        "system": "Uses the voices on your device, for free. Choices depend on your device and browser.",
+        "openai": "Works with any service that supports /audio/speech. The provider charges for it.",
+        "minimax": "Natural Chinese voices, and you can use voices you cloned. The provider charges for it. International endpoint: https://api.minimax.io/v1."
+      },
+      "voice": "Default voice",
+      "auto": "Automatic",
+      "none": "No voices available on this device",
+      "speed": "Speed",
+      "test": "Preview",
+      "stop": "Stop",
+      "sample": "Hi, this is the voice in use.",
+      "ok": "Playback works",
+      "ears": {
+        "system": "Browser",
+        "api": "API",
+        "off": "Off"
+      },
+      "earNote": {
+        "system": "Free. Some browsers don’t support it, and recordings aren’t saved.",
+        "api": "Uses OpenAI-compatible /audio/transcriptions. The provider charges for it, and recordings of your voice messages are saved.",
+        "off": "Microphone off. You can type during calls."
+      },
+      "earModel": "Recognition model",
+      "words": "Show text",
+      "wordsHint": "Show the words below voice messages",
+      "clear": "Clear voice cache",
+      "clearHint": "Generated audio is saved on this device, so replaying is free",
+      "cleared": "Cleared",
+      "help": {
+        "intro": "Set character voices and speech recognition.",
+        "tips": "Your device’s voices work without any setup\nChoose a voice, speed and pitch for each character under “Voice & calls” in “Chat info”\nKeys are only stored on this device and aren’t included in backups",
+        "faq": {
+          "robot": {
+            "q": "The voice sounds robotic. What can I do?",
+            "k": "voice robot unnatural tts",
+            "a": "In “Voice”, switch “Text to speech” to “MiniMax” or “OpenAI” (any compatible service), enter the endpoint, key and model, then tap “Preview”. These services charge by usage."
+          },
+          "silent": {
+            "q": "There’s no sound. What can I do?",
+            "k": "no sound silent mute",
+            "a": "1. Make sure your phone isn’t muted\n2. Tap “Preview” in “Voice” and read the message\n3. With “Built-in”, some devices need a voice pack downloaded in system settings"
+          },
+          "mic": {
+            "q": "The microphone doesn’t work or nothing is recognized. What can I do?",
+            "k": "microphone record speech input permission",
+            "a": "1. Allow the microphone for baby phone in your browser settings\n2. If your browser doesn’t support it, set “Speech recognition” to “API”\n3. You can also type during a call"
+          },
+          "cost": {
+            "q": "Does voice cost extra?",
+            "k": "cost fee free",
+            "a": "“Built-in” and “Browser” are free. Other services charge each time audio is generated or recognized. Voice messages are generated when played, and replaying is free."
+          }
+        }
+      }
+    },
+    "unread": "{n} unread"
+  }
+}

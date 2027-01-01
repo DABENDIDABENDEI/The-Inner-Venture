@@ -1,0 +1,343 @@
+{
+  "name": "Music",
+  "search": "Search music",
+  "searchPlaceholder": "Song or artist",
+  "clear": "Clear",
+  "cats": {
+    "label": "Search category",
+    "all": "Top",
+    "songs": "Songs",
+    "playlists": "Playlists",
+    "albums": "Albums",
+    "artists": "Artists",
+    "together": "Together"
+  },
+  "artist": {
+    "kicker": "Artist",
+    "meta": "{faved} saved",
+    "play": "Play top songs by {name}"
+  },
+  "song": {
+    "withAlbum": "{artist} · from “{album}”",
+    "play": "Play {title}"
+  },
+  "singles": "Songs",
+  "all": "All",
+  "playAll": "Play all",
+  "related": "Related searches",
+  "artistChip": "Artist: {name}",
+  "recent": "Recent searches",
+  "charts": "Charts",
+  "chart": {
+    "hot": "Hot songs",
+    "new": "New songs",
+    "rise": "Trending",
+    "original": "Originals"
+  },
+  "noResult": "No songs found",
+  "noTogether": "Nothing found among songs you played together",
+  "fav": "Save",
+  "unfav": "Unsave",
+  "addTo": "Add to collection",
+  "more": "More",
+  "moreOf": "More options for {name}",
+  "shuffle": "Shuffle",
+  "prev": "Previous",
+  "next": "Next",
+  "play": "Play",
+  "pause": "Pause",
+  "queue": "Queue",
+  "progress": "Progress",
+  "nowPlaying": "Now playing",
+  "lyrics": "Lyrics",
+  "noLyrics": "No lyrics",
+  "loadingLyrics": "Loading lyrics…",
+  "trial": "Preview",
+  "trialToast": "Only a preview of this song is available",
+  "cantPlay": "Can’t play “{title}”: {reason}",
+  "from": "From “{name}”",
+  "mode": {
+    "list": "Repeat all",
+    "one": "Repeat one",
+    "shuffle": "Shuffle"
+  },
+  "list": {
+    "faved": "Saved songs",
+    "files": "Local music",
+    "heard": "Recently played"
+  },
+  "role": {
+    "liked": "My favorites",
+    "created": "My playlists",
+    "followed": "Followed playlists",
+    "imported": "Imported playlists"
+  },
+  "library": {
+    "title": "My Music",
+    "profile": "Profile",
+    "stats": "{fav} saved · {minutes} min together",
+    "tabs": {
+      "favs": "Saved",
+      "playlists": "Playlists",
+      "recent": "Recent"
+    },
+    "count": "{n} song | {n} songs",
+    "new": "New collection",
+    "import": "Import playlist",
+    "account": "Log in to NetEase Cloud Music",
+    "sync": "Update playlists",
+    "syncing": "Updating…",
+    "synced": "Playlists updated",
+    "noHeard": "Nothing played yet",
+    "clearHeard": "Clear play history",
+    "clearHeardAsk": "Clear play history?",
+    "noLists": "No playlists yet",
+    "accountHint": "See your favorites and playlists"
+  },
+  "collection": {
+    "title": "Songs",
+    "settings": "List settings",
+    "kicker": {
+      "faved": "Saved",
+      "files": "Local music",
+      "mine": "Collection",
+      "netease": "NetEase Cloud Music"
+    },
+    "owner": "By {name}",
+    "songs": "Songs · {n}",
+    "empty": "No songs yet",
+    "keep": "Save to playlists",
+    "kept": "Saved to playlists",
+    "update": "Update from NetEase Cloud Music",
+    "updated": "Updated",
+    "rename": "Rename",
+    "name": "Name",
+    "remove": "Delete",
+    "removeAsk": "Delete “{name}”?",
+    "removeMine": "The songs in this collection are removed too.",
+    "removeNetease": "Only removed from this device. Your playlist on NetEase Cloud Music isn’t affected.",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "addFiles": "Add music files",
+    "adding": "Adding {n} / {all}",
+    "added": "{n} song added | {n} songs added",
+    "notAdded": "{n} files couldn’t be added: {reason}"
+  },
+  "menu": {
+    "next": "Play next",
+    "nextDone": "Will play next",
+    "share": "Share",
+    "take": "Remove from list",
+    "deleteFile": "Delete file",
+    "deleteFileAsk": "Delete “{title}”?",
+    "deleteFileHint": "The file is deleted from this device and the song is removed from every collection.",
+    "added": "Added to “{name}”",
+    "already": "Already in “{name}”"
+  },
+  "queueSheet": {
+    "empty": "The queue is empty",
+    "clear": "Clear queue",
+    "drop": "Remove {title}"
+  },
+  "import": {
+    "title": "Import playlist",
+    "label": "Playlist link or ID",
+    "placeholder": "Paste a NetEase Cloud Music share link",
+    "hint": "In NetEase Cloud Music, open the playlist, tap “Share” and copy the link. With your own server you can also paste a profile link to import its public playlists.",
+    "go": "Import",
+    "reading": "Reading…",
+    "done": "“{name}” imported",
+    "pick": "Choose playlists to import",
+    "noPublic": "No public playlists"
+  },
+  "source": {
+    "title": "Music settings",
+    "account": "NetEase Cloud Music account",
+    "notLogged": "Not logged in",
+    "notLoggedHint": "Log in to see your favorites and the playlists you made or follow",
+    "login": "Log in",
+    "logout": "Log out",
+    "logoutAsk": "Log out of NetEase Cloud Music?",
+    "logoutHint": "Your account’s playlists are removed from this device. Imported playlists and saved songs are kept.",
+    "from": "Music source",
+    "public": "Public source",
+    "publicHint": "No setup needed. Search songs and import playlists in standard quality; no login. Provided by GD Studio (music.gdstudio.xyz), an unofficial service that can be slow, with up to 50 requests every 5 minutes.",
+    "server": "My own server",
+    "serverHint": "Supports login and searching playlists and albums. Free to set up; NeteaseCloudMusicApi also works.",
+    "address": "Server address",
+    "test": "Test connection",
+    "testing": "Testing…",
+    "ok": "Connected",
+    "badAddress": "Enter a valid address",
+    "guide": "Set up a server",
+    "quality": "Quality",
+    "q": {
+      "standard": "Standard",
+      "high": "High",
+      "lossless": "Lossless"
+    },
+    "qualityHint": "Some songs need a membership for higher quality"
+  },
+  "guide": {
+    "title": "Set up a server",
+    "intro": "Uses Cloudflare Workers, which is free. Takes about 5 minutes and is easiest on a computer. If you already have a server, go to step 4.",
+    "open": "Open Cloudflare",
+    "step1": "Sign up and log in. No payment needed.",
+    "create": "Create a Worker",
+    "step2": "Go to “Workers & Pages” and tap “Create” → “Create Worker” → “Deploy”.",
+    "code": "Paste the code",
+    "step3": "Tap “Edit code”, delete what’s there, paste the copied code and tap “Deploy” again.",
+    "fill": "Enter the server address",
+    "step4": "Copy the address ending in workers.dev from the Worker page and paste it below.",
+    "example": "https://name.account.workers.dev",
+    "paste": "Paste",
+    "connect": "Connect",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "note": "The server only forwards requests and doesn’t store your login. Never use an address from a stranger: they could see your login. Where workers.dev is blocked, use your own domain."
+  },
+  "login": {
+    "title": "Log in to NetEase Cloud Music",
+    "needServer": "NetEase Cloud Music doesn’t allow logging in from web pages, so you need your own server first. You only set it up once, then a QR code appears. Without logging in, you can still import public playlists by link under “Playlists”.",
+    "qr": "QR code",
+    "phone": "Phone",
+    "cookie": "Cookie",
+    "qrAlt": "Login QR code",
+    "qrMaking": "Making a QR code…",
+    "waiting": "Scan it with the NetEase Cloud Music app",
+    "samePhone": "On the same phone: tap “Save QR code”, open the NetEase Cloud Music app, choose “Scan” in the top-left menu, pick the QR code from your photos and confirm. You can also log in with “Phone”.",
+    "scanned": "Scanned. Confirm on your phone",
+    "expired": "The QR code has expired",
+    "again": "New QR code",
+    "saveQr": "Save QR code",
+    "cookieLabel": "MUSIC_U",
+    "cookiePlaceholder": "Paste the value of MUSIC_U",
+    "cookieHint": "On a computer, log in at music.163.com, press F12, find MUSIC_U under “Application” → “Cookies” and copy its value. Use this if the other ways don’t work.",
+    "cookieGo": "Log in",
+    "checking": "Logging in…",
+    "done": "Logged in as {name}",
+    "note": "This is an unofficial way to log in and may trigger a security check. Your login stays on this device and isn’t included in backups.",
+    "area": "Country code",
+    "phoneLabel": "Phone number",
+    "codeLabel": "Code from text message",
+    "send": "Get code",
+    "resend": "Resend in {n}s",
+    "sent": "Code sent",
+    "site": "Your login passes through this site’s server and isn’t stored."
+  },
+  "error": {
+    "offline": "You’re offline",
+    "server": "Can’t reach the music service. Try again later or change the source",
+    "limit": "Too many requests. Try again later",
+    "login": "Log in to NetEase Cloud Music, or your login has expired",
+    "paid": "Needs a membership, or isn’t licensed",
+    "gone": "Not found or no longer available",
+    "risk": "Security check triggered. Make sure your account works in the NetEase Cloud Music app, or log in with a cookie",
+    "expired": "The QR code has expired",
+    "link": "Link not recognized. Paste a NetEase Cloud Music playlist link",
+    "short": "Short links can’t be read. Open it in a browser and copy the full address",
+    "data": "The music service returned an error. Try again later",
+    "setup": "Not supported by this source. Use your own server in “Music settings”",
+    "format": "Format not supported",
+    "full": "Not enough storage",
+    "captcha": "Wrong or expired code",
+    "cookie": "MUSIC_U not found. Please copy it again"
+  },
+  "player": {
+    "title": "Now playing",
+    "together": "Together",
+    "empty": "Nothing playing",
+    "find": "Search songs",
+    "pick": "Listening with {name}. Choose a song"
+  },
+  "together": {
+    "label": "Listening together · {title}",
+    "invite": "Choose a character",
+    "session": "This session",
+    "minutes": "{n} min together",
+    "chat": "Chat",
+    "end": "Stop listening together",
+    "nothing": "Nothing playing"
+  },
+  "mini": {
+    "label": "Mini player",
+    "expand": "Expand player: {title}",
+    "collapse": "Collapse player",
+    "openPlayer": "Open full player"
+  },
+  "widget": {
+    "label": "Music",
+    "empty": "Nothing playing",
+    "find": "Tap to search",
+    "position": "{artist} · {i} of {n}"
+  },
+  "backup": {
+    "lists": "{n} playlist | {n} playlists",
+    "songs": "{n} song | {n} songs"
+  },
+  "help": {
+    "intro": "Search and play music, import NetEase Cloud Music playlists, or listen together with a character.",
+    "tips": "Search, play and import playlists without logging in\nLog in to NetEase Cloud Music to see your favorites and all playlists\nTap “Together” to listen with a character; they’ll know what’s playing\nAdd your own music files under “Saved”",
+    "faq": {
+      "login": {
+        "q": "How do I log in to NetEase Cloud Music?",
+        "k": "login account scan qr favorites sync server address",
+        "a": "Open “My Music” and tap “Log in to NetEase Cloud Music”. The first time, you set up your own server: 4 steps on that page, about 5 minutes, free. Then a QR code appears; scan it with the NetEase Cloud Music app, or use your phone number or a cookie. Your playlists appear under “Playlists”."
+      },
+      "import": {
+        "q": "Can I use my playlists without logging in?",
+        "k": "import link share playlist",
+        "a": "Yes. In “My Music”, open “Playlists”, tap “Import playlist” and paste the link. The playlist must be public. If it changes later, open it and tap “Update from NetEase Cloud Music” in “List settings”."
+      },
+      "play": {
+        "q": "Why won’t some songs play?",
+        "k": "no sound membership vip gray preview",
+        "a": "Songs that need a membership or aren’t licensed can’t be played, or only as a preview. If nothing plays, the music service may be down: try later, or change the source in “Music settings”."
+      },
+      "qr": {
+        "q": "I can’t log in to NetEase Cloud Music. What now?",
+        "k": "security check 8821 failed scan code",
+        "a": "NetEase may limit unofficial logins. Make sure your account works in their app, then try later or another way. If it still fails, log in with “Cookie”."
+      },
+      "upload": {
+        "q": "Can I add my own music files?",
+        "k": "import local upload mp3",
+        "a": "Yes. In “My Music”, open “Local music” under “Saved” and tap “Add music files”. Formats depend on your browser; MP3 and M4A usually work. Files are kept on this device and take up storage."
+      },
+      "together": {
+        "q": "What does listening together do?",
+        "a": "Tap “Together” on the player and choose a character. Your time together is counted, and they know in chat what you’re listening to. Tap “Stop listening together” to end. You can also invite each other in chat. After 5 minutes together, they may message you when it ends."
+      },
+      "server": {
+        "q": "What do I enter as the server address?",
+        "k": "workers.dev cloudflare worker connect failed",
+        "a": "The address of your Cloudflare Worker, ending in workers.dev, such as https://name.account.workers.dev. Open your Worker on Cloudflare to see it at the top. Addresses starting with dash.cloudflare.com are the dashboard and won’t work."
+      }
+    }
+  },
+  "links": {
+    "listening": "What’s playing now",
+    "song": "Song",
+    "shareText": "[Shared a song: “{title}” by {artist}]",
+    "listeningShort": "Now playing",
+    "invite": "Listen together",
+    "bar": "Listening together · {title}"
+  },
+  "agentTools": {
+    "find": "Search songs",
+    "findBrief": "“{word}”, {n} found",
+    "heard": "View recently played",
+    "heardBrief": "{n} song | {n} songs",
+    "send": "Share a song",
+    "list": "Create a collection",
+    "listBrief": "“{name}”, {n} songs"
+  },
+  "afterLabel": "Message after listening together",
+  "emptyList": "No songs in this list",
+  "server": {
+    "dashboard": "This is the Cloudflare dashboard. Copy the address ending in workers.dev",
+    "noCode": "Connected to the Worker, but the music code isn’t there. Finish step 3 and try again",
+    "noReply": "Can’t connect. Check that the address is complete and that you tapped “Deploy”",
+    "cantPaste": "Can’t read the clipboard. Press and hold the field to paste"
+  }
+}

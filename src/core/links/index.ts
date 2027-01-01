@@ -1,6 +1,6 @@
 // 聊天和其他功能的關聯：從每個開著的功能的 manifest `chat` 收集「他知道的」「可以分享的」「他能做的」。
 import { installed, isUsable, type ChatAction, type ChatExtension, type ChatLinkContext, type FeatureManifest, type ShareCard } from '@/core/feature'
-import { i18n } from '@/core/i18n'
+import { i18n, everyWay, labeled } from '@/core/i18n'
 import { wording } from '@/core/wording'
 
 const t = (key: string): string => i18n.global.t(key)
@@ -61,8 +61,8 @@ function openActions(ctx: ChatLinkContext, choices: LinkChoices, reach: Reach) {
   if (!ctx.characterId || reach === 'none') return []
   return usable().flatMap(({ feature: f, chat }) => (chat.actions ?? []).filter((a) => within(a, reach) && isOn(choices, `${f.id}/${a.tag}`, a.defaultOn)).map((a) => {
     const about = chat.knows?.find((k) => k.id === a.about)
-    // 做過的事開頭會是這幾個名稱：標籤做的，和 Agent 模式用同一件事的工具做的。
-    const names = [a.label, ...(f.tools ?? []).filter((x) => x.instead === a.tag).map((x) => x.label)].map(t)
+    // 做過的事開頭會是這幾個名稱：標籤做的，和 Agent 模式用同一件事的工具做的；中途換過語言也認得。
+    const names = [a.label, ...(f.tools ?? []).filter((x) => x.instead === a.tag).map((x) => x.label)].flatMap(everyWay)
     return { ...a, names, told: !about || isOn(choices, `${f.id}/${about.id}`, about.defaultOn) }
   }))
 }
@@ -97,7 +97,7 @@ export async function runActions(found: { tag: string; text: string }[], ctx: Ch
     if (!action || !text.trim()) continue
     try {
       const what = await action.run(text.trim(), ctx)
-      if (what !== false) done.push(what ? `${t(action.label)}：${what}` : t(action.label))
+      if (what !== false) done.push(what ? labeled(t(action.label), what) : t(action.label))
     } catch (err) { console.warn('[links] action failed', tag, err) }
   }
   return done

@@ -2,7 +2,7 @@
 // 開新的一局：和誰下、難度、誰先走、角色會不會自己說話。選過的下次照舊。
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { aiReady } from '@/core/ai'
-import { useI18n } from '@/core/i18n'
+import { useI18n, labeled } from '@/core/i18n'
 import { companionFor, type CharacterSummary } from '@/core/identity'
 import { AvatarBlob, BottomSheet, CompanionSheet, GlassButton, Icon, SegPick, ToggleSwitch } from '@/ui'
 import type { BoardId } from '../logic/boards'
@@ -33,7 +33,7 @@ function start(): void {
 <template>
   <BottomSheet v-model:open="open" :title="t('games.setup.title')">
     <div class="form" data-part="match-setup">
-      <button type="button" class="him" :aria-label="`${t('games.setup.opponent')}：${him?.name ?? t('games.computer')}`" @click="picking = true">
+      <button type="button" class="him" :aria-label="labeled(t('games.setup.opponent'), him?.name ?? t('games.computer'))" @click="picking = true">
         <AvatarBlob :seed="him?.seed ?? 0" :asset-id="him?.avatarId" :size="44" shape="round" />
         <span class="txt"><small>{{ t('games.setup.opponent') }}</small><span class="name">{{ him?.name ?? t('games.computer') }}</span></span>
         <span class="more">{{ t('games.setup.change') }}<Icon name="forward" :size="14" /></span>

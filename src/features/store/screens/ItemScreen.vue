@@ -2,7 +2,7 @@
 // 應用詳情：大圖示、介紹、有幾個頁面和組件、開關、打開。
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
 import { AppScreen, EmptyState, GlassCard, ToggleSwitch } from '@/ui'
 import AppTile from '../components/AppTile.vue'
@@ -29,7 +29,7 @@ const on = computed({ get: () => !!app.value?.on, set: (v: boolean) => app.value
         <div class="line"><span>{{ t('store.info.on') }}</span><ToggleSwitch v-model="on" :label="app.name" /></div>
         <div class="line"><span>{{ t('store.info.screens') }}</span><span class="val">{{ app.screens }}</span></div>
         <div class="line"><span>{{ t('store.info.widgets') }}</span><span class="val">{{ app.widgets }}</span></div>
-        <div v-if="app.needs.length" class="line"><span>{{ t('store.info.needs') }}</span><span class="val">{{ app.needs.join('、') }}</span></div>
+        <div v-if="app.needs.length" class="line"><span>{{ t('store.info.needs') }}</span><span class="val">{{ joined(app.needs) }}</span></div>
         <div v-for="link in app.links" :key="link.id" class="line">
           <span>{{ t('store.info.link') }} · {{ link.label }}</span>
           <ToggleSwitch :model-value="link.on" :label="link.label" :disabled="!app.on" @update:model-value="setLink(app.id, link.id, $event)" />

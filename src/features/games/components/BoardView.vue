@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { RULES, type BoardId, type PieceNow, type Side } from '../logic/boards'
-import { pieceName } from '../logic/moments'
+import { pieceFace } from '../logic/moments'
 import BoardArt from './BoardArt.vue'
 
 const props = defineProps<{
@@ -24,7 +24,7 @@ const layout = computed(() => RULES[props.game].layout)
 const spots = computed(() => layout.value.spots.map(({ x, y }) => (props.flip ? { x: layout.value.w - x, y: layout.value.h - y } : { x, y })))
 const place = (cell: number): Record<string, string> => ({ left: `${(spots.value[cell].x / layout.value.w) * 100}%`, top: `${(spots.value[cell].y / layout.value.h) * 100}%` })
 const ghost = computed(() => (props.game === 'gomoku' && props.active && aim.value !== undefined && !props.pieces.some((p) => p.cell === aim.value) ? aim.value : undefined))
-const face = (p: PieceNow): string => (props.game === 'xiangqi' || props.game === 'jungle' ? pieceName(props.game, p.kind, p.side) : '')
+const face = (p: PieceNow): string => (props.game === 'xiangqi' || props.game === 'jungle' ? pieceFace(props.game, p.kind, p.side) : '')
 const sideName = (side: Side): string => (side > 0 ? 'one' : 'two')
 
 function cellAt(e: PointerEvent): number | undefined {
@@ -67,7 +67,7 @@ const spoken = computed(() => {
   if (cursor.value === undefined) return ''
   const p = props.pieces.find((x) => x.cell === cursor.value)
   const { x, y } = spots.value[cursor.value]
-  return t('games.board.cell', { x: Math.ceil(x), y: Math.round(y + 0.4), piece: p ? pieceName(props.game, p.kind, p.side) : t('games.board.empty') })
+  return t('games.board.cell', { x: Math.ceil(x), y: Math.round(y + 0.4), piece: p ? pieceFace(props.game, p.kind, p.side) : t('games.board.empty') })
 })
 </script>
 

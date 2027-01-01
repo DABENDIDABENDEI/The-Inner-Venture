@@ -1,0 +1,129 @@
+{
+  "name": "Lorebook",
+  "title": "Lorebook",
+  "newBook": "New lorebook",
+  "manage": "Edit lorebook",
+  "removeBook": "Delete lorebook",
+  "removeHint": "“{name}” and all its entries will be deleted. Characters aren’t affected.",
+  "bookName": "Name",
+  "note": "Description (optional)",
+  "scope": "Used in",
+  "global": "All chats",
+  "characters": "Selected characters",
+  "chats": "Selected chats",
+  "globalHint": "Used in every chat, including groups.",
+  "unavailable": "Unavailable",
+  "restricted": "Only used with the characters or chats you select. Not used if none are selected.",
+  "cover": "Cover preview",
+  "needName": "Please enter a name",
+  "needImage": "Choose a cover image, or use an automatic cover",
+  "chooseImage": "Choose image",
+  "modes": {
+    "auto": "Automatic",
+    "character": "From character",
+    "builtin": "Built-in",
+    "image": "Your image"
+  },
+  "designs": {
+    "rain": "Rainy City",
+    "story": "Star Book",
+    "moon": "Moon Cat"
+  },
+  "hints": {
+    "auto": "Uses the character’s avatar when linked to one character, or a built-in cover otherwise.",
+    "character": "Uses the selected character’s avatar, or a built-in cover if there is none."
+  },
+  "count": "{n} entry | {n} entries",
+  "bookOn": "Turn on “{name}”",
+  "entryOn": "Turn on entry “{name}”",
+  "noEntries": "No entries yet",
+  "newEntry": "New entry",
+  "editEntry": "Edit entry",
+  "removeEntry": "Delete",
+  "untitled": "Untitled",
+  "alwaysTag": "Always on",
+  "alwaysHint": "Used without keywords; chance and cooldown still apply",
+  "keysPh": "Separate with commas; regex as /regex/i",
+  "badRegex": "Invalid regex: {key}",
+  "fields": {
+    "title": "Title",
+    "keys": "Keywords",
+    "secondary": "Secondary keywords",
+    "content": "Content",
+    "always": "Always on",
+    "position": "Position",
+    "depth": "Depth",
+    "scanDepth": "Scan depth",
+    "role": "Role",
+    "priority": "Priority",
+    "probability": "Chance",
+    "recursive": "Recursive scan",
+    "cooldown": "Cooldown turns",
+    "duration": "Active turns"
+  },
+  "logics": {
+    "any": "Any of them",
+    "all": "All of them",
+    "none": "None of them",
+    "notAll": "Not all of them"
+  },
+  "positions": {
+    "prompt": "Where the prompt says",
+    "beforeCard": "Before the character card",
+    "afterCard": "After the character card",
+    "beforeChat": "Before the chat history",
+    "depth": "At a chat depth"
+  },
+  "depthHint": "Counted from the latest message. 0 is after it, 1 is before it.",
+  "advanced": "Advanced",
+  "roles": {
+    "system": "System",
+    "user": "User",
+    "assistant": "Assistant"
+  },
+  "advHints": {
+    "secondary": "After a keyword appears, this must also be met. Leave empty to skip.",
+    "role": "Which role this content is added as.",
+    "scanDepth": "How many recent messages to search for keywords.",
+    "priority": "Higher numbers are added first.",
+    "probability": "The chance of being added once triggered.",
+    "duration": "How many turns it stays active after being triggered.",
+    "cooldown": "How many turns before it can be triggered again.",
+    "recursive": "Can be triggered by the content of other entries."
+  },
+  "less": "Less: {name}",
+  "more": "More: {name}",
+  "help": {
+    "intro": "Manage the world and background used in chats.",
+    "tips": "When a keyword appears in chat, that entry’s content is used\nSet where it’s placed and when it’s triggered\nSee the result in “Prompt preview”",
+    "faq": {
+      "unused": {
+        "q": "My entry isn’t working. What now?",
+        "k": "not triggered no effect",
+        "a": "Check in order:\n1. The lorebook and entry are both on\n2. “Used in” includes this character or chat\n3. A keyword appeared recently, or the entry is “Always on”\n4. Chance and cooldown\n“Prompt preview” also shows why each entry wasn’t used."
+      },
+      "always": {
+        "q": "How do I keep an entry active all the time?",
+        "a": "Edit it and turn on “Always on”. No keywords needed."
+      },
+      "bind": {
+        "q": "How do I use a lorebook for one character only?",
+        "a": "Edit it, set “Used in” to “Selected characters” and choose one. You can also link it under “Lorebooks” on the character."
+      },
+      "position": {
+        "q": "Which position should I choose?",
+        "a": "Usually “Where the prompt says”. For a stronger effect choose “At a chat depth”: the smaller the depth, the closer to the latest message and the stronger it is."
+      },
+      "secondary": {
+        "q": "How do I trigger it less often?",
+        "k": "secondary keywords condition too often",
+        "a": "Edit the entry and fill in “Secondary keywords” under “Advanced”; both must be met. For example, with the keyword piano and the secondary keyword contest, both words must appear. You can also lower “Scan depth”."
+      },
+      "regex": {
+        "q": "Is regex supported?",
+        "k": "regular expression regex wildcard",
+        "a": "Yes. Write keywords as /regex/i; the i at the end ignores upper and lower case. For example /chapter [0-9]+/i. You can mix them with normal keywords, separated by commas."
+      }
+    }
+  }
+}

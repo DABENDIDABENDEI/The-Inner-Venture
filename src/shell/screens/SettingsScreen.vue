@@ -24,7 +24,7 @@ const relative = useRelativeTime()
 const way = useInstall()
 const installing = ref(false)
 const mock = computed({ get: () => mockMode.value, set: setMockMode })
-const languages = [{ id: 'zh-CN', label: '简体中文' }, { id: 'zh-TW', label: '繁體中文' }]
+const languages = [{ id: 'zh-CN', label: '简体中文' }, { id: 'zh-TW', label: '繁體中文' }, { id: 'en', label: 'English' }]
 const sizes = computed(() => ['small', 'medium', 'large'].map(id => ({ id, label: t(`shell.settings.size.${id}`) })))
 </script>
 

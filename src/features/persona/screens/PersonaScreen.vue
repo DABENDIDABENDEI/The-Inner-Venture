@@ -2,7 +2,7 @@
 // 使用者：你在故事裡是誰。可以有好幾個身分，選一個當「現在的我」。已經開始的聊天各自記得你是誰，不會跟著變。
 import { computed, ref, shallowRef } from 'vue'
 import { loadRepo, useRepoQuery } from '@/core/feature'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { countTags, listMyselves, type Filing } from '@/core/identity'
 import { AppScreen, AsyncBlock, AvatarBlob, GlassButton, Icon, PeopleLibrary, showToast } from '@/ui'
 import EditSheet from '../components/EditSheet.vue'
@@ -48,7 +48,7 @@ const file = (ids: string[], filing: Filing): Promise<boolean> => change((r) => 
           <span class="nick">{{ t('persona.calledAs', { name: nick(person.id) }) }}<b v-if="person.id === data.activeId" class="now">{{ t('persona.active') }}</b></span>
           <span v-if="friends[person.id]" class="known">
             <span class="faces"><AvatarBlob v-for="c in friends[person.id].slice(0, 4)" :key="c.id" :seed="c.seed" :asset-id="c.avatarId" :size="20" shape="round" /></span>
-            <span>{{ t('persona.knownBy', { names: friends[person.id].slice(0, 3).map((c) => c.name).join('、'), n: friends[person.id].length }, friends[person.id].length > 3 ? 2 : 1) }}</span>
+            <span>{{ t('persona.knownBy', { names: joined(friends[person.id].slice(0, 3).map((c) => c.name)), n: friends[person.id].length }, friends[person.id].length > 3 ? 2 : 1) }}</span>
           </span>
         </template>
         <template #end="{ person }"><GlassButton v-if="person.id !== data.activeId" size="sm" :aria-label="t('persona.useAs', { name: person.name })" @click="use(person.id)">{{ t('persona.useShort') }}</GlassButton></template>

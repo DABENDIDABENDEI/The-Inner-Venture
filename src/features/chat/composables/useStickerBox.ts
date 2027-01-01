@@ -1,7 +1,7 @@
 // 管理表情包：看的是哪一組、加圖、取名、搬移、刪除。
 import { computed, onMounted, ref, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { newId } from '@/core/storage'
 import { showToast } from '@/ui'
 import { addPack, BUILT_IN, changePack, loadPacks, MINE, moveSticker, packs, removePack, type Sticker, type StickerPack } from '../data/stickers'
@@ -28,7 +28,7 @@ function useAdds(pack: Ref<StickerPack | undefined>, picked: Ref<string>, act: A
     await changePack(picked.value, (p) => { p.items.push(...items.filter((x) => !x.imageId || !p.items.some((y) => y.imageId === x.imageId))) })
     release()
   }
-  const report = (lines: [string, number][]): string => lines.filter(([, n]) => n).map(([key, n]) => t(`chat.sticker.${key}`, { n })).join('，')
+  const report = (lines: [string, number][]): string => joined(lines.filter(([, n]) => n).map(([key, n]) => t(`chat.sticker.${key}`, { n })), 'comma')
 
   const upload = (files: File[]): Promise<void> => work(async () => {
     const got = await fromFiles(files, step('importing'))

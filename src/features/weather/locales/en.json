@@ -1,0 +1,104 @@
+{
+  "name": "Weather",
+  "title": "Weather",
+  "sky": {
+    "clear": "Clear",
+    "partly": "Partly cloudy",
+    "overcast": "Overcast",
+    "fog": "Fog",
+    "drizzle": "Drizzle",
+    "freezing": "Freezing rain",
+    "lightRain": "Light rain",
+    "rain": "Rain",
+    "heavyRain": "Heavy rain",
+    "shower": "Showers",
+    "lightSnow": "Light snow",
+    "snow": "Snow",
+    "heavySnow": "Heavy snow",
+    "thunder": "Thunderstorm",
+    "hail": "Thunder, hail"
+  },
+  "dayLine": "{sky} {min}–{max}°",
+  "here": "Current location",
+  "today": "Today",
+  "now": "Now",
+  "range": "High {max}° Low {min}°",
+  "refresh": "Refresh",
+  "updated": "Updated {time}",
+  "stale": "Couldn’t update. Showing weather from {time}",
+  "source": "Weather data by Open-Meteo",
+  "hourly": "Hourly",
+  "daily": "Coming days",
+  "rainChance": "{n}% chance of rain",
+  "details": {
+    "label": "Details",
+    "feels": "Feels like",
+    "humidity": "Humidity",
+    "wind": "Wind",
+    "windValue": "{n} km/h",
+    "uv": "UV index",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset"
+  },
+  "city": {
+    "title": "Choose a city",
+    "change": "Change city. Current: {name}",
+    "search": "Search cities",
+    "placeholder": "City name",
+    "locate": "Use current location",
+    "locating": "Locating",
+    "saved": "Added cities",
+    "common": "Common cities",
+    "results": "Results",
+    "none": "City not found",
+    "offline": "Can’t search online. Showing common cities only",
+    "remove": "Remove {name}",
+    "empty": "No city chosen yet",
+    "pick": "Choose a city"
+  },
+  "errors": {
+    "network": "Couldn’t get the weather. Check your network and try again",
+    "limit": "Too many requests. Try again later",
+    "data": "The weather data has a problem. Try again later",
+    "denied": "No access to your location. Allow it in your browser’s settings, or search for a city",
+    "unavailable": "Couldn’t find your location. Search for a city"
+  },
+  "widget": {
+    "label": "Weather",
+    "set": "Choose a city"
+  },
+  "links": {
+    "now": "Local weather",
+    "nowShort": "Weather",
+    "city": "Changed the weather city",
+    "cityShort": "Weather city"
+  },
+  "help": {
+    "intro": "Live weather and a 10-day forecast.",
+    "tips": "Tap the city name to change it\nCharacters can see the weather where you are; turn this off in Chat info\nYour location is only used when you tap “Use current location”, to about 1 km\nTell a character which city you’re in and they can change it for you",
+    "faq": {
+      "city": {
+        "q": "How do I change the city?",
+        "k": "change city place",
+        "a": "Tap the city name, then search or use your current location."
+      },
+      "locate": {
+        "q": "My location can’t be found. What now?",
+        "k": "location failed gps",
+        "a": "Allow this site to use your location in the browser’s settings, or search for the city."
+      },
+      "stale": {
+        "q": "It says it couldn’t update. What now?",
+        "k": "not updating",
+        "a": "Check your network and tap “Refresh”. Without a connection, weather saved in the last 12 hours is shown."
+      },
+      "privacy": {
+        "q": "Is my location saved or uploaded?",
+        "a": "It’s kept on this device. To get the weather, coordinates rounded to about 1 km are sent to Open-Meteo. Characters with weather turned on also see your city."
+      }
+    }
+  },
+  "agentTools": {
+    "look": "Check the weather"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Notes",
+  "title": "Notes",
+  "new": "New note",
+  "write": "New note",
+  "remove": "Delete note",
+  "removeConfirm": "Delete this note?",
+  "needText": "Enter a title or some text",
+  "saveFailed": "Couldn’t save. Please try again",
+  "moodLabel": "Weather",
+  "mood": {
+    "rainy": "Rainy",
+    "cloudy": "Cloudy",
+    "sunny": "Sunny",
+    "starry": "Clear night"
+  },
+  "titlePh": "Title",
+  "bodyPh": "Write something",
+  "whisperPh": "Text on the home screen (optional)",
+  "whisperLabel": "Text on the home screen",
+  "widget": {
+    "label": "Notes",
+    "empty": "No notes yet",
+    "foot": "{date} · Notes"
+  },
+  "help": {
+    "intro": "Write and keep notes.",
+    "tips": "Choose the weather for each note\nThe widget shows the latest one",
+    "faq": {
+      "desk": {
+        "q": "Which note does the widget show?",
+        "a": "The latest one. If you fill in “Text on the home screen”, it shows that instead."
+      },
+      "save": {
+        "q": "How do I save a chat message as a note?",
+        "a": "Tap the message in chat and choose “Save to Notes”."
+      },
+      "knows": {
+        "q": "Can characters see my notes?",
+        "a": "Turn “Recent notes” on or off under “What the AI can see” in Chat info. You can also tap “+” in the chat to share one."
+      }
+    }
+  },
+  "links": {
+    "recent": "Recent notes",
+    "share": "Notes",
+    "shareText": "[Shared a note: “{title}”]\n{body}",
+    "recentShort": "Notes"
+  },
+  "agentTools": {
+    "find": "View notes",
+    "brief": "{n} note | {n} notes",
+    "write": "Write a note"
+  }
+}

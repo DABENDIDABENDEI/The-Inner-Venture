@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // App 關聯的開關，一格一盞燈：亮著＝開。全部攤在眼前，點一下就切換。
+import { aside } from '@/core/i18n'
 import type { ChatLink } from '@/core/links'
 import { Icon, type IconName } from '@/ui'
 
@@ -11,7 +12,7 @@ defineEmits<{ toggle: [key: string, on: boolean] }>()
   <div class="lamps" role="group" :aria-label="label">
     <button
       v-for="l in items" :key="l.key" type="button" role="switch" class="lamp" :data-link="l.key" :data-state="l.on ? 'on' : 'off'"
-      :aria-checked="l.on" :aria-label="`${l.label}（${l.app}）`" :title="l.label" @click="$emit('toggle', l.key, !l.on)"
+      :aria-checked="l.on" :aria-label="l.label + aside(l.app)" :title="l.label" @click="$emit('toggle', l.key, !l.on)"
     >
       <Icon :name="l.icon as IconName" :size="22" /><span>{{ l.short }}</span>
     </button>
@@ -23,7 +24,7 @@ defineEmits<{ toggle: [key: string, on: boolean] }>()
   .lamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; }
   .lamp {
     position: relative; min-height: 66px; padding: 9px 2px 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    border: 1px dashed var(--ghost-border); border-radius: 20px; font-size: 12px; line-height: 1.3; white-space: nowrap;
+    border: 1px dashed var(--ghost-border); border-radius: 20px; font-size: 12px; line-height: 1.3; text-align: center;
   }
   .lamp > * { opacity: 0.85; }
   /* 右上角的小燈：不只靠底色分辨開關。 */

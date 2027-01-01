@@ -1,4 +1,5 @@
 // 和 API 說話的最小功能：拉模型清單、測試連線。Claude 走自己的格式，其他都走 OpenAI 相容格式。
+import { labeled } from '@/core/i18n'
 import type { ApiProfile } from './types'
 import { readWhole } from './request'
 
@@ -60,7 +61,7 @@ export async function testConnection(p: ApiProfile): Promise<string> {
   const res = await fetch(`${endpointBase(p.endpoint)}${claude ? '/messages' : '/chat/completions'}`, { method: 'POST', headers: apiHeaders(p), body: JSON.stringify(body) })
   if (!res.ok) {
     const detail = errorText(await res.text().catch(() => ''))
-    throw new Error(`HTTP ${res.status}${detail ? `：${detail}` : ''}`)
+    throw new Error(detail ? labeled(`HTTP ${res.status}`, detail) : `HTTP ${res.status}`)
   }
   return replyText(await res.json()).slice(0, 60)
 }

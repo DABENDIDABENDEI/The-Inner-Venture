@@ -1,5 +1,5 @@
 // 角色幫你記：把他寫的改動存進去，回傳改了哪些；已經是那樣的不動，也不算。
-import { i18n } from '@/core/i18n'
+import { i18n, aside, everyWay } from '@/core/i18n'
 import type { CalendarRepo } from '../data/repo'
 import type { Mood, Task, TaskDraft } from '../types'
 import { mergeBody, readBodyEdits, type BodyEdit } from './bodyEdits'
@@ -22,7 +22,7 @@ export async function addPlan(repo: CalendarRepo, plan: TaskDraft, by: string): 
   const old = already((await repo.getDayPlan('me', plan.date)).tasks, plan)
   if (!old) {
     await repo.saveTask('me', { ...plan, by })
-    return t('links.did.add', { name: nameOf(plan) + (plan.repeat ? `（${t(`repeat.${plan.repeat}`)}）` : '') })
+    return t('links.did.add', { name: nameOf(plan) + aside(plan.repeat && t(`repeat.${plan.repeat}`)) })
   }
   const next = { ...draftOf(old), time: plan.time ?? old.time, end: plan.end ?? shifted(old, plan.time ?? old.time), repeat: plan.repeat ?? old.repeat, remind: plan.remind ?? old.remind }
   if (next.time === old.time && next.end === old.end && next.repeat === old.repeat && next.remind === old.remind) return undefined
@@ -84,7 +84,7 @@ async function editBody(repo: CalendarRepo, { date, body }: BodyEdit): Promise<s
   const next = mergeBody((await repo.getDayPlan('me', date)).body, inside ? body : { ...body, flow: undefined })
   if (!next) return undefined
   await repo.setBody(date, next)
-  return `${shortDate(date)} ${bodyText(next, '，')}`
+  return `${shortDate(date)} ${bodyText(next, 'comma')}`
 }
 export async function editCycle(repo: CalendarRepo, text: string): Promise<string[]> {
   const did: string[] = []
@@ -95,7 +95,7 @@ export async function editCycle(repo: CalendarRepo, text: string): Promise<strin
 }
 
 export async function editMood(repo: CalendarRepo, text: string): Promise<string | false> {
-  const mood = MOODS.find((m) => text.includes(t(`moods.${m}`)))
+  const mood = MOODS.find((m) => everyWay(`calendar.moods.${m}`).some((x) => text.toLowerCase().includes(x.toLowerCase())))
   if (!mood || (await repo.getDayPlan('me', todayKey())).mood === mood) return false
   await repo.setMood('me', todayKey(), mood)
   return t(`moods.${mood}`)

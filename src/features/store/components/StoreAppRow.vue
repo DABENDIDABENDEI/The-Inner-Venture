@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 一個應用：圖示、名字、一句話；右邊是「打開」和開關。點整列看詳情。
-import { useI18n } from '@/core/i18n'
+import { useI18n, joined } from '@/core/i18n'
 import { featureRoute } from '@/core/feature'
 import { ToggleSwitch } from '@/ui'
 import AppTile from './AppTile.vue'
@@ -17,7 +17,7 @@ const { t } = useI18n()
       <AppTile :icon="app.icon" :size="48" />
       <span class="text">
         <span class="name">{{ app.name }}</span>
-        <span class="blurb">{{ app.needs.length ? t('store.needsFirst', { deps: app.needs.join('、') }) : app.blurb }}</span>
+        <span class="blurb">{{ app.needs.length ? t('store.needsFirst', { deps: joined(app.needs) }) : app.blurb }}</span>
       </span>
     </RouterLink>
     <RouterLink v-if="app.on" :to="featureRoute(app.id)" class="open">{{ t('store.open') }}</RouterLink>

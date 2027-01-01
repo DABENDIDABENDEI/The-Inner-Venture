@@ -12,6 +12,7 @@ src/features/space/
   data/mock.ts        假資料（export default 一個 repo）
   locales/zh-CN.json  簡體文字（手寫）
   locales/zh-TW.json  繁體文字（npm run i18n:tw 產生）
+  locales/en.json     英文文字（手寫；只給 AI 看的提示詞可以不寫）
   screens/            畫面，一個畫面一個檔案
   components/         只有這個功能用的元件
   composables/        這個功能的組合式函式
@@ -33,6 +34,7 @@ export default defineFeature({
   locales: {
     'zh-CN': () => import('./locales/zh-CN.json'),
     'zh-TW': () => import('./locales/zh-TW.json'),
+    en: () => import('./locales/en.json'),
   },
   screens: {
     home: () => import('./screens/FeedScreen.vue'),
@@ -161,7 +163,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 ## 6. 截圖和檢查
 
 1. 在 `scripts/screens.json` 加上畫面網址。
-2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到引用、表情包、記憶、收藏或聊天記錄時跑 `talk-check.mjs`，動到短信或拉黑時跑 `sms-check.mjs`，動到下棋時跑 `games-check.mjs`，動到猜詞、你畫我猜、二十問、真心話時跑 `rounds-check.mjs`，動到番茄鐘時跑 `pomodoro-check.mjs`，動到幫助時跑 `help-check.mjs`，動到角色卡列表、身分或選角色的抽屜時跑 `people-check.mjs`，動到空間時跑 `space-check.mjs`，動到錢包、紅包或禮物時跑 `wallet-check.mjs`，動到美化包時跑 `pack-check.mjs`（可以加 `--part=1/4` 分段）（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
+2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到引用、表情包、記憶、收藏或聊天記錄時跑 `talk-check.mjs`，動到短信或拉黑時跑 `sms-check.mjs`，動到下棋時跑 `games-check.mjs`，動到猜詞、你畫我猜、二十問、真心話時跑 `rounds-check.mjs`，動到番茄鐘時跑 `pomodoro-check.mjs`，動到幫助時跑 `help-check.mjs`，動到角色卡列表、身分或選角色的抽屜時跑 `people-check.mjs`，動到空間時跑 `space-check.mjs`，動到錢包、紅包或禮物時跑 `wallet-check.mjs`，動到美化包時跑 `pack-check.mjs`（可以加 `--part=1/4` 分段），加了畫面或改了英文文案時跑 `english-check.mjs`（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
 3. `npm run i18n:tw`，檢查繁體用詞。
 4. `npm run lint`、`npm test` 都要過才能 commit。
 5. 在 [features.md](features.md) 補上這個功能。

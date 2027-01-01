@@ -58,6 +58,14 @@ describe('找城市', () => {
     expect([names('臺北市')[0], names('广州', true)[0], names('廣州')[0]]).toEqual(['台北', '廣州', '广州'])
     expect(plain('市')).toBe('市')
   })
+  it('英文介面：名稱和地區是英文，打英文、中文都找得到，不分大小寫', () => {
+    const en = (q: string) => matchCities(CITIES, q, 'en')[0]
+    expect(en('台北')).toMatchObject({ name: 'Taipei' })
+    expect(en('xi’an').name).toBe('Xi’an')
+    expect(en('new york')).toMatchObject({ name: 'New York', lat: 40.71 })
+    expect(matchCities(CITIES, 'japan', 'en').map((p) => p.name)).toContain('Tokyo')
+    expect(CITIES.filter((c) => c.names.length !== 3 || c.names.some((n) => !n))).toEqual([])
+  })
   it('可以用地區找；空的不找', () => {
     expect(names('日本')).toContain('东京')
     expect(names(' ')).toEqual([])

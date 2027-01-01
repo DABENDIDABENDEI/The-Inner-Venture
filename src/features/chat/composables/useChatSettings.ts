@@ -22,8 +22,8 @@ export interface Book { id: string; name: string; on: boolean; entries: { on: bo
 
 async function presets(): Promise<Option[]> {
   if (!isUsable('prompts')) return []
-  const list = (await (await loadRepo<{ list(): Promise<{ presets: { id: string; name: string }[] }> }>('prompts')).list()).presets
-  return list.map((p) => ({ id: p.id, label: p.name }))
+  const { presets: list, names } = await (await loadRepo<{ list(): Promise<{ presets: { id: string; name: string }[]; names: Record<string, string> }> }>('prompts')).list()
+  return list.map((p) => ({ id: p.id, label: names[p.id] ?? p.name }))
 }
 async function booksFor(contact: ChatContact): Promise<Book[]> {
   if (!isUsable('worldbook')) return []

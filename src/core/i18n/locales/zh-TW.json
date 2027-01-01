@@ -350,6 +350,7 @@
     },
     "invited": "（{user}邀請你：{text}）",
     "quoted": "（回覆{name}說的「{text}」）",
-    "sticker": "（發來一張表情包：{name}）"
+    "sticker": "（發來一張表情包：{name}）",
+    "language": ""
   }
 }

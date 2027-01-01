@@ -67,6 +67,7 @@ const choosing = ref(false)
   .search input::placeholder { color: var(--text-soft); opacity: 1; }
   /* 還沒打字時放中間。 */
   .search:has(input:placeholder-shown):not(:focus-within) input { flex: none; width: 2.4em; }
+  .search:lang(en):has(input:placeholder-shown):not(:focus-within) input { width: 3.6em; }
   .search input::-webkit-search-cancel-button { display: none; }
   .clear { width: 36px; height: 36px; margin-inline-end: -10px; flex: none; display: grid; place-items: center; color: inherit; }
   .list { display: flex; flex-direction: column; }

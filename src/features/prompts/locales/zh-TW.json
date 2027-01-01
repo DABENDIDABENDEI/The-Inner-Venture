@@ -74,6 +74,11 @@
       "vars": {
         "q": "大括號中的變數是什麼？",
         "a": "傳送時會替換為實際內容，例如名字、時間、聊天記錄。刪除變數後，AI 將無法取得對應資料。"
+      },
+      "language": {
+        "q": "English 介面的內建提示詞為什麼是中文？",
+        "k": "英文 語言 english",
+        "a": "內建提示詞使用中文編寫。介面為 English 時，會自動要求 AI 用英文回覆；可以在「提示詞預覽」中查看。也可以自行改寫成英文。"
       }
     }
   },
@@ -99,5 +104,28 @@
   "restore": "恢復預設",
   "restoreConfirm": "將「{name}」恢復為預設內容？",
   "restoreHint": "此提示詞組的修改將會丟失。如需保留，請先另存為新組。",
-  "restored": "已恢復預設"
+  "restored": "已恢復預設",
+  "builtin": {
+    "presets": {
+      "online": "線上",
+      "interact": "互動模式"
+    },
+    "blocks": {
+      "scene": "場景",
+      "worldbook": "世界書",
+      "card": "角色卡",
+      "examples": "對話範例",
+      "persona": "使用者資料",
+      "memory": "記憶",
+      "bond": "角色關係",
+      "notes": "共同待辦",
+      "life": "近況與時間",
+      "reply": "回覆風格",
+      "writing": "寫作風格",
+      "abilities": "AI 可執行的操作",
+      "night": "深夜模式",
+      "history": "聊天記錄",
+      "final": "最終指示"
+    }
+  }
 }

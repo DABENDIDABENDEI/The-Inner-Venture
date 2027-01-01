@@ -1,0 +1,168 @@
+{
+  "name": "Letters",
+  "untitled": "Untitled",
+  "future": "Future me",
+  "futureNote": "Can’t be opened until the set time",
+  "gone": "Deleted character",
+  "inbox": "Received",
+  "sent": "Sent",
+  "noInbox": "No letters yet",
+  "noSent": "No letters sent yet",
+  "new": "New",
+  "toSelf": "Letter to the future",
+  "fromHim": "From {name}",
+  "open": "Open {name}’s letter",
+  "tapOpen": "Tap the envelope to open",
+  "remove": "Delete this letter? This can’t be undone.",
+  "setup": "Go to Settings",
+  "arrived": "Arrived {time}",
+  "answered": "Arrived {time}, answered",
+  "read": "{name} read it but hasn’t answered",
+  "replying": "{name} is writing back",
+  "envelope": {
+    "to": "To {name}",
+    "from": "From {name}"
+  },
+  "left": {
+    "soon": "Arriving soon",
+    "minutes": "Arrives in {n} min",
+    "hours": "Arrives in {n} h",
+    "days": "Arrives in {n} day | Arrives in {n} days"
+  },
+  "when": {
+    "title": "Arrives",
+    "now": "Right away",
+    "soon": "In 1 hour",
+    "morning": "Tomorrow morning",
+    "week": "In a week",
+    "month": "In a month",
+    "year": "In a year",
+    "custom": "Custom",
+    "date": "Date",
+    "time": "Time",
+    "at": "Arrives {time}",
+    "bad": "Choose a future time within ten years"
+  },
+  "write": {
+    "title": "Write a letter",
+    "to": "To",
+    "subject": "Subject",
+    "body": "Letter",
+    "ph": "Write your letter",
+    "empty": "Write something first",
+    "next": "Next",
+    "look": "Envelope & paper",
+    "send": "Send",
+    "go": "Send to {name}",
+    "sent": "Sent. Arrives {time}",
+    "arrived": "Delivered"
+  },
+  "look": {
+    "envelope": "Envelope color",
+    "stamp": "Stamp",
+    "envelopes": {
+      "cream": "Cream",
+      "sky": "Sky",
+      "blush": "Blush",
+      "sage": "Sage",
+      "kraft": "Kraft"
+    }
+  },
+  "ask": {
+    "open": "Ask for a letter",
+    "who": "From",
+    "pick": "Choose",
+    "topic": "About (optional)",
+    "topicPh": "e.g. the day we first met",
+    "go": "Start writing",
+    "busy": "{name} is writing",
+    "done": "Written. Arrives {time}",
+    "failed": "Couldn’t write. Please try again",
+    "noApi": "Needs an API."
+  },
+  "tools": {
+    "read": "Read aloud",
+    "stop": "Stop",
+    "talk": "Talk about it",
+    "reply": "Write back",
+    "now": "Answer now",
+    "again": "Try again",
+    "answer": "View reply"
+  },
+  "card": {
+    "his": "Letter from {name}",
+    "mine": "My letter",
+    "myText": "[Shared my letter “{title}”]\n{text}",
+    "hisText": "[Shared your letter “{title}”]\n{text}",
+    "sealedText": "[Your letter “{title}” has arrived but isn’t opened yet]\n{text}"
+  },
+  "notice": {
+    "his": "A letter from {name}",
+    "mine": "A letter to your future self has arrived"
+  },
+  "widget": {
+    "fresh": "{n} new",
+    "none": "No new letters"
+  },
+  "count": {
+    "letters": "{n} letter | {n} letters"
+  },
+  "prompts": {
+    "task": "Write a letter",
+    "reply": "Write back",
+    "topic": "Topic",
+    "arrive": "Arrival time",
+    "past": "Past letters",
+    "day": "Anniversary letters",
+    "unread": "Message when a letter is unopened for a day"
+  },
+  "links": {
+    "know": "Letters you exchanged",
+    "knowShort": "Letters",
+    "share": "Letters",
+    "write": "Mailed a letter",
+    "writeShort": "Write letters",
+    "bar": "1 unread letter"
+  },
+  "agentTools": {
+    "read": "View letters",
+    "found": "Found letters",
+    "none": "Nothing found"
+  },
+  "help": {
+    "intro": "Write to a character or your future self and choose when it arrives, or ask a character to write to you.",
+    "tips": "Tap “Write a letter”, then choose who and when\nTap “Ask for a letter” and say what it should be about\nTap an envelope to open a letter\nLetters on the way show the time left and can be read once they arrive",
+    "faq": {
+      "reply": {
+        "q": "Will the character write back?",
+        "k": "reply how long",
+        "a": "Yes. 4 to 30 minutes after your letter arrives they write back and decide how many hours it takes. You can also open the sent letter and tap “Answer now”."
+      },
+      "future": {
+        "q": "How do I write to my future self?",
+        "k": "time capsule self",
+        "a": "Set “To” to “Future me” and choose an arrival time, up to ten years away. It can’t be opened before then."
+      },
+      "late": {
+        "q": "Do letters arrive while the app is closed?",
+        "k": "not received notification late",
+        "a": "Yes, the next time you open the app. You aren’t notified while it’s closed."
+      },
+      "cost": {
+        "q": "Do letters use my API?",
+        "k": "cost requests",
+        "a": "Each letter or reply a character writes uses 1 API request. Your own letters don’t. Without an API, characters can’t write back."
+      },
+      "own": {
+        "q": "Will characters write to me first?",
+        "k": "on their own chat",
+        "a": "Yes. They can write while chatting and choose when it arrives, and they also write on days such as day 100 and day 365. Turn off “Write letters” under “Actions the AI can take” in Chat info to stop it."
+      },
+      "pen": {
+        "q": "How do I change the handwriting and paper?",
+        "k": "pen stamp envelope",
+        "a": "While writing, tap “Ink & pen” for handwriting and ink color, or “Envelope & paper” for the envelope, stamp and paper."
+      }
+    }
+  }
+}

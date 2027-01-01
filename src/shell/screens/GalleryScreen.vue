@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 元件展示頁：一次看到所有基本元件；上方可以直接切亮暗和簡繁。
+// 元件展示頁：一次看到所有基本元件；上方可以直接切亮暗和語言。
 import { ref, computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import {
@@ -24,7 +24,7 @@ const themeTabs = computed(() => [
   { id: 'light', label: t('shell.settings.themeLight') },
   { id: 'dark', label: t('shell.settings.themeDark') },
 ])
-const localeTabs = [{ id: 'zh-CN', label: '简体' }, { id: 'zh-TW', label: '繁體' }]
+const localeTabs = [{ id: 'zh-CN', label: '简体' }, { id: 'zh-TW', label: '繁體' }, { id: 'en', label: 'EN' }]
 </script>
 
 <template>

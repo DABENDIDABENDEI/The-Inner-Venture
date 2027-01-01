@@ -9,7 +9,7 @@ baby機 是一支「手機裡的手機」：一個桌面（主畫面）加上很
 | 介面 | Vue 3 + TypeScript + Vite | 已使用 |
 | 狀態 | Vue 的 `ref`／`reactive`（之後需要時再用 Pinia） | Pinia 已安裝，還沒用到 |
 | 路由 | Vue Router（hash 模式） | 已使用 |
-| 語言 | vue-i18n；簡體是主要語言，繁體用 OpenCC 產生 | 已使用 |
+| 語言 | vue-i18n；簡體是主要語言，繁體用 OpenCC 產生，英文手寫 | 已使用 |
 | AI | `src/core/ai`：API 配置（`profiles`、`activeProfile`、`aiReady`）、拉模型清單、測試連線、`chat()` 送出對話（串流、停止、錯誤分類）；Claude 走 `/messages`，其他走 OpenAI 相容格式 | 已使用 |
 | 本機資料庫 | IndexedDB | 對話、短信、角色卡、世界書、提示詞、使用者身分、隨筆、照片、空間、日曆標記和計劃、天氣快取（不備份）、角色手機，和相關圖片。設定存在 localStorage |
 | 原生 App | Capacitor | **還沒接** |
@@ -158,6 +158,11 @@ shell     ─┼─>  ui  ─>  core
 - 模板裡不能寫死中文（ESLint `no-raw-text`），全部放在功能自己的 `locales/zh-CN.json`。
 - key 的前綴是功能 id，例如 `t('his-phone.title')`、`t('music.player.title')`。
 - 改完簡體後跑 `npm run i18n:tw`，產生的繁體要逐條看用詞，常見錯誤加進 `scripts/gen-zh-tw.mjs` 的 `FIXES`。
+- 英文寫在 `locales/en.json`，key 和變數要和簡體一樣。只給 AI 看的提示詞不用翻，把 key 列進 `tests/chinese-only.json`，會自動用簡體的；其他漏翻的測試不會過。
+- 語言檔用到才下載：外殼和功能用 `offerMessages` 登記，`setLocale` 先下載再切換，失敗就留在原本的語言。所以 `setLocale` 要 `await`，也不要假設別的語言已經載入（要讀就先看 `isLoaded` 或有備用）。
+- 程式把幾段字接成一句時用 `joined`、`labeled`、`quoted`、`aside`（`core/i18n/marks.ts`），標點會跟著語言換；給 AI 看的內容固定用中文標點。
+- 認角色寫的名稱（心情、地方、美化包）時用 `everyWay(key)`，每種語言的說法都算。
+- 提示詞是中文的。介面是英文時，`withLanguage`（`core/ai/language.ts`）會在送出前加一段話請 AI 用英文寫，`chat()` 已經做了，功能不用管。
 
 ## 安全
 

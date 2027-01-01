@@ -10,10 +10,11 @@ describe('功能註冊表', () => {
     expect(validateFeatures(FEATURES)).toEqual([])
   })
 
-  it('每個功能都有簡體和繁體語言檔', () => {
+  it('每個功能都有簡體、繁體和英文語言檔', () => {
     for (const f of FEATURES) {
       expect(f.locales?.['zh-CN'], `${f.id} 缺 zh-CN`).toBeTypeOf('function')
       expect(f.locales?.['zh-TW'], `${f.id} 缺 zh-TW`).toBeTypeOf('function')
+      expect(f.locales?.en, `${f.id} 缺 en`).toBeTypeOf('function')
     }
   })
 

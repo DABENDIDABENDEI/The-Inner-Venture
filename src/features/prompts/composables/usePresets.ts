@@ -6,6 +6,7 @@ import { newId } from '@/core/storage'
 import { showToast, useDraft } from '@/ui'
 import { builtin, fingerprint } from '../data/builtin'
 import type { PromptsRepo } from '../data/repo'
+import { blockName, presetName } from '../logic/names'
 import type { PromptBlock, PromptPreset } from '../types'
 
 export function usePresets() {
@@ -24,7 +25,7 @@ export function usePresets() {
 
   async function copy(): Promise<void> {
     const from = preset.value
-    if (from) await act(async (r) => r.setActive(await r.copyPreset(from.id, t('prompts.copyName', { name: from.name }))))
+    if (from) await act(async (r) => r.setActive(await r.copyPreset(from.id, t('prompts.copyName', { name: presetName(from.name) }))))
   }
   /** 內建的那兩組改過了，才需要「恢復默認」。 */
   const restorable = computed(() => {
@@ -45,12 +46,15 @@ export function useBlockForm(blocks: () => PromptBlock[], update: (b: PromptBloc
   const form = reactive<PromptBlock>({ id: '', title: '', role: 'system', text: '', on: true })
   const { dirty, mark } = useDraft(() => form)
   function open(b?: PromptBlock): void {
-    Object.assign(form, b ?? { id: '', title: '', role: 'system', text: '', on: true })
+    Object.assign(form, b ? { ...b, title: blockName(b.title) } : { id: '', title: '', role: 'system', text: '', on: true })
     mark()
     editing.value = true
   }
   async function save(): Promise<void> {
-    const block = { ...form, title: form.title.trim() || t('prompts.newBlock') }
+    const old = blocks().find((b) => b.id === form.id)?.title ?? ''
+    const title = form.title.trim() || t('prompts.newBlock')
+    // 沒改名稱就存原本的，換語言才會跟著變。
+    const block = { ...form, title: title === blockName(old) ? old : title }
     await update(form.id ? blocks().map((b) => (b.id === form.id ? block : b)) : [...blocks(), { ...block, id: newId() }])
     editing.value = false
     showToast(t('prompts.saved'))

@@ -8,7 +8,7 @@ export interface Turn { from: 'me' | 'help'; text: string }
 export interface Question { text: string; before: Turn[]; page?: string; problems: string[]; budget: number }
 
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`shell.help.prompt.${key}`, args)
-const LANGUAGES = { 'zh-CN': '简体中文', 'zh-TW': '繁體中文' }
+const LANGUAGES = { 'zh-CN': '简体中文', 'zh-TW': '繁體中文', en: 'English' }
 const FAQS = 14
 /** 找到的比這少，可能是問法對不上，就把整份說明都帶上。 */
 const ENOUGH = 3

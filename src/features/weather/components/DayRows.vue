@@ -42,6 +42,14 @@ const short = (date: string): string => date.slice(5).split('-').map(Number).joi
   .rain { font-size: 11px; color: var(--accent); }
   .t { text-align: right; font-variant-numeric: tabular-nums; }
   .track { position: relative; height: 5px; border-radius: 3px; background: var(--track); }
+  /* 窄螢幕：降雨機率放到天氣下面，右邊的溫度才放得下。 */
+  @container phone (max-width: 430px) {
+    .day { grid-template-columns: 56px minmax(0, 2.6fr) 27px minmax(0, 1fr) 28px; }
+    .sky { grid-area: 1 / 2; }
+    .rain { grid-area: 1 / 2; align-self: end; margin-left: 27px; line-height: 14px; }
+    .rain:not(:empty) { margin-bottom: 4px; }
+    .sky:has(+ .rain:not(:empty)) { align-self: start; padding-top: 4px; line-height: 20px; }
+  }
   .track i { position: absolute; inset-block: 0; border-radius: 3px; background: var(--accent); }
 }
 </style>

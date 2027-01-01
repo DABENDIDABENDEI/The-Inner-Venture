@@ -1,6 +1,6 @@
 // 日曆讓角色知道的事，和他能幫你記的：計劃、經期、心情。每一項都把現在記了什麼告訴他，他才不會重複問、重複記。
 import { loadRepo, type ChatExtension } from '@/core/feature'
-import { i18n } from '@/core/i18n'
+import { i18n, joined } from '@/core/i18n'
 import type { CalendarRepo } from './data/repo'
 import { dateInvite, nextDate } from './invite'
 import { bodyText } from './logic/bodyText'
@@ -25,7 +25,7 @@ function festivalText(): string {
 }
 async function bodyLine(): Promise<string> {
   const { body } = await (await repo()).getDayPlan('me', todayKey())
-  return body ? t('links.bodyText', { list: bodyText(body, '，') }) : ''
+  return body ? t('links.bodyText', { list: bodyText(body, 'comma') }) : ''
 }
 async function cycleText(): Promise<string> {
   const { status } = await (await repo()).cycle()
@@ -54,7 +54,7 @@ async function cycleState(): Promise<string> {
   const calendar = await repo()
   const { status, history: [last] } = await calendar.cycle()
   const { body } = await calendar.getDayPlan('me', todayKey())
-  const today = body ? t('links.state.body', { list: bodyText(body, '，') }) : ''
+  const today = body ? t('links.state.body', { list: bodyText(body, 'comma') }) : ''
   if (!last) return [t('links.state.noCycle'), today].filter(Boolean).join('；')
   const [start, end] = [toKey(last.start), toKey(last.end)]
   if (status.kind === 'on') return [t('links.state.on', { start, end, n: status.day }), today || t('links.state.noBody')].join('；')
@@ -95,12 +95,12 @@ export const chat: ChatExtension = {
     {
       tag: 'date', label: 'calendar.links.plan', short: 'calendar.links.planShort', icon: 'calendar', guide: 'calendar.links.planGuide', defaultOn: true, anywhere: true, about: 'tasks',
       state: ({ charName }) => planState(charName),
-      run: async (text, { charName }) => (await editPlans(await repo(), text, charName)).join('、') || false,
+      run: async (text, { charName }) => joined(await editPlans(await repo(), text, charName)) || false,
     },
     {
       tag: 'cycle', label: 'calendar.links.cycle', short: 'calendar.links.cycleShort', icon: 'drop', guide: 'calendar.links.cycleGuide', defaultOn: true, anywhere: true, group: 'never', about: 'period',
       state: cycleState,
-      run: async (text) => (await editCycle(await repo(), text)).join('、') || false,
+      run: async (text) => joined(await editCycle(await repo(), text)) || false,
     },
     {
       tag: 'feel', label: 'calendar.links.feel', short: 'calendar.links.feelShort', icon: 'heart', guide: 'calendar.links.feelGuide', defaultOn: true, anywhere: true, about: 'mood',

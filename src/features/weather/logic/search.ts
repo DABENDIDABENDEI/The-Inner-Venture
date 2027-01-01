@@ -1,5 +1,5 @@
 // 搜尋城市：先比對內建的，再把線上找到的接在後面，同一個地方只留一個。
-import type { Locale } from '@/core/i18n'
+import { LOCALES, type Locale } from '@/core/i18n'
 import type { City } from '../data/cities'
 import type { Place } from '../types'
 
@@ -7,7 +7,7 @@ import type { Place } from '../types'
 export const plain = (s: string): string => s.trim().toLowerCase().replace(/臺/g, '台').replace(/(?<=..)[市县縣]$/, '')
 
 export const toPlace = (c: City, locale: Locale): Place => {
-  const i = locale === 'zh-TW' ? 1 : 0
+  const i = LOCALES.indexOf(locale)
   return { id: c.id, name: c.names[i], area: c.area[i] || undefined, lat: c.lat, lon: c.lon }
 }
 
@@ -16,10 +16,11 @@ export function matchCities(cities: City[], query: string, locale: Locale): Plac
   const q = plain(query)
   if (!q) return []
   const rank = (c: City): number => {
-    if (c.names.some((n) => n === q)) return 0
-    if (c.names.some((n) => n.startsWith(q))) return 1
-    if (c.names.some((n) => n.includes(q))) return 2
-    return c.area.some((a) => a.startsWith(q)) ? 3 : -1
+    const names = c.names.map(plain)
+    if (names.some((n) => n === q)) return 0
+    if (names.some((n) => n.startsWith(q))) return 1
+    if (names.some((n) => n.includes(q))) return 2
+    return c.area.some((a) => plain(a).startsWith(q)) ? 3 : -1
   }
   return cities.map((c) => ({ c, r: rank(c) })).filter((x) => x.r >= 0).sort((a, b) => a.r - b.r).map((x) => toPlace(x.c, locale))
 }

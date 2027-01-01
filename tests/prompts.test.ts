@@ -3,10 +3,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { installFeatures, type PromptText } from '@/core/feature'
-import { i18n } from '@/core/i18n'
+import { i18n, loadLocale, setLocale } from '@/core/i18n'
 import { CORE_SLOTS, hasSlot, slotList, unknownSlots } from '@/core/prompt'
 import { CORE_TEXTS, currentText, isChanged, missingVars, originalText, saveText, textGroups, wording } from '@/core/wording'
 import { builtins, fingerprint, upgrade } from '@/features/prompts/data/builtin'
+import { blockName, presetName } from '@/features/prompts/logic/names'
 import { FEATURES } from '@/features/registry'
 
 const LOCALES = ['zh-CN', 'zh-TW'] as const
@@ -14,6 +15,7 @@ const has = (key: string): boolean => LOCALES.every((l) => i18n.global.te(key, l
 let texts: PromptText[] = []
 beforeAll(async () => {
   await installFeatures(FEATURES)
+  await loadLocale('zh-TW')
   texts = textGroups().flatMap((g) => g.items)
 })
 
@@ -30,6 +32,17 @@ describe('聊天的提示詞接口', () => {
       expect(want.filter((n) => !hasSlot(p.blocks, n)), p.name).toEqual([])
       expect(p.blocks.flatMap((b) => unknownSlots(b.text)), p.name).toEqual([])
     }
+  })
+})
+
+describe('內建的名稱', () => {
+  it('英文介面顯示英文，自己改過的名稱照原樣', async () => {
+    await setLocale('en')
+    const shown = builtins().flatMap((p) => [presetName(p.name), ...p.blocks.map((b) => blockName(b.title))])
+    expect(shown.filter((x) => /[\u3400-\u9fff]/.test(x))).toEqual([])
+    expect(blockName('我自己的')).toBe('我自己的')
+    await setLocale('zh-CN')
+    expect(presetName('线上')).toBe('线上')
   })
 })
 

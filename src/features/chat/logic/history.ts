@@ -1,5 +1,5 @@
 // 查找聊天記錄和匯出：哪些訊息符合、寫成純文字。
-import { formatMonthDayWeekday, formatTime } from '@/core/i18n'
+import { formatMonthDayWeekday, formatTime, labeled } from '@/core/i18n'
 import type { ChatMessage } from '../types'
 import { gistOf } from './quote'
 
@@ -50,7 +50,7 @@ export function toText(head: string[], messages: ChatMessage[], { nameOf, caller
     // 內文保留原本的換行，通話把說過的話接在下面。
     const kind = gistOf({ ...m, text: '', share: undefined })
     out.push([kind, m.text || m.share?.title].filter(Boolean).join(' '))
-    out.push(...(m.call?.lines ?? []).map((l) => `  ${callerOf(l)}：${l.text}`))
+    out.push(...(m.call?.lines ?? []).map((l) => `  ${labeled(callerOf(l), l.text)}`))
   }
   return `${out.join('\n').trim()}\n`
 }

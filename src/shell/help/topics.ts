@@ -37,9 +37,12 @@ export function topicsIn(locale: Locale = currentLocale()): Topic[] {
 
 /** 問句裡幾乎每句都有的字，拿來比對沒有意義。 */
 const FILLER = /怎麼辦|怎么办|為什麼|为什么|怎麼|怎么|什麼|什么|如何|可以|是否|請問|请问|我想|一下|哪裡|哪里|沒有|没有|不能|無法|无法|[嗎吗呢啊的了嘛吧我要有在是]/g
+/** isn’t、won’t、no 都當作 not。 */
+const NOT = /n[’']t\b|\bno\b/g
+const SMALL = /\b(?:how|what|why|when|where|which|who|can|could|do|does|did|is|are|was|the|an|to|in|on|of|for|my|me|it|its|and|or|there|he|she|him|her|his|they|them|has|have|wo|ca|i|a|s)\b/g
 /** 拆成比對用的小塊：英文數字一個詞，中文兩個字一組。 */
 export function pieces(text: string): Set<string> {
-  const clean = text.toLowerCase().replace(FILLER, ' ')
+  const clean = text.toLowerCase().replace(NOT, ' not ').replace(/[’']/g, ' ').replace(FILLER, ' ').replace(SMALL, ' ')
   const out = new Set(clean.match(/[a-z0-9]{2,}/g) ?? [])
   for (const run of clean.match(/[\u3400-\u9fff]+/g) ?? []) {
     if (run.length === 1) out.add(run)

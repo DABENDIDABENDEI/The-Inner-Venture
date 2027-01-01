@@ -29,8 +29,9 @@ function lunarDay(n: number): string {
   return LUNAR_TENS[Math.floor(n / 10)] + LUNAR_ONES[(n % 10) - 1]
 }
 
-/** 農曆日期，例如「丙午年冬月初六」。瀏覽器不支援農曆時回傳空字串。 */
+/** 農曆日期，例如「丙午年冬月初六」。瀏覽器不支援農曆、或介面是英文時回傳空字串。 */
 export function formatLunar(date: Date): string {
+  if (currentLocale() === 'en') return ''
   try {
     const parts = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { year: 'numeric', month: 'long', day: 'numeric' }).formatToParts(date)
     const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''

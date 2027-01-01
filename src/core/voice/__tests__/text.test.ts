@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { rank, tongueOf } from '../engines/system'
 import { secondsOf, sentences, spoken } from '../text'
 
 describe('spoken', () => {
@@ -23,4 +24,14 @@ describe('sentences', () => {
 it('secondsOf is never zero and follows speed', () => {
   expect(secondsOf('')).toBe(1)
   expect(secondsOf('一二三四五六七八九十一二三四五六七八九十一', 0.5)).toBe(10)
+})
+describe('system voices', () => {
+  const voices = ['en-GB', 'zh-TW', 'zh_CN', 'yue-HK', 'en-US'].map((lang) => ({ lang, name: lang, voiceURI: lang }))
+  it('puts voices of the interface language first', () => {
+    expect(rank(voices, 'zh-CN').map((v) => v.id)).toEqual(['zh_CN', 'zh-TW', 'yue-HK', 'en-GB', 'en-US'])
+    expect(rank(voices, 'en').map((v) => v.id).slice(0, 2)).toEqual(['en-GB', 'en-US'])
+  })
+  it('reads Chinese text with a Chinese voice even when the interface is English', () => {
+    expect([tongueOf('你好', 'en'), tongueOf('Hello', 'en'), tongueOf('Hello', 'zh-TW')]).toEqual(['zh-CN', 'en', 'zh-TW'])
+  })
 })

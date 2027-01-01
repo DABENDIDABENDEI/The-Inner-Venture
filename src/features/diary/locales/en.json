@@ -1,0 +1,166 @@
+{
+  "name": "Shared Diary",
+  "start": "New diary",
+  "withWhom": "Choose a character",
+  "with": "Diary with {name}",
+  "none": "No diaries yet",
+  "open": "Open diary",
+  "removePage": "Delete this page?",
+  "state": {
+    "unread": "{n} unread",
+    "writing": "Writing",
+    "me": "Your turn",
+    "him": "{name} has the diary"
+  },
+  "back": "Done. Here you go.",
+  "card": {
+    "title": "Shared diary, page {n}",
+    "his": "By {name}",
+    "hisText": "[Hands you the finished diary page]\n{text}",
+    "myText": "[Shared a diary page]\n{text}"
+  },
+  "notice": {
+    "back": "{name} finished a page"
+  },
+  "tucked": {
+    "his": "A note from {name}. Tap to open",
+    "mine": "Your note. Tap to open"
+  },
+  "next": {
+    "mine": "Your turn",
+    "write": "Write",
+    "ready": "Hand it to {name} when you’re done",
+    "hand": "Hand to {name}",
+    "again": "Write another page",
+    "straight": "Let {name} write now",
+    "his": "{name} has the diary",
+    "writing": "{name} is writing",
+    "due": "Ready around {time}",
+    "now": "Write it now",
+    "failed": "Couldn’t write. Please try again",
+    "noApi": "{name} needs an API to write.",
+    "setup": "Go to Settings"
+  },
+  "tools": {
+    "label": "Diary actions",
+    "prev": "Previous page",
+    "forward": "Next page",
+    "read": "Read aloud",
+    "stop": "Stop",
+    "note": "Note",
+    "talk": "Talk about it",
+    "cover": "Cover",
+    "next": "Blank page",
+    "edit": "Edit"
+  },
+  "note": {
+    "title": "Side note",
+    "where": "Where to write",
+    "whole": "Below this page",
+    "text": "Note",
+    "ph": "Write in the margin",
+    "remove": "Delete note: {text}",
+    "save": "Add note"
+  },
+  "write": {
+    "title": "Write",
+    "weather": "Weather",
+    "mood": "Mood",
+    "text": "Diary entry",
+    "ph": "Write about today",
+    "empty": "Write something first",
+    "extras": "Stickers & note",
+    "stickers": "Stickers (up to 3)",
+    "tucked": "Tuck in a note",
+    "tuckedPh": "They’ll see it when they open this page",
+    "hasTucked": "Note tucked in"
+  },
+  "settings": {
+    "title": "Diary settings",
+    "name": "Diary name",
+    "pace": "How soon they write",
+    "cover": "Cover",
+    "sticker": "Cover sticker",
+    "remove": "Delete diary",
+    "removeAsk": "Delete the whole diary? This can’t be undone."
+  },
+  "pace": {
+    "now": "Right away",
+    "soon": "Within an hour",
+    "late": "The next day"
+  },
+  "paceNote": {
+    "now": "Starts as soon as you hand it to {name}",
+    "soon": "Ready 8 to 45 minutes after you hand it to {name}",
+    "late": "Ready the next evening after you hand it to {name}"
+  },
+  "covers": {
+    "navy": "Navy",
+    "wine": "Wine",
+    "forest": "Forest",
+    "camel": "Camel",
+    "rose": "Rose",
+    "slate": "Slate"
+  },
+  "count": {
+    "books": "{n} diary | {n} diaries",
+    "pages": "{n} page | {n} pages"
+  },
+  "prompts": {
+    "task": "Write diary",
+    "pages": "Diary context",
+    "empty": "First page",
+    "adorn": "Decorate the diary"
+  },
+  "links": {
+    "pages": "Shared diary pages",
+    "pagesShort": "Diary",
+    "share": "Diary",
+    "write": "Wrote in the diary",
+    "writeShort": "Write diary",
+    "wrote": "Wrote a diary page",
+    "together": "Write the shared diary",
+    "barNew": "Shared diary · new page",
+    "barTurn": "Shared diary · your turn"
+  },
+  "agentTools": {
+    "read": "Read diary",
+    "readBrief": "{n} page | {n} pages"
+  },
+  "help": {
+    "intro": "Share a diary with a character and take turns writing.",
+    "tips": "Tap “+” in the top right, choose a character and create a diary\nSwipe to turn pages; write or hand it over on the last page\nThey’ll tell you in chat when they finish\nTap “More” in the top right to change the cover, paper and timing",
+    "faq": {
+      "when": {
+        "q": "When will the character write?",
+        "k": "how long waiting",
+        "a": "It follows “How soon they write” after you hand the diary over. You can also tap “Write it now” on the last page. The app must be open; anything due while it was closed is written next time you open it."
+      },
+      "cost": {
+        "q": "Does the diary use my API?",
+        "k": "cost requests",
+        "a": "Each page a character writes uses 1 API request, including the last six pages and recent chat. Your own pages and side notes don’t."
+      },
+      "see": {
+        "q": "Can the character see what I write?",
+        "k": "draft privacy hand over",
+        "a": "Only after you hand it over on the last page. You can edit it until then. In chat they also remember the last three pages."
+      },
+      "note": {
+        "q": "How do I write in the margin?",
+        "k": "side note underline",
+        "a": "Turn to a page they wrote, tap “Note”, choose a sentence and write. They leave notes on your pages too."
+      },
+      "mark": {
+        "q": "How do I cross out or highlight text?",
+        "k": "format strikethrough",
+        "a": "Put two tildes on each side of the text to cross it out, or two equals signs to highlight it."
+      },
+      "pen": {
+        "q": "Can I change the handwriting?",
+        "k": "pen ink handwriting",
+        "a": "Tap “Ink & pen” while writing to choose handwriting and ink color; letters use it too. Characters pick their own the first time they write."
+      }
+    }
+  }
+}

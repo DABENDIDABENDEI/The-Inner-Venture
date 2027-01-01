@@ -2,6 +2,7 @@
 import { collection, newId, readSetting, writeSetting } from '@/core/storage'
 import type { PromptsRepo } from './repo'
 import type { PromptPreset } from '../types'
+import { presetName } from '../logic/names'
 import { builtin, builtins, upgrade } from './builtin'
 
 const saved = collection('prompt_presets', builtins(), () => undefined)
@@ -16,7 +17,7 @@ const repo: PromptsRepo = {
   async list() {
     const rows = await db.list()
     const saved = readSetting(KEY, 'p1')
-    return { presets: rows, activeId: rows.some((p) => p.id === saved) ? saved : rows[0].id }
+    return { presets: rows, activeId: rows.some((p) => p.id === saved) ? saved : rows[0].id, names: Object.fromEntries(rows.map((p) => [p.id, presetName(p.name)])) }
   },
   savePreset(p) {
     const copy: PromptPreset = JSON.parse(JSON.stringify(p))
