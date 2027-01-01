@@ -1,0 +1,15 @@
+/* 桌面放了自己的照片：組件、Dock 和單色圖示的底板變透明，看得到後面的照片。濃淡和模糊在「美化」的「桌布」調。
+   單獨改過外觀的組件照使用者自己的設定。只有組件和 Dock 可以模糊，圖示太多，手機會一塊一塊出現。 */
+@layer features {
+  [data-see] .slot:not(.custom) [data-part='glass-card'],
+  [data-see] .dock,
+  [data-see] [data-part='app-icon'] .tile:not(.art, .custom, [data-mat], [data-tone]) {
+    background: color-mix(in srgb, var(--glass-bg) var(--card-show), transparent);
+  }
+  [data-see] .dock { backdrop-filter: var(--card-blur); -webkit-backdrop-filter: var(--card-blur); }
+  /* 名字和時鐘直接壓在照片上，周圍暈一圈底色才看得清楚。 */
+  [data-see]:not([data-look='glass']) { --label-shadow: 0 0 2px var(--pack-paper), 0 0 5px var(--pack-paper), 0 0 9px var(--pack-paper); }
+  [data-see]:not([data-look='glass']) :is([data-part='app-label'], .page > header) { text-shadow: var(--label-shadow); }
+  /* 名字太長會裁掉，多留一圈，暈開的部分才不會被切成方塊。 */
+  [data-see] [data-part='app-label'] { max-width: calc(min(100%, 76px) + 20px); margin: -6px -10px; padding: 6px 10px; }
+}

@@ -12,10 +12,14 @@ describe('planPage', () => {
     expect(planPage(sizes({ room: 482 }))).toEqual({ level: '', extra: 10, fits: true })
   })
   it('只有組件的頁不分', () => expect(planPage(sizes({ spread: false })).extra).toBe(0))
-  it('放不下時依序收緊時鐘，再放不下就說放不下', () => {
+  it('放不下時依序收緊時鐘，再縮列距，還是不行才說放不下', () => {
     expect(planPage(sizes({ room: 440 }))).toMatchObject({ level: 'tight', fits: true })
     expect(planPage(sizes({ room: 395 }))).toMatchObject({ level: 'tighter', fits: true })
-    expect(planPage(sizes({ room: 380 }))).toEqual({ level: 'tighter', extra: 0, fits: false })
+    expect(planPage(sizes({ room: 380 }))).toEqual({ level: 'tighter', extra: -5, fits: true })
+    expect(planPage(sizes({ room: 370 }))).toEqual({ level: 'tighter', extra: 0, fits: false })
+  })
+  it('半排組件佔的兩列合起來算一個組件高，中間不算列距', () => {
+    expect(planPage(sizes({ rows: [74, 74, 81, 81], gaps: 2 }))).toEqual(planPage(sizes()))
   })
   it('空白頁', () => expect(planPage(sizes({ rows: [], headers: [38] }))).toEqual({ level: '', extra: 0, fits: true }))
 })
@@ -56,7 +60,7 @@ describe('fitPage', () => {
     height = 400
     fitPage(page)
     expect(page.dataset.fit).toBe('tighter')
-    expect(grid.style.getPropertyValue('--row-extra')).toBe('')
+    expect(grid.style.getPropertyValue('--row-extra')).toBe('-3px')
     height = 531
     fitPage(page)
     expect(page.dataset.fit).toBeUndefined()

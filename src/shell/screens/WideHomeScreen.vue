@@ -12,7 +12,7 @@ import PageArrows from '../components/PageArrows.vue'
 import PageDots from '../components/PageDots.vue'
 import SideBar from '../components/SideBar.vue'
 import WidgetSlot from '../components/WidgetSlot.vue'
-import { desk, itemStyles } from '../customize/store'
+import { desk, itemStyles, seeThrough } from '../customize/store'
 import { usePack } from '../packs/usePack'
 import { flipPages, pruneEmptyPages, removeItem, switchArea, wide } from '../layout/layoutStore'
 import { resolveItems } from '../composables/useHomeItems'
@@ -74,8 +74,8 @@ onBeforeUnmount(() => { if (editState.value === 'custom') closeCustom() })
 
 <template>
   <div
-    ref="homeEl" data-screen="home" data-surface="wide" :data-look="deskPack" :data-paper="paper" class="home" :class="{ dragging: !!drag.draggingKey.value }" :data-state="editing ? 'editing' : undefined"
-    :style="{ '--requested-icon': `${desk.iconSize}px` }" @pointerdown="startPress" @dragstart.prevent @click.capture="press.onClickCapture" @contextmenu="onContextmenu"
+    ref="homeEl" data-screen="home" data-surface="wide" :data-look="deskPack" :data-paper="paper" class="home" :class="{ dragging: !!drag.draggingKey.value }" :data-see="seeThrough && ''" :data-state="editing ? 'editing' : undefined"
+    :style="{ '--requested-icon': `${desk.iconSize}px`, ...seeThrough }" @pointerdown="startPress" @dragstart.prevent @click.capture="press.onClickCapture" @contextmenu="onContextmenu"
   >
     <div ref="stageEl" class="stage">
       <SideBar
@@ -126,7 +126,7 @@ onBeforeUnmount(() => { if (editState.value === 'custom') closeCustom() })
   .pager::-webkit-scrollbar, .page::-webkit-scrollbar { display: none; }
   .page {
     --top: var(--space);
-    flex: 0 0 100%; min-width: 0; scroll-snap-align: start; overflow: hidden auto; scrollbar-width: none;
+    flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden auto; scrollbar-width: none;
     padding: var(--top) var(--space) var(--space); display: grid; align-content: safe center; justify-content: center; grid-template-columns: minmax(0, 1200px);
   }
   .main > .dots { position: absolute; left: 0; right: 0; bottom: 9px; justify-content: center; }

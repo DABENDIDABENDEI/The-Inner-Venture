@@ -50,6 +50,12 @@ async function pick(k: 'day' | 'night', e: Event): Promise<void> {
   <template v-if="hasPhoto">
     <div class="row"><span>{{ t('shell.studio.wallInChat') }}</span><ToggleSwitch v-model="inChat" :label="t('shell.studio.wallInChat')" /></div>
     <div class="row"><span>{{ t('shell.studio.wallInApps') }}</span><ToggleSwitch v-model="inApps" :label="t('shell.studio.wallInApps')" /></div>
+    <h3 class="sec">{{ t('shell.studio.onDesk') }}</h3>
+    <RangeField v-if="deskPack !== 'glass'" v-model="wallpaper.veil" :label="t('shell.studio.veil')" :min="0" :max="95" unit="%" />
+    <RangeField v-model="wallpaper.card" :label="t('shell.studio.cardClear')" :min="0" :max="90" unit="%" />
+    <RangeField v-model="wallpaper.cardBlur" :label="t('shell.studio.cardBlur')" :min="0" :max="24" unit=" px" />
+    <p v-if="wallpaper.cardBlur" class="note">{{ t('shell.studio.cardBlurNote') }}</p>
+    <h3 class="sec">{{ t('shell.studio.photoItself') }}</h3>
     <RangeField v-model="wallpaper.blur" :label="t('shell.studio.blur')" :min="0" :max="40" unit=" px" />
   </template>
   <RangeField v-if="dimmable" v-model="wallpaper.dim" :label="t('shell.studio.dim')" :min="0" :max="80" unit="%" />
@@ -66,6 +72,8 @@ async function pick(k: 'day' | 'night', e: Event): Promise<void> {
   a.mini { flex: none; display: flex; align-items: center; text-decoration: none; }
   .mini { height: 30px; padding: 0 12px; border: 1px solid var(--ghost-border); border-radius: 15px; background: var(--ghost-bg); font-size: 11.5px; color: inherit; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 12.5px; }
+  .sec { margin: 6px 0 -6px; font-size: 12px; font-weight: var(--weight-regular); letter-spacing: 1px; color: var(--text-soft); }
+  .note { margin: -6px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-soft); }
   .file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 }
 </style>

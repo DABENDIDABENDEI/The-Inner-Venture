@@ -13,7 +13,9 @@ import AddItemSheet from '../components/add/AddItemSheet.vue'
 import CustomizeSheet from '../components/customize/CustomizeSheet.vue'
 import { CLOCK_LEVELS } from '../layout/fitPlan'
 import { MAIN_PAGE_INDEX } from '../layout/homeLayout'
+import { isPlaced, tidyPage } from '../layout/cellStore'
 import { layout, pruneEmptyPages, removeItem } from '../layout/layoutStore'
+import { slide } from '../composables/homeSlide'
 import { resolveItems } from '../composables/useHomeItems'
 import { usePager } from '../composables/usePager'
 import { inSafeCorner } from '../composables/useSafeModeGesture'
@@ -26,7 +28,7 @@ import { useFitPages } from '../composables/useFitPages'
 import { usePageSpill } from '../composables/usePageSpill'
 import { resizing } from '../composables/useWidgetResize'
 import { closeCustom, editState, enterEdit, exitEdit, openCustom, selectedKey } from '../customize/editMode'
-import { desk, itemStyles } from '../customize/store'
+import { desk, itemStyles, seeThrough } from '../customize/store'
 import { usePack } from '../packs/usePack'
 
 const { t } = useI18n()
@@ -36,7 +38,7 @@ const pagerEl = ref<HTMLElement | null>(null)
 const { active, onScroll, goTo } = usePager(pagerEl, MAIN_PAGE_INDEX, 'home')
 const pages = computed(() => layout.pages.map((page) => ({ page, items: resolveItems(page.items) })))
 const dock = computed(() => resolveItems(layout.dock))
-useFitPages(pagerEl, () => [pages.value.map((p) => p.items.map((i) => (i.kind === 'widget' ? `${i.key}@${i.size}` : i.key))), editState.value, desk.cols, desk.iconSize, desk.labels])
+useFitPages(pagerEl, () => [pages.value.map((p) => p.items.map((i) => (i.kind === 'widget' ? `${i.key}@${i.size}` : i.key) + (i.at ? `:${i.at.c},${i.at.r}` : ''))), editState.value, desk.cols, desk.iconSize, desk.labels])
 const arrived = useArrival(() => pages.value.flatMap((p) => p.items.flatMap((i) => (i.kind === 'widget' ? [i.widget.component] : []))))
 const editing = computed(() => editState.value !== 'home')
 const press = useLongPress(() => enterEdit(), 800)
@@ -56,6 +58,12 @@ function startPress(e: PointerEvent) {
   press.onPointerdown(e)
 }
 const adding = ref(false)
+const here = computed(() => layout.pages.at(active.value))
+function tidy(): void {
+  if (!here.value) return
+  slide(pagerEl.value?.querySelector(`[data-page="${here.value.id}"]`) ?? null, 1, () => tidyPage(here.value!))
+  showToast(t('shell.edit.tidied'))
+}
 watch(homeShown, (on) => { if (!on) adding.value = false })
 const mouse = useHomeMouse({
   home: homeEl, pager: pagerEl, active, goTo, count: () => pages.value.length,
@@ -73,16 +81,16 @@ const current = computed(() => {
   if (!found) return null
   return found.kind === 'app' ? { name: itemStyles[found.key]?.name || t(found.label), icon: found.icon } : { name: t(found.feature.name), icon: found.feature.icon }
 })
-const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap': `${desk.gap}px`, '--icon-size': 'var(--requested-icon)', '--requested-icon': `${desk.iconSize}px` }))
+const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap': `${desk.gap}px`, '--icon-size': 'var(--requested-icon)', '--requested-icon': `${desk.iconSize}px`, ...seeThrough.value }))
 </script>
 
 <template>
   <div
-    ref="homeEl" data-screen="home" data-surface="home" :data-look="deskPack" :data-paper="paper" class="home" :class="{ nolabels: !desk.labels, dragging: !!drag.draggingKey.value }" :style="deskVars" :data-state="editing ? 'editing' : undefined"
+    ref="homeEl" data-screen="home" data-surface="home" :data-look="deskPack" :data-paper="paper" class="home" :class="{ nolabels: !desk.labels, dragging: !!drag.draggingKey.value }" :style="deskVars" :data-see="seeThrough && ''" :data-state="editing ? 'editing' : undefined"
     @pointerdown="startPress" @dragstart.prevent
     @click.capture="press.onClickCapture" @contextmenu="onContextmenu"
   >
-    <EditBar v-if="editing" @add="adding = true" @done="exitEdit" />
+    <EditBar v-if="editing" :tidy="!!here && isPlaced(here)" @add="adding = true" @tidy="tidy" @done="exitEdit" />
     <div ref="pagerEl" class="pager" :class="{ arriving: !arrived }" data-swipeable @scroll.passive="onScroll">
       <section v-for="{ page, items } in pages" :key="page.id" class="page" :class="{ tight: page.header === 'small-clock' }" :data-page="page.id">
         <ClockHeader :size="page.header === 'big-clock' ? 'big' : 'small'" />
@@ -90,7 +98,10 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
           :items="items" class="grid" :editing="editing" :selected="selectedKey" :dragging="drag.draggingKey.value"
           @pick="openCustom" @remove="removeItem"
         />
-        <div v-if="page.header === 'big-clock'" class="probe" aria-hidden="true"><ClockHeader v-for="l in CLOCK_LEVELS" :key="l" size="big" :data-fit="l" /></div>
+        <div class="probe" aria-hidden="true">
+          <template v-if="page.header === 'big-clock'"><ClockHeader v-for="l in CLOCK_LEVELS" :key="l" size="big" :data-fit="l" /></template>
+          <i class="square" /><i class="cell" />
+        </div>
       </section>
     </div>
     <PageArrows :count="pages.length" :active="active" @pick="goTo($event, false)" />
@@ -98,7 +109,7 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
       <PageDots :count="pages.length" :active="active" @pick="goTo($event, false)" />
       <AppDock v-if="desk.dock" :items="dock" :editing="editing" :selected="selectedKey" @pick="openCustom" />
     </footer>
-    <AddItemSheet v-model:open="adding" :page-id="layout.pages[active]?.id ?? 'main'" />
+    <AddItemSheet v-model:open="adding" :page-id="here?.id ?? 'main'" />
     <CustomizeSheet v-if="selectedKey && current" v-model:open="sheetOpen" :item-key="selectedKey" :name="current.name" :icon="current.icon" />
   </div>
 </template>
@@ -121,14 +132,18 @@ const deskVars = computed(() => ({ '--home-cols': String(desk.cols), '--home-gap
   .pager { transition: opacity 0.2s ease; }
   .pager.arriving { opacity: 0; }
   .page {
-    min-width: 0; flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none;
+    min-width: 0; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; scrollbar-width: none;
     padding: max(12px, var(--screen-top) + 16px - var(--safe-top)) 20px 12px;
     /* 頁面不是格子，row-gap 對它沒有作用：放在這裡是給 useFitPages 讀「還沒分空位前」的列距。 */
     --gap: 14px; row-gap: var(--gap);
   }
   .page > .grid { row-gap: calc(var(--gap) + var(--row-extra, 0px)); }
-  /* 大時鐘三種樣子各一份，看不見、不佔高度，只給 useFitPages 量。 */
+  /* 大時鐘三種樣子、半排組件和一格圖示的高度，看不見、不佔位置，只給 useFitPages 和 homeCells 量。 */
   .probe { height: 0; overflow: hidden; visibility: hidden; }
+  .page { --square: calc(var(--square-height, 168px) * var(--widget-zoom, 1)); --cell: calc(var(--icon-size) + 25.5px); }
+  .nolabels .page { --cell: var(--icon-size); }
+  .square { display: block; height: var(--square); }
+  .cell { display: block; height: var(--cell); }
 
   @container phone (min-height: 481px) {
     .grid, .page > header { max-width: 760px; margin-inline: auto; }

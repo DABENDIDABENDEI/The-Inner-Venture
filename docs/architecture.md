@@ -195,13 +195,17 @@ node scripts/desktop-check.mjs http://localhost:5199/
 
 內建的頁是 `left`、`main`、`right`（`BUILTIN_PAGES`）。編輯時一頁放不下會自動加頁，新頁的 id 是 `p4`、`p5`…，存在同一份排版裡，不需要升版本；離開編輯時只會拿掉這種自動加出來的空白頁（`pruneEmptyPages`），內建三頁就算空了也留著。擠頁的邏輯在 `src/shell/composables/usePageSpill.ts`。
 
+手機直放的頁是一格一格擺的（`layout/cells.ts` 純計算，`layout/cellStore.ts` 寫回排版）：圖示佔一格，半排組件佔兩欄兩列，整排組件自己一列。每一項可以有 `at`（第幾欄第幾列）：一頁都沒有 `at` 時照順序排滿；拖過任何一項，整頁就記下位置，之後不會自己重排，可以留空格。拖動（`composables/homeCells.ts`）每換一格都從開始拖之前的樣子重算，經過的東西不會被弄亂：空格直接放，一樣大的互換，整排的插在中間，其他讓到最近的空位；圖示壓在組件上時不放。新增、從上一頁擠過來的用 `addToPage`、`makeRoom`，不要直接改 `items`。橫放的手機和寬畫面照順序排，不看 `at`。檢查：`node scripts/home-check.mjs <dev 網址>`。
+
+桌面放了自己的照片時（`seeThrough`、`packs/see.css`），照片上的套組底色變淡，組件、Dock、單色圖示的底板半透明，濃淡和模糊在「美化」的「桌布」調。模糊預設關，而且只給組件和 Dock。
+
 電腦和平板用另一個主畫面（`WideHomeScreen.vue`）：左邊側邊欄放常看的組件（預設日曆、天氣、音樂），右邊放 App 和其他組件，可以左右翻頁。`HomeHost.vue` 依尺寸切換，寬 760px 以上而且高 481px 以上才用（`layout/surface.ts`），只看尺寸，不分裝置。
 
 主畫面不是由路由畫的：`ShellRoot` 在第一次到主畫面後就一直留著 `HomeHost`，開 App 時只變透明（`opacity: 0`＋`inert`），排版、捲動位置和組件資料都還在，回來才不會跳。**不要改成 `visibility: hidden` 或 `display: none`**：iPhone 會把畫好的內容清掉，回來時一塊一塊補畫，圖示的名字會整排不見。所以主畫面和組件不能靠 `onMounted` 更新：組件用 `useRepoQuery` 拿資料，回到主畫面時會自動在背後重讀；要知道主畫面有沒有露出來看 `homeShown`。
 
 畫面切換要順，還有三件事（`tests/smooth.test.ts` 會檢查前兩項）：
 
-- 桌面圖示、Dock 和 `GlassCard` 不用即時模糊（`backdrop-filter`）。一個畫面會有很多個，手機每多一個就多一層，會一塊一塊出現。要遮住後面就把底色調實。
+- 桌面圖示、Dock 和 `GlassCard` 不用即時模糊（`backdrop-filter`）。一個畫面會有很多個，手機每多一個就多一層，會一塊一塊出現。要遮住後面就把底色調實。例外是使用者放了桌布照片、自己把「組件背後模糊」調高。
 - 很快就好的載入不顯示「載入中」（`LoadingState` 過 0.3 秒才出現）。
 - App 的畫面在桌面出現後趁空檔先載好（`useWarmScreens`），點開時載好才換過去、直接畫（`router/loadedScreens.ts`），中間不會露出空桌布。
 

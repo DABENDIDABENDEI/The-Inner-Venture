@@ -5,15 +5,16 @@
 // 這樣影子不會被頁面裁掉，也不會因為格子重排而亂跳。
 import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 import { activePages, addPage, flipPages, itemKey, surface } from '../layout/layoutStore'
+import { hoverCells, startCells, type CellDrag } from './homeCells'
 import { autoScroll, fitGhost, makeGhost, placeGhost, type Ghosted } from './homeGhost'
+import { SETTLE_MS, slide } from './homeSlide'
 
 const START_PX = 6
 const EDGE_PX = 28
 const EDGE_WAIT_MS = 550
 const ITEM = '.page [data-home-key]'
-/** 換位後其他格子滑到新位置的時間；滑完前不判斷手指下是哪一格，免得在滑動中的格子上連續換位。 */
-const SLIDE_MS = 200
-const SETTLE_MS = 220
+/** 換頁的捲動大約要這麼久，停好了才判斷手指下是哪一格。 */
+const FLIP_MS = 450
 
 interface Drag extends Ghosted {
   id: number
@@ -21,6 +22,8 @@ interface Drag extends Ghosted {
   sy: number
   started: boolean
   lastTarget: string | null
+  /** 手機直放：一格一格擺，可以留空格。沒有的話是照順序排的格子（寬畫面、橫放）。 */
+  cells: CellDrag | null
   /** 掛在手指一開始按到的元素上的監聽；放開或取消時一起拿掉。 */
   touch: AbortController
   /** 開始拖之前在哪一頁、第幾格：拖動被取消時放回去。 */
@@ -62,27 +65,12 @@ export function moveItem(key: string, pageIndex: number, target: string | null):
   to.items.splice(at < 0 ? to.items.length : at + (forward ? 1 : 0), 0, item)
 }
 
-/** 換位：先記下每一格的位置，換完以後讓它們從舊位置滑到新位置，而不是瞬間跳過去。 */
 function moveWithSlide(d: Drag, pageIndex: number, target: string | null): void {
   d.settleUntil = performance.now() + SETTLE_MS
   const page = document.querySelector(`.page[data-page="${activePages()[pageIndex]?.id}"]`)
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const before = new Map<string, DOMRect>()
-  if (page && !reduce) for (const el of page.querySelectorAll<HTMLElement>('[data-home-key]')) before.set(el.dataset.homeKey ?? '', el.getBoundingClientRect())
-  moveItem(d.key, pageIndex, target)
-  fitGhost(d, page)
-  if (!before.size) return
-  void nextTick(() => {
-    const z = d.box?.z ?? 1
-    for (const el of page?.querySelectorAll<HTMLElement>('[data-home-key]') ?? []) {
-      const old = before.get(el.dataset.homeKey ?? '')
-      if (!old) continue
-      const now = el.getBoundingClientRect()
-      const dx = (old.left - now.left) / z
-      const dy = (old.top - now.top) / z
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue
-      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: SLIDE_MS, easing: 'ease-out' })
-    }
+  slide(page, d.box?.z ?? 1, () => {
+    moveItem(d.key, pageIndex, target)
+    fitGhost(d, page)
   })
 }
 
@@ -99,7 +87,11 @@ function overTail(d: Drag): number {
   return after ? activePages().findIndex((p) => p.id === page.dataset.page) : -1
 }
 
-function hover(d: Drag): void {
+function hover(c: Ctx, d: Drag): void {
+  if (d.cells) {
+    if (hoverCells(d.cells, d, c.pager.value, c.active.value)) d.settleUntil = performance.now() + SETTLE_MS
+    return
+  }
   const under = document.elementFromPoint(d.x, d.y)?.closest<HTMLElement>(ITEM)
   const target = under?.dataset.homeKey ?? null
   if (!target || target === d.key) {
@@ -135,7 +127,10 @@ function edge(c: Ctx, d: Drag): void {
     c.edgeTimer = 0
     if (c.drag !== d) return
     if (next >= flipPages().length) addPage()
-    moveItem(d.key, activePages().indexOf(flipPages()[next]), null)
+    if (d.cells) {
+      d.settleUntil = performance.now() + FLIP_MS
+      d.frame ||= requestAnimationFrame(() => step(c, d))
+    } else moveItem(d.key, activePages().indexOf(flipPages()[next]), null)
     d.lastTarget = null
     void nextTick(() => c.goTo(next))
   }, EDGE_WAIT_MS)
@@ -158,7 +153,7 @@ function start(c: Ctx, e: PointerEvent): void {
   }, { signal: touch.signal, passive: false })
   c.drag = {
     key, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY,
-    grabX: e.clientX - r.left, grabY: e.clientY - r.top, started: false, lastTarget: null, ghost: null,
+    grabX: e.clientX - r.left, grabY: e.clientY - r.top, started: false, lastTarget: null, cells: null, ghost: null,
     touch, fromPage, fromIndex, frame: 0, settleUntil: 0, box: null,
   }
 }
@@ -180,6 +175,7 @@ function move(c: Ctx, e: PointerEvent): void {
     c.pager.value?.setPointerCapture?.(d.id)
     c.draggingKey.value = d.key
     makeGhost(c.pager.value, d)
+    d.cells = startCells(d, c.pager.value, c.active.value)
   }
   if (!d.frame) d.frame = requestAnimationFrame(() => step(c, d))
 }
@@ -191,7 +187,7 @@ function step(c: Ctx, d: Drag): void {
   edge(c, d)
   // 停在上下邊緣時清單會自己捲，手指不動也要繼續更新。
   if (surface.value === 'wide' && autoScroll(d)) d.frame = requestAnimationFrame(() => step(c, d))
-  if (performance.now() >= d.settleUntil) return hover(d)
+  if (performance.now() >= d.settleUntil) return hover(c, d)
   // 還在滑動：滑完再判斷一次，手指停住不動也會落到正確的位置。
   if (!d.frame) d.frame = requestAnimationFrame(() => step(c, d))
 }
@@ -200,6 +196,10 @@ function step(c: Ctx, d: Drag): void {
 function restore(c: Ctx, d: Drag): void {
   const from = pageIndexOf(d.key)
   if (from < 0) return
+  if (d.cells) {
+    d.cells.back()
+    return c.goTo(d.fromPage, false)
+  }
   const src = activePages()[from].items
   const [item] = src.splice(src.findIndex((it) => itemKey(it) === d.key), 1)
   activePages()[d.fromPage].items.splice(d.fromIndex, 0, item)

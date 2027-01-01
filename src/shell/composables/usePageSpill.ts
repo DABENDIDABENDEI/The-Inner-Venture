@@ -2,6 +2,7 @@
 // 最後一頁也放不下就自動加一頁。手指還按著（拖動、拉尺寸）時先不擠，放開以後才整理，東西才不會在手指底下亂跑。
 // 編輯模式和平常的版面一樣高，所以直接讀就好，不用為了量而改樣式（原因見 useFitPages）。
 import { nextTick, onBeforeUnmount, watch, type Ref } from 'vue'
+import { makeRoom } from '../layout/cellStore'
 import { flipPages, pushToNextPage, surface } from '../layout/layoutStore'
 import { readPlan } from './useFitPages'
 
@@ -31,7 +32,8 @@ export function spillOnce(home: HTMLElement): boolean {
     if (shown.length <= 1) continue
     const last = lowest(shown).dataset.homeKey
     if (!last || i >= flipPages().length) continue
-    pushToNextPage(last, i)
+    if (surface.value === 'phone') makeRoom(i, last)
+    else pushToNextPage(last, i)
     return true
   }
   return false

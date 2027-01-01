@@ -1,6 +1,7 @@
 // 把排版資料轉成可以顯示的格子：找出 manifest、過濾掉關閉或不存在的功能。
 import { computed } from 'vue'
 import { installed, isEnabled, featureRoute, type FeatureManifest, type WidgetDef, type WidgetSize } from '@/core/feature'
+import type { Cell } from '../layout/cells'
 import { itemKey, type HomeItem, type ShellId } from '../layout/homeLayout'
 
 /** 外殼 App 的名字、圖示和去哪裡。 */
@@ -10,8 +11,8 @@ export const SHELL_APPS: Record<ShellId, { label: string; icon: string; to: obje
   help: { label: 'shell.help.title', icon: 'help', to: { name: 'help' } },
 }
 
-export interface ResolvedApp { key: string; kind: 'app'; label: string; icon: string; to: object }
-export interface ResolvedWidget { key: string; kind: 'widget'; feature: FeatureManifest; widget: WidgetDef; size: WidgetSize; sizes: WidgetSize[] }
+export interface ResolvedApp { key: string; at?: Cell; kind: 'app'; label: string; icon: string; to: object }
+export interface ResolvedWidget { key: string; at?: Cell; kind: 'widget'; feature: FeatureManifest; widget: WidgetDef; size: WidgetSize; sizes: WidgetSize[] }
 export type ResolvedItem = ResolvedApp | ResolvedWidget
 
 /** 組件能用的尺寸：預設尺寸排第一，再加上 manifest 列出的其他尺寸。 */
@@ -39,7 +40,10 @@ function resolveOne(item: HomeItem, list: FeatureManifest[]): ResolvedItem | nul
 }
 
 export function resolveItems(items: HomeItem[]): ResolvedItem[] {
-  return items.map((i) => resolveOne(i, installed.value)).filter((i): i is ResolvedItem => !!i)
+  return items.flatMap((item) => {
+    const found = resolveOne(item, installed.value)
+    return found ? [{ ...found, at: item.at }] : []
+  })
 }
 
 export function useHomeItems(items: () => HomeItem[]) {

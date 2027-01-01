@@ -4,7 +4,8 @@ import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { getFeature, type WidgetSize } from '@/core/feature'
 import { BottomSheet, EmptyState, Icon, type IconName } from '@/ui'
-import { addable, addItem, itemKey, widgetCount } from '../../layout/layoutStore'
+import { addToPage } from '../../layout/cellStore'
+import { addable, addItem, itemKey, surface, widgetCount } from '../../layout/layoutStore'
 import { SHELL_APPS } from '../../composables/useHomeItems'
 import type { HomeItem, HomePage } from '../../layout/homeLayout'
 import WidgetPickCard from './WidgetPickCard.vue'
@@ -26,7 +27,9 @@ const apps = computed(() => addable.value.flatMap((item): AppRow[] => {
   return [{ item, name: t(f?.name ?? item.feature), icon: (f?.icon ?? 'puzzle') as IconName }]
 }))
 function add(item: HomeItem, size?: WidgetSize): void {
-  addItem(item.kind === 'widget' && size ? { ...item, size } : item, props.pageId)
+  const next = item.kind === 'widget' && size ? { ...item, size } : item
+  if (surface.value === 'phone') addToPage(next, props.pageId)
+  else addItem(next, props.pageId)
   open.value = false
 }
 </script>

@@ -22,7 +22,7 @@ const blur = computed(() => (wallpaper.blur ? `blur(${wallpaper.blur}px)` : unde
       <span class="beam b1" /><span class="beam b2" />
     </template>
     <span v-if="wallpaper.dim" class="dim" :style="{ opacity: wallpaper.dim / 100 }" />
-    <span v-if="pack !== 'glass'" class="paper" :class="{ veil: photo }" />
+    <span v-if="pack !== 'glass'" class="paper" :class="{ veil: photo }" :style="photo && place === 'home' ? { opacity: wallpaper.veil / 100 } : undefined" />
   </div>
 </template>
 

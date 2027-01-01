@@ -2,7 +2,8 @@
 // 桌面是欄位格子，不是自由畫布：寬度只有「半排（2 欄）」和「整排」，高度是 1／2／4 列。
 import { ref } from 'vue'
 import type { WidgetSize } from '@/core/feature'
-import { setItemSize } from '../layout/layoutStore'
+import { keepPages, resizeItem } from '../layout/cellStore'
+import { setItemSize, surface } from '../layout/layoutStore'
 
 interface Span { full: boolean; rows: number }
 export const SPAN: Record<WidgetSize, Span> = {
@@ -91,16 +92,24 @@ export function useWidgetResize(key: () => string, sizes: () => WidgetSize[], cu
     active.value = true
     resizing.value = true
     const from = current()
+    const phone = surface.value === 'phone'
+    const back = phone ? keepPages() : () => setItemSize(key(), from)
+    // 每次都從原本的樣子重算，拉來拉去旁邊的東西才會回到原位。
+    const change = (size: WidgetSize) => {
+      if (!phone) return setItemSize(key(), size)
+      back()
+      if (size !== from) resizeItem(key(), size)
+    }
     const stop = new AbortController()
     const finish = (ok: boolean) => {
-      if (!ok) setItemSize(key(), from)
+      if (!ok) back()
       active.value = false
       resizing.value = false
       stop.abort()
     }
     handle.addEventListener('pointermove', (m) => {
       const next = pickSize(sizes(), from, g, m.clientX - e.clientX, m.clientY - e.clientY)
-      if (next !== current()) setItemSize(key(), next)
+      if (next !== current()) change(next)
     }, { signal: stop.signal })
     handle.addEventListener('pointerup', () => finish(true), { signal: stop.signal })
     handle.addEventListener('pointercancel', () => finish(false), { signal: stop.signal })

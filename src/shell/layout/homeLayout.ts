@@ -1,11 +1,13 @@
 // 主畫面預設排版（左頁、主頁、右頁、Dock）。之後編輯模式會把使用者的排版存起來覆蓋這份。
 // 指到不存在或關閉的功能時，那一格自動略過，不會壞掉。
 import type { WidgetSize } from '@/core/feature'
+import type { Cell } from './cells'
 /** 外殼自己的 App：設置、美化、幫助（不是功能模組，但和其他 App 一樣放在桌面上）。 */
 export type ShellId = 'settings' | 'beautify' | 'help'
 export const SHELL_IDS: ShellId[] = ['settings', 'beautify', 'help']
 
-export type HomeItem =
+/** at：使用者自己擺的位置（第幾欄第幾列，只有手機的頁用）；沒有就自動排。 */
+export type HomeItem = { at?: Cell } & (
   | { kind: 'app'; feature: string }
   /**
    * size：使用者拉過的尺寸；沒有就用組件的預設尺寸。
@@ -13,6 +15,7 @@ export type HomeItem =
    */
   | { kind: 'widget'; feature: string; widget: string; size?: WidgetSize; id?: string }
   | { kind: 'shell'; id: ShellId }
+)
 
 /** 桌面上每一格的唯一鍵：排版、拖動、外觀設定都用它。 */
 export function itemKey(item: HomeItem): string {
