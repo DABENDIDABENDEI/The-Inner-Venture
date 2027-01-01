@@ -3,7 +3,7 @@
 @layer features {
   [data-see] .slot:not(.custom) [data-part='glass-card'],
   [data-see] .dock,
-  [data-see] [data-part='app-icon'] .tile:not(.art, .custom, [data-mat], [data-tone]) {
+  [data-see] [data-part='app-icon'] .tile:not(.art, .custom, [data-mat], [data-plate]) {
     background: color-mix(in srgb, var(--glass-bg) var(--card-show), transparent);
   }
   [data-see] .dock { backdrop-filter: var(--card-blur); -webkit-backdrop-filter: var(--card-blur); }

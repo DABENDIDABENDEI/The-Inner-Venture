@@ -5,9 +5,9 @@
   [data-look='dream'],
   [data-look='dream'] [data-screen][data-feature] {
     --pack-paper: linear-gradient(180deg, #C6E0FF 0%, #DDF1F6 52%, #FFF3D4 100%);
-    --text: #3A376B;
-    --text-soft: #4D4A7D;
-    --text-faint: #57548A;
+    --text: #374E6B;
+    --text-soft: #4A607D;
+    --text-faint: #546B8A;
     --text-shadow: none;
     --text-glow: none;
     --text-glow-soft: none;
@@ -17,12 +17,12 @@
     --glass-border: #FFFFFF;
     --glass-shadow: none;
     --glass-blur: none;
-    --icon-bg: #ECE6FB;
+    --icon-bg: #E6EFFB;
     --icon-shadow: none;
-    --pill-bg: #5B57B8;
+    --pill-bg: #5781B8;
     --pill-text: #FFFFFF;
     --pill-glow: none;
-    --track: rgb(58 55 107 / 24%);
+    --track: rgb(55 78 107 / 24%);
     --bubble-border: transparent;
     --bubble-glow: none;
     --play-glow: none;
@@ -38,26 +38,26 @@
     --weight-thin: 300;
     --weight-light: 300;
     /* 內頁用的顏色。 */
-    --glass-solid: #FBF9FF;
-    --panel-bg: #FBF9FF;
-    --row-bg: #FBF9FF;
-    --row-border: rgb(58 55 107 / 15%);
-    --stick-bg: #ECE6FB;
-    --round-btn-bg: #FBF9FF;
-    --scrim: rgb(42 38 86 / 40%);
-    --hairline: rgb(58 55 107 / 15%);
-    --ghost-border: rgb(58 55 107 / 34%);
-    --accent: #A0317A;
-    --accent-soft: #FBD8EC;
-    --danger: #A8324E;
+    --glass-solid: #F9FCFF;
+    --panel-bg: #F9FCFF;
+    --row-bg: #F9FCFF;
+    --row-border: rgb(55 78 107 / 15%);
+    --stick-bg: #E6EFFB;
+    --round-btn-bg: #F9FCFF;
+    --scrim: rgb(38 59 86 / 40%);
+    --hairline: rgb(55 78 107 / 15%);
+    --ghost-border: rgb(55 78 107 / 34%);
+    --accent: #317BA0;
+    --accent-soft: #D5EBF8;
+    --danger: #B23B3B;
     --ok: #1F6B66;
-    --badge-bg: #FF8FC0;
-    --badge-text: #3B1030;
+    --badge-bg: #FFB48F;
+    --badge-text: #102D3B;
     --badge-glow: none;
     --bubble-bg: #FFFFFF;
     --bubble-user-bg: #BFD4FF;
-    --bubble-user-text: #262A5E;
-    --switch-on: #7D78DB;
+    --bubble-user-text: #263E5E;
+    --switch-on: #78A3DB;
     --switch-dot: #FFFFFF;
     --ink-rgb: 58 55 107;
     --line-rgb: 58 55 107;
@@ -68,23 +68,23 @@
     --lemon-rgb: 138 100 16;
     --mint-rgb: 35 128 143;
     --lilac-rgb: 122 91 192;
-    --pack-ink: #4A46A6;
-    --pack-pill: #5B57B8;
+    --pack-ink: #4670A6;
+    --pack-pill: #5781B8;
     --pack-pill-text: #FFFFFF;
-    --ghost-bg: #FBF9FF;
+    --ghost-bg: #F9FCFF;
     --field-border: rgb(var(--ink-rgb) / 20%);
     --unread-bg: #FFF0C9;
     --ring-glow: rgb(var(--halo-rgb) / 35%);
     --arc-from: #FFD27F;
     --arc-to: #7FA6F8;
-    --control: #7D78DB;
+    --control: #78A3DB;
     --shadow-rgb: 42 38 86;
     --digits: rgb(var(--ink-rgb) / 9%);
     --code-bg: rgb(var(--ink-rgb) / 7%);
     --code-text: var(--text);
-    --space-cover: url('./art/dream-decor/cloud.svg') 14% 34% / 128px no-repeat, url('./art/dream-decor/moon.svg') 84% 46% / 84px no-repeat, linear-gradient(180deg, #9DBDFB, #F4C6E6 70%, #FFE3C8);
+    --space-cover: url('./art/dream-decor/cloud.svg') 14% 34% / 128px no-repeat, url('./art/dream-decor/moon.svg') 84% 46% / 84px no-repeat, linear-gradient(180deg, #A9CCFB, #D3EEF3 64%, #FFF0CC);
     --settings-knob: #FFFFFF;
-    --pack-soft: #57548A;
+    --pack-soft: #546B8A;
     color: var(--text);
     font-family: var(--font-ui);
   }
@@ -92,36 +92,36 @@
   [data-theme='dark'] [data-look='dream'],
   [data-theme='dark'] [data-look='dream'] [data-screen][data-feature] {
     --pack-paper: linear-gradient(180deg, #12183C 0%, #1D2C5A 56%, #2C4A6E 100%);
-    --text: #F3F0FF;
-    --text-soft: #DAD5F5;
-    --text-faint: #C2BCE6;
-    --track: rgb(243 240 255 / 30%);
+    --text: #F0F6FF;
+    --text-soft: #D5E3F5;
+    --text-faint: #BCCEE6;
+    --track: rgb(240 246 255 / 30%);
     --glass-bg: rgb(255 255 255 / 11%);
     --glass-border: rgb(255 255 255 / 34%);
     --bubble-border: transparent;
-    --art-plate: #F3F0FF;
+    --art-plate: #F0F6FF;
     /* 內頁用的顏色。 */
-    --glass-solid: #29275A;
-    --panel-bg: #302D66;
-    --row-bg: #302D66;
-    --row-border: rgb(243 240 255 / 15%);
-    --stick-bg: #3D397A;
-    --round-btn-bg: #3D397A;
-    --scrim: rgb(10 11 34 / 62%);
-    --hairline: rgb(243 240 255 / 17%);
-    --ghost-border: rgb(243 240 255 / 38%);
-    --accent: #FFB0DA;
-    --accent-soft: rgb(255 176 218 / 24%);
+    --glass-solid: #273D5A;
+    --panel-bg: #2D4666;
+    --row-bg: #2D4666;
+    --row-border: rgb(240 246 255 / 15%);
+    --stick-bg: #39557A;
+    --round-btn-bg: #39557A;
+    --scrim: rgb(10 20 34 / 62%);
+    --hairline: rgb(240 246 255 / 17%);
+    --ghost-border: rgb(240 246 255 / 38%);
+    --accent: #A8DBF5;
+    --accent-soft: rgb(168 219 245 / 24%);
     --danger: #FFAAB8;
     --ok: #A6E3D8;
-    --badge-bg: #FF8FC0;
-    --badge-text: #3B1030;
+    --badge-bg: #FFB48F;
+    --badge-text: #102D3B;
     --badge-glow: none;
-    --bubble-bg: #37346F;
+    --bubble-bg: #344E6F;
     --bubble-user-bg: #A9BFFF;
-    --bubble-user-text: #1D2150;
-    --switch-on: #9C97F5;
-    --switch-dot: #1D1B45;
+    --bubble-user-text: #1D3350;
+    --switch-on: #97C0F5;
+    --switch-dot: #1B2D45;
     --ink-rgb: 243 240 255;
     --line-rgb: 243 240 255;
     --halo-rgb: 41 37 90;
@@ -131,22 +131,22 @@
     --lemon-rgb: 255 221 148;
     --mint-rgb: 155 221 234;
     --lilac-rgb: 205 182 255;
-    --pack-ink: #C9C4FF;
-    --pack-pill: #E4DFFF;
-    --pack-pill-text: #2A2763;
-    --pill-bg: #E4DFFF;
-    --pill-text: #2A2763;
-    --ghost-bg: rgb(243 240 255 / 8%);
-    --unread-bg: #46406F;
+    --pack-ink: #C4DEFF;
+    --pack-pill: #DFEDFF;
+    --pack-pill-text: #274163;
+    --pill-bg: #DFEDFF;
+    --pill-text: #274163;
+    --ghost-bg: rgb(240 246 255 / 8%);
+    --unread-bg: #40546F;
     --arc-from: #FFD27F;
     --arc-to: #8FB2FF;
-    --control: #9C97F5;
+    --control: #97C0F5;
     --shadow-rgb: 10 11 34;
     --digits: rgb(var(--ink-rgb) / 9%);
     --code-bg: rgb(var(--ink-rgb) / 7%);
     --code-text: var(--text);
-    --icon-bg: #3D397A;
-    --pack-soft: #C2BCE6;
+    --icon-bg: #39557A;
+    --pack-soft: #BCCEE6;
   }
   /* 手機瀏覽器上下兩條只能是單色。 */
   [data-look='dream'][data-look]:not([data-look='glass']) { --page-color: #C6E0FF; }
@@ -155,15 +155,15 @@
   [data-look='dream'],
   [data-pack='dream'] {
     --photo-border: 2px solid #FFFFFF;
-    --avatar-1: url('./art/dream/moon.svg') center / 112%;
-    --avatar-2: url('./art/dream/duck.svg') center / 112%;
-    --avatar-3: url('./art/dream/shell.svg') center / 112%;
-    --avatar-4: url('./art/dream/dolphin.svg') center / 112%;
-    --avatar-5: url('./art/dream/door.svg') center / 112%;
-    --avatar-6: url('./art/dream/stairs.svg') center / 112%;
+    --avatar-1: url('./art/dream/moon.svg') center / 84% no-repeat, linear-gradient(#C6E0FF, #E9F5FF);
+    --avatar-2: url('./art/dream/shell.svg') center / 84% no-repeat, linear-gradient(#D5F3EE, #F2FBF6);
+    --avatar-3: url('./art/dream/door.svg') center / 84% no-repeat, linear-gradient(#DCE6FF, #FFF6DC);
+    --avatar-4: url('./art/dream/space.svg') center / 84% no-repeat, linear-gradient(#CFE6FF, #EAF7F6);
+    --avatar-5: url('./art/dream/weather.svg') center / 84% no-repeat, linear-gradient(#BFDFFF, #E6F4FF);
+    --avatar-6: url('./art/dream/help.svg') center / 84% no-repeat, linear-gradient(#CDEFF0, #F0FBF8);
     --cover-1: radial-gradient(circle at 68% 30%, #FFF6D8 17%, transparent 18%), linear-gradient(transparent 62%, #7FD3E4 62%), linear-gradient(#A9C6FF, #FFE9C4 62%);
-    --cover-2: radial-gradient(circle at 50% 44%, transparent 21%, #FF9CC4 22% 37%, transparent 38%), linear-gradient(#8FDDEA, #63C4DC);
-    --cover-3: linear-gradient(transparent 58%, rgb(255 255 255 / 0%) 58%), conic-gradient(#F6C6E6 25%, #FFFFFF 0 50%, #F6C6E6 0 75%, #FFFFFF 0) 0 0 / 34% 34%;
+    --cover-2: radial-gradient(circle at 50% 44%, transparent 21%, #FFBD9C 22% 37%, transparent 38%), linear-gradient(#8FDDEA, #63C4DC);
+    --cover-3: linear-gradient(transparent 58%, rgb(255 255 255 / 0%) 58%), conic-gradient(#F6D6C6 25%, #FFFFFF 0 50%, #F6D6C6 0 75%, #FFFFFF 0) 0 0 / 34% 34%;
     --cover-4: radial-gradient(circle at 36% 62%, #FFFFFF 20%, transparent 21%), radial-gradient(circle at 58% 54%, #FFFFFF 24%, transparent 25%), radial-gradient(circle at 76% 66%, #FFFFFF 16%, transparent 17%), linear-gradient(#7FB4F7, #CFE6FF);
     --cover-5: radial-gradient(circle at 50% 50%, #FFFFFF 9%, #FFE3A8 10% 24%, #A6E6EE 25% 40%, #A9C6FF 41%);
     --cover-6: linear-gradient(90deg, transparent 38%, #FFF3CF 38% 62%, transparent 62%) 0 100% / 100% 66% no-repeat, linear-gradient(#4F7FD0, #9CCBF0);
@@ -172,29 +172,29 @@
     --photo-1: radial-gradient(circle at 66% 28%, #FFF6D8 13%, transparent 14%), linear-gradient(transparent 60%, #6FCBE0 60%), linear-gradient(#A9C6FF, #FFE9C4 60%);
     --photo-2: linear-gradient(90deg, transparent 36%, #FFF3CF 36% 64%, transparent 64%) 0 100% / 100% 68% no-repeat, linear-gradient(#6FA8E6, #CFE8FF);
     --photo-3: radial-gradient(circle at 34% 60%, #FFFFFF 17%, transparent 18%), radial-gradient(circle at 56% 50%, #FFFFFF 22%, transparent 23%), radial-gradient(circle at 76% 62%, #FFFFFF 14%, transparent 15%), linear-gradient(#83B9F8, #D7EBFF);
-    --photo-4: radial-gradient(circle at 50% 58%, transparent 16%, #FF9CC4 17% 28%, transparent 29%), repeating-linear-gradient(0deg, rgb(255 255 255 / 45%) 0 1.5px, transparent 1.5px 22px), repeating-linear-gradient(90deg, rgb(255 255 255 / 45%) 0 1.5px, transparent 1.5px 22px), linear-gradient(#A6E6EE, #63C4DC);
+    --photo-4: radial-gradient(circle at 50% 58%, transparent 16%, #FFBD9C 17% 28%, transparent 29%), repeating-linear-gradient(0deg, rgb(255 255 255 / 45%) 0 1.5px, transparent 1.5px 22px), repeating-linear-gradient(90deg, rgb(255 255 255 / 45%) 0 1.5px, transparent 1.5px 22px), linear-gradient(#A6E6EE, #63C4DC);
     --photo-5: linear-gradient(#BFE2FA, #FFF3CF 56%, transparent 56%), conic-gradient(#A9C6FF 25%, #FFFFFF 0 50%, #A9C6FF 0 75%, #FFFFFF 0) 0 100% / 32px 32px;
-    --photo-6: radial-gradient(circle at 28% 24%, #FFFFFF 2%, transparent 3%), radial-gradient(circle at 78% 18%, #FFFFFF 2%, transparent 3%), radial-gradient(circle at 56% 40%, #FFE79C 14%, transparent 15%), linear-gradient(transparent 72%, #4E5BB0 72%), linear-gradient(#1F2F66, #4F77B8);
+    --photo-6: radial-gradient(circle at 28% 24%, #FFFFFF 2%, transparent 3%), radial-gradient(circle at 78% 18%, #FFFFFF 2%, transparent 3%), radial-gradient(circle at 56% 40%, #FFE79C 14%, transparent 15%), linear-gradient(transparent 72%, #4E78B0 72%), linear-gradient(#1F2F66, #4F77B8);
   }
 
   /* 每種組件自己的顏色；白天夜間一樣。 */
-  [data-pack='dream'][data-feature] { --ghost-bg: rgb(255 255 255 / 55%); --hairline: rgb(58 55 107 / 16%); --accent: #A0317A; --accent-soft: #FBD8EC; --bubble-bg: #FFFFFF; --glass-bg: #F7F4FF; --glass-border: #FFFFFF; --text: #3A376B; --track: rgb(58 55 107 / 22%); --ghost-border: rgb(58 55 107 / 45%); --pill-bg: #5B57B8; --pill-text: #FFFFFF; color: var(--text); }
-  [data-pack='dream'][data-feature='photo-wall'] { --glass-bg: #F3E4FA; }
+  [data-pack='dream'][data-feature] { --ghost-bg: rgb(255 255 255 / 55%); --hairline: rgb(55 78 107 / 16%); --accent: #317BA0; --accent-soft: #D5EBF8; --bubble-bg: #FFFFFF; --glass-bg: #F4F9FF; --glass-border: #FFFFFF; --text: #374E6B; --track: rgb(55 78 107 / 22%); --ghost-border: rgb(55 78 107 / 45%); --pill-bg: #5781B8; --pill-text: #FFFFFF; color: var(--text); }
+  [data-pack='dream'][data-feature='photo-wall'] { --glass-bg: #E4EEFA; }
   [data-pack='dream'][data-feature='notes'] { --glass-bg: #FFF4D2; --hairline: transparent; }
   [data-surface='home'] [data-pack='dream'][data-feature='notes'][data-size='2x2'] { --quote-size: 18px; }
   [data-pack='dream'][data-feature='calendar'] { --glass-bg: #FFFFFF; }
-  [data-pack='dream'][data-feature='diary'] { --glass-bg: #FBE0EF; }
+  [data-pack='dream'][data-feature='diary'] { --glass-bg: #FBE9E0; }
   [data-pack='dream'][data-feature='letters'] { --glass-bg: #FFEBDD; }
   [data-pack='dream'][data-feature='wallet'] { --glass-bg: #FFF1D2; }
   [data-pack='dream'][data-feature='weather'] { --glass-bg: #D3E8FF; }
-  [data-pack='dream'][data-feature='sms'] { --glass-bg: #DDD8FB; }
+  [data-pack='dream'][data-feature='sms'] { --glass-bg: #D8E7FB; }
   [data-pack='dream'][data-feature='music'] { --glass-bg: #D2F1F2; }
-  [data-pack='dream'][data-feature='games'] { --glass-bg: #FFDCEA; }
-  [data-pack='dream'][data-feature='pomodoro'] { --glass-bg: #E3E9FF; --ring-fill: #FFFFFF; --ring-line: #C95B9E; }
+  [data-pack='dream'][data-feature='games'] { --glass-bg: #FFE8DC; }
+  [data-pack='dream'][data-feature='pomodoro'] { --glass-bg: #E3E9FF; --ring-fill: #FFFFFF; --ring-line: #5BA4C9; }
 }
 @layer components {
   /* 卡片上緣一道亮光，像塑膠。 */
-  [data-pack='dream'][data-feature] [data-part='glass-card'] { box-shadow: inset 0 14px 14px -12px #FFFFFF, inset 0 -10px 18px -14px rgb(140 130 230 / 55%), 0 8px 20px -14px rgb(74 70 166 / 60%); }
+  [data-pack='dream'][data-feature] [data-part='glass-card'] { box-shadow: inset 0 14px 14px -12px #FFFFFF, inset 0 -10px 18px -14px rgb(130 173 230 / 55%), 0 8px 20px -14px rgb(70 112 166 / 60%); }
   /* 自己的圖有畫底，夜間不用再墊。 */
   [data-theme='dark'] [data-look='dream'] img[data-art-set='dream'],
   [data-theme='dark'] [data-look='dream'] :has(> img[data-art-set='dream']) { --art-plate: initial; }

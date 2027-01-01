@@ -40,6 +40,7 @@ const name = computed(() => look.value.name || t(props.app.label))
   }
   .img { flex: none; width: 34px; height: 34px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; }
   .img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .img[data-plate] { --rim: 3px; }
   .img.art { padding: 1px; background: var(--art-plate, none); }
   .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .count { position: static; margin-inline-start: auto; }

@@ -152,20 +152,20 @@
   [data-look='wash'],
   [data-pack='wash'] {
     --photo-border: 5px solid #FFFBF2;
-    --avatar-1: url('./art/wash-faces/avatar-1.svg') center / cover;
-    --avatar-2: url('./art/wash-faces/avatar-2.svg') center / cover;
-    --avatar-3: url('./art/wash-faces/avatar-3.svg') center / cover;
-    --avatar-4: url('./art/wash-faces/avatar-4.svg') center / cover;
-    --avatar-5: url('./art/wash-faces/avatar-5.svg') center / cover;
-    --avatar-6: url('./art/wash-faces/avatar-6.svg') center / cover;
-    --cover-1: url('./art/wash-faces/cover-1.svg') center / cover;
-    --cover-2: url('./art/wash-faces/cover-2.svg') center / cover;
-    --cover-3: url('./art/wash-faces/cover-3.svg') center / cover;
-    --cover-4: url('./art/wash-faces/cover-4.svg') center / cover;
-    --cover-5: url('./art/wash-faces/cover-5.svg') center / cover;
-    --cover-6: url('./art/wash-faces/cover-6.svg') center / cover;
-    --cover-7: url('./art/wash-faces/cover-7.svg') center / cover;
-    --cover-8: url('./art/wash-faces/cover-8.svg') center / cover;
+    --avatar-1: url('./art/wash/koi.svg') center / 84% no-repeat, #F3E6CC;
+    --avatar-2: url('./art/wash/mountain.svg') center / 84% no-repeat, #E3E6D2;
+    --avatar-3: url('./art/wash/beautify.svg') center / 84% no-repeat, #F4DCD0;
+    --avatar-4: url('./art/wash/space.svg') center / 84% no-repeat, #D9E0E6;
+    --avatar-5: url('./art/wash/music.svg') center / 84% no-repeat, #F3E6CC;
+    --avatar-6: url('./art/wash/bamboo.svg') center / 84% no-repeat, #E3E6D2;
+    --cover-1: url('./art/wash/mountain.svg') center / 78% no-repeat, #E3E6D2;
+    --cover-2: url('./art/wash/space.svg') center / 78% no-repeat, #D9E0E6;
+    --cover-3: url('./art/wash/music.svg') center / 78% no-repeat, #F4DCD0;
+    --cover-4: url('./art/wash/calendar.svg') center / 78% no-repeat, #F3E6CC;
+    --cover-5: url('./art/wash/koi.svg') center / 78% no-repeat, #F4DCD0;
+    --cover-6: url('./art/wash/weather.svg') center / 78% no-repeat, #D9E0E6;
+    --cover-7: url('./art/wash/bamboo.svg') center / 78% no-repeat, #E3E6D2;
+    --cover-8: url('./art/wash/character.svg') center / 78% no-repeat, #F3E6CC;
     --photo-1: radial-gradient(circle at 68% 30%, #E0553F 17%, transparent 18%), radial-gradient(ellipse 70% 34% at 26% 102%, #23201F 99%, transparent), radial-gradient(ellipse 70% 26% at 92% 104%, #5F5751 99%, transparent), #EFE4CD;
     --photo-2: linear-gradient(90deg, transparent 58%, #8DB9A4 58% 82%, transparent 82%), radial-gradient(circle at 34% 56%, #E9B04A 22%, transparent 23%), #F7F1E4;
     --photo-3: radial-gradient(circle at 44% 46%, transparent 25%, #23201F 26% 31%, transparent 32%), radial-gradient(circle at 60% 56%, #F0B3AC 24%, transparent 25%), #FFFBF2;
@@ -193,5 +193,4 @@
   [data-look='wash'] .serif { font-style: normal; }
   [data-look='wash'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
   /* 夜間：線條是黑的，時鐘旁邊的圖墊一張紙。 */
-  [data-theme='dark'] [data-look='wash'] header > img[data-art-set='wash'] { padding: 6px; border-radius: 16px; background: var(--art-plate); }
 }

@@ -42,7 +42,7 @@ async function uploaded(file: File): Promise<void> { await props.upload(chosen.v
   </div>
   <div class="grid">
     <button v-for="a in apps" :key="a.id" type="button" class="app" :data-icon-of="a.id" :aria-label="t('shell.maker.changeIcon', { name: t(a.label) })" @click="chosen = a.id">
-      <span class="tile" :class="{ art: a.art }" :data-tone="artTone(a.art)">
+      <span class="tile" :class="{ art: a.art }" :data-plate="artTone(a.art)">
         <img v-if="a.img || a.art" :src="a.img || a.art" alt="" :class="{ own: a.img }" draggable="false"><Icon v-else :name="a.line || a.icon" :size="24" />
       </span>
       <span class="name">{{ t(a.label) }}</span>
@@ -64,7 +64,6 @@ async function uploaded(file: File): Promise<void> { await props.upload(chosen.v
   .app { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: inherit; }
   .tile { width: 54px; height: 54px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--ghost-border); border-radius: 16px; background: var(--ghost-bg); }
   .tile.art { padding: 2px; border-color: transparent; background: var(--art-plate, none); }
-  .tile[data-tone] { background: var(--plate); }
   .tile img { display: block; width: 100%; height: 100%; }
   .own { object-fit: cover; }
   .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

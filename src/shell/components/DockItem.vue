@@ -38,6 +38,7 @@ const name = computed(() => look.value.name || t(props.app.label))
   /* 線條圖示沒有底板時和文字靠近一點。 */
   .pic:not([data-mat], :has(img)) { height: 24px; overflow: visible; }
   .pic.art { padding: 1px; background: var(--art-plate, none); }
+  .pic[data-plate] { --rim: 3px; padding: 0; }
   .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .count { inset: 0 6px auto auto; }
   .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

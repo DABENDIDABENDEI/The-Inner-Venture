@@ -31,7 +31,7 @@ describe('styleModel', () => {
   })
   it('質感和透明度掛在圖示底板上，不會動到顏色邊框；怪的值不採用', () => {
     expect(styleVars({ mat: 'drop', fade: 40 })).toEqual({})
-    expect(tileAttrs({ mat: 'drop', fade: 40 }, 'green', true)).toEqual({ 'data-mat': 'drop', 'data-tone': 'green', 'data-drawn': '', style: { opacity: 0.6 } })
+    expect(tileAttrs({ mat: 'drop', fade: 40 }, 'green', true)).toEqual({ 'data-mat': 'drop', 'data-plate': 'green', 'data-drawn': '', style: { opacity: 0.6 } })
     expect(tileAttrs({ mat: 'auto', fade: 0 })).toEqual({})
     expect(tileAttrs({ mat: 'x' as never, fade: 999 })).toEqual({ style: { opacity: expect.closeTo(0.2) } })
   })

@@ -45,6 +45,8 @@ const shown = computed(() => look.value.name || props.label)
   }
   .tile.art { border-color: transparent; background: var(--art-plate, none); box-shadow: none; }
   .drawn { width: 94%; height: 94%; }
+  /* 圖稍微壓到磨砂邊上，看起來在玻璃前面。 */
+  .tile[data-plate] .drawn { flex: none; width: 108%; height: 108%; }
   .app:active .tile { transform: scale(0.94); }
   .img { border-radius: inherit; }
   .img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

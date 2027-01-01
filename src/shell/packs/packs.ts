@@ -46,9 +46,9 @@ export function readPicks(saved: unknown, old: { pack?: unknown; scope?: unknown
   return { home, chat: BASE_PACK, apps: part ? BASE_PACK : home, icons: old.scope === 'icons' }
 }
 
-const files = import.meta.glob<string>(['./art/*/*.svg', '!./art/{dream,dainty,crayon,wash,cottage}*/*.svg'], { eager: true, query: '?url', import: 'default' })
+const files = import.meta.glob<string>(['./art/*/*.svg', '!./art/{blob,ink,dream,dainty,crayon,wash,cottage}*/*.svg'], { eager: true, query: '?url', import: 'default' })
 /** 畫得比較細的幾套：不嵌進主程式，用到才下載。 */
-const rich = import.meta.glob<string>('./art/{dream,dainty,crayon,wash,cottage}*/*.svg', { eager: true, query: '?url&no-inline', import: 'default' })
+const rich = import.meta.glob<string>('./art/{blob,ink,dream,dainty,crayon,wash,cottage}*/*.svg', { eager: true, query: '?url&no-inline', import: 'default' })
 const urls = new Map(Object.entries({ ...files, ...rich }).map(([path, url]) => [path.slice('./art/'.length, -'.svg'.length), url]))
 
 /** 圖示選擇：'cookie/cat' 是套組的圖，'line/heart' 是線條圖示。 */

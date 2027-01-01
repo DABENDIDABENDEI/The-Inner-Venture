@@ -155,20 +155,20 @@
   [data-look='crayon'],
   [data-pack='crayon'] {
     --photo-border: 3px solid #FFFFFF;
-    --avatar-1: url('./art/crayon-faces/avatar-1.svg') center / cover;
-    --avatar-2: url('./art/crayon-faces/avatar-2.svg') center / cover;
-    --avatar-3: url('./art/crayon-faces/avatar-3.svg') center / cover;
-    --avatar-4: url('./art/crayon-faces/avatar-4.svg') center / cover;
-    --avatar-5: url('./art/crayon-faces/avatar-5.svg') center / cover;
-    --avatar-6: url('./art/crayon-faces/avatar-6.svg') center / cover;
-    --cover-1: url('./art/crayon-faces/cover-1.svg') center / cover;
-    --cover-2: url('./art/crayon-faces/cover-2.svg') center / cover;
-    --cover-3: url('./art/crayon-faces/cover-3.svg') center / cover;
-    --cover-4: url('./art/crayon-faces/cover-4.svg') center / cover;
-    --cover-5: url('./art/crayon-faces/cover-5.svg') center / cover;
-    --cover-6: url('./art/crayon-faces/cover-6.svg') center / cover;
-    --cover-7: url('./art/crayon-faces/cover-7.svg') center / cover;
-    --cover-8: url('./art/crayon-faces/cover-8.svg') center / cover;
+    --avatar-1: url('./art/crayon/pear.svg') center / 112%;
+    --avatar-2: url('./art/crayon/tulip.svg') center / 112%;
+    --avatar-3: url('./art/crayon/house.svg') center / 112%;
+    --avatar-4: url('./art/crayon/space.svg') center / 112%;
+    --avatar-5: url('./art/crayon/weather.svg') center / 112%;
+    --avatar-6: url('./art/crayon/letters.svg') center / 112%;
+    --cover-1: url('./art/crayon/music.svg') center / 112%;
+    --cover-2: url('./art/crayon/tulip.svg') center / 112%;
+    --cover-3: url('./art/crayon/space.svg') center / 112%;
+    --cover-4: url('./art/crayon/pear.svg') center / 112%;
+    --cover-5: url('./art/crayon/weather.svg') center / 112%;
+    --cover-6: url('./art/crayon/house.svg') center / 112%;
+    --cover-7: url('./art/crayon/prompts.svg') center / 112%;
+    --cover-8: url('./art/crayon/letters.svg') center / 112%;
     --photo-1: radial-gradient(circle at 76% 22%, #F8CB3F 13%, transparent 14%), radial-gradient(ellipse 90% 44% at 24% 106%, #5FB05A 99%, transparent), radial-gradient(ellipse 90% 40% at 90% 110%, #8CCB7C 99%, transparent), repeating-linear-gradient(-38deg, #9BD0F0 0 5px, #C9E6F8 5px 7px);
     --photo-2: radial-gradient(circle at 50% 100%, transparent 26%, #9B6CCB 27% 33%, #58ABE0 34% 40%, #5FB05A 41% 47%, #F8CB3F 48% 54%, #F49B3C 55% 61%, #E8573F 62% 68%, transparent 69%), #FFFDF6;
     --photo-3: radial-gradient(circle at 26% 26%, #FFFFFF 3%, transparent 4%), radial-gradient(circle at 78% 34%, #FFFFFF 3%, transparent 4%), radial-gradient(circle at 58% 24%, #F8CB3F 12%, transparent 13%), repeating-linear-gradient(-38deg, #3D67C6 0 5px, #5A7FD2 5px 7px);
@@ -196,5 +196,6 @@
   [data-look='crayon'] .serif { font-style: normal; }
   [data-look='crayon'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
   /* 夜間：線條是黑的，時鐘旁邊的圖墊一張紙。 */
-  [data-theme='dark'] [data-look='crayon'] header > img[data-art-set='crayon'] { padding: 6px; border-radius: 16px; background: var(--art-plate); }
+  [data-theme='dark'] [data-look='crayon'] img[data-art-set='crayon'],
+  [data-theme='dark'] [data-look='crayon'] :has(> img[data-art-set='crayon']) { --art-plate: initial; }
 }

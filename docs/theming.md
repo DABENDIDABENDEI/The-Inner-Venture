@@ -84,12 +84,19 @@ App 自己的樣式全部放在 CSS layer 裡：
 - `packs/MiniPhone.vue` 是美化頁那些小手機示意圖，顏色直接用套組的變數，加新的一套不用另外畫。
 - 舊版只有一套加範圍（`home.pack`、`home.packScope`），由 `readPicks()` 換成現在的樣子；舊主題碼沒有分開記聊天，套用時聊天不動。
 
-- 內建的有純色、發光玻璃、果醬餅乾、細線色塊、手寫線稿、毛絨夾、夢核、秀氣版、蠟筆小人、墨與色塊、樓下小屋。
+- 內建的有純色、發光玻璃、果醬餅乾、剪紙色塊、鋼筆線稿、毛絨夾、夢核、秀氣版、蠟筆靜物、墨與印章、樓下小屋。
 - 外殼把清單、現在用在哪裡、換一套的方法登記在 `lookShelf`（`src/core/theme/shelf.ts`，外殼那邊是 `packs/shelf.ts`）。應用商城的展示和聊天裡角色替使用者換（`features/store/chat.ts`、`agent.ts`）都從這裡拿，功能不用依賴外殼。加新的一套不用改這幾個地方，只要在語言檔 `store.looks.lines` 補一句介紹。
 
 ### 用程式畫的圖
 
-夢核、秀氣版、蠟筆小人、墨與色塊、樓下小屋的圖是 `scripts/art/<套組>.mjs` 畫的，不要直接改 SVG：改腳本再跑 `node scripts/art/<套組>.mjs`，會重寫 `src/shell/packs/art/` 裡同名的資料夾。共用的筆觸、亂數和存檔在 `scripts/art/lib.mjs`。每張圖的亂數由檔名決定，只改一張不會動到別張。
+剪紙色塊、鋼筆線稿、夢核、秀氣版、蠟筆靜物、墨與印章、樓下小屋的圖（圖示、`-decor` 小裝飾）是 `scripts/art/<套組>.mjs` 畫的，不要直接改 SVG：改腳本再跑 `node scripts/art/<套組>.mjs`，會重寫 `src/shell/packs/art/` 裡同名的資料夾。共用的筆觸、亂數和存檔在 `scripts/art/lib.mjs`。每張圖的亂數由檔名決定，只改一張不會動到別張。
+
+畫新圖示時：
+
+- 不要在東西上加臉（毛絨夾、小動物除外），畫那件東西本身。
+- 每一套有自己的材質：剪紙、鋼筆排線、玻璃、琺瑯、油畫棒、印章、等距模型。同一個 App 在不同套裡盡量畫不同的東西（例如「提示詞」是燈泡、蠟燭、檯燈、燈籠、路燈），不要只換顏色。
+- 縮到 47px 還要看得出是什麼。
+- 直的或橫的線段不能用漸層描邊（寬或高是 0 就不會畫），改成長方形；有濾鏡的圖把 `filterUnits` 設成 `userSpaceOnUse`，邊緣才不會被切掉。
 
 設定頁最上面那張卡的插圖和「提示詞」「世界書」兩個捷徑的圖示是 `node scripts/art/settings.mjs` 畫的，會重寫 `src/shell/components/settings/art/` 裡的 SVG。最上面那張圖沒有底色，天空、縫線和按鈕字的顏色是 `settings/tokens.css` 的 `--banner-*`。
 
@@ -119,7 +126,7 @@ App 自己的樣式全部放在 CSS layer 裡：
 
 ### 圖示的質感和透明度
 
-「圖示」分頁可以選圖示質感（預設、平面、水滴、霧面）和透明度，全部一起改或單獨改一個都行。值存在 `ItemStyle` 的 `mat`、`fade`，由 `tileAttrs()` 變成底板上的 `data-mat`、`data-tone` 和 `opacity`，樣子寫在 `src/shell/packs/tile.css`。要加新質感：`MATERIALS` 加名字、`tile.css` 加一段、語言檔 `shell.edit.mats` 補文字。
+「圖示」分頁可以選圖示質感（預設、平面、水滴、霧面）和透明度，全部一起改或單獨改一個都行。值存在 `ItemStyle` 的 `mat`、`fade`，由 `tileAttrs()` 變成底板上的 `data-mat`、`data-plate` 和 `opacity`，樣子寫在 `src/shell/packs/tile.css`。要加新質感：`MATERIALS` 加名字、`tile.css` 加一段、語言檔 `shell.edit.mats` 補文字。
 
 選了哪一套存在 `home.pack`；每個項目自己的名字、圖示和組件風格存在 `home.styles`（`name`、`art`、`pack`）。圖都要是自己畫的或授權允許的。
 

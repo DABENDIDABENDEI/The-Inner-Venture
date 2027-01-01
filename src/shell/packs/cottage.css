@@ -155,25 +155,25 @@
   [data-look='cottage'],
   [data-pack='cottage'] {
     --photo-border: 2px solid #5A4238;
-    --avatar-1: url('./art/cottage-faces/avatar-1.svg') center / cover;
-    --avatar-2: url('./art/cottage-faces/avatar-2.svg') center / cover;
-    --avatar-3: url('./art/cottage-faces/avatar-3.svg') center / cover;
-    --avatar-4: url('./art/cottage-faces/avatar-4.svg') center / cover;
-    --avatar-5: url('./art/cottage-faces/avatar-5.svg') center / cover;
-    --avatar-6: url('./art/cottage-faces/avatar-6.svg') center / cover;
-    --cover-1: url('./art/cottage/mushroom.svg') 50% 78% / 82% no-repeat, #CFE3DC;
+    --avatar-1: url('./art/cottage/cafe.svg') center / 92% no-repeat, #CFE3DC;
+    --avatar-2: url('./art/cottage/sofa.svg') center / 92% no-repeat, #F9DFB2;
+    --avatar-3: url('./art/cottage/tree.svg') center / 92% no-repeat, #F5D2C6;
+    --avatar-4: url('./art/cottage/lamp.svg') center / 92% no-repeat, #CBD3E6;
+    --avatar-5: url('./art/cottage/flowers.svg') center / 92% no-repeat, #D8E6C8;
+    --avatar-6: url('./art/cottage/space.svg') center / 92% no-repeat, #DCD8E8;
+    --cover-1: url('./art/cottage/flowers.svg') 50% 78% / 82% no-repeat, #CFE3DC;
     --cover-2: url('./art/cottage/cafe.svg') 50% 78% / 82% no-repeat, #F9DFB2;
     --cover-3: url('./art/cottage/lamp.svg') 50% 78% / 82% no-repeat, #8F9CC4;
     --cover-4: url('./art/cottage/tree.svg') 50% 78% / 82% no-repeat, #F5D2C6;
     --cover-5: url('./art/cottage/games.svg') 50% 78% / 82% no-repeat, #D8E6C8;
     --cover-6: url('./art/cottage/prompts.svg') 50% 78% / 82% no-repeat, #A9CBE0;
-    --cover-7: url('./art/cottage/cat.svg') 50% 78% / 82% no-repeat, #F6E3BC;
+    --cover-7: url('./art/cottage/sofa.svg') 50% 78% / 82% no-repeat, #F6E3BC;
     --cover-8: url('./art/cottage/weather.svg') 50% 78% / 82% no-repeat, #CFE0EE;
     --photo-1: url('./art/cottage/tree.svg') 50% 96% / 74% no-repeat, linear-gradient(transparent 82%, #8DB67C 82%), #CFE6EC;
-    --photo-2: url('./art/cottage/cat.svg') 50% 100% / 78% no-repeat, #F7DDB0;
+    --photo-2: url('./art/cottage/sofa.svg') 50% 100% / 78% no-repeat, #F7DDB0;
     --photo-3: radial-gradient(circle at 74% 24%, #FFE394 9%, transparent 10%), url('./art/cottage/lamp.svg') 32% 100% / 66% no-repeat, #6F7DAA;
     --photo-4: url('./art/cottage/cafe.svg') 50% 100% / 80% no-repeat, #F6D3C8;
-    --photo-5: url('./art/cottage/mushroom.svg') 50% 100% / 78% no-repeat, #DCE9CC;
+    --photo-5: url('./art/cottage/flowers.svg') 50% 100% / 78% no-repeat, #DCE9CC;
     --photo-6: url('./art/cottage-decor/pots.svg') 50% 88% / 78% no-repeat, linear-gradient(transparent 86%, #B07B55 86%), #FBE7C0;
   }
 
@@ -195,4 +195,8 @@
 @layer components {
   [data-look='cottage'] .serif { font-style: normal; }
   [data-look='cottage'] :is([data-look='glass'], [data-look='blob']) .serif { font-style: italic; }
+
+  /* 每張圖自己有地磚，夜間不用再墊底板。 */
+  [data-theme='dark'] [data-look='cottage'] img[data-art-set='cottage'],
+  [data-theme='dark'] [data-look='cottage'] :has(> img[data-art-set='cottage']) { --art-plate: initial; }
 }

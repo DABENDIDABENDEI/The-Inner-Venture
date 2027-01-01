@@ -78,7 +78,7 @@ export function styleVars(own: Partial<ItemStyle>): Record<string, string> {
 export function tileAttrs(own: Partial<ItemStyle>, tone?: string, drawn = false): Record<string, unknown> {
   const mat = own.mat && own.mat !== 'auto' && MATERIALS.includes(own.mat) ? own.mat : undefined
   const fade = Math.max(0, Math.min(FADE_MAX, Number(own.fade) || 0))
-  return { 'data-mat': mat, 'data-tone': tone, 'data-drawn': drawn ? '' : undefined, style: fade ? { opacity: 1 - fade / 100 } : undefined }
+  return { 'data-mat': mat, 'data-plate': tone, 'data-drawn': drawn ? '' : undefined, style: fade ? { opacity: 1 - fade / 100 } : undefined }
 }
 
 /** 組件用圖片當底：圖片上蓋一層深色，透明度越低蓋得越深。 */

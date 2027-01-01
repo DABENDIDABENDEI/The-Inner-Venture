@@ -18,7 +18,7 @@ const css = computed(() => ({ ...props.draft?.vars, ...(props.photo ? { backgrou
     <template v-if="place === 'home'">
       <span class="clock">10:04</span>
       <span class="icons">
-        <span v-for="a in icons" :key="a.id" class="ic" :class="{ art: a.art }" :data-tone="artTone(a.art)">
+        <span v-for="a in icons" :key="a.id" class="ic" :class="{ art: a.art }" :data-plate="artTone(a.art)">
           <img v-if="a.img || a.art" :class="{ own: a.img }" :src="a.img || a.art" :data-art-set="artSet(a.art)" alt=""><Icon v-else :name="a.line || a.icon" :size="12" />
         </span>
       </span>
@@ -49,7 +49,7 @@ const css = computed(() => ({ ...props.draft?.vars, ...(props.photo ? { backgrou
   .icons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .ic { position: relative; min-width: 0; overflow: hidden; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--glass-border); border-radius: 30%; background: var(--icon-bg); }
   .ic.art { border: 0; background: var(--art-plate, none); }
-  .ic[data-tone] { background: var(--plate); }
+  .ic[data-plate] { --rim: 2px; }
   .ic img { display: block; width: 100%; height: 100%; }
   .ic .own { position: absolute; inset: 0; object-fit: cover; }
   .dock { margin-top: auto; height: 16px; display: flex; align-items: center; justify-content: space-evenly; border: 1px solid var(--glass-border); border-radius: 8px; background: var(--glass-bg); }

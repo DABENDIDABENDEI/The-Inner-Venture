@@ -18,7 +18,7 @@ const groups = computed(() => ART_SETS.map((id) => ({ id, arts: packArts(id) }))
     <h3>{{ t(`shell.packs.names.${g.id}`) }}</h3>
     <div class="arts">
       <button
-        v-for="(a, i) in g.arts" :key="a" type="button" class="art" :data-art="a" :data-tone="artTone(artUrl(a))" :aria-pressed="model === a"
+        v-for="(a, i) in g.arts" :key="a" type="button" class="art" :data-art="a" :data-plate="artTone(artUrl(a))" :aria-pressed="model === a"
         :aria-label="t('shell.edit.artPick', { n: i + 1 })" @click="model = a"
       >
         <img :src="artUrl(a)" alt="" draggable="false">
@@ -47,6 +47,7 @@ const groups = computed(() => ART_SETS.map((id) => ({ id, arts: packArts(id) }))
   .art { aspect-ratio: 1; padding: 5px; display: grid; place-items: center; border-radius: 14px; border: 2px solid transparent; background: var(--art-bg); }
   .art img { width: 100%; height: 100%; }
   .line { background: var(--ghost-bg); color: inherit; }
-  .art[aria-pressed='true'] { border-color: var(--accent); }
+  .art[data-plate] { --rim: 2px; }
+  .art[aria-pressed='true'] { border-color: var(--accent); --it-bc: var(--accent); }
 }
 </style>

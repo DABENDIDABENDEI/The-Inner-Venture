@@ -1,4 +1,4 @@
-/* 圖示的底板：顏色（data-tone）和質感（data-mat）。每一套套組都能用；沒選質感時照套組原本的樣子。
+/* 圖示的底板：顏色（data-plate）和質感（data-mat）。每一套套組都能用；沒選質感時照套組原本的樣子。
    疊的順序：使用者選的底色 → 這張圖自己的底板色 → 套組的底色。 */
 @layer tokens {
   :root {
@@ -7,6 +7,10 @@
     --tone-oat: #CDBBA2;
     --tone-pink: #F4AAB9;
     --tone-yellow: #F6D06A;
+    /* 磨砂邊的細顆粒。 */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 128 128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23g)'/%3E%3C/svg%3E");
+    --rim-light: rgb(255 255 255 / 88%);
+    --rim-haze: rgb(255 255 255 / 46%);
   }
   [data-theme='dark'] {
     --tone-green: #4C9F62;
@@ -14,15 +18,27 @@
     --tone-oat: #A3937D;
     --tone-pink: #CB8593;
     --tone-yellow: #CDAA4E;
+    --rim-light: rgb(255 255 255 / 44%);
+    --rim-haze: rgb(255 255 255 / 18%);
   }
 }
 @layer features {
-  [data-tone='green'] { --plate: var(--tone-green); }
-  [data-tone='blue'] { --plate: var(--tone-blue); }
-  [data-tone='oat'] { --plate: var(--tone-oat); }
-  [data-tone='pink'] { --plate: var(--tone-pink); }
-  [data-tone='yellow'] { --plate: var(--tone-yellow); }
-  [data-tone] { background: var(--it-bg, var(--plate)); }
+  [data-plate='green'] { --plate: var(--tone-green); }
+  [data-plate='blue'] { --plate: var(--tone-blue); }
+  [data-plate='oat'] { --plate: var(--tone-oat); }
+  [data-plate='pink'] { --plate: var(--tone-pink); }
+  [data-plate='yellow'] { --plate: var(--tone-yellow); }
+  /* 一塊磨砂玻璃：中間是底板的顏色，外圈霧霧的、帶細顆粒，左上和右下的邊各有一道光。不用即時模糊，桌面才不會卡。 */
+  [data-plate] {
+    border: var(--it-bw, var(--rim, 4px)) solid var(--it-bc, transparent);
+    background: var(--it-bg,
+      radial-gradient(90% 70% at 30% 8%, rgb(255 255 255 / 34%), transparent 70%) padding-box,
+      linear-gradient(var(--plate), var(--plate)) padding-box,
+      var(--grain) border-box,
+      linear-gradient(135deg, var(--rim-light), var(--rim-haze) 38%, transparent 62%, var(--rim-haze)) border-box,
+      linear-gradient(color-mix(in srgb, var(--plate) 56%, transparent), color-mix(in srgb, var(--plate) 74%, transparent)) border-box);
+    box-shadow: inset 0 0 3px rgb(255 255 255 / 50%), 0 0 0 0.5px color-mix(in srgb, var(--plate) 60%, transparent), 0 3px 8px color-mix(in srgb, var(--plate) 34%, transparent);
+  }
 
   [data-mat] {
     /* 沒有自己底板色的，混一點文字色進去，淺色套組上才看得出有一塊底板。 */

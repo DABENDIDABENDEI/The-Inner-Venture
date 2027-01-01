@@ -57,7 +57,6 @@ const size = computed(() => ({
   }
   .tile img { display: block; width: 100%; height: 100%; }
   .tile.pic { border-color: transparent; background: var(--art-plate, none); box-shadow: none; }
-  .tile.pic[data-tone] { background: var(--plate); }
   .lbl { width: 26px; height: 3px; border-radius: 2px; background: rgb(var(--ink-rgb) / 0.5); }
   .dock { width: min(100%, 300px); height: 38px; align-self: center; display: flex; align-items: center; justify-content: space-evenly; border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass-bg); }
   .spot { width: 26px; height: 26px; display: grid; place-items: center; }

@@ -33,7 +33,7 @@ const DECOR: Partial<Record<PackId, Record<string, { art: string; at: string }[]
   dream: {
     'photo-wall': [{ art: 'cloud', at: 'float' }],
     calendar: [{ art: 'moon', at: 'hang' }],
-    notes: [{ art: 'duck', at: 'corner' }],
+    notes: [{ art: 'shell', at: 'corner' }],
     music: [{ art: 'bubbles', at: 'float' }],
     weather: [{ art: 'cloud', at: 'float' }],
   },
@@ -53,14 +53,14 @@ const DECOR: Partial<Record<PackId, Record<string, { art: string; at: string }[]
   },
   wash: {
     'photo-wall': [{ art: 'seal', at: 'stamp' }],
-    calendar: [{ art: 'bird', at: 'sit' }],
+    calendar: [{ art: 'teapot', at: 'sit' }],
     notes: [{ art: 'bamboo', at: 'corner' }],
     music: [{ art: 'seal', at: 'stamp' }],
     letters: [{ art: 'seal', at: 'stamp' }],
   },
   cottage: {
     'photo-wall': [{ art: 'lights', at: 'string' }],
-    calendar: [{ art: 'cat', at: 'sit' }],
+    calendar: [{ art: 'mailbox', at: 'sit' }],
     notes: [{ art: 'pots', at: 'corner' }],
     music: [{ art: 'chimney', at: 'roof' }],
     diary: [{ art: 'chimney', at: 'roof' }],
