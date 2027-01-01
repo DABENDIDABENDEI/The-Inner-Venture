@@ -52,6 +52,7 @@
   "switchHint": "切換後顯示該身分的主頁，已有對話不受影響。",
   "postAs": "以{name}的身分發布",
   "asks": "誰可以看",
+  "moreAsks": "全部 {n} 位",
   "passers": "路人",
   "editHome": "編輯主頁",
   "sign": "簽名",

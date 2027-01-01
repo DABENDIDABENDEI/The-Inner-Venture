@@ -1,3 +1,4 @@
+import { refile } from '@/core/identity'
 import { collection, newId, readSetting, writeSetting } from '@/core/storage'
 import type { PersonaRepo } from './repo'
 import type { Persona } from '../types'
@@ -17,14 +18,17 @@ const repo: PersonaRepo = {
   },
   save(input) {
     return db.update((rows) => {
-      const p: Persona = { ...input, id: input.id || newId() }
+      const p: Persona = { ...JSON.parse(JSON.stringify(input)) as Persona, id: input.id || newId() }
       const i = rows.findIndex((x) => x.id === p.id)
       if (i >= 0) rows[i] = p
-      else rows.push(p)
+      else rows.push({ ...p, at: Date.now() })
       return p
     })
   },
   async setActive(id) { writeSetting(KEY, id) },
+  file(ids, filing) {
+    return db.update((rows) => { rows.forEach((p, i) => { if (ids.includes(p.id)) rows[i] = refile(p, filing) }) })
+  },
   remove(id) {
     return db.update((rows) => {
       const i = rows.findIndex((x) => x.id === id)

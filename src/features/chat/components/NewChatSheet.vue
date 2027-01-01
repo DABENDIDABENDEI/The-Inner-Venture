@@ -3,9 +3,9 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { featureRoute, isUsable, loadRepo } from '@/core/feature'
-import { listCharacters, type CharacterSummary } from '@/core/identity'
+import { listPeople, type Person } from '@/core/identity'
 import { useI18n } from '@/core/i18n'
-import { AvatarBlob, BottomSheet, EmptyState, GlassButton, Icon, showToast } from '@/ui'
+import { AvatarBlob, BottomSheet, EmptyState, FEW, GlassButton, Icon, PeopleBar, showToast, usePeople } from '@/ui'
 import type { ChatRepo } from '../data/repo'
 import { greetingsOf } from '../logic/cards'
 import { LEAST } from '../logic/group'
@@ -14,8 +14,9 @@ import PickMembers from './PickMembers.vue'
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
 const router = useRouter()
-const cards = shallowRef<CharacterSummary[]>([])
-const card = shallowRef<CharacterSummary>()
+const cards = shallowRef<Person[]>([])
+const find = usePeople(() => cards.value)
+const card = shallowRef<Person>()
 const greetings = ref<string[]>([])
 const busy = ref(false)
 const grouping = ref(false)
@@ -23,7 +24,8 @@ const title = computed(() => (card.value ? t('chat.pickGreeting') : t('chat.pick
 watch(open, async (on) => {
   if (!on) return
   card.value = undefined
-  cards.value = await listCharacters().catch(() => [])
+  find.clear()
+  cards.value = await listPeople().catch(() => [])
 })
 
 async function start(characterId: string, greeting = ''): Promise<void> {
@@ -49,7 +51,7 @@ function toGroup(): void {
   open.value = false
   grouping.value = true
 }
-async function choose(c: CharacterSummary): Promise<void> {
+async function choose(c: Person): Promise<void> {
   greetings.value = await greetingsOf(c.id).catch(() => [])
   if (greetings.value.length < 2) return start(c.id, greetings.value[0])
   card.value = c
@@ -67,8 +69,10 @@ async function choose(c: CharacterSummary): Promise<void> {
     </EmptyState>
     <template v-else>
       <button v-if="cards.length >= LEAST" type="button" class="together" data-act="group" @click="toGroup"><span class="ic"><Icon name="users" :size="22" /></span>{{ t('chat.group.start') }}<Icon name="forward" :size="17" class="go" /></button>
+      <PeopleBar v-if="cards.length > FEW" :find="find" />
+      <EmptyState v-if="!find.shown.length" :text="t('common.find.none')" />
       <div class="grid">
-        <button v-for="c in cards" :key="c.id" type="button" class="who" :disabled="busy" :data-character="c.id" @click="choose(c)">
+        <button v-for="c in find.shown" :key="c.id" type="button" class="who" :disabled="busy" :data-character="c.id" @click="choose(c)">
           <AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="58" shape="round" /><span>{{ c.name }}</span>
         </button>
       </div>

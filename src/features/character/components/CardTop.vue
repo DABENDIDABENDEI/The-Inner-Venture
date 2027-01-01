@@ -2,7 +2,7 @@
 // 編輯頁左上：頭像（可上傳圖片；沒圖時點一下換漸層顏色）、和他聊天、看他的手機。
 import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { AvatarBlob } from '@/ui'
+import { AvatarBlob, Icon } from '@/ui'
 import ImagePicker from '@/ui/components/ImagePicker.vue'
 import type { CardForm } from '../composables/useCardEditor'
 
@@ -19,9 +19,10 @@ const { t } = useI18n()
     </button>
     <span v-if="!form.avatarId" class="hint">{{ t('character.changeColor') }}</span>
     <ImagePicker v-model:busy="busy" v-model="form.avatarId" :label="t('character.avatar')" />
-    <div v-if="id" class="links">
-      <RouterLink v-if="isUsable('chat')" class="act" :to="featureRoute('chat', 'room', { with: id })">{{ t('character.chat') }}</RouterLink>
-      <RouterLink v-if="isUsable('his-phone')" class="act" :to="featureRoute('his-phone', 'phone', { with: id })">{{ t('character.phone') }}</RouterLink>
+    <div class="links">
+      <button type="button" class="act pin" data-act="pin" :aria-pressed="!!form.pinned" @click="form.pinned = !form.pinned"><Icon name="star" :size="15" />{{ t(form.pinned ? 'character.pinned' : 'character.pin') }}</button>
+      <RouterLink v-if="id && isUsable('chat')" class="act" :to="featureRoute('chat', 'room', { with: id })">{{ t('character.chat') }}</RouterLink>
+      <RouterLink v-if="id && isUsable('his-phone')" class="act" :to="featureRoute('his-phone', 'phone', { with: id })">{{ t('character.phone') }}</RouterLink>
     </div>
   </div>
 </template>
@@ -34,6 +35,9 @@ const { t } = useI18n()
   .hint { max-width: 300px; font-size: 11.5px; line-height: 1.5; color: var(--text-soft); text-align: center; }
   .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .act { min-height: 38px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); color: inherit; font-size: 13px; text-decoration: none; }
+  .pin { gap: 6px; }
+  .pin[aria-pressed='true'] { background: var(--accent-soft); }
+  .pin[aria-pressed='true'] :deep(svg) { fill: currentColor; }
   .act:hover { border-color: currentColor; }
 }
 </style>

@@ -2,6 +2,11 @@
 @layer tokens {
   :root {
     --radius-card: 26px;
+    /* 角色封面上的字和角標：封面是圖片或漸層，所以不分亮暗。 */
+    --portrait-ink: #FFFFFF; --portrait-shade: rgb(16 20 40 / 0.55);
+    --portrait-1: linear-gradient(155deg, #7FA6B8 0%, #2F5468 100%); --portrait-2: linear-gradient(155deg, #C9A77C 0%, #7C5534 100%);
+    --portrait-3: linear-gradient(155deg, #8DAF94 0%, #3C5F4C 100%); --portrait-4: linear-gradient(155deg, #8C9CC2 0%, #364873 100%);
+    --portrait-5: linear-gradient(155deg, #CB8F7E 0%, #7E4137 100%); --portrait-6: linear-gradient(155deg, #9AA3A8 0%, #454F57 100%);
     --radius-panel: 28px;
     --radius-icon: 20px;
     --radius-dock: 36px;

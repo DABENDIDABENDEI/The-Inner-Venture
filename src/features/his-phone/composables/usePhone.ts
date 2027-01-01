@@ -6,6 +6,8 @@ import type { LockInfo, PhoneContents } from '../types'
 
 export interface Held { owner: CharacterSummary; info: LockInfo; phone: PhoneContents; since?: number }
 const kept = new Map<string, Held>()
+/** 上次讀到的，還沒讀過就沒有。 */
+export const heldPhone = (id: string): Held | undefined => kept.get(id)
 export const lookOf = (id: string): PhoneContents['look'] => kept.get(id)?.phone.look
 
 export async function readPhone(owner: CharacterSummary): Promise<Held> {

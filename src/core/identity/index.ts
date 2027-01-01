@@ -2,6 +2,7 @@ import { isUsable, loadRepo } from '@/core/feature'
 import type { CharacterSummary } from './characters'
 
 export { SAMPLE_CHARACTER, listCharacters, type CharacterSummary } from './characters'
+export { countTags, findPeople, listMyselves, listPeople, MOST_TAGS, PEOPLE_SORTS, PINNED, refile, splitTags, UNTAGGED, type Filing, type PeopleSort, type Person } from './people'
 export { SAMPLE_ME, callMe, getMe, listMe, meFor, pickMe, setMe, type Me } from './me'
 export { companionFor, pickCompanion, rememberCompanion } from './companion'
 

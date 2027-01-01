@@ -40,9 +40,28 @@ export function useCardFiles() {
   const { t } = useI18n()
   const router = useRouter()
   const busy = ref(false)
-  async function load(file: File | undefined): Promise<void> {
-    if (!file || busy.value) return
+  /** 一次匯入好幾張時，做到第幾張。 */
+  const progress = ref<{ i: number; n: number }>()
+  /** 一張就直接打開；好幾張就留在列表，最後說成功幾張。 */
+  async function load(files: File[]): Promise<void> {
+    if (!files.length || busy.value) return
     busy.value = true
+    try { await (files.length > 1 ? loadMany(files) : loadOne(files[0])) } finally { busy.value = false }
+  }
+  async function loadMany(files: File[]): Promise<void> {
+    let bad = 0
+    for (const [i, file] of files.entries()) {
+      progress.value = { i: i + 1, n: files.length }
+      try { await importCard(file) } catch (err) {
+        console.warn('[character] import failed', err)
+        bad++
+      }
+    }
+    progress.value = undefined
+    const n = files.length - bad
+    showToast(bad ? t('character.file.importedSome', { n, bad }) : t('character.file.importedMany', { n }), bad ? 'error' : undefined, 4000)
+  }
+  async function loadOne(file: File): Promise<void> {
     try {
       const { id, name, entries } = await importCard(file)
       if (entries < 0) showToast(t('character.file.noBook', { name }), 'error', 5000)
@@ -51,7 +70,7 @@ export function useCardFiles() {
     } catch (err) {
       console.warn('[character] import failed', err)
       showToast(t(err instanceof SaveError ? 'character.file.failed' : 'character.file.invalid'), 'error', 4000)
-    } finally { busy.value = false }
+    }
   }
   async function save(card: CardInput, kind: 'png' | 'json'): Promise<void> {
     busy.value = true
@@ -63,5 +82,5 @@ export function useCardFiles() {
       showToast(t('common.error'), 'error')
     } finally { busy.value = false }
   }
-  return { busy, load, save }
+  return { busy, progress, load, save }
 }

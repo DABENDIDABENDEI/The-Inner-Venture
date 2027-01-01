@@ -1,13 +1,21 @@
 <script setup lang="ts">
-// 選人的抽屜：頭像、名字、一句說明，目前的那位打勾。換角色和換身分共用。
+// 選人的抽屜：頭像、名字、一句說明，目前的那位打勾。人多的時候上面有搜尋和標籤，最近聊天的在前。換角色和換身分共用。
+import { watch } from 'vue'
+import type { Person } from '@/core/identity'
+import { useI18n } from '@/core/i18n'
+import { FEW, usePeople } from '../composables/usePeople'
 import AvatarBlob from './AvatarBlob.vue'
 import BottomSheet from './BottomSheet.vue'
+import EmptyState from './EmptyState.vue'
 import Icon from './Icon.vue'
+import PeopleBar from './PeopleBar.vue'
 
-export interface PersonItem { id: string; name: string; seed: number; avatarId?: string; note?: string }
 const open = defineModel<boolean>('open', { required: true })
-defineProps<{ title: string; hint?: string; items: PersonItem[]; current?: string }>()
+const props = defineProps<{ title: string; hint?: string; items: Person[]; current?: string }>()
 const emit = defineEmits<{ pick: [id: string] }>()
+const { t } = useI18n()
+const find = usePeople(() => props.items)
+watch(open, (on) => { if (on) find.clear() })
 function pick(id: string): void {
   open.value = false
   emit('pick', id)
@@ -17,8 +25,10 @@ function pick(id: string): void {
 <template>
   <BottomSheet v-model:open="open" :title="title">
     <p v-if="hint" class="hint">{{ hint }}</p>
+    <PeopleBar v-if="items.length > FEW" :find="find" />
+    <EmptyState v-if="items.length && !find.shown.length" :text="t('common.find.none')" />
     <div class="list" role="radiogroup" :aria-label="title">
-      <button v-for="p in items" :key="p.id" type="button" role="radio" class="person" :aria-checked="p.id === current" :data-person="p.id" @click="pick(p.id)">
+      <button v-for="p in find.shown" :key="p.id" type="button" role="radio" class="person" :aria-checked="p.id === current" :data-person="p.id" @click="pick(p.id)">
         <AvatarBlob :seed="p.seed" :asset-id="p.avatarId" :size="44" shape="round" />
         <span class="txt"><span class="name">{{ p.name }}</span><span v-if="p.note" class="note">{{ p.note }}</span></span>
         <Icon v-if="p.id === current" name="check" :size="20" class="on" />

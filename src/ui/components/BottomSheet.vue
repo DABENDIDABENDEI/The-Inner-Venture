@@ -61,7 +61,7 @@ function discard(): void {
   /* 內容延伸到抽屜邊緣，捲軸落在右邊的留白裡：不擠輸入框，輸入框也和下面的按鈕對齊。 */
   .body {
     overscroll-behavior: contain; overflow-y: auto; min-height: 0; scrollbar-gutter: stable;
-    margin-inline: -20px; padding-inline: 20px calc(20px - var(--scrollbar, 0px));
+    --bleed: 20px; --bleed-end: calc(20px - var(--scrollbar, 0px)); margin-inline: -20px; padding-inline: var(--bleed) var(--bleed-end);
   }
 }
 </style>

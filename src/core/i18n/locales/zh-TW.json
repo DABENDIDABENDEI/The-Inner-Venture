@@ -34,6 +34,35 @@
       "me": "切換身分",
       "manage": "管理身分"
     },
+    "find": {
+      "hint": "搜尋名字、簡介或標籤",
+      "clear": "清除搜尋",
+      "none": "沒有符合條件的結果",
+      "tags": "標籤",
+      "all": "全部",
+      "pinned": "收藏",
+      "untagged": "未分類",
+      "sort": "排序",
+      "sorts": {
+        "recent": "最近聊天",
+        "added": "最近新增",
+        "name": "名字"
+      },
+      "look": "切換封面或列表",
+      "dropTag": "移除標籤「{tag}」",
+      "tagHint": "輸入標籤，按回車新增",
+      "usedTags": "已有標籤",
+      "pick": "選擇 {name}",
+      "least": "至少選擇 {n} 位",
+      "full": "最多 {n} 位",
+      "done": "完成（{n}）",
+      "arrange": "整理",
+      "pickAll": "全選",
+      "pickNone": "取消全選",
+      "picked": "已選 {n} 位",
+      "unpin": "取消收藏",
+      "tagThem": "設定 {n} 位的標籤"
+    },
     "askMore": "詢問更多",
     "add": "新增",
     "call": {

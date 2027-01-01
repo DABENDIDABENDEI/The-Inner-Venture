@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import type { CharacterSummary, ChatSummary } from '@/core/identity'
-import { GlassCard, TextField, UnsavedDialog, showToast, useDraft, useLeaveGuard } from '@/ui'
+import type { CharacterSummary, ChatSummary, Person } from '@/core/identity'
+import { GlassCard, PeopleBar, TextField, UnsavedDialog, showToast, useDraft, useLeaveGuard, usePeople } from '@/ui'
 import ImagePicker from '@/ui/components/ImagePicker.vue'
 import { designs, type BookDetails, type Cover } from '../types'
 import BookCover from './BookCover.vue'
@@ -22,7 +22,11 @@ const targets = computed({
   get: () => scope.value === 'characters' ? characterIds.value : chatIds.value,
   set: (v) => { if (scope.value === 'characters') characterIds.value = v; else chatIds.value = v },
 })
-const options = computed(() => scope.value === 'characters' ? props.cards : props.chats)
+const options = computed<Person[]>(() => scope.value === 'characters' ? props.cards : props.chats.map(({ id, name }) => ({ id, name, seed: 0 })))
+const find = usePeople(() => options.value)
+/** 多到要找的時候才出現搜尋。 */
+const MANY = 8
+const clearOnSwitch = (s: typeof scope.value): void => { scope.value = s; find.clear() }
 const missing = computed(() => targets.value.filter((id) => !options.value.some((o) => o.id === id)))
 const bound = computed(() => scope.value === 'characters' ? props.cards.filter((c) => characterIds.value.includes(c.id)) : [])
 const mode = ref(cover.kind)
@@ -67,11 +71,12 @@ function save() {
       <GlassCard pad="clamp(16px, 3cqw, 24px)" class="group" radius="card">
         <h2>{{ t('worldbook.scope') }}</h2>
         <div class="choices" role="group" :aria-label="t('worldbook.scope')">
-          <button v-for="s in (['global', 'characters', 'chats'] as const)" :key="s" type="button" :aria-pressed="scope === s" @click="scope = s">{{ t('worldbook.' + s) }}</button>
+          <button v-for="s in (['global', 'characters', 'chats'] as const)" :key="s" type="button" :aria-pressed="scope === s" @click="clearOnSwitch(s)">{{ t('worldbook.' + s) }}</button>
         </div>
         <template v-if="scope !== 'global'">
-          <div class="targets">
-            <label v-for="o in options" :key="o.id"><input v-model="targets" type="checkbox" :value="o.id" />{{ o.name }}</label>
+          <PeopleBar v-if="options.length > MANY" :find="find" class="find" />
+          <div class="targets" :class="{ many: options.length > MANY }">
+            <label v-for="o in find.shown" :key="o.id"><input v-model="targets" type="checkbox" :value="o.id" />{{ o.name }}</label>
             <label v-for="id in missing" :key="id"><input v-model="targets" type="checkbox" :value="id" />{{ t('worldbook.unavailable') }}</label>
           </div>
           <p v-if="!targets.length || missing.length">{{ t('worldbook.restricted') }}</p>
@@ -123,6 +128,8 @@ function save() {
   button[aria-pressed='true'] { background: var(--pill-bg); color: var(--pill-text); text-shadow: none; }
   button:disabled { opacity: 0.5; cursor: default; }
   .targets { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .find { margin: 0; }
+  .many { max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
   .targets label { display: flex; gap: 9px; align-items: center; cursor: pointer; }
   input { flex: none; width: 17px; height: 17px; cursor: pointer; }
   .designs button { border-radius: 16px; display: grid; gap: 8px; justify-items: center; padding: 10px 2px; }

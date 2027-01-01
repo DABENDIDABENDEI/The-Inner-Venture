@@ -1,101 +1,70 @@
 <script setup lang="ts">
 // 使用者：你在故事裡是誰。可以有好幾個身分，選一個當「現在的我」。已經開始的聊天各自記得你是誰，不會跟著變。
-import { reactive, ref } from 'vue'
-import { useI18n } from '@/core/i18n'
+import { computed, ref, shallowRef } from 'vue'
 import { loadRepo, useRepoQuery } from '@/core/feature'
-import { AppScreen, AsyncBlock, AvatarBlob, BottomSheet, GlassButton, GlassCard, Icon, TextField, showToast, useDraft } from '@/ui'
-import ImagePicker from '@/ui/components/ImagePicker.vue'
+import { useI18n } from '@/core/i18n'
+import { countTags, listMyselves, type Filing } from '@/core/identity'
+import { AppScreen, AsyncBlock, AvatarBlob, GlassButton, Icon, PeopleLibrary, showToast } from '@/ui'
+import EditSheet from '../components/EditSheet.vue'
 import { useFriends } from '../composables/useFriends'
 import type { PersonaRepo } from '../data/repo'
 import type { Persona } from '../types'
 
 const { t } = useI18n()
-const { data, loading, error, reload } = useRepoQuery('persona', (r: PersonaRepo) => r.list())
+const { data, loading, error, reload } = useRepoQuery('persona', async (r: PersonaRepo) => ({ ...await r.list(), people: await listMyselves() }))
 const friends = useFriends()
 const editing = ref(false)
-const form = reactive<Omit<Persona, 'id'> & { id?: string }>({ name: '', seed: 0, nickname: '', bio: '', avatarId: undefined })
-const { dirty, mark } = useDraft(() => form)
-const repo = (): Promise<PersonaRepo> => loadRepo<PersonaRepo>('persona')
+const persona = shallowRef<Persona>()
+const known = computed(() => countTags(data.value?.people ?? []).map((x) => x.tag))
+const nick = (id: string): string => { const p = data.value?.items.find((x) => x.id === id); return p?.nickname || p?.name || '' }
 
-function open(p?: Persona): void {
-  Object.assign(form, { avatarId: undefined }, p ?? { id: undefined, name: '', seed: Math.floor(Math.random() * 6), nickname: '', bio: '' })
-  mark()
+function open(id?: string): void {
+  persona.value = data.value?.items.find((p) => p.id === id)
   editing.value = true
 }
-async function save(): Promise<void> {
-  if (!form.name.trim()) return showToast(t('persona.needName'))
-  await (await repo()).save({ ...form, name: form.name.trim() })
-  editing.value = false
+async function change(work: (r: PersonaRepo) => Promise<unknown>): Promise<boolean> {
+  try { await work(await loadRepo<PersonaRepo>('persona')) } catch {
+    showToast(t('common.error'), 'error')
+    return false
+  }
   await reload()
+  return true
 }
 async function use(id: string): Promise<void> {
-  await (await repo()).setActive(id)
-  showToast(t('persona.switched'))
-  await reload()
+  if (await change((r) => r.setActive(id))) showToast(t('persona.switched'))
 }
+const file = (ids: string[], filing: Filing): Promise<boolean> => change((r) => r.file(ids, filing))
 </script>
 
 <template>
-  <AppScreen screen="persona" feature="persona" :title="t('persona.title')" back-to="/">
+  <AppScreen screen="persona" feature="persona" :title="t('persona.title')" :sub="data ? t('persona.count', { n: data.items.length }) : undefined" back-to="/">
     <template #end>
       <GlassButton variant="round" :aria-label="t('persona.new')" @click="open()"><Icon name="plus" /></GlassButton>
     </template>
     <p class="hint">{{ t('persona.scope') }}</p>
-    <AsyncBlock :loading="loading" :error="error" @retry="reload">
-      <div v-if="data" class="list">
-        <GlassCard v-for="p in data.items" :key="p.id" radius="card" pad="16px 18px" class="card" :data-state="p.id === data.activeId ? 'active' : undefined">
-          <div class="head">
-            <AvatarBlob :seed="p.seed" :asset-id="p.avatarId" :size="52" shape="round" />
-            <div class="who">
-              <span class="name">{{ p.name }}</span>
-              <span class="nick">{{ t('persona.calledAs', { name: p.nickname || p.name }) }}</span>
-            </div>
-            <span v-if="p.id === data.activeId" class="now">{{ t('persona.active') }}</span>
-          </div>
-          <p class="bio">{{ p.bio }}</p>
-          <div v-if="friends[p.id]" class="known">
-            <span class="faces"><AvatarBlob v-for="c in friends[p.id].slice(0, 6)" :key="c.id" :seed="c.seed" :asset-id="c.avatarId" :size="24" shape="round" /></span>
-            <span>{{ t('persona.knownBy', { names: friends[p.id].slice(0, 3).map((c) => c.name).join('、'), n: friends[p.id].length }, friends[p.id].length > 3 ? 2 : 1) }}</span>
-          </div>
-          <div class="btns">
-            <GlassButton variant="ghost" size="sm" @click="open(p)">{{ t('persona.edit') }}</GlassButton>
-            <GlassButton v-if="p.id !== data.activeId" size="sm" @click="use(p.id)">{{ t('persona.use') }}</GlassButton>
-          </div>
-        </GlassCard>
-      </div>
+    <AsyncBlock :loading="loading && !data" :error="error" @retry="reload">
+      <PeopleLibrary v-if="data" :people="data.people" page="persona" start-look="row" :current="data.activeId" @pick="open" @file="file">
+        <template #sub="{ person }">
+          <span class="nick">{{ t('persona.calledAs', { name: nick(person.id) }) }}<b v-if="person.id === data.activeId" class="now">{{ t('persona.active') }}</b></span>
+          <span v-if="friends[person.id]" class="known">
+            <span class="faces"><AvatarBlob v-for="c in friends[person.id].slice(0, 4)" :key="c.id" :seed="c.seed" :asset-id="c.avatarId" :size="20" shape="round" /></span>
+            <span>{{ t('persona.knownBy', { names: friends[person.id].slice(0, 3).map((c) => c.name).join('、'), n: friends[person.id].length }, friends[person.id].length > 3 ? 2 : 1) }}</span>
+          </span>
+        </template>
+        <template #end="{ person }"><GlassButton v-if="person.id !== data.activeId" size="sm" :aria-label="t('persona.useAs', { name: person.name })" @click="use(person.id)">{{ t('persona.useShort') }}</GlassButton></template>
+      </PeopleLibrary>
     </AsyncBlock>
-    <BottomSheet v-model:open="editing" :title="form.id ? t('persona.edit') : t('persona.new')" :dirty="dirty" @save="save">
-      <div class="form">
-        <button type="button" class="ava" :aria-label="t('persona.changeColor')" @click="form.seed = (form.seed + 1) % 6"><AvatarBlob :seed="form.seed" :asset-id="form.avatarId" :size="64" shape="round" /></button>
-        <ImagePicker v-if="editing" v-model="form.avatarId" :label="t('persona.pickAvatar')" />
-        <TextField v-model="form.name" :label="t('persona.fields.name')" />
-        <TextField v-model="form.nickname" :label="t('persona.fields.nickname')" :placeholder="t('persona.nickPh')" />
-        <TextField v-model="form.bio" multiline :rows="4" :label="t('persona.fields.bio')" />
-      </div>
-      <template #actions>
-        <GlassButton block @click="save">{{ t('common.save') }}</GlassButton>
-      </template>
-    </BottomSheet>
+    <EditSheet v-model:open="editing" :persona="persona" :known="known" :active="persona?.id === data?.activeId" :last="data?.items.length === 1" @saved="reload" @use="use" />
   </AppScreen>
 </template>
 
 <style scoped>
 @layer features {
   .hint { margin: 0 0 14px; font-size: 12.5px; line-height: 1.6; color: var(--text-soft); }
-  .known { display: flex; align-items: center; gap: 10px; font-size: 12.5px; opacity: 0.9; }
+  .nick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; }
+  .now { padding: 0 9px; border-radius: 11px; background: var(--accent-soft); font-size: 11px; font-weight: 400; line-height: 21px; }
+  .known { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.4; opacity: 0.9; }
   .faces { flex: none; display: flex; }
   .faces > * + * { margin-inline-start: -8px; }
-  .list { display: flex; flex-direction: column; gap: var(--space-4); }
-  .card { display: flex; flex-direction: column; gap: 10px; }
-  .card[data-state='active'] { --glass-border: var(--accent); }
-  .head { display: flex; align-items: center; gap: 12px; }
-  .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .name { font-size: 16px; font-weight: var(--weight-regular); letter-spacing: 1px; }
-  .nick { font-size: 12px; opacity: 0.92; }
-  .now { flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--accent-soft); font-size: 11px; line-height: 24px; }
-  .bio { font-size: 14px; line-height: 1.7; opacity: 0.94; }
-  .btns { display: flex; gap: 8px; justify-content: flex-end; }
-  .form { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
-  .ava { align-self: center; border-radius: 50%; }
 }
 </style>

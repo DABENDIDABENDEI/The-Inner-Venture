@@ -1,3 +1,4 @@
+import { refile } from '@/core/identity'
 import { collection, newId } from '@/core/storage'
 import type { CharacterRepo } from './repo'
 import { fullCard } from '../logic/card'
@@ -23,9 +24,12 @@ const repo: CharacterRepo = {
         const i = rows.findIndex((c) => c.id === input.id)
         if (i < 0) throw new Error('Missing character')
         rows[i] = card
-      } else rows.unshift(card)
+      } else rows.unshift({ ...card, at: Date.now() })
       return card
     })
+  },
+  file(ids, filing) {
+    return db.update((rows) => { rows.forEach((c, i) => { if (ids.includes(c.id)) rows[i] = refile(c, filing) }) })
   },
   remove(id) {
     return db.update((rows) => {

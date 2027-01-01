@@ -106,14 +106,15 @@ async function group() {
 /** 禮物：他收下；請他買的他付錢，東西在你的禮物裡。 */
 async function gift() {
   await go('chat/room?id=him'); await setApi(); await find('form textarea').waitFor()
+  const was = await balance()
   await sheet('礼物'); await find('[data-gift=scarf]').click(); await page.getByLabel('小卡').fill('天冷了，出门记得戴。')
   answer.text = () => '<take>收下</take>……挺暖和的。'
   await send(); await event('他收下了你的礼物「围巾」')
-  assert.equal(await balance(), 84_100)
+  assert.equal(await balance(), was - 15_900)
   await sheet('礼物'); await find('[data-gift=own]').click(); await page.getByLabel('礼物名称').fill('手写相册'); await page.getByLabel('价格').fill('66'); await button('让角色送我').click()
   answer.text = () => '<take>收下</take>买了。'
   await send(); await event('他替你付了手写相册'); await said('买了。')
-  assert.equal(await balance(), 84_100)
+  assert.equal(await balance(), was - 15_900)
 }
 /** 他訂好晚一點送到的：先不出現；時間到了在聊天裡送來，桌面和錢包有提醒，拆開才知道是什麼。 */
 async function surprise() {
@@ -132,10 +133,11 @@ async function surprise() {
 async function wallet() {
   await find('[data-screen=wallet-home]').getByText('服饰店').waitFor()
   await tab('礼物'); await find('[data-screen=wallet-home]').getByText('手写相册').waitFor()
+  const was = await balance()
   await find('[data-part=purse] [data-act=top-up]').click(); await page.getByLabel('金额').fill('100'); await find('[data-act=add]').click()
-  await until(async () => await balance() === 94_100)
+  await until(async () => await balance() === was + 10_000)
   await page.evaluate(async () => { const { emit } = await import('/src/core/events/index.ts'); emit('pomodoro:finished', { minutes: 25, at: 1 }); emit('calendar:task-done', { id: 'k', date: '2027-01-05', name: '跑步' }) })
-  await until(async () => await balance() === 95_400)
+  await until(async () => await balance() === was + 11_300)
   await tab('账单'); await find('[data-screen=wallet-home]').getByText('跑步').waitFor()
   await go('his-phone/phone?with=c1'); await find('.unlock').click(); for (const k of '0520') await find('.keys').getByText(k, { exact: true }).click()
   await find('[data-app=wallet]').click(); await find('[data-part=kept-gifts]').getByText('围巾').waitFor(); await page.getByText('礼品店').or(page.getByText('文具店')).first().waitFor().catch(() => {})

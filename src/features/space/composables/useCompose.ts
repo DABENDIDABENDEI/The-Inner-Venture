@@ -2,7 +2,7 @@
 import { computed, onUnmounted, reactive, ref, shallowRef, watch, type Ref } from 'vue'
 import { prepareImage } from '@/core/assets'
 import type { ShareCard } from '@/core/feature'
-import { companionFor, listCharacters, type CharacterSummary } from '@/core/identity'
+import { companionFor, listPeople, findPeople, type Person } from '@/core/identity'
 import { useI18n } from '@/core/i18n'
 import { readSetting, writeSetting } from '@/core/storage'
 import { showToast } from '@/ui'
@@ -37,12 +37,12 @@ function useImages(draft: Draft) {
 
 /** 上次叫了誰就先選誰；第一次先選最近聊天的那位，路人也歡迎。 */
 function useInvite(open: Ref<boolean>) {
-  const cards = shallowRef<CharacterSummary[]>([])
+  const cards = shallowRef<Person[]>([])
   const asks = ref<string[]>([])
   const passers = ref(true)
   watch(open, async (on) => {
     if (!on) return
-    cards.value = await listCharacters().catch(() => [])
+    cards.value = findPeople(await listPeople().catch(() => []), {})
     const saved = readSetting<string[] | undefined>('space.asks', undefined) ?? [(await companionFor('space'))?.id]
     asks.value = cards.value.map((c) => c.id).filter((id) => saved.includes(id))
     passers.value = readSetting('space.passers', true)

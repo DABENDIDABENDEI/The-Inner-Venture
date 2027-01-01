@@ -6,12 +6,12 @@ import { isUsable, loadRepo } from '@/core/feature'
 import { listChats } from '@/core/identity'
 import { useBack, useDraft, useLeaveGuard } from '@/ui'
 import type { CharacterRepo } from '../data/repo'
-import { emptyCard, splitTags } from '../logic/card'
+import { emptyCard } from '../logic/card'
 import type { Draft } from '../logic/draft'
 import type { CardInput } from '../types'
 
 export type SaveResult = 'ok' | 'needName' | 'failed'
-export type CardForm = Omit<CardInput, 'id' | 'tags'> & { tags: string }
+export type CardForm = Omit<CardInput, 'id'>
 
 const repo = (): Promise<CharacterRepo> => loadRepo<CharacterRepo>('character')
 
@@ -34,7 +34,7 @@ export function useCardEditor() {
   const { query } = useRoute()
   const back = useBack(() => '/app/character/home')
   const id = typeof query.id === 'string' ? query.id : undefined
-  const form = reactive<CardForm>({ ...emptyCard(), seed: Math.floor(Math.random() * 6), avatarId: undefined, tags: '' })
+  const form = reactive<CardForm>({ ...emptyCard(), seed: Math.floor(Math.random() * 6), avatarId: undefined, pinned: false })
   const { dirty, mark } = useDraft(() => form)
   const { asking, discard, leave } = useLeaveGuard(() => dirty.value)
   const loaded = ref(!id)
@@ -42,7 +42,7 @@ export function useCardEditor() {
   const loadError = ref(false)
   const talks = ref({ chats: 0, sms: false })
   const card = computed<CardInput>(() => ({
-    ...form, id, name: form.name.trim(), avatarId: form.avatarId || undefined, tags: splitTags(form.tags), greetings: form.greetings.filter((g) => g.trim()),
+    ...form, id, name: form.name.trim(), avatarId: form.avatarId || undefined, greetings: form.greetings.filter((g) => g.trim()),
   }))
 
   onMounted(async () => {
@@ -50,7 +50,7 @@ export function useCardEditor() {
     try {
       const c = await (await repo()).get(id)
       if (!c) throw new Error('Missing card')
-      Object.assign(form, { ...c, tags: c.tags.join('、') })
+      Object.assign(form, c)
       mark()
       loaded.value = true
       talks.value = await talksWith(id)
@@ -73,6 +73,6 @@ export function useCardEditor() {
     mark()
     await back(id, ...chatIds)
   }
-  const fill = ({ tags, ...rest }: Draft): void => { Object.assign(form, rest, tags ? { tags: tags.join('、') } : {}) }
+  const fill = (draft: Draft): void => { Object.assign(form, draft) }
   return { id, isNew: !id, form, card, loaded, saving, save, remove, talks, fill, loadError, asking, discard, leave }
 }

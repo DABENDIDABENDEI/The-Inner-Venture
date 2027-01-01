@@ -2,7 +2,7 @@
 // 當場換一位角色。place 是功能 id：選了誰會記在那個地方，不影響別處。
 import { shallowRef, watch } from 'vue'
 import { featureRoute, isUsable } from '@/core/feature'
-import { listCharacters, rememberCompanion, type CharacterSummary } from '@/core/identity'
+import { listPeople, rememberCompanion, type Person } from '@/core/identity'
 import { useI18n } from '@/core/i18n'
 import EmptyState from './EmptyState.vue'
 import PersonSheet from './PersonSheet.vue'
@@ -11,8 +11,8 @@ const open = defineModel<boolean>('open', { required: true })
 const props = defineProps<{ place: string; title: string; current?: string }>()
 const emit = defineEmits<{ pick: [id: string] }>()
 const { t } = useI18n()
-const cards = shallowRef<CharacterSummary[]>([])
-watch(open, async (on) => { if (on) cards.value = await listCharacters().catch(() => []) }, { immediate: true })
+const cards = shallowRef<Person[]>([])
+watch(open, async (on) => { if (on) cards.value = await listPeople().catch(() => []) }, { immediate: true })
 function pick(id: string): void {
   rememberCompanion(props.place, id)
   if (id !== props.current) emit('pick', id)

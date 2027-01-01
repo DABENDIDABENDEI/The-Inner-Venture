@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // 發動態：寫字的地方就是發出去的樣子（底色、心情、地點、照片都直接看到）。下面選誰會看到，工具和發布在拇指旁邊。
-import { computed, toRef, useTemplateRef } from 'vue'
+import { computed, ref, toRef, useTemplateRef } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { AvatarBlob, BottomSheet, GlassButton, Icon } from '@/ui'
+import { AvatarBlob, BottomSheet, GlassButton, Icon, PeopleSheet } from '@/ui'
 import { MAX_IMAGES, useCompose, type Invite } from '../composables/useCompose'
 import { MOOD_ICONS } from '../logic/moods'
 import type { PostContent, SpaceHome } from '../types'
@@ -20,6 +20,15 @@ const { draft, cards, asks, passers, ask, ready, dirty, clear } = compose
 const tools = useTemplateRef<{ pick: () => void }>('tools')
 /** 有照片或附了東西時，底色不會用到。 */
 const paper = computed(() => (draft.images.length ? undefined : draft.paper))
+
+/** 角色多的時候只列最近聊天的幾位和選著的，其他的從「更多」挑。 */
+const NEAR = 6
+const near = computed(() => cards.value.filter((c, i) => i < NEAR || asks.value.includes(c.id)))
+const choosing = ref(false)
+function chose(ids: string[]): void {
+  asks.value = ids
+  choosing.value = false
+}
 
 function submit(): void {
   if (ready.value) emit('publish', compose.content(), compose.remember(), clear)
@@ -43,13 +52,15 @@ function submit(): void {
       <div class="who" role="group" :aria-label="t('space.asks')">
         <span class="pick-label">{{ t('space.asks') }}</span>
         <button type="button" class="chip" :aria-pressed="passers" data-person="passers" @click="passers = !passers"><span class="crowd"><Icon name="users" :size="15" /></span>{{ t('space.passers') }}</button>
-        <button v-for="c in cards" :key="c.id" type="button" class="chip" :aria-pressed="asks.includes(c.id)" :data-person="c.id" @click="ask(c.id)"><AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="26" shape="round" />{{ c.name }}</button>
+        <button v-for="c in near" :key="c.id" type="button" class="chip" :aria-pressed="asks.includes(c.id)" :data-person="c.id" @click="ask(c.id)"><AvatarBlob :seed="c.seed" :asset-id="c.avatarId" :size="26" shape="round" />{{ c.name }}</button>
+        <button v-if="cards.length > NEAR" type="button" class="chip more" data-act="more" @click="choosing = true"><Icon name="search" :size="16" />{{ t('space.moreAsks', { n: cards.length }) }}</button>
       </div>
     </div>
     <template #actions>
       <ComposeTools ref="tools" :compose="compose"><GlassButton :disabled="!ready" class="publish" @click="submit">{{ t('space.publish') }}</GlassButton></ComposeTools>
     </template>
   </BottomSheet>
+  <PeopleSheet v-model:open="choosing" :title="t('space.asks')" :start="asks" @done="chose" />
 </template>
 
 <style scoped>
@@ -68,6 +79,7 @@ function submit(): void {
   .who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--hairline); }
   .pick-label { flex: 0 0 100%; font-size: 13px; opacity: 0.82; }
   .chip { min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 14px 0 7px; border: 1px solid var(--ghost-border); border-radius: var(--radius-pill); background: var(--ghost-bg); font-size: 13.5px; }
+  .more { padding-inline: 12px 14px; }
   .chip:hover { border-color: currentColor; }
   .chip[aria-pressed='true'] { background: var(--pill-bg); color: var(--pill-text); text-shadow: none; }
   .crowd { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgb(var(--mint-rgb) / 0.35); }

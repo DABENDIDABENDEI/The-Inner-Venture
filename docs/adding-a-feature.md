@@ -160,7 +160,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 ## 6. 截圖和檢查
 
 1. 在 `scripts/screens.json` 加上畫面網址。
-2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到引用、表情包、記憶、收藏或聊天記錄時跑 `talk-check.mjs`，動到短信或拉黑時跑 `sms-check.mjs`，動到下棋時跑 `games-check.mjs`，動到猜詞、你畫我猜、二十問、真心話時跑 `rounds-check.mjs`，動到番茄鐘時跑 `pomodoro-check.mjs`，動到幫助時跑 `help-check.mjs`，動到空間時跑 `space-check.mjs`，動到錢包、紅包或禮物時跑 `wallet-check.mjs`，動到美化包時跑 `pack-check.mjs`（可以加 `--part=1/4` 分段）（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
+2. 跑截圖，亮色和暗色都要看。動到聊天、角色卡、提示詞時跑 `node scripts/chat-check.mjs http://localhost:5173/`，動到引用、表情包、記憶、收藏或聊天記錄時跑 `talk-check.mjs`，動到短信或拉黑時跑 `sms-check.mjs`，動到下棋時跑 `games-check.mjs`，動到猜詞、你畫我猜、二十問、真心話時跑 `rounds-check.mjs`，動到番茄鐘時跑 `pomodoro-check.mjs`，動到幫助時跑 `help-check.mjs`，動到角色卡列表、身分或選角色的抽屜時跑 `people-check.mjs`，動到空間時跑 `space-check.mjs`，動到錢包、紅包或禮物時跑 `wallet-check.mjs`，動到美化包時跑 `pack-check.mjs`（可以加 `--part=1/4` 分段）（都用 `scripts/fake-api.mjs` 的假 API，不會連到真的服務；新功能要問 AI 時也可以拿它寫檢查）。
 3. `npm run i18n:tw`，檢查繁體用詞。
 4. `npm run lint`、`npm test` 都要過才能 commit。
 5. 在 [features.md](features.md) 補上這個功能。
@@ -168,6 +168,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 ## 編輯表單與捲軸
 
 - 長文字用 `TextField` 的 `multiline`，右上角自動有「展開編輯」。一定要自己寫 `textarea` 時，旁邊放一個 `ExpandEditor`（程式碼加 `code`；會立刻套用的內容加 `lazy`，關掉才交回去）。
+- 要選角色或身分時，不要自己排一份名單：選一位用 `<PersonSheet>`（或 `<CompanionSheet>`），選好幾位用 `<PeopleSheet>`，自己排版時用 `usePeople()` 配 `<PeopleBar>`。名單用 `listPeople()` 拿，超過 `FEW` 位會出現搜尋和標籤，最近聊天的在前。規則在 `core/identity/people.ts`，改完跑 `people-check.mjs`。
 - 功能裡有「一位角色陪你」時，不要另外做設定：用 `companionFor('<功能>')` 取得他、`meFor({ characterId })` 取得他認識的你，畫面上點頭像開 `<CompanionSheet place="<功能>" @pick="重讀">`。要讓使用者換自己的身分就用 `<IdentitySheet>`，選了之後要改哪裡由功能決定，`hint` 說清楚影響範圍。
 - `chat.ts` 的 `knows`、`actions` 會收到 `ctx.personaId`（這段對話裡的你）。資料有分身分的話，只給他看這個身分的。
 - 在 `BottomSheet` 裡編輯東西時，用 `useDraft(() => form)`：填好初始值後呼叫 `mark()`，再把 `:dirty` 和 `@save` 傳給抽屜。使用者用任何方式關抽屜都會先問要不要保存；存好後由功能自己把 `open` 設成 `false`。

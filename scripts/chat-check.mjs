@@ -485,9 +485,10 @@ async function draft() {
   answer.text = '好的\n```json\n{"name":"别人","tagline":"电台主持人","tags":["夜晚"],"greeting":"还没睡？"}\n```'
   await find('[role=dialog] .btns button').last().click()
   await find('[role=dialog]').waitFor({ state: 'detached' })
-  assert.deepEqual(await find('.fields input').evaluateAll((els) => els.map((e) => e.value)), ['阿澄', '电台主持人', '夜晚'])
+  assert.deepEqual((await find('.fields input').evaluateAll((els) => els.map((e) => e.value))).slice(0, 2), ['阿澄', '电台主持人'])
+  await find('[data-part=tag-field] .tag').getByText('夜晚').waitFor()
   await find('.save').click()
-  await page.getByText('电台主持人').waitFor()
+  await find('[data-part=people-shelf]').getByText('阿澄').waitFor()
 }
 async function prompts() {
   await go('prompts/home')

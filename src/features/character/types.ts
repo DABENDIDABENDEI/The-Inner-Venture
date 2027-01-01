@@ -20,5 +20,9 @@ export interface CharCard {
   finalPrompt: string
   creator: string
   creatorNotes: string
+  /** 收藏的排在最前面。 */
+  pinned?: boolean
+  /** 加進來的時間。 */
+  at?: number
 }
 export type CardInput = Omit<CharCard, 'id'> & { id?: string }

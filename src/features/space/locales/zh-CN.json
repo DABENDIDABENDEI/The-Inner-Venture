@@ -52,6 +52,7 @@
   "switchHint": "切换后显示该身份的主页，已有对话不受影响。",
   "postAs": "以{name}的身份发布",
   "asks": "谁可以看",
+  "moreAsks": "全部 {n} 位",
   "passers": "路人",
   "editHome": "编辑主页",
   "sign": "签名",

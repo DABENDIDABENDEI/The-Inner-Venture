@@ -680,9 +680,6 @@
   },
   "group": {
     "start": "發起群聊",
-    "pick": "選擇成員",
-    "least": "至少選擇 {n} 位成員",
-    "pickAs": "選擇 {name}",
     "name": "群名",
     "nameAsk": "未填寫時使用成員名字",
     "avatar": "更換群頭像",
@@ -693,7 +690,6 @@
     "members": "群成員",
     "membersOf": "成員與記憶",
     "add": "新增成員",
-    "full": "最多 {n} 位成員",
     "done": "完成（{n}）",
     "all": "所有人",
     "mention": "提及成員",
