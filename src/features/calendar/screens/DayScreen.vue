@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { featureRoute, isUsable } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
 import { AppScreen, AsyncBlock, GlassCard, SegmentTabs, ThemeFlipButton, EmptyState, GlassButton, Icon } from '@/ui'
 import DayWeather from '../components/DayWeather.vue'
@@ -8,7 +9,7 @@ import NoteCard from '../components/NoteCard.vue'
 import TaskRow from '../components/TaskRow.vue'
 import TaskSheet from '../components/TaskSheet.vue'
 import { useDayPlan } from '../composables/useDayPlan'
-import { toNum } from '../logic/dates'
+import { todayKey, toNum } from '../logic/dates'
 import { festivalsAt } from '../logic/festivals'
 import { lunarText } from '../logic/lunar'
 import type { Task } from '../types'
@@ -21,6 +22,8 @@ function edit(task?: Task): void {
   picked.value = task
   editing.value = true
 }
+/** 今天自己的計劃，可以直接開始專注。 */
+const canFocus = own && date === todayKey() && isUsable('pomodoro')
 const total = computed(() => done.value.length + todo.value.length)
 const percent = computed(() => (total.value ? Math.round((done.value.length / total.value) * 100) : 0))
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'long' }).format(new Date(ymd.y, ymd.m - 1, ymd.d)).toLowerCase()
@@ -59,7 +62,7 @@ const tabs = computed(() => [
         </div>
         <SegmentTabs v-model="tab" :items="tabs" :label="t('calendar.day.tabs')" />
         <div class="list">
-          <TaskRow v-for="k in rows" :key="k.id" :task="k" @toggle="toggle(k.id)" @edit="edit(k)" />
+          <TaskRow v-for="k in rows" :key="k.id" :task="k" :focus-to="canFocus ? featureRoute('pomodoro', 'home', { plan: k.id }) : undefined" @toggle="toggle(k.id)" @edit="edit(k)" />
           <EmptyState v-if="!rows.length" :text="t(tab === 'done' ? 'calendar.day.noneDone' : 'calendar.day.empty')"><GlassButton v-if="tab === 'todo'" class="gap" variant="ghost" @click="edit()">{{ t('calendar.day.add') }}</GlassButton></EmptyState>
         </div>
       </div>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// 發光進度環：外圈刻度、內圈倒數弧、中間玻璃圓盤顯示剩餘時間、模式、任務、白噪音。
+// 發光進度環：外圈刻度、內圈倒數弧、中間玻璃圓盤顯示剩餘時間、模式、任務、正在放的聲音，和還有幾輪休息久一點。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
 import { Icon } from '@/ui'
 import { buildTicks, mmss, ringOffset } from '../logic/clock'
 
-const props = defineProps<{ left: number; total: number; running: boolean; rest: boolean; round: number; task: string; begun: boolean; noise?: string }>()
+const props = defineProps<{ left: number; total: number; running: boolean; rest: boolean; round: number; task: string; begun: boolean; sound?: string; every: number; done: number }>()
 const emit = defineEmits<{ edit: [] }>()
 const { t } = useI18n()
 const C = 2 * Math.PI * 118
@@ -15,6 +15,8 @@ const status = computed(() => {
   const now = props.running ? 'Running' : props.begun ? 'Paused' : 'Ready'
   return t(`pomodoro.${props.rest ? 'rest' : 'mode'}${now}`, { n: props.round })
 })
+/** 走完幾個點就休息久一點。剛走完最後一輪、還在休息時要全亮。 */
+const filled = computed(() => (props.every ? props.done % props.every || (props.rest && props.done ? props.every : 0) : 0))
 const offset = computed(() => ringOffset(props.left, props.total, C))
 </script>
 
@@ -29,10 +31,11 @@ const offset = computed(() => ringOffset(props.left, props.total, C))
       <circle cx="150" cy="150" r="118" class="arc" transform="rotate(-90 150 150)" :stroke-dasharray="C" :stroke-dashoffset="offset" />
     </svg>
     <div class="disc">
-      <span class="time">{{ time }}</span>
+      <span class="time" :class="{ wide: time.length > 5 }">{{ time }}</span>
       <span class="mode"><Icon :name="running ? 'timer' : 'pause'" :size="13" />{{ status }}</span>
       <button type="button" class="task" :aria-label="t('pomodoro.options.title')" @click="emit('edit')"><span class="name">{{ rest ? t('pomodoro.options.title') : task }}</span><Icon name="edit" :size="12" /></button>
-      <span v-if="noise" class="noise"><Icon name="music" :size="11" />{{ noise }}</span>
+      <span v-if="every" class="dots" role="img" :aria-label="t('pomodoro.toLong', { n: every - filled })"><i v-for="n in every" :key="n" :class="{ on: n <= filled }" /></span>
+      <span v-if="sound" class="noise"><Icon name="music" :size="11" /><span>{{ sound }}</span></span>
     </div>
   </div>
 </template>
@@ -62,10 +65,15 @@ const offset = computed(() => ringOffset(props.left, props.total, C))
     border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
   }
   .time { font-size: calc(var(--d) * 0.193); font-weight: var(--weight-thin); line-height: 1.05; letter-spacing: 1px; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgb(var(--ink-rgb) / 0.6); }
+  .time.wide { font-size: calc(var(--d) * 0.16); }
+  .dots { display: flex; gap: 5px; margin: 4px 0 1px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--ink-rgb) / 0.22); }
+  .dots .on { background: var(--accent); }
   .mode { display: flex; align-items: center; gap: 5px; font-size: 11.5px; opacity: 0.85; }
   .task { position: relative; max-width: 88%; margin-top: 2px; display: flex; align-items: center; gap: 5px; color: inherit; font-size: 15px; font-weight: var(--weight-regular); letter-spacing: 2px; }
   .task::after { content: ''; position: absolute; inset: -9px -14px; }
   .task .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .noise { display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: var(--accent); }
+  .noise span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .noise { max-width: 72%; display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: var(--accent); }
 }
 </style>

@@ -77,7 +77,7 @@ const repo: CalendarRepo = {
   setNote: (ownerId, date, note) => mark(ownerId, [date], { note: note.trim() || undefined }),
   upcoming: async (from, days) => plansAhead(await plansOf(ME), from, days),
   saveTask: savePlan,
-  addFocus: (date, name, minutes) => addFocus(ME, date, name, minutes),
+  addFocus: (date, name, minutes, id) => addFocus(ME, date, name, minutes, id),
   removeTask: removePlan,
   toggleTask: togglePlan,
   setBody: (date, body) => mark(ME, [date], { body: isEmpty(body) ? undefined : body }),

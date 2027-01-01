@@ -5,6 +5,7 @@ import type { CalendarRepo } from './data/repo'
 import { readDate, shortDate, todayKey, toKey, toNum } from './logic/dates'
 import { editPlans } from './logic/edits'
 import { festivalsOn } from './logic/festivals'
+import { hoursOf } from './logic/hours'
 import type { Task } from './types'
 
 const MOST_DAYS = 31
@@ -16,7 +17,7 @@ const repo = (): Promise<CalendarRepo> => loadRepo<CalendarRepo>('calendar')
 const weekday = (key: string): string => new Intl.DateTimeFormat(currentLocale(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(key))
 const dayName = (key: string): string => `${key}（${weekday(key)}）`
 function planName(k: Task): string {
-  const name = [k.time, k.name].filter(Boolean).join(' ') + (k.repeat ? `（${t(`repeat.${k.repeat}`)}）` : '')
+  const name = [hoursOf(k), k.name].filter(Boolean).join(' ') + (k.repeat ? `（${t(`repeat.${k.repeat}`)}）` : '')
   return k.done ? t('links.done', { name }) : name
 }
 

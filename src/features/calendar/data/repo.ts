@@ -14,8 +14,8 @@ export interface CalendarRepo {
   /** 自己的計劃，從哪一天起幾天內的，早的在前面。重複的只給今天起最近的那一次。 */
   upcoming(from: string, days: number): Promise<Task[]>
   saveTask(ownerId: string, task: TaskDraft): Promise<void>
-  /** 記下專注的時間：當天有同名的計劃就加在那一件，沒有就新增一件完成的。 */
-  addFocus(date: string, name: string, minutes: number): Promise<void>
+  /** 記下專注的時間：id 是選好的計劃；沒選時當天有同名的就加在那一件，沒有就新增一件完成的。 */
+  addFocus(date: string, name: string, minutes: number, id?: string): Promise<void>
   /** 重複的計劃給 date 只刪掉那一天，不給就整個刪掉。 */
   removeTask(id: string, date?: string): Promise<void>
   toggleTask(id: string, date?: string): Promise<void>

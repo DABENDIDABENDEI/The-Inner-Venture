@@ -170,6 +170,27 @@ export interface PromptExtension { slots?: PromptSlot[]; texts?: PromptText[] }
 /** 一件還沒看的事：誰、說了什麼、點了去哪裡。count 是幾則，沒寫是 1。沒有 seed 就是 App 發的，用 App 的圖示代替頭像。 */
 export interface InboxItem { id: string; name: string; text: string; at: number; link: FeatureLink; seed?: number; avatarId?: string; count?: number }
 
+/** 一個可以放的歌單。cover 是 CSS 的 background。 */
+export interface JukeboxList { id: string; name: string; count: number; cover: string; group: 'mine' | 'charts' }
+export interface JukeboxSong { title: string; artist: string; cover: string }
+/** 讓別的功能放音樂（番茄鐘）。song、playing、from 會跟著播放變，可以放進 computed；play 和 toggle 要在使用者按下的當下呼叫，手機才准出聲。 */
+export interface Jukebox {
+  song: () => JukeboxSong | undefined
+  playing: () => boolean
+  /** 正在放的是哪一個歌單。 */
+  from: () => string | undefined
+  lists: () => Promise<JukeboxList[]>
+  /** 從頭放這個歌單。 */
+  play: (listId: string) => Promise<void>
+  /** 接著放：本來就是這個歌單就從停下來的地方繼續，不是才從頭放。 */
+  resume: (listId: string) => Promise<void>
+  toggle: () => void
+  pause: () => void
+  move: (by: 1 | -1) => void
+  /** 自己去找歌、登入的地方。 */
+  link: FeatureLink
+}
+
 export interface FeatureManifest {
   id: string
   /** 語言檔 key */
@@ -192,6 +213,8 @@ export interface FeatureManifest {
   emits?: string[]
   /** 打開 App 後在背後跑的事（例如角色主動發短信）。啟動時呼叫一次；功能可能被關掉，做事前自己看 isUsable。 */
   background?: () => Promise<{ default: () => void }>
+  /** 會放音樂的功能才有。用 useJukebox() 拿。 */
+  jukebox?: Lazy<Jukebox>
   ai?: { slots: string[] }
   prompts?: PromptExtension
   /** 還沒看的（未讀訊息、剛送到的信）。桌面圖示的數字和鎖屏的通知都從這裡來；看過就不要再回傳。 */

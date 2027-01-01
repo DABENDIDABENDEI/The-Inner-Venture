@@ -11,6 +11,7 @@ import { bodyText } from '../logic/bodyText'
 import type { CycleStatus } from '../logic/cycle'
 import { dateKey, toNum } from '../logic/dates'
 import { festivalsAt } from '../logic/festivals'
+import { hoursOf } from '../logic/hours'
 import { lunarText } from '../logic/lunar'
 import type { DayRecord, Owner, PeriodChange } from '../types'
 
@@ -47,7 +48,7 @@ const note = computed(() => props.record.note ?? t('calendar.month.noNote'))
   <p class="note">{{ note }}</p>
   <ul class="tasks">
     <li v-for="k in record.tasks" :key="k.id" class="task" :data-state="k.done ? 'done' : isFuture || isToday || k.repeat ? 'todo' : 'late'">
-      <i class="dot" aria-hidden="true" /><span class="name">{{ k.name }}</span><span v-if="k.time" class="time">{{ k.time }}</span>
+      <i class="dot" aria-hidden="true" /><span class="name">{{ k.name }}</span><span v-if="k.time" class="time">{{ hoursOf(k) }}</span>
     </li>
     <li v-if="!record.tasks.length" class="task empty">{{ t('calendar.month.noTasks') }}</li>
   </ul>

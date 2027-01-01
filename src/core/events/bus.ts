@@ -17,13 +17,15 @@ export interface AppEvents {
   'sms:changed': { id?: string }
   /** 空間有新的動態、留言或喜歡。 */
   'space:changed': void
-  /** 專注了一段時間。task 沒寫就是空的；at 是結束的時間。 */
-  'pomodoro:finished': { task: string; minutes: number; at: number }
+  /** 專注了一段時間。task 沒寫就是空的；at 是結束的時間；plan 是日曆裡哪一件計劃。 */
+  'pomodoro:finished': { task: string; minutes: number; at: number; plan?: string }
   'chat:reply-finished': { chatId: string; messageId: string }
   /** 他把一樣東西拿來給你（寫好的日記、一封信）：在聊天裡說 text 這句話，附上卡片。沒聊過、被拉黑或聊天停用時，改用 notice 通知。 */
   'companion:tell': { characterId: string; text: string; share?: ShareCard; notice: { from: string; text: string } }
   /** 下完一局棋或玩完一局遊戲。id 是那一局；won 沒寫就是平手或沒有輸贏。 */
   'games:finished': { id: string; game: string; characterId?: string; won?: boolean }
+  /** 日曆的計劃有變動。 */
+  'calendar:changed': void
   /** 完成了一個計劃。id 加日期就是哪一次；取消完成不會發。 */
   'calendar:task-done': { id: string; date: string; name: string }
   /** 你寫好一篇交換日記。 */

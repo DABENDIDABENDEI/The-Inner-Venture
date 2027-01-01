@@ -5,6 +5,7 @@ import { listCharacters } from '@/core/identity'
 import type { CalendarRepo } from './data/repo'
 import { shortDate, todayKey } from './logic/dates'
 import { addPlan } from './logic/edits'
+import { hoursOf } from './logic/hours'
 import { already, readPlanEdits } from './logic/planEdits'
 import type { TaskDraft } from './types'
 
@@ -25,7 +26,7 @@ export const dateInvite: InviteDef = {
   card: async (_, detail) => {
     const plan = readDateInvite(detail)
     if (!plan || already((await (await repo()).getDayPlan('me', plan.date)).tasks, plan)) return
-    const when = [shortDate(plan.date), plan.time].filter(Boolean).join(' ')
+    const when = [shortDate(plan.date), hoursOf(plan)].filter(Boolean).join(' ')
     return { title: plan.name, note: when, text: `${when} ${plan.name}` }
   },
   accept: async (ctx, detail) => {
@@ -40,5 +41,5 @@ export async function nextDate(ctx: ChatLinkContext): Promise<NowItem | undefine
   const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   const by = await nameOf(ctx)
   const plan = (await (await repo()).upcoming(todayKey(), 1)).find((k) => k.by === by && !k.done && k.date === todayKey() && (!k.time || k.time >= clock))
-  return plan && { icon: 'calendar', text: t('dateToday', { name: [plan.time, plan.name].filter(Boolean).join(' ') }), link: { feature: 'calendar', screen: 'day', query: { date: plan.date } } }
+  return plan && { icon: 'calendar', text: t('dateToday', { name: [hoursOf(plan), plan.name].filter(Boolean).join(' ') }), link: { feature: 'calendar', screen: 'day', query: { date: plan.date } } }
 }

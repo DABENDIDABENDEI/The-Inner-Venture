@@ -54,6 +54,13 @@ describe('計劃', () => {
     expect(await plans('取消：看牙医\n取消：没有这件')).toEqual(['取消 12/31 11:00 看牙医'])
     expect(await on('2026-12-31')).toEqual([])
   })
+  it('結束時間：補得上，換時間時一樣長，寫過的不會再改', async () => {
+    await plans('2027-01-03 19:30 看电影')
+    expect(await plans('2027-01-03 19:30-21:00 看电影')).toEqual(['改为 1/3 19:30–21:00 看电影'])
+    expect(await plans('2027-01-03 19:30-21:00 看电影\n2027-01-03 19:30 看电影')).toEqual([])
+    expect(await plans('改：看电影 → 2027-01-04 20:00')).toEqual(['改为 1/4 20:00–21:30 看电影'])
+    expect(await plans('改：看电影 → 2027-01-04 20:00-20:30')).toEqual(['改为 1/4 20:00–20:30 看电影'])
+  })
   it('重複的：有寫日期只動那一天，換日期只換那一次', async () => {
     expect(await plans('2026-12-28 09:00 吃药（每天，准时提醒）')).toEqual(['新增 12/28 09:00 吃药（每天）'])
     expect(await plans('2026-12-29 09:00 吃药')).toEqual([])

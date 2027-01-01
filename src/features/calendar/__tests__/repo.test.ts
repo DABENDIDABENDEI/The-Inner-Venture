@@ -74,6 +74,19 @@ describe('計劃', () => {
     await repo.removeTask(id)
     expect(await names('2026-12-30')).toEqual([])
   })
+  it('專注時間：加在選好的那一件，重複的照日期分開；沒選也沒同名才新增', async () => {
+    await repo.saveTask('me', { date: '2026-12-28', name: '背單字', repeat: 'day', time: '20:00', end: '20:30' })
+    const on = async (date: string) => (await repo.getDayPlan('me', date)).tasks
+    const [{ id }] = await on('2026-12-28')
+    await repo.addFocus('2026-12-28', '別的名字', 25, id)
+    await repo.addFocus('2026-12-28', '背單字', 10)
+    await repo.addFocus('2026-12-29', '背單字', 15)
+    expect([(await on('2026-12-28')).map((k) => [k.focus, k.done, k.end]), (await on('2026-12-29'))[0].focus]).toEqual([[[35, false, '20:30']], 15])
+    await repo.addFocus('2026-12-29', '畫畫', 45)
+    expect((await on('2026-12-29')).at(-1)).toMatchObject({ name: '畫畫', done: true, focus: 45, log: true })
+    await repo.saveTask('me', { id, date: '2026-12-28', name: '背單字', end: '21:00' })
+    expect((await on('2026-12-28'))[0].end).toBeUndefined()
+  })
   it('範例只在範例角色的日曆，別的角色從空的開始', async () => {
     const all = async (id: string) => (await repo.getMonth(id, 2026, 12)).days.flatMap((d) => d.tasks)
     expect((await all('c1')).length).toBeGreaterThan(0)

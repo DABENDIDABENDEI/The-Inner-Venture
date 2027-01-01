@@ -7,6 +7,7 @@ import { bodyText } from './logic/bodyText'
 import { todayKey, toKey, toNum } from './logic/dates'
 import { editCycle, editMood, editPlans } from './logic/edits'
 import { festivalsOn } from './logic/festivals'
+import { hoursOf } from './logic/hours'
 
 const t = (key: string, args: Record<string, unknown> = {}): string => i18n.global.t(`calendar.${key}`, args)
 const repo = (): Promise<CalendarRepo> => loadRepo<CalendarRepo>('calendar')
@@ -41,10 +42,10 @@ const MOST = 12
 async function planState(charName: string): Promise<string> {
   const today = todayKey()
   const list = (await (await repo()).upcoming(toKey(toNum(today) - AGO), AGO + AHEAD))
-    .filter((k) => (!k.by || charName.split('、').includes(k.by)) && !k.focus && (k.date >= today || !k.done)).slice(0, MOST)
+    .filter((k) => (!k.by || charName.split('、').includes(k.by)) && !(k.log ?? k.focus) && (k.date >= today || !k.done)).slice(0, MOST)
   if (!list.length) return t('links.state.noPlans')
   return [t('links.state.plans'), ...list.map((k) => {
-    const name = [k.date, k.time, k.name].filter(Boolean).join(' ') + (k.repeat ? `（${t(`repeat.${k.repeat}`)}）` : '')
+    const name = [k.date, hoursOf(k), k.name].filter(Boolean).join(' ') + (k.repeat ? `（${t(`repeat.${k.repeat}`)}）` : '')
     return `- ${k.done ? t('links.done', { name }) : name}`
   })].join('\n')
 }

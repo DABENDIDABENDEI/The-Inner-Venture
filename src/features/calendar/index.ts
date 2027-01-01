@@ -21,7 +21,7 @@ export default defineFeature({
     { name: 'calendar_marks', version: 1, backup: 'small', sync: true },
     { name: 'calendar_tasks', version: 1, backup: 'small', sync: true },
   ],
-  emits: ['calendar:task-done'],
+  emits: ['calendar:task-done', 'calendar:changed'],
   background: () => import('./logic/background'),
   chat,
   tools,

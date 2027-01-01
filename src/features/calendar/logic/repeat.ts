@@ -28,4 +28,4 @@ export function occursOn(task: Pick<Task, 'date' | 'repeat' | 'skip'>, date: str
 
 /** 那一天看到的樣子：日期換成那天，做完沒有也看那天。 */
 export const onDay = (task: Task, date: string): Task =>
-  (task.repeat ? { ...task, date, since: task.date, done: !!task.doneOn?.includes(date) } : task)
+  (task.repeat ? { ...task, date, since: task.date, done: !!task.doneOn?.includes(date), focus: task.focusOn?.[date] } : task)

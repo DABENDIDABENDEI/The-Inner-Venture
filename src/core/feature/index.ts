@@ -6,5 +6,6 @@ export {
 } from './registry'
 export { mockMode, setMockMode, loadRepo } from './dataMode'
 export { useRepoQuery, refreshKey } from './useRepoQuery'
+export { useJukebox } from './useJukebox'
 export { featureRoute } from './links'
 export type * from './types'

@@ -4,7 +4,7 @@ import { useId } from 'vue'
 import ExpandEditor from './ExpandEditor.vue'
 
 const model = defineModel<string>({ default: '' })
-withDefaults(defineProps<{ label?: string; placeholder?: string; multiline?: boolean; rows?: number; type?: string; keyboard?: 'text' | 'url' | 'tel' | 'numeric'; autocomplete?: string }>(), {
+withDefaults(defineProps<{ label?: string; placeholder?: string; multiline?: boolean; rows?: number; type?: string; keyboard?: 'text' | 'url' | 'tel' | 'numeric'; autocomplete?: string; disabled?: boolean }>(), {
   rows: 3, type: 'text',
 })
 const id = useId()
@@ -20,7 +20,7 @@ const id = useId()
   </div>
   <label v-else data-part="input" class="field">
     <span v-if="label" class="label">{{ label }}</span>
-    <input v-model="model" class="control" :type="type" :inputmode="keyboard" :autocomplete="autocomplete" :placeholder="placeholder" />
+    <input v-model="model" class="control" :type="type" :inputmode="keyboard" :autocomplete="autocomplete" :disabled="disabled" :placeholder="placeholder" />
   </label>
 </template>
 
@@ -35,6 +35,7 @@ const id = useId()
     font-size: 14px; line-height: 1.5; text-shadow: none;
   }
   textarea.control { border-radius: 18px; }
+  .control:disabled { opacity: 0.5; }
   .control:focus { box-shadow: 0 0 12px var(--hairline); }
 }
 </style>

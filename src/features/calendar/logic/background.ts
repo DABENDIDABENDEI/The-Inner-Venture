@@ -45,9 +45,9 @@ export async function check(now = Date.now()): Promise<void> {
 }
 
 export default function start(): void {
-  on('pomodoro:finished', ({ task, minutes, at }) => {
+  on('pomodoro:finished', ({ task, minutes, at, plan }) => {
     if (!isUsable('calendar')) return
-    repo().then((r) => r.addFocus(todayKey(new Date(at)), task || i18n.global.t('calendar.focus.name'), minutes))
+    repo().then((r) => r.addFocus(todayKey(new Date(at)), task || i18n.global.t('calendar.focus.name'), minutes, plan))
       .catch((err) => console.warn('[calendar] focus failed', err))
   })
   const look = (): void => { check().catch((err) => console.warn('[calendar] reminder failed', err)) }

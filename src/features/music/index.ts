@@ -28,6 +28,7 @@ export default defineFeature({
     { name: 'music_queue', version: 1, backup: false, sync: false },
     { name: 'music_together', version: 1, backup: 'small', sync: true },
   ],
+  jukebox: () => import('./jukebox'),
   ai: { slots: ['music-together-chat'] },
   chat,
   tools,

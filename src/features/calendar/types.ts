@@ -15,18 +15,22 @@ export interface Owner {
   avatarId?: string
 }
 
-/** date 是 YYYY-MM-DD，time 是 HH:MM；沒填時間就是整天。 */
+/** date 是 YYYY-MM-DD，time 是 HH:MM；沒填時間就是整天。end 是幾點結束，比 time 早就是隔天；有 time 才有。 */
 export interface Task {
   id: string
   ownerId: string
   date: string
   name: string
   time?: string
+  end?: string
   note?: string
   done: boolean
   createdAt: number
-  /** 番茄鐘專注了幾分鐘 */
+  /** 番茄鐘專注了幾分鐘；重複的照日期分開記在 focusOn。 */
   focus?: number
+  focusOn?: Record<string, number>
+  /** 不是先排好的，是專注完自動記上去的。舊資料沒寫，有 focus 的就是。 */
+  log?: boolean
   /** 重複：date 是第一天，doneOn 是做完的日子，skip 是不要的日子。 */
   repeat?: Repeat
   doneOn?: string[]
@@ -39,7 +43,7 @@ export interface Task {
   by?: string
 }
 /** 沒有 id 就是新增。 */
-export type TaskDraft = Pick<Task, 'date' | 'name' | 'time' | 'note' | 'repeat' | 'remind' | 'by'> & { id?: string }
+export type TaskDraft = Pick<Task, 'date' | 'name' | 'time' | 'end' | 'note' | 'repeat' | 'remind' | 'by'> & { id?: string }
 
 export interface DayRecord {
   day: number

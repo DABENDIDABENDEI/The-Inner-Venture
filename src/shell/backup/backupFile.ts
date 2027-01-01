@@ -2,7 +2,7 @@
 /** 第 1 版是只有設定的 JSON；第 2 版是 zip，內容也在裡面（見 docs/backup.md）。 */
 export const BACKUP_FORMAT = 2
 /** 這些是這台裝置自己的狀態，不放進備份，也不會被還原蓋掉。music.login（網易雲的登入）、backup.github（GitHub 令牌）和 voice.keys（語音服務的密鑰）等於帳號的鑰匙；lock.code（鎖屏密碼）只管這台。 */
-export const LOCAL_ONLY = ['backup.last', 'api.log', 'app.errors', 'pomodoro.timer', 'calendar.reminded', 'music.login', 'music.device', 'music.at', 'backup.auto', 'backup.marks', 'backup.github', 'backup.device', 'backup.seen', 'voice.keys', 'lock.code', 'lock.tries', 'lock.reset', 'notify.system']
+export const LOCAL_ONLY = ['backup.last', 'api.log', 'app.errors', 'pomodoro.timer', 'pomodoro.rounds', 'calendar.reminded', 'music.login', 'music.device', 'music.at', 'backup.auto', 'backup.marks', 'backup.github', 'backup.device', 'backup.seen', 'voice.keys', 'lock.code', 'lock.tries', 'lock.reset', 'notify.system']
 
 export type Settings = Record<string, unknown>
 /** 每組 API 配置的密鑰，用配置的 id 找。 */

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-// 一件計劃：左邊打勾，點文字編輯。
+// 一件計劃：左邊打勾，點文字編輯。focusTo：可以直接去番茄鐘專注這一件。
 import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
+import type { RouteLocationRaw } from 'vue-router'
 import { Icon } from '@/ui'
+import { hoursOf } from '../logic/hours'
 import type { Task } from '../types'
 
-const props = defineProps<{ task: Task }>()
+const props = defineProps<{ task: Task; focusTo?: RouteLocationRaw }>()
 const emit = defineEmits<{ toggle: []; edit: [] }>()
 const { t } = useI18n()
 const more = computed(() => [
@@ -25,8 +27,9 @@ const more = computed(() => [
     <button type="button" class="main" :aria-label="t('calendar.task.editNamed', { name: task.name })" @click="emit('edit')">
       <span class="text"><span class="name">{{ task.name }}</span><span v-if="more" class="more">{{ more }}</span></span>
       <Icon v-if="task.remind !== undefined && !task.done" name="bell" :size="14" />
-      <span v-if="task.time" class="time">{{ task.time }}</span>
+      <span v-if="task.time" class="time">{{ hoursOf(task) }}</span>
     </button>
+    <RouterLink v-if="focusTo && !task.done" class="focus" :to="focusTo" :aria-label="t('calendar.focus.start', { name: task.name })"><Icon name="timer" :size="19" /></RouterLink>
   </div>
 </template>
 
@@ -40,6 +43,8 @@ const more = computed(() => [
   .name { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
   .more { font-size: 11.5px; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row[data-state='done'] .name { opacity: 0.75; text-decoration: line-through; }
+  .focus { width: 40px; height: 40px; margin-inline-end: -8px; flex: none; display: grid; place-items: center; border-radius: 50%; color: inherit; background: rgb(var(--ink-rgb) / 0.06); }
+  .focus:hover { color: var(--accent); }
   .time { flex: none; font-size: 12px; opacity: 0.75; font-variant-numeric: tabular-nums; }
 }
 </style>

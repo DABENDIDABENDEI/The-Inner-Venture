@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { commonSigns } from '../logic/body'
 import { toKey, toNum } from '../logic/dates'
 import { festivalsAt } from '../logic/festivals'
+import { hoursOf, lengthOf, nextDay, shifted } from '../logic/hours'
 import { lunarOf } from '../logic/lunar'
 import { readPlanEdits } from '../logic/planEdits'
 import { dueTasks, duePeriod } from '../logic/remind'
@@ -53,6 +54,14 @@ describe('重複', () => {
   })
 })
 
+describe('幾點到幾點', () => {
+  it('沒有結束時間就只寫開始；跨過半夜是隔天；換開始時間時一樣長', () => {
+    expect([hoursOf({}), hoursOf({ time: '19:30' }), hoursOf({ time: '19:30', end: '21:00' })]).toEqual(['', '19:30', '19:30–21:00'])
+    expect([lengthOf({ time: '23:00', end: '01:30' }), nextDay({ time: '23:00', end: '01:30' }), lengthOf({ time: '09:00' })]).toEqual([150, true, 0])
+    expect([shifted({ time: '19:30', end: '21:00' }, '23:00'), shifted({ time: '19:30' }, '20:00'), shifted({ time: '19:30', end: '21:00' })]).toEqual(['00:30', undefined, undefined])
+  })
+})
+
 describe('提醒', () => {
   const names = (tasks: Task[], from: string, to: string) => dueTasks(tasks, at(from), at(to)).map((x) => [x.name, x.date])
   it('照提前多久算；做完的、沒設提醒的不提醒，同一次只提醒一次', () => {
@@ -81,6 +90,14 @@ describe('角色寫的計劃', () => {
       { date: '2027-02-14', time: '20:00', name: '吃飯' }, { date: '2026-12-29', time: '09:00', name: '開會' },
     ].map((plan) => ({ kind: 'add', plan })))
     expect(read('2026-01-01 過去的\n改天吧\n2027-02-30 沒有這天\n2027-03-01')).toEqual([])
+  })
+  it('新增和改時間：可以寫幾點到幾點', () => {
+    expect(read('2027-01-03 19:30-21:00 看電影\n明天 9:00～10:30 開會\n2027-01-04 20:00 到 20:00 散步\n改：看電影 → 2027-01-04 20:00–22:15')).toEqual([
+      { kind: 'add', plan: { date: '2027-01-03', time: '19:30', end: '21:00', name: '看電影' } },
+      { kind: 'add', plan: { date: '2026-12-29', time: '09:00', end: '10:30', name: '開會' } },
+      { kind: 'add', plan: { date: '2027-01-04', time: '20:00', name: '散步' } },
+      { kind: 'move', name: '看電影', from: undefined, date: '2027-01-04', time: '20:00', end: '22:15' },
+    ])
   })
   it('新增：最後的括號是重複和提醒，寫別的就還是名稱', () => {
     const plans = read('2026-12-28 09:00 吃藥（每天，提前 10 分鐘提醒）\n2027-01-04 开会（每周，准时提醒）\n2027-05-20 生日（每年，提前 1 天提醒）\n2027-01-05 吃飯（和小美）').map((x) => x.kind === 'add' && [x.plan.name, x.plan.repeat, x.plan.remind])

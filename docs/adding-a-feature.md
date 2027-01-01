@@ -77,6 +77,7 @@ export default defineFeature({
   - `texts`：請 AI 做一件事用的提示詞。`{ key, label, vars }`，內文寫在語言檔，問 AI 時用 `wording(key, { 變數 })` 拿，不要用 `t()`。登記之後使用者就能在提示詞 App 改。`vars` 的每個名字在 `src/core/i18n/locales` 的 `prompt.args` 要有中文名稱。固定的輸出格式（JSON 之類）不要放進去，另外接在後面，才不會被改壞。
   - 提示詞怎麼寫：對他說「你」，對方用 `{user}`；講具體要做什麼，別堆規則；不要「扮演」「請以……身份」這種口氣。
 - `inbox`：還沒看的東西，`() => Promise<InboxItem[]>`，每則是 `{ id, name, text, at, link, seed?, avatarId?, count? }`。桌面圖示的數字、鎖屏和系統通知都用這份，不用另外做。看過就不要再回傳；有變動時發 `<功能>:changed` 事件，並寫進 `emits`，數字才會馬上更新。例子：`features/sms/inbox.ts`。
+- `jukebox`：會放音樂的功能才寫，`() => import('./jukebox')`，default 是 `Jukebox`（歌單、播放、暫停、正在放什麼）。別的功能用 `useJukebox()` 拿，沒有就是 `undefined`；`play` 和 `resume` 要在使用者按下的當下呼叫，手機才准出聲。
 - `background`：打開 App 後在背後跑的事，例如短信的主動發短信（`features/sms/logic/background.ts`）。`() => import(…)`，那個檔案的 default 是啟動用的函式；每次做事前自己看 `isUsable`。
 - `ai.slots`：這個功能會用到 AI 的地方，之後可以各自選模型。
 

@@ -23,7 +23,7 @@ async function repeating() {
   await go('calendar/day?date=2026-12-22')
   await button('新增计划').first().click()
   await page.getByLabel('名称').fill('吃药')
-  await page.getByLabel('时间').fill('09:00')
+  await page.getByLabel('开始时间').fill('09:00')
   await group('重复').getByRole('button', { name: '每天' }).click()
   await page.getByLabel('开始日期').waitFor()
   await group('提醒').getByRole('button', { name: '提前 10 分钟' }).click()
@@ -44,10 +44,12 @@ async function repeating() {
 async function reminders() {
   await button('新增计划').first().click()
   await page.getByLabel('名称').fill('看电影')
-  await page.getByLabel('时间').fill('19:30')
+  await page.getByLabel('开始时间').fill('19:30')
+  await page.getByLabel('结束时间').fill('21:00')
+  await sheet.getByText('共 1 小时 30 分钟').waitFor()
   await group('提醒').getByRole('button', { name: '准时' }).click()
   await button('保存').click()
-  await task('看电影').waitFor()
+  await task('看电影').getByText('19:30–21:00').waitFor()
   // 今天的已經做完，不提醒；明天早上才提醒。
   await go('notes/home')
   await page.clock.runFor(60 * 60_000)
