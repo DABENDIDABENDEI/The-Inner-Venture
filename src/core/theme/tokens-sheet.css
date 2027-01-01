@@ -7,9 +7,7 @@
     --sheet-margin: rgb(214 92 92 / 0.32);
     --ink-black: #26262B; --ink-blue: #2B4C9B; --ink-crimson: #8F2335; --ink-berry: #A12D62; --ink-green: #2A614A; --ink-pencil: #5D636C; --ink-brown: #5A3D2B; --ink-purple: #5B3F8F; --ink-white: #F1ECE2; --ink-gold: #DDBC66;
     --tape-yellow: rgb(246 222 130 / 0.72); --tape-mint: rgb(168 219 200 / 0.75); --tape-pink: rgb(247 190 205 / 0.75); --tape-blue: rgb(170 200 236 / 0.75); --tape-gold: rgb(222 190 118 / 0.7); --tape-kraft: rgb(190 152 106 / 0.72);
-    --hand-neat: 'LXGW WenKai TC', 'Kaiti TC', 'Kaiti SC', STKaiti, KaiTi, serif;
-    --hand-round: 'LXGW Marker Gothic', 'Yuanti TC', 'Yuanti SC', var(--font-cjk);
-    --hand-loose: 'Long Cang', 'Iansui', 'Xingkai SC', STXingkai, cursive;
+    --hand-neat: 'LXGW WenKai', var(--font-cjk); --hand-round: 'LXGW Marker Gothic', var(--font-cjk); --hand-loose: 'Yozai', var(--font-cjk);
     /* 貼紙。 */
     --stick-gold: #F6BE3B; --stick-rose: #F2809B; --stick-lilac: #A494EC; --stick-sky: #7FB8EC; --stick-leaf: #7FBF86; --stick-cream: #FFF3DF; --stick-cocoa: #7A5238; --stick-white: #FFFFFF; --stick-peach: #F5AE76;
     /* 日記本封面。 */
@@ -19,6 +17,8 @@
     --envelope-cream: #F3E8D6; --envelope-sky: #CFDDEB; --envelope-blush: #F1D3D3; --envelope-sage: #CFDCCB; --envelope-kraft: #D0AF85;
     --wax-rgb: 158 40 48; --postmark-rgb: 74 78 92;
   }
-  /* 繁體沒有龍藏體的字，整段都用芫荽才不會混在一起。 */
-  :root[lang='zh-TW'] { --hand-loose: 'Iansui', 'Xingkai TC', cursive; }
+  :root[lang='zh-TW'] { --hand-neat: 'LXGW WenKai TC', var(--font-cjk); }
+  /* 手寫字還沒整段載好（ui/composables/useHand.ts）：先不顯示字，太久就先用一般字型。 */
+  :is([data-ink='wait'], [data-ink='plain']) { --hand-neat: var(--font-cjk); --hand-round: var(--font-cjk); --hand-loose: var(--font-cjk); }
+  [data-ink='wait'] { -webkit-text-fill-color: transparent; }
 }

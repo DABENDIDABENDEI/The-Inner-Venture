@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // 一張紙：底色、橫線或方格、紙膠帶，字用寫的人的筆跡。寫在上面的一行高是 --line，才會對齊橫線。
-import { watchEffect } from 'vue'
-import { inkOn, loadHand, type Pen, type Sheet } from '@/core/paper'
+import { useTemplateRef } from 'vue'
+import { inkOn, type Pen, type Sheet } from '@/core/paper'
+import { useHandIn } from '../composables/useHand'
 
 const props = defineProps<{ sheet: Sheet; pen: Pen; flat?: boolean }>()
-watchEffect(() => loadHand(props.pen.hand))
+const ink = useHandIn(useTemplateRef<HTMLElement>('page'), () => props.pen.hand)
 </script>
 
 <template>
-  <div class="sheet" data-part="paper" :data-paper="sheet.paper" :data-flat="flat || undefined" :style="{ fontFamily: `var(--hand-${pen.hand})`, color: `var(--ink-${inkOn(sheet.paper, pen.ink)})` }" :data-hand="pen.hand">
+  <div ref="page" class="sheet" data-part="paper" :data-ink="ink" :data-paper="sheet.paper" :data-flat="flat || undefined" :style="{ fontFamily: `var(--hand-${pen.hand})`, color: `var(--ink-${inkOn(sheet.paper, pen.ink)})` }" :data-hand="pen.hand">
     <i v-if="sheet.tape !== 'none'" class="tape" :style="{ background: `var(--tape-${sheet.tape})` }" aria-hidden="true" />
     <slot />
   </div>
@@ -22,8 +23,7 @@ watchEffect(() => loadHand(props.pen.hand))
   }
   .sheet[data-flat] { box-shadow: none; border-radius: 0; }
   .sheet[data-hand='round'] { font-size: 16.5px; }
-  .sheet[data-hand='loose'] { font-size: 21px; letter-spacing: 0; }
-  :lang(zh-TW) .sheet[data-hand='loose'] { font-size: 18px; }
+  .sheet[data-hand='loose'] { font-size: 19px; letter-spacing: 0; }
   [data-paper='lined'] { background: linear-gradient(var(--sheet-margin) 0 100%) 14px 0 / 1px 100% no-repeat, linear-gradient(transparent calc(100% - 1px), var(--sheet-rule) 0) 0 25px / 100% var(--line), var(--sheet-lined); }
   [data-paper='grid'] { background: linear-gradient(var(--sheet-rule) 1px, transparent 0) 0 30px / 100% 17px, linear-gradient(90deg, var(--sheet-rule) 1px, transparent 0) 7px 0 / 17px 100%, var(--sheet-grid); }
   [data-paper='dot'] { background: radial-gradient(circle, var(--sheet-rule) 1.3px, transparent 1.6px) 7px 21px / 17px 17px, var(--sheet-dot); }

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // 日記本的封面：布面、燙金的名字、貼紙和一條束帶。size 是寬度（cqw 或 px 由外面決定）。
-import { StickerArt } from '@/ui'
+import { StickerArt, useHand } from '@/ui'
 import type { DiaryBook } from '../types'
 
-withDefaults(defineProps<{ book: DiaryBook; name: string; stickerSize?: number }>(), { stickerSize: 40 })
+const props = withDefaults(defineProps<{ book: DiaryBook; name: string; stickerSize?: number }>(), { stickerSize: 40 })
+const ink = useHand(() => [['neat', props.book.title + props.name]])
 </script>
 
 <template>
   <span class="cover" :data-cover="book.cover">
-    <span class="label"><b>{{ book.title || name }}</b><small v-if="book.title">{{ name }}</small></span>
+    <span class="label" :data-ink="ink"><b>{{ book.title || name }}</b><small v-if="book.title">{{ name }}</small></span>
     <StickerArt v-if="book.sticker" class="stick" :name="book.sticker" :size="stickerSize" />
     <i class="band" aria-hidden="true" />
   </span>

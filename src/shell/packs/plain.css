@@ -83,7 +83,7 @@
     --digits: transparent;
     --code-bg: rgb(var(--ink-rgb) / 6%);
     --code-text: var(--text);
-    --space-cover: linear-gradient(#ECECEF, #ECECEF);
+    --space-cover: radial-gradient(130% 62% at 12% 112%, #D6D6DC 0 50%, transparent 50.3%), radial-gradient(120% 74% at 92% 118%, #E2E2E7 0 52%, transparent 52.3%), radial-gradient(circle at 62% 42%, #FFFFFF 0 26px, transparent 27px), linear-gradient(#E9E9ED, #F6F6F8);
     color: var(--text);
   }
   [data-theme='dark'] :is([data-look='plain'], [data-look^='my-']),
@@ -139,7 +139,7 @@
     --arc-to: #FF8FB8;
     --control: #F5F5F7;
     --shadow-rgb: 0 0 0;
-    --space-cover: linear-gradient(#1C1C1E, #1C1C1E);
+    --space-cover: radial-gradient(130% 62% at 12% 112%, #0E0E10 0 50%, transparent 50.3%), radial-gradient(120% 74% at 92% 118%, #18181B 0 52%, transparent 52.3%), radial-gradient(circle at 62% 42%, #E9E9EE 0 26px, transparent 27px), linear-gradient(#232327, #2E2E33);
     /* 別套的彩色圖墊一塊淺色，才看得清楚。 */
     --art-plate: #F5F5F7;
   }

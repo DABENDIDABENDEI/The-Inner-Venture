@@ -1,22 +1,22 @@
 <script setup lang="ts">
 // 選筆跡和墨水。上面有一行字，直接看寫出來的樣子。
-import { watchEffect } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { HANDS, INKS, loadHand, type Pen } from '@/core/paper'
+import { HANDS, INKS, type Pen } from '@/core/paper'
+import { useHand } from '../composables/useHand'
 import BottomSheet from './BottomSheet.vue'
 import PaperSheet from './PaperSheet.vue'
 
 const open = defineModel<boolean>('open', { required: true })
 const pen = defineModel<Pen>({ required: true })
 const { t } = useI18n()
-watchEffect(() => { if (open.value) for (const h of HANDS) loadHand(h) })
+const ink = useHand(() => (open.value ? HANDS.map((h) => [h, t(`common.paper.hands.${h}`)]) : []))
 </script>
 
 <template>
   <BottomSheet v-model:open="open" :title="t('common.paper.pen')">
     <div class="pick" data-part="pen-pick">
       <PaperSheet class="try" :sheet="{ paper: 'lined', tape: 'none' }" :pen="pen">{{ t('common.paper.sample') }}</PaperSheet>
-      <div class="hands" role="radiogroup" :aria-label="t('common.paper.hand')">
+      <div class="hands" :data-ink="ink" role="radiogroup" :aria-label="t('common.paper.hand')">
         <button v-for="h in HANDS" :key="h" type="button" role="radio" :aria-checked="pen.hand === h" :style="{ fontFamily: `var(--hand-${h})` }" @click="pen = { ...pen, hand: h }">{{ t(`common.paper.hands.${h}`) }}</button>
       </div>
       <div class="inks" role="radiogroup" :aria-label="t('common.paper.ink')">

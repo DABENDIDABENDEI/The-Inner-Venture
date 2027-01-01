@@ -81,7 +81,7 @@
     --digits: rgb(var(--ink-rgb) / 9%);
     --code-bg: rgb(var(--ink-rgb) / 7%);
     --code-text: var(--text);
-    --space-cover: radial-gradient(circle at 80% 40%, #E0553F 24px, transparent 25px), url('./art/wash-decor/bamboo.svg') 12% 40% / 84px no-repeat, linear-gradient(#EADFC8, #EADFC8);
+    --space-cover: radial-gradient(circle at 80% 40%, #E0553F 38px, transparent 39px), url('./art/wash-decor/bamboo.svg') 8% 50% / 150px no-repeat, linear-gradient(#EADFC8, #EADFC8);
     --settings-knob: #FFFBF2;
     --pack-soft: #5F5751;
     color: var(--text);

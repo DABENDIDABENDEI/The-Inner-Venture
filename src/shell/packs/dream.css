@@ -82,7 +82,7 @@
     --digits: rgb(var(--ink-rgb) / 9%);
     --code-bg: rgb(var(--ink-rgb) / 7%);
     --code-text: var(--text);
-    --space-cover: url('./art/dream-decor/cloud.svg') 14% 30% / 74px no-repeat, url('./art/dream-decor/moon.svg') 84% 26% / 50px no-repeat, linear-gradient(180deg, #9DBDFB, #F4C6E6 70%, #FFE3C8);
+    --space-cover: url('./art/dream-decor/cloud.svg') 14% 34% / 128px no-repeat, url('./art/dream-decor/moon.svg') 84% 46% / 84px no-repeat, linear-gradient(180deg, #9DBDFB, #F4C6E6 70%, #FFE3C8);
     --settings-knob: #FFFFFF;
     --pack-soft: #57548A;
     color: var(--text);

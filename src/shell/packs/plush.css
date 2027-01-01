@@ -83,7 +83,7 @@
     --digits: rgb(var(--ink-rgb) / 9%);
     --code-bg: rgb(var(--ink-rgb) / 7%);
     --code-text: var(--text);
-    --space-cover: url('./art/plush-decor/peek.svg') 82% 100% / 96px no-repeat, linear-gradient(#A9E0B4, #A9E0B4);
+    --space-cover: url('./art/plush-decor/peek.svg') 80% 100% / 150px no-repeat, linear-gradient(#A9E0B4, #A9E0B4);
     --settings-knob: #FFFDF8;
     --pack-soft: #5F7265;
     color: var(--text);

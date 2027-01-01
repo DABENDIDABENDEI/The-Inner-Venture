@@ -86,7 +86,7 @@
     --digits: rgb(var(--ink-rgb) / 9%);
     --code-bg: rgb(var(--ink-rgb) / 7%);
     --code-text: var(--text);
-    --space-cover: url('./art/ink-decor/swash.svg') 78% 60% / 220px no-repeat, linear-gradient(#FAEBAE, #FAEBAE);
+    --space-cover: url('./art/ink-decor/swash.svg') 70% 56% / 320px no-repeat, linear-gradient(#FAEBAE, #FAEBAE);
     --pack-soft: #69635F;
     color: var(--text);
     font-family: var(--font-ui);

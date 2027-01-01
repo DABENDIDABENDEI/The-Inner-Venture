@@ -27,7 +27,7 @@ const { t } = useI18n()
 /** 扣子彈開要多久（毫秒）。 */
 const POP = 420
 const stage = ref<'shut' | 'pop' | 'open'>(canTake(props.deal, 'me') ? 'shut' : 'open')
-/** 單獨給你的才能退回；拆開以後按鈕只是看不見，紅包才不會跳位置。 */
+/** 單獨給你的才能退回。 */
 const asked = stage.value === 'shut' && props.deal.to !== ALL
 /** 剛剛才拆的：有動畫和光點。 */
 const fresh = ref(false)
@@ -95,8 +95,8 @@ async function refuse(): Promise<void> {
           <component :is="stage === 'open' ? 'span' : 'button'" :type="stage === 'open' ? undefined : 'button'" class="knob" data-act="open-red" :aria-label="t('wallet.state.red.open')" :aria-hidden="stage === 'open' || undefined" :style="{ top: `${(seal.y / 210) * 100}%`, width: `${seal.size / 3}%` }"><svg viewBox="0 0 100 100"><SealArt :wrap="wrap" /></svg></component>
         </div>
       </div>
-      <p v-if="asked || stage !== 'open'" class="hint" :data-gone="stage !== 'shut' || undefined">{{ t('wallet.state.red.open') }}</p>
-      <GlassButton v-if="asked" variant="ghost" class="refuse" :data-gone="stage !== 'shut' || undefined" data-act="refuse" @click="refuse">{{ t('wallet.open.back') }}</GlassButton>
+      <p v-if="stage !== 'open'" class="hint" :data-gone="stage !== 'shut' || undefined">{{ t('wallet.state.red.open') }}</p>
+      <GlassButton v-if="asked && stage !== 'open'" variant="ghost" class="refuse" :data-gone="stage !== 'shut' || undefined" data-act="refuse" @click="refuse">{{ t('wallet.open.back') }}</GlassButton>
     </div>
     <SparkBurst v-if="fresh" />
   </SceneLayer>
@@ -106,7 +106,7 @@ async function refuse(): Promise<void> {
 @layer features {
   /* 由後到前：影子和白邊、內頁、口袋、蓋子、封口。蓋子翻過去以後就在內頁後面。 */
   .page { width: 100%; display: grid; justify-items: center; }
-  .pack { position: relative; isolation: isolate; width: min(100%, 304px); font-family: var(--font-round); font-weight: 700; text-shadow: none; }
+  .pack { position: relative; isolation: isolate; width: min(100%, 304px, max(244px, 46cqh)); font-family: var(--font-round); font-weight: 700; text-shadow: none; }
   .behind { position: absolute; z-index: 0; bottom: 0; }
   /* 內頁：下緣剪在口袋後面，滑出來時才不會從底下露出來。 */
   .slide { position: relative; z-index: 2; padding-top: 40px; clip-path: inset(-90px -30px 0); }
@@ -145,7 +145,7 @@ async function refuse(): Promise<void> {
   .pack[data-wrap='star'] .sheet { --r: 34px; padding-top: 30px; }
   .pack[data-wrap='stamp'] .sheet, .pack[data-wrap='comic'] .sheet { --r: 6px; }
   .pack[data-wrap='night'] .sheet { --r: 126px; }
-  @media (max-height: 640px) { .money span { font-size: 46px; } .sheet { padding-top: 16px; } h2 { margin-top: 8px; font-size: 19px; } }
+  @container scene (max-height: 640px) { .money span { font-size: 44px; } .sheet { padding: 16px 20px 112px; } .pocket { margin-top: -98px; } h2 { margin-top: 6px; font-size: 19px; } .sheet > .face { scale: 0.86; margin-block: -6px; } }
   @media (prefers-reduced-motion: no-preference) {
     [data-stage='shut'] { animation: rise 460ms cubic-bezier(0.2, 1.3, 0.4, 1); }
     [data-stage='shut'] .knob svg { animation: beat 1.800s ease-in-out infinite; }

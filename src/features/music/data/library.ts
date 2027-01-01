@@ -157,7 +157,7 @@ const repo: MusicRepo = {
   async profile() {
     const [me, faves, times] = [await getMe(), await songs(FAVED).list(), await together.list()]
     const { name, pic } = login.value ?? {}
-    return { name: name || (me?.name ?? ''), pic, seed: me?.seed ?? 4, favCount: faves.length, togetherMinutes: Math.floor(times.reduce((n, x) => n + x.seconds, 0) / 60) }
+    return { name: name || (me?.name ?? ''), pic, avatarId: me?.avatarId, seed: me?.seed ?? 4, favCount: faves.length, togetherMinutes: Math.floor(times.reduce((n, x) => n + x.seconds, 0) / 60) }
   },
   ...listing, ...account, ...contents, ...history,
 }

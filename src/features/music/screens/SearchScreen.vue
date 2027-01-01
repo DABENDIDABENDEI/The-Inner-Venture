@@ -13,6 +13,7 @@ import CollectionRow from '../components/CollectionRow.vue'
 import LoadError from '../components/LoadError.vue'
 import MiniPlayer from '../components/MiniPlayer.vue'
 import TrackMenuSheets from '../components/TrackMenuSheets.vue'
+import { useMyFace } from '../composables/useMyFace'
 import { useFaves } from '../composables/useFaves'
 import { useMusicSearch } from '../composables/useMusicSearch'
 import { usePlayback } from '../composables/usePlayback'
@@ -29,6 +30,7 @@ const pb = usePlayback()
 const menu = useTrackMenu()
 const { isFaved, toggleFave } = useFaves()
 const { data: profile } = useRepoQuery('music', (r: MusicRepo) => r.profile())
+const face = useMyFace(() => profile.value)
 const body = ref<HTMLElement>()
 useKeepScroll(body)
 
@@ -51,7 +53,7 @@ const playAll = (list: Track[]): void => { if (list.length) void play(list, list
 
 <template>
   <div data-screen="music-search" data-feature="music" class="screen">
-    <SearchBar v-model="query" :avatar="{ cover: profile?.seed ?? 7, pic: profile?.pic }" @enter="run().then(remember)" />
+    <SearchBar v-model="query" :avatar="face" @enter="run().then(remember)" />
     <CategoryTabs v-if="query.trim()" v-model="cat" :cats="cats" />
     <main ref="body" class="body">
       <template v-if="!query.trim()">

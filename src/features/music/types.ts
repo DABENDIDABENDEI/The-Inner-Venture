@@ -59,7 +59,7 @@ export interface Queue {
   from?: { id: string; name: string }
 }
 
-export interface MusicProfile { name: string; pic?: string; seed: number; favCount: number; togetherMinutes: number }
+export interface MusicProfile { name: string; pic?: string; avatarId?: string; seed: number; favCount: number; togetherMinutes: number }
 export interface Together { partner?: CharacterSummary; me?: Me; minutes: number }
 export interface TogetherRecord { id: string; seconds: number; tracks: Track[] }
 

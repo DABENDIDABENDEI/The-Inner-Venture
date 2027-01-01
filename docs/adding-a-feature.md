@@ -144,7 +144,7 @@ const { data, loading, error, reload } = useRepoQuery('space', (r: SpaceRepo) =>
 
 - `PaperSheet`（一張紙：底色、橫線、紙膠帶、筆跡）、`PaperText`（內文：`~~劃掉~~`、`==重點==`、別人寫在旁邊的字）、`StickerArt`（貼紙）、`PaperPick`（選紙和膠帶）、`PenPick`（選筆跡和墨水）。
 - 筆跡跟著人走：`penOf(角色 id)`、你自己是 `penOf('me')`，在哪裡寫都一樣。角色第一次寫東西時請他自己選（`hasPen` 是 false 時），存進 `setPen`。
-- 字型很大，`loadHand` 會在用到時才載入；`PaperSheet` 已經處理好。
+- 字型很大，用到時才載入，而且整段字都載好才一次換上（`useHand`、`useHandIn`，把狀態放在 `data-ink`），不會兩種字混在一起；`PaperSheet` 已經處理好。換字型時要選繁體、簡體都齊的。
 - 加新的紙、膠帶、墨水、貼紙：`core/paper/types.ts` 補名字、`core/theme/tokens-sheet.css` 補顏色、核心語言檔 `common.paper` 補名稱；貼紙的形狀在 `StickerArt.vue`。
 
 ### 對話裡發生了一件事

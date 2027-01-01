@@ -83,7 +83,7 @@
     --digits: rgb(var(--ink-rgb) / 9%);
     --code-bg: rgb(var(--ink-rgb) / 7%);
     --code-text: var(--text);
-    --space-cover: url('./art/cottage-decor/lights.svg') 50% 6px / 200px no-repeat, url('./art/cottage/tree.svg') 86% 100% / 78px no-repeat, linear-gradient(#CFE3DC, #CFE3DC);
+    --space-cover: url('./art/cottage-decor/lights.svg') 50% 10px / 320px no-repeat, url('./art/cottage/tree.svg') 84% 100% / 136px no-repeat, linear-gradient(#CFE3DC, #CFE3DC);
     --settings-knob: #FFFBF2;
     --pack-soft: #70574B;
     color: var(--text);

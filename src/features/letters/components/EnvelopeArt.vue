@@ -1,22 +1,24 @@
 <script setup lang="ts">
 // 信封正面：寫著收件人、寄件人，貼郵票。地址用寄件人的筆跡。大小跟著外框。
-import { computed, watchEffect } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { inkOn, loadHand, penOf, type Sticker } from '@/core/paper'
+import { inkOn, penOf, type Sticker } from '@/core/paper'
+import { useHand } from '@/ui'
 import type { Envelope } from '../types'
 import StampArt from './StampArt.vue'
 
 const props = defineProps<{ from: string; to: string; writer: string; envelope: Envelope; stamp: Sticker; at?: number }>()
 const { t } = useI18n()
 const pen = computed(() => penOf(props.writer))
-watchEffect(() => loadHand(pen.value.hand))
+const lines = computed(() => ({ to: t('letters.envelope.to', { name: props.to }), from: t('letters.envelope.from', { name: props.from }) }))
+const ink = useHand(() => [[pen.value.hand, lines.value.to + lines.value.from]])
 </script>
 
 <template>
-  <span class="env" :style="{ '--env': `var(--envelope-${envelope})`, fontFamily: `var(--hand-${pen.hand})`, color: `var(--ink-${inkOn('kraft', pen.ink)})` }">
+  <span class="env" :data-ink="ink" :style="{ '--env': `var(--envelope-${envelope})`, fontFamily: `var(--hand-${pen.hand})`, color: `var(--ink-${inkOn('kraft', pen.ink)})` }">
     <StampArt class="st" :stamp="stamp" :at="at" />
-    <span class="to">{{ t('letters.envelope.to', { name: to }) }}</span>
-    <span class="from">{{ t('letters.envelope.from', { name: from }) }}</span>
+    <span class="to">{{ lines.to }}</span>
+    <span class="from">{{ lines.from }}</span>
   </span>
 </template>
 

@@ -31,6 +31,15 @@ async function sheet(name) {
 }
 const send = async () => { await find('[data-act=send]').click(); await find('[data-part=send]').waitFor({ state: 'detached' }); await find('[data-source="wallet/send"]').waitFor({ state: 'detached' }) }
 
+/** 手機瀏覽器上下都有列的時候，拆開的畫面也要一眼看完，不用捲動。 */
+async function fits() {
+  const was = page.viewportSize()
+  await page.setViewportSize({ width: 360, height: 590 }); await page.clock.runFor(300)
+  const { tall, room } = await find('[data-part=scene] > .body').evaluate((e) => ({ tall: e.scrollHeight, room: e.clientHeight }))
+  assert.ok(tall <= room + 1, `內容高 ${tall}，畫面只有 ${room}`)
+  await page.setViewportSize(was)
+}
+
 /** 紅包：你發的他收下，收下那行在他說話之前；他發的要拆開才看得到多少，拆了他會接著說話。 */
 async function red() {
   await go('chat/room?id=him'); await setApi(); await find('form textarea').waitFor()
@@ -50,7 +59,7 @@ async function red() {
   answer.text = () => '收到了就好。'
   await find('[data-act=open-red]').click(); await page.clock.runFor(1500)
   await find('[data-part=scene]').getByText('13.14').waitFor()
-  await shut(); await event('你收下了他的红包'); await said('收到了就好。')
+  await fits(); await shut(); await event('你收下了他的红包'); await said('收到了就好。')
   assert.equal(await balance(), 100_794)
 }
 /** 轉帳：寫在單子上；退回錢會回來；收款時扣子扣回去，關掉再打開還在。 */
@@ -115,7 +124,9 @@ async function surprise() {
   await later(2 * HOUR); assert.equal(await deal('gift').count(), n)
   await later(HOUR + 60_000); await until(async () => await deal('gift').count() === n + 1)
   assert.equal(await page.getByText('星星瓶').count(), 0, '拆開以前看得到是什麼')
-  await go('wallet/home'); await find('[data-part=waiting]').getByText('点击拆开').first().waitFor()
+  await go('wallet/home'); await find('[data-part=waiting]').getByText('点击拆开').first().click()
+  await fits(); await find('[data-act=open-gift]').click(); await page.clock.runFor(600); await page.waitForTimeout(100); await page.clock.runFor(2500)
+  await find('[data-part=scene]').getByText('已收下').waitFor(); await fits(); await shut()
 }
 /** 錢包：帳單、禮物架；專注、計劃會進帳；角色手機裡同時有一筆。 */
 async function wallet() {

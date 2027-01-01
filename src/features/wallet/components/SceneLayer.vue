@@ -20,8 +20,8 @@ useEscape(open)
 
 <style scoped>
 @layer features {
-  .scene { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: var(--scene-shade); color: var(--scene-ink); text-shadow: none; backdrop-filter: blur(14px) saturate(120%); }
-  .body { position: relative; height: 100%; display: grid; place-items: center; padding: calc(var(--safe-top) + 56px) 20px calc(var(--safe-bottom) + 28px); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .scene { position: fixed; inset: 0; container: scene / size; z-index: 60; overflow: hidden; background: var(--scene-shade); color: var(--scene-ink); text-shadow: none; backdrop-filter: blur(14px) saturate(120%); }
+  .body { position: relative; height: 100%; display: grid; place-items: center; padding: calc(var(--safe-top) + clamp(24px, 7cqh, 56px)) 20px calc(var(--safe-bottom) + clamp(18px, 4cqh, 28px)); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
   .close { position: absolute; z-index: 3; top: calc(var(--safe-top) + 12px); right: 12px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: inherit; background: rgb(var(--purse-shine-rgb) / 0.14); }
   @media (prefers-reduced-motion: no-preference) { .scene { animation: dim 220ms ease-out; } @keyframes dim { from { opacity: 0; } } }
 }

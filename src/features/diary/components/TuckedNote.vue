@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // 夾在頁面裡的小紙條：摺起來的，點了才打開。
-import { ref, watch, watchEffect } from 'vue'
-import { loadHand, penOf } from '@/core/paper'
+import { ref, watch } from 'vue'
+import { penOf } from '@/core/paper'
+import { useHand } from '@/ui'
 
 const props = defineProps<{ text: string; writer: string; label: string; open?: boolean }>()
 const emit = defineEmits<{ unfold: [] }>()
 const shown = ref(!!props.open)
 watch(() => props.open, (on) => { if (on) shown.value = true })
-watchEffect(() => loadHand(penOf(props.writer).hand))
+const ink = useHand(() => [[penOf(props.writer).hand, props.text]])
 function toggle(): void {
   shown.value = !shown.value
   if (shown.value) emit('unfold')
@@ -15,7 +16,7 @@ function toggle(): void {
 </script>
 
 <template>
-  <button type="button" class="slip" data-part="tucked" :data-open="shown || undefined" :aria-expanded="shown" :aria-label="shown ? undefined : label" :style="{ fontFamily: `var(--hand-${penOf(writer).hand})` }" @click="toggle">
+  <button type="button" class="slip" data-part="tucked" :data-ink="ink" :data-open="shown || undefined" :aria-expanded="shown" :aria-label="shown ? undefined : label" :style="{ fontFamily: `var(--hand-${penOf(writer).hand})` }" @click="toggle">
     <span v-if="shown" class="words">{{ text }}</span>
     <span v-else class="fold" aria-hidden="true" />
   </button>

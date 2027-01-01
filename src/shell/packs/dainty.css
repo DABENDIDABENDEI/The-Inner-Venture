@@ -81,7 +81,7 @@
     --digits: rgb(var(--ink-rgb) / 9%);
     --code-bg: rgb(var(--ink-rgb) / 7%);
     --code-text: var(--text);
-    --space-cover: url('./art/dainty-decor/pearls.svg') 50% -2px / 190px no-repeat, url('./art/dainty-decor/bow.svg') 50% 62% / 74px no-repeat, linear-gradient(#F9E1DF, #F9E1DF);
+    --space-cover: url('./art/dainty-decor/pearls.svg') 50% -2px / 330px no-repeat, url('./art/dainty-decor/bow.svg') 50% 58% / 116px no-repeat, linear-gradient(#F9E1DF, #F9E1DF);
     --settings-knob: #FFFFFF;
     --pack-soft: #7B5C55;
     color: var(--text);

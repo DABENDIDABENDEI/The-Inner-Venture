@@ -14,7 +14,6 @@ import { giftCard, titleOf } from '../logic/words'
 import { wrapOf } from '../logic/wraps'
 import type { Deal } from '../types'
 import GiftBox from './art/GiftBox.vue'
-import PageTop from './art/PageTop.vue'
 import SceneLayer from './SceneLayer.vue'
 import SparkBurst from './SparkBurst.vue'
 import StateTag from './StateTag.vue'
@@ -71,14 +70,13 @@ async function talk(): Promise<void> {
         <GlassButton variant="ghost" class="refuse" :data-gone="stage !== 'shut' || undefined" data-act="refuse" @click="refuse">{{ t('wallet.open.back') }}</GlassButton>
       </template>
       <div v-else class="out" :data-wrap="wrap" data-tint="gift">
-        <PageTop class="ears" :wrap="wrap" />
-        <WrapPatch class="card" :wrap="wrap" tint="gift" ground="page" :gap="8">
-          <span class="show"><i class="rays" aria-hidden="true" /><GiftArt :art="deal.item!.art" :size="172" /></span>
+        <span class="show"><i class="rays" aria-hidden="true" /><i class="halo" /><GiftArt :art="deal.item!.art" class="thing" /><i class="floor" aria-hidden="true" /></span>
+        <WrapPatch class="plate" :wrap="wrap" tint="gift" :gap="5">
           <h2>{{ deal.item!.name }}</h2>
-          <p class="from">{{ title }}<br>{{ at }}</p>
+          <p class="from">{{ title }}<span>{{ at }}</span></p>
           <StateTag :state="stateOf(deal)" class="tag" />
-          <PaperSheet v-if="deal.note" class="paper" :sheet="sheet" :pen="penOf(deal.from)"><p>{{ deal.note }}</p><small v-if="!deal.ask">{{ faceOf(deal.from).name }}</small></PaperSheet>
         </WrapPatch>
+        <PaperSheet v-if="deal.note" class="paper" :sheet="sheet" :pen="penOf(deal.from)"><p>{{ deal.note }}</p><small v-if="!deal.ask">{{ faceOf(deal.from).name }}</small></PaperSheet>
         <GlassButton v-if="his && deal.state === 'done' && !inChat && !fresh && isUsable('chat')" class="talk" data-act="talk" @click="talk">{{ t('wallet.open.talk', { name: other.name }) }}</GlassButton>
       </div>
     </div>
@@ -90,37 +88,37 @@ async function talk(): Promise<void> {
 @layer features {
   .stage { width: 100%; display: grid; justify-items: center; text-align: center; }
   .title { max-width: 100%; padding: 13px 24px; font: 700 19px/1.35 var(--font-round); overflow-wrap: anywhere; }
-  .tap { position: relative; margin: 34px 0 18px; }
-  .box { position: relative; width: 240px; height: 240px; }
+  .tap { position: relative; margin: clamp(22px, 5cqh, 38px) 0 clamp(8px, 3cqh, 18px); }
+  .box { position: relative; width: clamp(150px, 38cqh, 250px); aspect-ratio: 1; }
   .halo { position: absolute; inset: -4% -12% -10%; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--purse-shine-rgb) / 0.36), transparent); }
   .hint { font: 700 16px/1.4 var(--font-round); }
   .refuse { margin-top: 18px; background: var(--scene-fill); border-color: var(--scene-line); color: var(--scene-ink); }
   .refuse[data-gone] { visibility: hidden; }
-  .out { position: relative; isolation: isolate; width: min(100%, 304px); padding-top: 50px; }
-  .ears { position: absolute; z-index: -1; top: 0; inset-inline: 14px; width: auto; }
-  .card { --r: 46px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 22px 22px 28px; font-family: var(--font-round); font-weight: 700; }
-  .show { position: relative; width: 190px; height: 178px; display: grid; place-items: center; }
-  .show > img { position: relative; }
-  .rays { position: absolute; inset: -14px; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--w-mark) 42%, transparent) 0 9deg, transparent 9deg 24deg); mask: radial-gradient(closest-side, #000 30%, transparent); }
-  h2 { max-width: 100%; margin-top: 4px; font-size: 24px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
-  .from { margin-top: 3px; font-size: 13.500px; line-height: 1.5; color: var(--w-soft); overflow-wrap: anywhere; }
-  .tag { margin-top: 9px; }
-  .paper { width: 100%; margin-top: 24px; padding: 26px 18px 18px; text-align: start; rotate: -1.200deg; font-weight: 400; }
+  /* 拆開以後：東西在燈光裡，下面是名牌，手寫卡壓在名牌下緣。大小跟著畫面高度，小螢幕不用捲動也看得完。 */
+  .out { --art: clamp(112px, 31cqh, 230px); width: min(100%, 320px); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .show { position: relative; width: var(--art); height: var(--art); margin-bottom: clamp(12px, 3cqh, 24px); }
+  .thing { position: relative; z-index: 1; width: 100%; height: 100%; filter: drop-shadow(0 10px 14px rgb(var(--shadow-rgb) / 0.3)); }
+  .rays { position: absolute; inset: -42%; border-radius: 50%; background: repeating-conic-gradient(rgb(var(--purse-shine-rgb) / 0.2) 0 8deg, transparent 8deg 24deg); mask: radial-gradient(closest-side, #000 24%, transparent); }
+  .floor { position: absolute; inset: auto 8% -5%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--shadow-rgb) / 0.5), transparent); }
+  .plate { max-width: 100%; min-width: 216px; display: grid; justify-items: center; padding: 15px 26px 17px; font-family: var(--font-round); font-weight: 700; }
+  h2 { max-width: 100%; font-size: clamp(20px, 4cqh, 25px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .from { max-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; margin-top: 2px; font-size: 13px; line-height: 1.5; color: var(--w-soft); overflow-wrap: anywhere; }
+  .tag { margin-top: 8px; }
+  .paper { --line: 30px; width: calc(100% - 12px); margin-top: 18px; padding: 24px 20px 12px; font-size: 17px; text-align: start; rotate: -1.200deg; font-weight: 400; }
   .paper p { white-space: pre-line; overflow-wrap: anywhere; }
   .paper small { display: block; font-size: 0.86em; text-align: end; }
-  .talk { margin-top: 26px; }
-  .out[data-wrap='stamp'] .card, .out[data-wrap='comic'] .card { --r: 6px; }
-  .out[data-wrap='star'] .card { --r: 34px; padding-top: 30px; }
-  @media (max-height: 640px) { .tap { margin-block: 26px 10px; } .box { width: 190px; height: 190px; } }
+  .talk { margin-top: 22px; }
   @media (prefers-reduced-motion: no-preference) {
     [data-stage='shut'] .tap { animation: drop 520ms cubic-bezier(0.3, 1.5, 0.5, 1); }
     [data-stage='shut'] .box { animation: nudge 2.800s 700ms ease-in-out infinite; transform-origin: 50% 90%; }
     .rays { animation: turn 26s linear infinite; }
-    [data-fresh] .out { animation: up 460ms cubic-bezier(0.2, 1.1, 0.4, 1); }
-    [data-fresh] .show > img { animation: out 680ms 80ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
-    [data-fresh] .paper { animation: up 520ms 460ms ease-out backwards; }
+    .thing { animation: float 4.500s ease-in-out infinite; }
+    [data-fresh] .show { animation: out 680ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+    [data-fresh] .plate { animation: up 460ms 320ms cubic-bezier(0.2, 1.1, 0.4, 1) backwards; }
+    [data-fresh] .paper { animation: up 520ms 620ms ease-out backwards; }
     @keyframes drop { from { translate: 0 -120px; opacity: 0; } }
     @keyframes nudge { 0%, 70%, 100% { rotate: 0deg; } 76%, 88% { rotate: -5deg; } 82%, 94% { rotate: 5deg; } }
+    @keyframes float { 50% { translate: 0 -2.500%; } }
     @keyframes turn { to { rotate: 360deg; } }
     @keyframes out { from { translate: 0 90px; scale: 0.3; opacity: 0; } }
     @keyframes up { from { translate: 0 30px; opacity: 0; } }

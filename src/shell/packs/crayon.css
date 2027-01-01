@@ -83,7 +83,7 @@
     --digits: rgb(var(--ink-rgb) / 9%);
     --code-bg: rgb(var(--ink-rgb) / 7%);
     --code-text: var(--text);
-    --space-cover: url('./art/crayon-decor/hearts.svg') 86% 22% / 52px no-repeat, linear-gradient(#BFE0F7, #BFE0F7);
+    --space-cover: url('./art/crayon-decor/hearts.svg') 82% 26% / 96px no-repeat, linear-gradient(#BFE0F7, #BFE0F7);
     --settings-knob: #FFFFFF;
     --pack-soft: #67616A;
     color: var(--text);

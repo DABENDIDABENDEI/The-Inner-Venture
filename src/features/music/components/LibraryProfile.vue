@@ -2,16 +2,18 @@
 // 我的音樂上方的個人卡：背景大大的模糊時間、唱片頭像、收藏和一起聽的統計。
 import { useI18n } from '@/core/i18n'
 import { GlassCard } from '@/ui'
+import { useMyFace } from '../composables/useMyFace'
 import CoverTile from './CoverTile.vue'
 import type { MusicProfile } from '../types'
-defineProps<{ profile: MusicProfile; clock: string }>()
+const props = defineProps<{ profile: MusicProfile; clock: string }>()
 const { t } = useI18n()
+const face = useMyFace(() => props.profile)
 </script>
 
 <template>
   <GlassCard class="pf" pad="12px 14px" :aria-label="t('music.library.profile')">
     <span class="clock" aria-hidden="true">{{ clock }}</span>
-    <CoverTile :item="{ cover: profile.seed, pic: profile.pic }" :size="64" shape="disc" class="disc" />
+    <CoverTile :item="face" :size="64" shape="disc" class="disc" />
     <div class="who">
       <span class="name">{{ profile.name }}</span>
       <span class="meta">{{ t('music.library.stats', { fav: profile.favCount, minutes: profile.togetherMinutes }) }}</span>
