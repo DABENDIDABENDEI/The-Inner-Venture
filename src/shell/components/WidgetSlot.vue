@@ -6,7 +6,9 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { missingRequirements, getFeature, type FeatureManifest, type WidgetDef, type WidgetSize } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { GlassCard, Icon, LoadingState, ErrorState } from '@/ui'
+import { GlassCard, Icon, LoadingState } from '@/ui'
+import { persist } from '../router/recover'
+import LoadFailed from './LoadFailed.vue'
 import { useItemLook } from '../composables/useItemLook'
 import PackDecor from '../packs/PackDecor.vue'
 import { useWidgetResize } from '../composables/useWidgetResize'
@@ -20,7 +22,7 @@ defineEmits<{ pick: []; remove: [] }>()
 const { t } = useI18n()
 const missing = computed(() => missingRequirements(props.feature.id))
 const missingNames = computed(() => missing.value.map((id) => t(getFeature(id)?.name ?? id)).join('、'))
-const Comp = defineAsyncComponent({ loader: props.widget.component, loadingComponent: LoadingState, errorComponent: ErrorState })
+const Comp = defineAsyncComponent({ loader: () => persist(props.widget.component), loadingComponent: LoadingState, errorComponent: LoadFailed })
 const look = useItemLook(() => props.itemKey)
 const name = computed(() => t(props.feature.name))
 const resize = useWidgetResize(() => props.itemKey, () => props.sizes, () => props.size)

@@ -15,6 +15,10 @@ describe('角色卡內嵌的世界書', () => {
   it('entries 是物件時也能讀', () => {
     expect(fromCardBook({ entries: { 0: { keys: ['x'], content: 'y' } } })).toHaveLength(1)
   })
+  it('欄位寫得亂也能讀：空的條目跳過，整串的關鍵字拆開，沒有 extensions 也可以', () => {
+    const entries = [null, { keys: '雨, 伞，', content: 'a', insertion_order: '5', extensions: null }, { content: 'b', position: 'nowhere' }, 3] as never
+    expect(fromCardBook({ entries })).toMatchObject([{ keys: ['雨', '伞'], content: 'a' }, { keys: [], content: 'b', position: 'beforeCard' }])
+  })
   it('匯出再匯入，條目不變；沒有條目就不附', () => {
     const entries = fromCardBook({ entries: [{ keys: ['a'], content: 'c', comment: 't', extensions: { position: 4, depth: 2, role: 2, sticky: 3, cooldown: 1 } }] })
     const book = { id: 'b', name: 'n', note: '', on: true, design: 'rain', binding: { kind: 'global' }, cover: { kind: 'auto' }, entries: entries.map((e) => ({ ...e, id: 'x' })) } as WorldBook

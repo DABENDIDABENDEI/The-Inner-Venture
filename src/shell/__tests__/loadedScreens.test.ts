@@ -22,10 +22,11 @@ describe('App 畫面先載好', () => {
     expect(loadedScreen(load)).toBe(screen)
   })
 
-  it('趁空檔一個一個載；有一個失敗就停下來，不丟錯', async () => {
+  it('趁空檔一個一個載；偶爾失敗就跳過，連續失敗兩次才停，不丟錯', async () => {
     const order: string[] = []
     const ok = (name: string) => async () => { order.push(name) }
-    await expect(warm([ok('a'), async () => { throw new Error('offline') }, ok('b')])).resolves.toBeUndefined()
-    expect(order).toEqual(['a'])
+    const bad = async () => { throw new Error('offline') }
+    await expect(warm([ok('a'), bad, ok('b'), bad, bad, ok('c')])).resolves.toBeUndefined()
+    expect(order).toEqual(['a', 'b'])
   })
 })

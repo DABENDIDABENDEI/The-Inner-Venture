@@ -3,7 +3,8 @@
 import { computed, defineAsyncComponent, ref } from 'vue'
 import { type FeatureManifest, type WidgetDef, type WidgetSize } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { ErrorState, GlassButton, Icon, LoadingState, SegPick, type IconName } from '@/ui'
+import { GlassButton, Icon, LoadingState, SegPick, type IconName } from '@/ui'
+import LoadFailed from '../LoadFailed.vue'
 import PackDecor from '../../packs/PackDecor.vue'
 import { deskPack } from '../../customize/store'
 import { sizesOf } from '../../composables/useHomeItems'
@@ -16,7 +17,7 @@ const size = ref<WidgetSize>(props.widget.size)
 const ORDER: WidgetSize[] = ['2x2', '4x1', '4x2', '4x4']
 const options = computed(() => ORDER.filter((v) => sizes.value.includes(v)).map((v) => ({ v, label: t(`shell.edit.sizeNames.${v}`) })))
 const name = computed(() => t(props.feature.name))
-const Comp = defineAsyncComponent({ loader: props.widget.component, loadingComponent: LoadingState, errorComponent: ErrorState })
+const Comp = defineAsyncComponent({ loader: props.widget.component, loadingComponent: LoadingState, errorComponent: LoadFailed })
 </script>
 
 <template>

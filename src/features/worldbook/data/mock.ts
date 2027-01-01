@@ -67,7 +67,7 @@ const repo: WorldbookRepo = {
     return db.update((rows) => setLinked(find(rows, bookId), characterId, on))
   },
   createFor(characterId, name, book) {
-    const details = normalizeDetails({ ...newBook(), name: book?.name || name, note: book?.description ?? '', binding: { kind: 'characters', ids: [characterId] } })
+    const details = normalizeDetails({ ...newBook(), name: book?.name || name, note: String(book?.description ?? ''), binding: { kind: 'characters', ids: [characterId] } })
     const entries = book ? fromCardBook(book).map((e) => ({ ...e, id: newId() })) : []
     return db.update((rows) => {
       const id = newId()

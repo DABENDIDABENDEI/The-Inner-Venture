@@ -26,13 +26,15 @@ function positionOf(e: StEntry): Position {
   return 'beforeCard'
 }
 
-const keysOf = (list: unknown): string[] => (Array.isArray(list) ? list : []).map((k) => String(k).trim()).filter(Boolean)
+/** 有的工具把關鍵字寫成一整串，用逗號隔開。 */
+const keysOf = (list: unknown): string[] => (Array.isArray(list) ? list : typeof list === 'string' ? list.split(/[,，]/) : []).map((k) => String(k ?? '').trim()).filter(Boolean)
+const order = (e: StEntry): number => { const n = Number(e.insertion_order ?? 100); return Number.isFinite(n) ? n : 100 }
 
 /** 對方的順序數字越小越前面，這裡是照清單順序，所以先排好。 */
 export function fromCardBook(book: StBook): Omit<WorldEntry, 'id'>[] {
-  const list = Array.isArray(book.entries) ? book.entries : Object.values(book.entries ?? {})
+  const list = (Array.isArray(book.entries) ? book.entries : Object.values(book.entries ?? {})).filter((e) => !!e && typeof e === 'object')
   return list.map((e, i) => ({ e, i }))
-    .sort((a, b) => (a.e.insertion_order ?? 100) - (b.e.insertion_order ?? 100) || a.i - b.i)
+    .sort((a, b) => order(a.e) - order(b.e) || a.i - b.i)
     .map(({ e }) => {
       const x = e.extensions ?? {}
       const keys = keysOf(e.keys)

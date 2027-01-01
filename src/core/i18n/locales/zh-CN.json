@@ -6,6 +6,7 @@
     "retry": "重试",
     "empty": "暂无内容",
     "error": "操作失败，请重试",
+    "loadFailed": "页面加载失败，请检查网络后重试",
     "close": "关闭",
     "confirm": "确定",
     "cancel": "取消",
@@ -158,6 +159,13 @@
       "mart": "便利店",
       "cinema": "票务",
       "other": "礼品店"
+    },
+    "model": {
+      "title": "切换模型",
+      "untitled": "未命名配置",
+      "none": "未设置模型",
+      "switched": "已切换为「{name}」",
+      "manage": "管理 API 配置"
     }
   },
   "prompt": {

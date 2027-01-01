@@ -11,15 +11,28 @@ import { fileName, readCardFile, writeCardFile } from '../logic/cardFile'
 import type { CardInput } from '../types'
 import { booksRepo } from './useCardBooks'
 
+/** 檔案看得懂，是下載程式或存檔時出了問題。 */
+class SaveError extends Error {}
+
+/** entries：帶進來的世界書條目數；-1 是角色存好了，但世界書存不進去。 */
 async function importCard(file: File): Promise<{ id: string; name: string; entries: number }> {
   const { card, book, image } = await readCardFile(file)
+  // 先把要用的都載好才開始存，免得存到一半才發現載不到。
+  const withBook = !!book && isUsable('worldbook')
+  const [cards, books] = await Promise.all([loadRepo<CharacterRepo>('character'), withBook ? booksRepo() : undefined])
+    .catch((err: unknown) => { throw new SaveError(String(err)) })
   // 圖片讀不出來時還是把文字帶進來。
   const avatar = image ? await prepareImage(file).catch(() => undefined) : undefined
   try {
-    const { id, name } = await (await loadRepo<CharacterRepo>('character')).save({ ...card, avatarId: avatar?.id })
-    if (!book || !isUsable('worldbook')) return { id, name, entries: 0 }
-    await (await booksRepo()).createFor(id, name, book)
-    return { id, name, entries: Object.keys(book.entries).length }
+    const { id, name } = await cards.save({ ...card, avatarId: avatar?.id }).catch((err: unknown) => { throw new SaveError(String(err)) })
+    if (!book || !books) return { id, name, entries: 0 }
+    try {
+      await books.createFor(id, name, book)
+      return { id, name, entries: Object.keys(book.entries).length }
+    } catch (err) {
+      console.warn('[character] book import failed', err)
+      return { id, name, entries: -1 }
+    }
   } finally { avatar?.release() }
 }
 
@@ -32,11 +45,12 @@ export function useCardFiles() {
     busy.value = true
     try {
       const { id, name, entries } = await importCard(file)
-      showToast(entries ? t('character.file.importedBook', { name, n: entries }) : t('character.file.imported', { name }))
+      if (entries < 0) showToast(t('character.file.noBook', { name }), 'error', 5000)
+      else showToast(entries ? t('character.file.importedBook', { name, n: entries }) : t('character.file.imported', { name }))
       await router.push(featureRoute('character', 'edit', { id }))
     } catch (err) {
       console.warn('[character] import failed', err)
-      showToast(t('character.file.invalid'), 'error', 4000)
+      showToast(t(err instanceof SaveError ? 'character.file.failed' : 'character.file.invalid'), 'error', 4000)
     } finally { busy.value = false }
   }
   async function save(card: CardInput, kind: 'png' | 'json'): Promise<void> {

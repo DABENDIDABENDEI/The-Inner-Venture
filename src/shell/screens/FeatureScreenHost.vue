@@ -4,8 +4,9 @@ import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { getFeature, isEnabled, missingRequirements } from '@/core/feature'
 import { useI18n } from '@/core/i18n'
-import { AppScreen, EmptyState, LoadingState, ErrorState } from '@/ui'
-import { loadedScreen } from '../router/loadedScreens'
+import { AppScreen, EmptyState } from '@/ui'
+import { loadedScreen, openScreen } from '../router/loadedScreens'
+import PendingScreen from './PendingScreen.vue'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -21,7 +22,7 @@ const problem = computed(() => {
 const Screen = computed(() => {
   const loader = feature.value?.screens?.[screenId.value]
   if (!loader) return null
-  return loadedScreen(loader) ?? defineAsyncComponent({ loader, loadingComponent: LoadingState, errorComponent: ErrorState })
+  return loadedScreen(loader) ?? defineAsyncComponent({ loader: () => openScreen(loader), loadingComponent: PendingScreen, errorComponent: PendingScreen })
 })
 </script>
 

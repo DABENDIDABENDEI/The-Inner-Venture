@@ -13,13 +13,21 @@ export function setMockMode(on: boolean): void {
 const cache = new Map<string, unknown>()
 
 /** 取得某個功能的資料介面；真的版本還沒寫時退回假資料。 */
+/** 資料的程式是用到才下載的，網路斷了一下就再試一次。 */
+async function fetchMod(load: () => Promise<unknown>): Promise<unknown> {
+  try { return await load() } catch {
+    await new Promise((done) => { setTimeout(done, 800) })
+    return load()
+  }
+}
+
 export async function loadRepo<T>(featureId: string): Promise<T> {
   const data = getFeature(featureId)?.data
   if (!data) throw new Error(`[feature] ${featureId} 沒有宣告 data`)
   const useReal = !mockMode.value && !!data.real
   const key = `${featureId}:${useReal ? 'real' : 'mock'}`
   if (!cache.has(key)) {
-    const mod = (await (useReal ? data.real!() : data.mock())) as { default: T }
+    const mod = (await fetchMod(useReal ? data.real! : data.mock)) as { default: T }
     cache.set(key, mod.default)
   }
   return cache.get(key) as T

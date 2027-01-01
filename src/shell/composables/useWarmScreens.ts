@@ -1,4 +1,4 @@
-// 桌面出現以後，趁空檔把各個 App 的畫面先載好，第一次點開就不用等。一次一個，不搶正在操作的畫面；開了省流量或載入失敗就不做。
+// 桌面出現以後，趁空檔把各個 App 的畫面先載好，第一次點開就不用等。一次一個，不搶正在操作的畫面；開了省流量就不做，連續失敗兩次就停。
 import { watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { installed, isUsable } from '@/core/feature'
@@ -11,9 +11,13 @@ const idle = () => new Promise<void>((done) => {
 })
 
 export async function warm(loads: Iterable<Load>): Promise<void> {
+  let failed = 0
   for (const load of loads) {
     await idle()
-    try { await load() } catch { return }
+    try {
+      await load()
+      failed = 0
+    } catch { if (++failed > 1) return }
   }
 }
 

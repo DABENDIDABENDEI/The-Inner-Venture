@@ -5,7 +5,9 @@ import { DEFAULT_PARAMS, type ApiProfile } from './types'
 import { providerInfo } from './providers'
 
 const saved = readSetting<ApiProfile[]>('api.profiles', [])
-export const profiles = reactive<ApiProfile[]>(saved.map((p) => ({ ...p, params: { ...DEFAULT_PARAMS, ...p.params } })))
+/** 舊的配置只有一個模型。 */
+const listed = (p: ApiProfile): string[] => [...new Set([...(p.models ?? []), p.model].map((m) => m?.trim()).filter(Boolean))]
+export const profiles = reactive<ApiProfile[]>(saved.map((p) => ({ ...p, models: listed(p), params: { ...DEFAULT_PARAMS, ...p.params } })))
 export const activeId = ref<string>(readSetting('api.active', ''))
 watch(profiles, (v) => writeSetting('api.profiles', v), { deep: true })
 watch(activeId, (v) => writeSetting('api.active', v))
@@ -37,7 +39,7 @@ export function setActiveProfile(id: string): void {
 /** 新的一組，預設 OpenAI。第一組會直接變成目前用的。 */
 export function createProfile(name: string): ApiProfile {
   const info = providerInfo('openai')
-  const p: ApiProfile = { id: newId(), name, provider: info.id, endpoint: info.endpoint, apiKey: '', model: info.models[0] ?? '', params: { ...DEFAULT_PARAMS } }
+  const p: ApiProfile = { id: newId(), name, provider: info.id, endpoint: info.endpoint, apiKey: '', model: info.models[0] ?? '', models: info.models.slice(0, 1), params: { ...DEFAULT_PARAMS } }
   profiles.push(p)
   if (profiles.length === 1) activeId.value = p.id
   return profiles[profiles.length - 1]
@@ -49,6 +51,22 @@ export function duplicateProfile(id: string, name: string): ApiProfile | undefin
   const copy: ApiProfile = { ...JSON.parse(JSON.stringify(src)) as ApiProfile, id: newId(), name }
   profiles.splice(profiles.indexOf(src) + 1, 0, copy)
   return getProfile(copy.id)
+}
+
+/** 換成這個模型；不在常用裡就加進去。 */
+export function setModel(id: string, model: string): void {
+  const p = getProfile(id)
+  if (!p) return
+  p.model = model.trim()
+  p.models = listed(p)
+}
+
+/** 換掉整份常用清單。現在用的被拿掉了，就用剩下的第一個。 */
+export function setModels(id: string, models: string[]): void {
+  const p = getProfile(id)
+  if (!p) return
+  p.models = [...new Set(models.map((m) => m.trim()).filter(Boolean))]
+  if (!p.models.includes(p.model)) p.model = p.models[0] ?? ''
 }
 
 export function removeProfile(id: string): void {

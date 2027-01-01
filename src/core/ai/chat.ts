@@ -1,6 +1,6 @@
 // 送出一段對話，拿回文字。支援串流、中途停止，錯誤分成幾種讓畫面說人話。
 import { noteFailure, noteOk } from './log'
-import { apiHeaders, endpointBase } from './client'
+import { apiHeaders, endpointBase, errorText } from './client'
 import { readChunk, readWhole, requestBody } from './request'
 import { AiError, type AiMessage, type ApiProfile } from './types'
 
@@ -21,7 +21,7 @@ async function post(p: ApiProfile, messages: AiMessage[], signal?: AbortSignal):
     throw new AiError('network', String(err))
   }
   if (res.ok) return res
-  const detail = (await res.text().catch(() => '')).slice(0, 200)
+  const detail = errorText(await res.text().catch(() => ''))
   // 不看圖的模型會直接拒絕，改成只送文字再試一次。
   if (res.status === 400 && messages.some((m) => m.images?.length)) return post(p, messages.map(({ images: _, ...m }) => m), signal)
   throw new AiError(kindOf(res.status), detail, res.status)

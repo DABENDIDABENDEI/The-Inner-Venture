@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import PhoneFrame from './components/PhoneFrame.vue'
 import WallpaperLayer from './components/WallpaperLayer.vue'
 import LockScreen from './components/LockScreen.vue'
+import RouteBar from './components/RouteBar.vue'
 import HomeHost from './screens/HomeHost.vue'
 import PackFilters from './packs/PackFilters.vue'
 import { packAt } from './customize/store'
@@ -50,6 +51,7 @@ useSafeModeGesture((on) => showToast(t(on ? 'shell.studio.safeOn' : 'shell.studi
       <RouterView />
       <HomeHost v-if="homeReady" />
     </div>
+    <RouteBar v-if="!covered" />
     <LockScreen v-if="covered" />
     <CallHost />
     <ToastHost v-if="!covered" />

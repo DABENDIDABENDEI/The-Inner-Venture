@@ -1,21 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from '@/core/i18n'
-import { activeProfile as profile, endpointHost, profiles, providerInfo, setActiveProfile } from '@/core/ai'
-import { ChoiceSheet, Icon, showToast } from '@/ui'
+import { activeProfile as profile, endpointHost, profiles, providerInfo } from '@/core/ai'
+import { Icon, ModelSheet } from '@/ui'
 import { useNewProfile } from '../../composables/useNewProfile'
 
 const { t } = useI18n()
 const add = useNewProfile()
 const picking = ref(false)
-const options = computed(() => profiles.map(p => ({ id: p.id, label: p.name || t('shell.api.untitled'), sub: p.model })))
-const current = computed({
-  get: () => profile.value?.id ?? '',
-  set: (id: string) => {
-    setActiveProfile(id)
-    showToast(t('shell.settings.switched'))
-  },
-})
+/** 有得換才顯示「切換」。 */
+const many = computed(() => profiles.length > 1 || (profile.value?.models?.length ?? 0) > 1)
 </script>
 
 <template>
@@ -29,9 +23,9 @@ const current = computed({
       </RouterLink>
       <div class="actions">
         <RouterLink :to="{ name: 'settings-api' }" class="cta">{{ t('shell.settings.manage') }}<Icon name="forward" :size="15" /></RouterLink>
-        <button v-if="profiles.length > 1" type="button" class="cta" @click="picking = true">{{ t('shell.settings.switch') }}</button>
+        <button v-if="many" type="button" class="cta" @click="picking = true">{{ t('shell.settings.switch') }}</button>
       </div>
-      <ChoiceSheet v-model:open="picking" v-model="current" :title="t('shell.settings.switchTitle')" :options="options" />
+      <ModelSheet v-model:open="picking" />
     </template>
     <template v-else>
       <h2>{{ t('shell.settings.apiProfiles') }}</h2>

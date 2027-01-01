@@ -27,7 +27,7 @@ async function go(route) {
   await page.goto(base + '#' + route)
   await page.waitForFunction(r => decodeURI(location.hash.slice(1)) === r, route)
   await pause(300)
-  await page.waitForSelector('[data-screen]')
+  await page.waitForSelector('[data-screen]:not([data-screen=pending])')
 }
 
 async function resize(width, height) {
@@ -38,7 +38,7 @@ async function resize(width, height) {
 
 function inspect() {
   const phone = document.querySelector('[data-part=phone]').getBoundingClientRect()
-  const screen = document.querySelector('[data-screen]')
+  const screen = document.querySelector('[data-screen]:not([data-screen=pending])')
   const errors = []
   if (!screen.innerText.trim() || screen.dataset.screen === 'unavailable') errors.push('missing screen')
   if (document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1) errors.push('document overflow')
@@ -137,7 +137,7 @@ async function sweep(route) {
     await resize(width, height)
     if (route === '/') await checkDesktop(width, height)
     // 剛開的開發伺服器會自己重新整理一次，等畫面回來再量。
-    await page.waitForSelector('[data-screen]')
+    await page.waitForSelector('[data-screen]:not([data-screen=pending])')
     const errors = await page.evaluate(inspect)
     if (errors.length) failures.push({ route, width, errors })
   }

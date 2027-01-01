@@ -42,14 +42,25 @@ export async function fetchModelIds(p: Pick<ApiProfile, 'provider' | 'apiKey' | 
 /** 回覆的文字（兩種格式都認得）。 */
 export const replyText = (data: unknown): string => readWhole(data).text.trim()
 
+/** API 回的錯誤多半是 JSON，只留裡面那句話；網頁（例如閘道的錯誤頁）拿掉標籤。 */
+const plain = (html: string): string => html.replace(/<(style|script)[\s\S]*?<\/\1>|<[^>]+>/g, ' ')
+function said(raw: string): string {
+  try {
+    const d = JSON.parse(raw) as { error?: { message?: string } | string; message?: string; detail?: string }
+    const inner = typeof d.error === 'string' ? d.error : d.error?.message
+    return String(inner ?? d.message ?? d.detail ?? raw)
+  } catch { return plain(raw) }
+}
+export const errorText = (raw: string): string => said(raw).replace(/\s+/g, ' ').trim().slice(0, 200)
+
 /** 送一句「Hi」看看會不會回。成功回傳模型的回覆（最多 60 字）。 */
 export async function testConnection(p: ApiProfile): Promise<string> {
   const claude = p.provider === 'claude'
   const body = { model: p.model, max_tokens: 50, messages: [{ role: 'user', content: 'Hi' }], ...(claude ? {} : { stream: false }) }
   const res = await fetch(`${endpointBase(p.endpoint)}${claude ? '/messages' : '/chat/completions'}`, { method: 'POST', headers: apiHeaders(p), body: JSON.stringify(body) })
   if (!res.ok) {
-    const detail = await res.text().catch(() => '')
-    throw new Error(`HTTP ${res.status}${detail ? `：${detail.slice(0, 120)}` : ''}`)
+    const detail = errorText(await res.text().catch(() => ''))
+    throw new Error(`HTTP ${res.status}${detail ? `：${detail}` : ''}`)
   }
   return replyText(await res.json()).slice(0, 60)
 }

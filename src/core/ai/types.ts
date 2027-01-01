@@ -18,7 +18,10 @@ export interface ApiProfile {
   provider: Provider
   endpoint: string
   apiKey: string
+  /** 現在用的模型。 */
   model: string
+  /** 常用的模型，可以隨時換；現在用的也在裡面。 */
+  models?: string[]
   params: GenParams
 }
 

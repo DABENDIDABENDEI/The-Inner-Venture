@@ -41,9 +41,21 @@ async function redo() {
   answer.status = 401
   await say('在吗')
   await until('API 密钥无效或没有权限')
+  await until('401 · fake-1 · no')
   Object.assign(answer, { status: 200, text: '在。' })
-  await find('.notice button').click()
+  await find('.notice button').first().click()
   await until('在。')
+  // 換成另一個存好的模型再試，之後都用那個。
+  await page.evaluate(async () => { const { profiles, setModels } = await import('/src/core/ai/index.ts'); setModels(profiles[0].id, ['fake-1', 'fake-2']) })
+  answer.status = 404
+  await say('还在吗')
+  await until('404 · fake-1 · no')
+  Object.assign(answer, { status: 200, text: '还在。' })
+  await find('[data-act=swap-model]').click()
+  await find('[data-model="fake-2"]').click()
+  await until('还在。')
+  assert.equal(sent.at(-1).model, 'fake-2')
+  await page.evaluate(async () => { const { profiles, setModel } = await import('/src/core/ai/index.ts'); setModel(profiles[0].id, 'fake-1') })
 }
 async function away() {
   await go('chat/home')

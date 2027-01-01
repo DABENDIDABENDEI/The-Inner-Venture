@@ -247,7 +247,7 @@ async function checkProfiles() {
   const name = find('[data-part=api-connection] input').first()
   await name.fill('A'.repeat(100))
   await click('[data-part=api-connection] .pick')
-  await find('[role=radio]').first().click()
+  await find('[role=dialog] [role=radio]').first().click()
   await back()
   await screen('settings')
   await click('.actions a')
