@@ -56,7 +56,7 @@ const radius = computed(() => (active.value === 0 ? '0 26px 26px 26px' : active.
   .track::-webkit-scrollbar { display: none; }
   @container phone (max-height: 520px) { .tabs { margin-top: 0; } }
   @container phone (max-width: 359px) { .tab :deep(svg) { display: none; } }
-  @container phone (max-width: 389px) { .tab:lang(en) :deep(svg) { display: none; } }
+  @container phone (max-width: 400px) { .tab:lang(en) :deep(svg) { display: none; } }
   .panel > :deep(*) { flex-shrink: 0; }
   .panel { min-width: 0; flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none; padding: 16px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
   /* 電腦：左邊是直排分頁，右邊整塊都是設定。 */

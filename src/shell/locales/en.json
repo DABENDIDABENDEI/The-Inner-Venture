@@ -194,7 +194,7 @@
       "storageUsed": "{size} used",
       "backup": "Backup & restore",
       "manage": "Manage profiles",
-      "setup": "Enter an endpoint, key and model",
+      "setup": "Endpoint, key and model",
       "incomplete": "Setup incomplete"
     },
     "api": {
